@@ -101,7 +101,7 @@ function rollWeather(){let w;if(season==='winter')w=!S.firstSnow?'snow':pickW([[
 if(w==='snow'&&!S.firstSnow){S.firstSnow=true;WX.first=true}else WX.first=false;S.wx=w;setupWeather()}
 function setupWeather(){if(season==='winter'&&S.wx==='rain')S.wx='snow';if(season==='summer'&&S.wx==='snow')S.wx='rain';WX.type=S.wx;WX.landed=false;
 clearDyn(['puddle','rainbow','mist','stardrop','snowstar']);puddles.forEach(p=>{p.on=false});
-if(WX.type==='snow')for(let i=0;i<3;i++){const s=meadowSpot(3);if(s)hab('snowstar',s[0],s[1],()=>WX.type==='snow'&&season==='winter'&&tday<.66,1,{dyn:1})}
+if(WX.type==='snow')for(let i=0;i<3;i++){const s=meadowSpot(3);if(s)hab('snowstar',s[0],s[1],()=>WX.type==='snow'&&season==='winter'&&(tday<.66||tday>=.93),1,{dyn:1})}
 updHud()}
 function clearDyn(ids){for(let i=HAB.length-1;i>=0;i--){const h=HAB[i];if(h.dyn&&ids.includes(h.sp.id)){if(h.f&&h.f.st!=='held'){h.f.st='fade';h.f.t=0}HAB.splice(i,1)}}}
 function updWeather(dt){const t=tday,ty=WX.type;
