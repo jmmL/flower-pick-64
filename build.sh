@@ -1,0 +1,7 @@
+#!/bin/sh
+cd "$(dirname "$0")"
+{ cat src/head.html
+  printf '%s\n' '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>(()=>{'
+  for f in core world actors species audio game1 game2 game3; do cat src/$f.js; printf '\n'; done
+  printf '%s\n' '})();</script></body></html>'
+} > index.html

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Flower Pick 64</title>
+<meta name="claude:search" content="Flower Pick 64 is a relaxed 3D exploration game styled after early-2000s home consoles, with soft real-time shadows, bloom and a reverb-soaked synth soundtrack. You play Gus the gopher, a naturalist and a famously ruthless haggler, hunting 27 rare flowers across a meadow island through days, nights, rain, rainbows, fog, shooting stars and full moons. Burrow through tunnels to a crystal cave, follow bees, feed bunnies clover, plant a garden, buy hats, earn club ranks from Magnús and Erika, make Erika a flower crown for a maypole dance and help Magnús win the science fair. Includes a snowy Christmas winter mode and plays with one finger on a phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cosy, unhurried, a 2002 disc you'd play all winter holidays
+   IDEA: a naturalist's field trip: Flora Journal, specimen cards, club ranks, text boxes, Press Start
+   PICTURE: the meadow island itself, full screen, soft shadows and glow, through days, weather and seasons
+   COLOUR and TYPE: honey, terracotta, sage, cocoa-brown text boxes with cream borders; winter swaps to cranberry and pine. Lilita One
+   LAYOUT: full-bleed world; tiny counters and a sun dial in the corners; controller-style A, B and Start buttons; dialogue box at the foot */
+:root{color-scheme:light;--ink:#3a241a;--cream:#fbefd6;--honey:#f2c25c;--coral:#e8845f;--leaf:#86a85a;--box:rgba(58,36,26,.9);
+--ol:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink),0 4px 0 var(--ink)}
+body.winter{--coral:#cf5148;--leaf:#4f8a62;--box:rgba(34,36,60,.9)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#f3e2c2;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;font:16px/1.3 'Lilita One',system-ui,sans-serif;color:var(--cream)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.o{text-shadow:var(--ol)}
+button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
+button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
+[hidden]{display:none!important}
+.box{background:var(--box);border:3px solid var(--cream);border-radius:14px;box-shadow:0 0 0 3px var(--ink),0 6px 0 3px rgba(0,0,0,.25)}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none}
+.tl{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:4px;font-size:24px;line-height:1}
+.ctr{display:flex;align-items:center;gap:7px}
+.coin{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff2b8 0 18%,#f2c25c 20% 58%,#d39528 60%);border:2px solid var(--ink);flex:none}
+.fic{display:inline-block;width:20px;height:20px;flex:none;background:radial-gradient(circle,#f2c25c 0 22%,transparent 24%),conic-gradient(from 0deg,var(--coral) 0 15%,transparent 0 20%,var(--coral) 0 35%,transparent 0 40%,var(--coral) 0 55%,transparent 0 60%,var(--coral) 0 75%,transparent 0 80%,var(--coral) 0 95%,transparent 0);border-radius:50%}
+.clv{display:inline-block;width:20px;height:20px;flex:none;background:radial-gradient(circle at 50% 28%,#7fb05a 0 26%,transparent 28%),radial-gradient(circle at 28% 64%,#7fb05a 0 26%,transparent 28%),radial-gradient(circle at 72% 64%,#7fb05a 0 26%,transparent 28%);filter:drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink))}
+.tr{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;flex-direction:column;align-items:center;gap:6px}
+#clock{width:50px;height:50px;border-radius:50%;border:3px solid var(--cream);box-shadow:0 0 0 3px var(--ink);background:conic-gradient(from 270deg,#9cc6e0 0 60%,#f0a070 0 68%,#24305a 0 90%,#f0a070 0 95%,#9cc6e0 0);position:relative;overflow:hidden}
+#hand{position:absolute;left:50%;top:50%;width:3px;height:21px;margin-left:-1.5px;background:var(--ink);transform-origin:50% 0;border-radius:2px}
+#hand::after{content:'';position:absolute;left:-5px;bottom:-6px;width:13px;height:13px;border-radius:50%;background:var(--honey);border:2px solid var(--ink)}
+#dayl{font-size:15px;text-align:center;line-height:1.1}
+#bS{pointer-events:auto;font-size:13px;padding:7px 12px;border-radius:14px;background:linear-gradient(#e46a55,#b8402e);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);color:#fff;text-shadow:0 1px 0 var(--ink);min-height:36px;position:relative}
+#ls{font-size:13px;margin-top:-2px}
+#saved{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font-size:15px;opacity:0;transition:opacity .4s}
+#saved.on{opacity:1}
+.pad{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + var(--lift,0px));width:170px;height:150px;transition:bottom .2s}
+.btn{position:absolute;border-radius:50%;border:3px solid var(--ink);color:#fff;font-size:28px;pointer-events:auto;display:grid;place-items:center;padding:0;text-shadow:0 2px 0 rgba(0,0,0,.35);box-shadow:inset 0 -6px 0 rgba(0,0,0,.22),inset 0 4px 0 rgba(255,255,255,.3),0 4px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),0 1px 0 var(--ink)}
+#bA{right:0;bottom:0;width:78px;height:78px;background:radial-gradient(circle at 40% 30%,#7aa4f0,#3f6cc8)}
+#bB{right:88px;bottom:44px;width:60px;height:60px;background:radial-gradient(circle at 40% 30%,#6cc486,#2f8a4c);font-size:24px}
+.btn.dim{filter:saturate(.3) brightness(.85)}
+.lab{position:absolute;font-size:16px;white-space:nowrap;pointer-events:none}
+#la{right:0;bottom:86px;width:78px;text-align:center}
+#lb{right:88px;bottom:110px;width:60px;text-align:center}
+#hint{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 122px);transform:translateX(-50%);font-size:17px;padding:6px 14px;max-width:calc(100% - 24px);text-align:center;transition:opacity .5s}
+body:not(.mplay) #hint{opacity:0}
+#banner{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:8;animation:bann 3.4s ease-in-out forwards;white-space:nowrap}
+#banner b{display:block;font-weight:400;font-size:clamp(32px,9vw,58px);color:#fff7e0;text-shadow:var(--ol),0 8px 18px rgba(0,0,0,.3);line-height:1.05}
+#banner small{display:inline-block;margin-top:6px;font-size:clamp(15px,4vw,20px);background:var(--coral);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 16px;text-shadow:0 1px 0 var(--ink)}
+@keyframes bann{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}18%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+#fade{position:fixed;inset:0;background:#120a06;opacity:0;pointer-events:none;transition:opacity .45s;z-index:9}
+#fade.on{opacity:1}
+.bar{position:fixed;left:0;right:0;height:0;background:#0d0805;z-index:4;transition:height .5s;pointer-events:none}
+#barT{top:0}#barB{bottom:0}
+body.cine .bar{height:8vh}
+body.cine #hud .tl,body.cine #hud .tr{opacity:0}
+/* dialogue */
+#dlg{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(640px,calc(100% - 20px));padding:16px 20px 18px;font-size:19px;line-height:1.35;min-height:96px;color:var(--cream);z-index:5}
+#dname{position:absolute;left:16px;top:-17px;background:var(--honey);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:1px 12px;font-size:16px}
+#dname.g{background:#d8a070}#dname.h{background:#c8b6e8}
+#dtext{min-height:2.7em;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+#dmore{position:absolute;right:16px;bottom:8px;color:var(--honey);font-style:normal;animation:nudge .6s ease-in-out infinite alternate}
+#dopts{display:flex;flex-direction:column;gap:2px;margin-top:8px;max-height:min(240px,36vh);overflow-y:auto}
+#dopts button{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;border-radius:8px;padding:5px 10px 5px 28px;font-size:18px;position:relative;min-height:40px}
+#dopts button.sel{background:rgba(251,239,214,.14)}
+#dopts button.sel::before{content:'';position:absolute;left:8px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid var(--honey);border-right:0}
+#dopts canvas{width:30px;height:30px;flex:none}
+#dopts small{margin-left:auto;color:var(--honey);font-size:15px;white-space:nowrap}
+.hag{margin-top:10px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px;color:var(--honey)}
+.hrow b{font-weight:400;font-size:22px;color:var(--cream)}
+.meter{position:relative;height:30px;margin:8px 0 2px;border:3px solid var(--cream);border-radius:8px;background:#5a3c2c;overflow:hidden;box-shadow:0 0 0 2px var(--ink)}
+#zone{position:absolute;top:0;bottom:0;background:var(--leaf);transition:left .25s,width .25s}
+#zone i{position:absolute;top:0;bottom:0;left:30%;right:30%;background:#cfe6a8}
+#needle{position:absolute;top:-3px;bottom:-3px;width:6px;margin-left:-3px;background:var(--honey);box-shadow:0 0 0 2px var(--ink)}
+#hearts{display:flex;gap:3px}#hearts svg{width:20px;height:20px}#hearts .gone{opacity:.25}
+#streak{color:#ffe08a}
+/* specimen card */
+#card{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);width:min(420px,calc(100% - 20px));padding:14px 16px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;z-index:6;animation:drop .35s ease-out}
+#card canvas{width:96px;height:96px;background:radial-gradient(circle at 50% 40%,#fffaf0,#f3e0bc);border:3px solid var(--ink);border-radius:10px}
+#cnew{display:inline-block;background:var(--coral);color:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 8px;font-size:13px;margin-bottom:3px}
+#cname{margin:0;font-weight:400;font-size:23px;line-height:1.1}
+#clat{font-size:14px;color:#e8d4b0;font-style:italic;font-family:Georgia,serif}
+#cstars{color:var(--honey);font-size:18px;letter-spacing:2px}
+#cgrade{font-size:16px}
+#cnote{font-size:14px;color:var(--honey)}
+/* journal */
+#jour{position:fixed;inset:0;background:rgba(30,18,12,.55);display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));z-index:7}
+.jp{width:min(780px,100%);max-height:100%;display:flex;flex-direction:column;padding:16px;gap:10px;overflow:hidden}
+.jh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.jh h2{margin:0;font-weight:400;font-size:28px;color:var(--honey)}
+#jcount{font-size:15px}
+.jtabs{display:flex;gap:6px;flex-wrap:wrap}
+.jtabs button,.jf button{border:2px solid var(--cream);background:transparent;border-radius:10px;padding:6px 14px;font-size:16px;min-height:40px}
+.jtabs button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+#jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;overflow-y:auto;padding:2px;flex:1 1 auto;min-height:120px}
+.jc{background:rgba(251,239,214,.08);border:2px solid rgba(251,239,214,.35);border-radius:10px;padding:6px;text-align:center;font-size:13px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:112px}
+.jc canvas{width:52px;height:52px}
+.jc .st{color:var(--honey);font-size:12px;letter-spacing:1px}
+.jc.sel{border-color:var(--honey);background:rgba(242,194,92,.16)}
+.jc .ss{font-size:11px;color:#e8d4b0}
+.club{grid-column:1/-1;display:grid;gap:10px;font-size:15px;line-height:1.35}
+.club h3{margin:0;font-weight:400;color:var(--honey);font-size:19px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.bd{display:flex;align-items:center;gap:8px;border:2px solid rgba(251,239,214,.35);border-radius:10px;padding:6px 10px;font-size:14px}
+.bd i{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);flex:none}
+.bd.no{opacity:.4}
+#jdet{font-size:15px;line-height:1.35;min-height:3.2em;border-top:2px solid rgba(251,239,214,.25);padding-top:8px}
+#jdet b{font-weight:400;color:var(--honey);font-size:18px}
+#jdet i{font-family:Georgia,serif;color:#e8d4b0}
+.jf{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+/* title */
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(14px,2vh);padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:linear-gradient(rgba(58,36,26,0) 40%,rgba(58,36,26,.55));overflow-y:auto}
+#logo{width:min(94vw,580px,72vh);height:auto;overflow:visible;flex:none;filter:drop-shadow(0 10px 14px rgba(58,36,26,.35))}
+#logo .fl{animation:sway 3.2s ease-in-out infinite}
+#logo .gp{animation:peek 2.6s ease-in-out infinite}
+#logo .eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+#logo .shine{animation:shine 3.6s ease-in-out infinite}
+body:not(.winter) #logo .wi,body.winter #logo .su{display:none}
+#press{font-size:28px;background:none;border:0;animation:blinkT 1.1s steps(1) infinite;padding:10px 20px}
+#tmenu{display:flex;flex-direction:column;gap:2px;padding:10px 12px;min-width:250px}
+#tmenu button{background:transparent;border:0;text-align:left;font-size:21px;padding:8px 14px 8px 32px;border-radius:8px;position:relative;min-height:44px}
+#tmenu button.sel{background:rgba(251,239,214,.14)}
+#tmenu button.sel::before{content:'';position:absolute;left:10px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:10px solid var(--honey);border-right:0}
+.foot{font-size:13px;color:#fbefd6cc}
+/* credits */
+#credits{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:none;background:linear-gradient(rgba(18,10,6,.55),rgba(18,10,6,.2) 30%,rgba(18,10,6,.2) 70%,rgba(18,10,6,.55))}
+#croll{position:absolute;left:0;right:0;top:100%;text-align:center;font-size:20px;line-height:1.5;animation:roll 46s linear forwards}
+#croll h4{margin:34px 0 4px;font-weight:400;color:var(--honey);font-size:17px}
+#croll .big{font-size:44px;color:#fff7e0}
+@keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
+@keyframes sway{50%{transform:rotate(5deg)}}
+@keyframes peek{50%{transform:translateY(-5px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes blinkT{50%{opacity:0}}
+@keyframes nudge{to{transform:translateY(3px)}}
+@keyframes drop{from{transform:translate(-50%,-30px);opacity:0}}
+@keyframes shine{0%,60%{transform:translateX(-120px)}100%{transform:translateX(420px)}}
+@media(max-width:600px){#dlg{font-size:17px}.pad{transform:scale(.9);transform-origin:100% 100%}}
+@media(prefers-reduced-motion:reduce){#logo *,#press,#dmore{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="barT" class="bar"></div><div id="barB" class="bar"></div>
+
+<div id="hud" hidden>
+  <div class="tl o"><div class="ctr"><i class="coin"></i><span id="sc">0</span></div><div class="ctr"><i class="fic"></i><span id="spc">0/27</span></div><div class="ctr" id="clvw" hidden><i class="clv"></i><span id="clvn">0</span></div></div>
+  <div class="tr"><div id="clock"><i id="hand"></i></div><div id="dayl" class="o">Day 1</div><button id="bS" aria-label="Start: open journal">START</button><span id="ls" class="o"></span></div>
+  <div id="saved" class="o">Journal saved</div>
+  <div id="hint" class="box" hidden></div>
+  <div class="pad">
+    <span id="lb" class="lab o">Jump</span><button id="bB" class="btn" aria-label="B button">B</button>
+    <span id="la" class="lab o"></span><button id="bA" class="btn dim" aria-label="A button">A</button>
+  </div>
+</div>
+
+<div id="dlg" class="box" hidden>
+  <div id="dname"></div>
+  <div id="dtext"></div>
+  <div id="hag" class="hag" hidden>
+    <div class="hrow"><span>Offer <b id="ofv">0</b></span><span id="streak"></span><span>Worth <b id="wv">0</b></span><span id="hearts"></span></div>
+    <div class="meter"><div id="zone"><i></i></div><div id="needle"></div></div>
+  </div>
+  <div id="dopts" hidden></div>
+  <i id="dmore" hidden>&#9660;</i>
+</div>
+
+<div id="card" class="box" hidden>
+  <canvas id="cic" width="192" height="192"></canvas>
+  <div><div id="cnew">New entry</div><h3 id="cname"></h3><div id="clat"></div><div id="cstars"></div><div id="cgrade"></div><div id="cnote"></div></div>
+</div>
+
+<div id="jour" hidden><div class="jp box">
+  <div class="jh"><h2>Flora Journal</h2><span id="jcount"></span></div>
+  <div class="jtabs"><button id="tFl" aria-pressed="true">Flowers</button><button id="tSa" aria-pressed="false">Satchel</button><button id="tCl" aria-pressed="false">Club</button></div>
+  <div id="jgrid"></div>
+  <div id="jdet"></div>
+  <div class="jf"><button id="jSeason">Season: Summer</button><button id="jClose">Resume</button></div>
+</div></div>
+
+<div id="credits" hidden><div id="croll"></div></div>
+<div id="fade"></div>
+
+<div id="title">
+  <svg id="logo" viewBox="0 0 490 270" role="img" aria-label="Flower Pick 64">
+    <defs>
+      <path id="arc" d="M30 140 Q200 18 370 140"/>
+      <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#fbe7bf"/><stop offset="1" stop-color="#f2c25c"/></linearGradient>
+      <radialGradient id="cg" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffefb8"/><stop offset="1" stop-color="#e9a23e"/></radialGradient>
+      <radialGradient id="pg" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#f7b08e"/><stop offset="1" stop-color="#e07450"/></radialGradient>
+      <radialGradient id="wg" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#ee7a6e"/><stop offset="1" stop-color="#b8382f"/></radialGradient>
+      <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <clipPath id="tclip"><text font-family="'Lilita One',system-ui,sans-serif" font-size="58" text-anchor="middle"><textPath href="#arc" startOffset="50%">Flower Pick</textPath></text></clipPath>
+      <ellipse id="pet" cx="0" cy="-58" rx="30" ry="40"/>
+      <path id="ppt" d="M0 -100 C22 -70 22 -40 0 -24 C-22 -40 -22 -70 0 -100Z"/>
+      <path id="lf" d="M0 0 C14 -12 36 -12 50 0 C36 12 14 12 0 0Z"/>
+      <path id="hol" d="M0 0 l8 -6 l6 4 l8 -6 l6 4 l8 -6 l-2 10 l6 4 l-10 2 l-2 8 l-8 -4 l-6 4 l-4 -8 l-8 -2Z"/>
+    </defs>
+    <g class="su" fill="#86a85a" stroke="#3a241a" stroke-width="5" stroke-linejoin="round">
+      <use href="#lf" transform="translate(16 150) rotate(-150)"/><use href="#lf" transform="translate(22 154) rotate(160)"/>
+      <circle cx="30" cy="132" r="9" fill="#f2c25c"/>
+    </g>
+    <g class="wi" stroke="#3a241a" stroke-width="4" stroke-linejoin="round">
+      <use href="#hol" fill="#4f8a62" transform="translate(-6 150) rotate(-20)"/>
+      <circle cx="30" cy="140" r="7" fill="#cf5148"/><circle cx="20" cy="132" r="7" fill="#cf5148"/>
+    </g>
+    <text font-family="'Lilita One',system-ui,sans-serif" font-size="58" text-anchor="middle" fill="#3a241a" stroke="#3a241a" stroke-width="14" stroke-linejoin="round" transform="translate(0 8)"><textPath href="#arc" startOffset="50%">Flower Pick</textPath></text>
+    <text font-family="'Lilita One',system-ui,sans-serif" font-size="58" text-anchor="middle" fill="url(#tg)" stroke="#3a241a" stroke-width="12" stroke-linejoin="round" paint-order="stroke"><textPath href="#arc" startOffset="50%">Flower Pick</textPath></text>
+    <g clip-path="url(#tclip)"><rect class="shine" x="0" y="0" width="70" height="200" fill="url(#sh)" transform="skewX(-20)"/></g>
+    <g class="wi" fill="#fff" stroke="#3a241a" stroke-width="3">
+      <path d="M92 74 q10 -12 22 -4 q8 -10 18 -2 q-4 8 -20 9 q-14 2 -20 -3z"/><path d="M250 42 q10 -10 20 -3 q10 -8 20 2 q-10 7 -22 6 q-12 0 -18 -5z"/>
+    </g>
+    <g transform="translate(410 130) scale(.72) rotate(8)"><g class="fl">
+      <g class="su" fill="url(#pg)" stroke="#3a241a" stroke-width="6">
+        <use href="#pet"/><use href="#pet" transform="rotate(60)"/><use href="#pet" transform="rotate(120)"/><use href="#pet" transform="rotate(180)"/><use href="#pet" transform="rotate(240)"/><use href="#pet" transform="rotate(300)"/>
+      </g>
+      <g class="su" fill="#fbc7ae" opacity=".8"><ellipse cx="-8" cy="-74" rx="7" ry="13"/><ellipse cx="62" cy="-30" rx="7" ry="11" transform="rotate(60 62 -30)"/></g>
+      <g class="wi" fill="url(#wg)" stroke="#3a241a" stroke-width="5" stroke-linejoin="round">
+        <use href="#ppt"/><use href="#ppt" transform="rotate(51)"/><use href="#ppt" transform="rotate(103)"/><use href="#ppt" transform="rotate(154)"/><use href="#ppt" transform="rotate(206)"/><use href="#ppt" transform="rotate(257)"/><use href="#ppt" transform="rotate(309)"/>
+      </g>
+      <circle r="50" fill="url(#cg)" stroke="#3a241a" stroke-width="6"/>
+      <ellipse cx="-16" cy="-22" rx="14" ry="8" fill="#fff" opacity=".55" transform="rotate(-30 -16 -22)"/>
+      <text y="22" font-family="'Lilita One',system-ui,sans-serif" font-size="62" text-anchor="middle" fill="#3a241a" stroke="#3a241a" stroke-width="10" stroke-linejoin="round" transform="translate(0 5)">64</text>
+      <text y="22" font-family="'Lilita One',system-ui,sans-serif" font-size="62" text-anchor="middle" fill="#fffaf0" stroke="#3a241a" stroke-width="8" stroke-linejoin="round" paint-order="stroke">64</text>
+    </g></g>
+    <g class="gp" stroke="#3a241a" stroke-linejoin="round"><g transform="translate(205 218) scale(1.08)">
+      <circle cx="-32" cy="-34" r="12" fill="#9c6a42" stroke-width="5"/><circle cx="32" cy="-34" r="12" fill="#9c6a42" stroke-width="5"/>
+      <circle cx="-32" cy="-34" r="5" fill="#e9a49a" stroke="none"/><circle cx="32" cy="-34" r="5" fill="#e9a49a" stroke="none"/>
+      <ellipse rx="46" ry="42" fill="#b67d4e" stroke-width="6"/>
+      <ellipse cy="14" rx="28" ry="19" fill="#f4dfc0" stroke-width="4"/>
+      <circle cx="-26" cy="10" r="7" fill="#ec9c8c" stroke="none" opacity=".7"/><circle cx="26" cy="10" r="7" fill="#ec9c8c" stroke="none" opacity=".7"/>
+      <g class="eye"><circle cx="-16" cy="-8" r="6" fill="#3a241a" stroke="none"/><circle cx="16" cy="-8" r="6" fill="#3a241a" stroke="none"/></g>
+      <circle cx="-14" cy="-10" r="2" fill="#fff" stroke="none"/><circle cx="18" cy="-10" r="2" fill="#fff" stroke="none"/>
+      <ellipse cy="4" rx="8" ry="5.5" fill="#6b3b2e" stroke="none"/>
+      <path d="M-7 21 h14 v11 a2 2 0 0 1 -2 2 h-10 a2 2 0 0 1 -2 -2z M0 21 v13" fill="#fff" stroke-width="3"/>
+      <ellipse cx="-30" cy="38" rx="14" ry="9" fill="#b67d4e" stroke-width="5"/><ellipse cx="30" cy="38" rx="14" ry="9" fill="#b67d4e" stroke-width="5"/>
+      <g class="su"><ellipse cy="-40" rx="52" ry="9" fill="#ecd08a" stroke-width="5"/><path d="M-26 -44 q0 -28 26 -28 q26 0 26 28z" fill="#ecd08a" stroke-width="5"/><path d="M-25 -48 h50" stroke="#c9675e" stroke-width="7"/><circle cx="22" cy="-58" r="7" fill="#e9a0bd" stroke-width="3"/></g>
+      <g class="wi"><path d="M-38 -38 q2 -42 40 -46 q32 0 48 26 l-14 6 q-12 -16 -30 -14 q-28 4 -30 28z" fill="#cf5148" stroke-width="5"/><rect x="-44" y="-44" width="88" height="16" rx="8" fill="#fff" stroke-width="5"/><circle cx="54" cy="-54" r="10" fill="#fff" stroke-width="4"/></g>
+    </g></g>
+  </svg>
+  <button id="press" class="o">Press Start</button>
+  <div id="tmenu" class="box" hidden></div>
+  <div class="foot o">Touch &amp; hold to walk &middot; A to act &middot; B to jump &middot; Start for journal</div>
+</div>
