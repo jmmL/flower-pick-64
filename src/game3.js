@@ -238,7 +238,7 @@ function titleA(){initAudio();if(AC&&AC.state==='suspended')AC.resume();musicOn=
 if($('tmenu').hidden){$('press').hidden=true;$('tmenu').hidden=false;sfx.ok();tSel=0;tOpts=[];const sv=hasSave();let unlocked=false;try{unlocked=!!JSON.parse(localStorage.getItem('fp64save')||'{}').erika}catch(e){}
 if(sv)tOpts.push({t:()=>'Continue',f:()=>begin(false)});tOpts.push({t:()=>sv?'New journal':'Start',f:()=>begin(true)});tOpts.push({t:()=>'Season: '+(season==='winter'?'Winter':'Summer'),f:()=>{applySeason(season==='summer'?'winter':'summer');want=season==='winter'?'win':'day';renderTitle()}});
 if(unlocked)tOpts.push({t:()=>'Play as: '+(playAs==='erika'?'Erika':'Gus'),f:()=>{playAs=playAs==='erika'?'gus':'erika';try{localStorage.setItem('fp64as',playAs)}catch(e){}renderTitle()}});
-tOpts.push({t:()=>'Sound: '+(muted?'Off':'On'),f:()=>{muted=!muted;audioSession();if(master)master.gain.value=muted?0:.8;try{localStorage.setItem('fp64mute',muted?'1':'0')}catch(e){}renderTitle()}});renderTitle();return}
+tOpts.push({t:()=>'Sound: '+(muted?'Off':'On'),f:()=>{muted=!muted;if(master)master.gain.value=muted?0:.8;try{localStorage.setItem('fp64mute',muted?'1':'0')}catch(e){}renderTitle()}});renderTitle();return}
 sfx.sel();tOpts[tSel].f()}
 $('press').addEventListener('click',titleA);
 function begin(isNew){const as=playAs;if(isNew||!load()){const keepE=S.erika;S=fresh();S.erika=keepE&&!isNew?keepE:false}playAs=as;setRoles();
