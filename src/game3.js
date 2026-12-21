@@ -260,7 +260,7 @@ if(mode!=='title'){updWeather(dt)}
 applyTime(mode==='title'?.3:tday);updWorld(dt);
 updPlayer(dt);updNPCs(dt);if(dancers.length&&(dancing||inCut))placeDancers(dt);animActors(dt);updFlowers(dt);updBuns(dt);updBee(dt);updVis(dt);updParts(dt);updHaggle(dt);updDlg(dt);dlgWatch(dt);updNear();
 const ha=tday*360;$('hand').style.transform=`rotate(${ha+180}deg)`;
-if(hintT>0){hintT-=dt;if(hintT<=0)$('hint').hidden=true}if(savedT>0){savedT-=dt;if(savedT<=0)$('saved').classList.remove('on')}
+if(hintT>0&&!$('banner')){hintT-=dt;if(hintT<=0)$('hint').hidden=true}if(savedT>0){savedT-=dt;if(savedT<=0)$('saved').classList.remove('on')}
 saveT+=dt;if(saveT>20&&mode==='play'){saveT=0;save()}
 if(!inCut&&!['haggle','title','credits'].includes(mode))want=autoSong();
 document.body.classList.toggle("mplay",mode==="play");if(mode!=="haggle"&&!$("hag").hidden)$("hag").hidden=true;music();updAmb(dt);updCam(dt);render()}

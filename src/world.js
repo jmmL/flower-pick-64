@@ -98,7 +98,7 @@ const gardenSpots=[];
 const fM=L(0xfff6e6),ps=[];for(let i=0;i<=8;i++){const t=i/8*3.8-1.9;for(const [x,z] of[[t,-1.9],[-1.9,t],[1.9,t],[t,1.9]]){if(z===1.9&&Math.abs(x)<.7)continue;ps.push(new T.BoxGeometry(.1,.5,.1).translate(x,.25,z),new T.ConeGeometry(.07,.12,4).rotateY(Math.PI/4).translate(x,.56,z))}}
 ps.push(new T.BoxGeometry(3.8,.06,.05).translate(0,.36,-1.9),new T.BoxGeometry(.05,.06,3.8).translate(-1.9,.36,0),new T.BoxGeometry(.05,.06,3.8).translate(1.9,.36,0),new T.BoxGeometry(1.5,.06,.05).translate(-1.15,.36,1.9),new T.BoxGeometry(1.5,.06,.05).translate(1.15,.36,1.9));
 g.add(M(merge(ps),fM));
-const sign=M(new T.PlaneGeometry(1.2,.5),L(0xffffff,{map:ctex(128,56,c=>{c.fillStyle='#c89a62';c.fillRect(0,0,128,56);c.strokeStyle='#7a5236';c.lineWidth=5;c.strokeRect(3,3,122,50);c.fillStyle='#3a241a';c.font='24px "Lilita One",sans-serif';c.textAlign='center';c.fillText("Gus's Garden",64,36)})}));sign.position.set(-1.3,.75,1.97);g.add(sign);
+const sign=M(new T.PlaneGeometry(1.2,.5),L(0xffffff,{map:ctex(128,56,c=>{c.fillStyle='#c89a62';c.fillRect(0,0,128,56);c.strokeStyle='#7a5236';c.lineWidth=5;c.strokeRect(3,3,122,50);c.fillStyle='#3a241a';c.font='24px "Lilita One",sans-serif';c.textAlign='center';c.fillText("Gus's Garden",64,36,112)})}));sign.position.set(-1.3,.75,1.97);g.add(sign);
 const sp=M(new T.BoxGeometry(.08,.7,.08),L(0x8b6b4c));sp.position.set(-1.3,.35,1.95);g.add(sp);
 for(let i=0;i<3;i++)for(let j=0;j<3;j++){const x=(i-1)*1.05,z=(j-1)*1.05,m=M(new T.CylinderGeometry(.32,.36,.06,14),L(0x5e3f28));m.position.set(x,.13,z);g.add(m);{const q=rvA(GARDEN.x,GARDEN.z,x,z);gardenSpots.push({x:q.x,z:q.z,f:null})}}
 g.position.set(GARDEN.x,0,GARDEN.z);g.rotation.y=CYAW;shad(g,true);scene.add(g)}
@@ -109,7 +109,7 @@ const top=M(new T.BoxGeometry(2.8,.1,1.05),dark);top.position.y=1.03;g.add(top);
 for(const sx of[-1.25,1.25]){const p=M(new T.CylinderGeometry(.07,.07,2.6,8),dark);p.position.set(sx,1.3,-.3);g.add(p)}
 const awT=ctex(64,32,c=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbefd6':'#e8845f';c.fillRect(i*8,0,8,32)}c.fillStyle='rgba(0,0,0,.08)';c.fillRect(0,26,64,6)});
 const aw=M(new T.PlaneGeometry(3,1.3,1,1),L(0xffffff,{map:awT,side:T.DoubleSide}));aw.position.set(0,2.45,.05);aw.rotation.x=-1.0;g.add(aw);
-const sg=M(new T.PlaneGeometry(1.4,.5),L(0xffffff,{map:ctex(128,48,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,128,48);c.strokeStyle='#3a241a';c.lineWidth=4;c.strokeRect(2,2,124,44);c.fillStyle='#c4523f';c.font='30px "Lilita One",sans-serif';c.textAlign='center';c.fillText('HATS',64,36)})}));sg.position.set(0,.55,.46);g.add(sg);
+const sg=M(new T.PlaneGeometry(1.4,.5),L(0xffffff,{map:ctex(128,48,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,128,48);c.strokeStyle='#3a241a';c.lineWidth=4;c.strokeRect(2,2,124,44);c.fillStyle='#c4523f';c.font='30px "Lilita One",sans-serif';c.textAlign='center';c.fillText('HATS',64,36,112)})}));sg.position.set(0,.55,.46);g.add(sg);
 stallHats.position.set(0,1.08,0);g.add(stallHats);
 g.position.set(STALL.x,0,STALL.z);g.rotation.y=CYAW+.35;shad(g,true);ao(g,0,0,1.8,.9,.4);scene.add(g);cols.push({x:STALL.x,z:STALL.z,r:1.4})}
 /* maypole */
@@ -133,7 +133,7 @@ for(const dx of[-.15,.15]){const po=M(Sph(.15,10,8),L(0xa8784a));po.scale.y=.7;p
 const dome=M(Sph(.36,18,12),Ph(0xddeeff,{transparent:true,opacity:.35,shininess:120,specular:0xffffff,depthWrite:false}));dome.scale.y=1.2;dome.position.set(1.1,1.2,0);fair.add(dome);
 const pot=M(new T.CylinderGeometry(.16,.12,.22,12),L(0xc4704c));pot.position.set(1.1,1.05,0);fair.add(pot);
 fair.userData.slot=new T.Group();fair.userData.slot.position.set(1.1,1.1,0);fair.add(fair.userData.slot);
-const banT=ctex(256,48,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,256,48);c.fillStyle='#4f7a9a';c.fillRect(0,40,256,8);c.fillStyle='#3a241a';c.font='30px "Lilita One",sans-serif';c.textAlign='center';c.fillText('JUNIOR SCIENCE FAIR',128,32)});
+const banT=ctex(256,48,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,256,48);c.fillStyle='#4f7a9a';c.fillRect(0,40,256,8);c.fillStyle='#3a241a';c.font='30px "Lilita One",sans-serif';c.textAlign='center';c.fillText('JUNIOR SCIENCE FAIR',128,32,244)});
 const ban=M(new T.PlaneGeometry(3.6,.68),L(0xffffff,{map:banT,side:T.DoubleSide}));ban.position.set(0,2.6,-.5);fair.add(ban);
 for(const sx of[-1.8,1.8]){const p=M(new T.CylinderGeometry(.05,.05,2.9,6),L(0x8b6b4c));p.position.set(sx,1.45,-.5);fair.add(p)}
 const stump=M(new T.CylinderGeometry(.35,.42,.6,12),trunkM);stump.position.set(2.4,.3,.3);fair.add(stump);
