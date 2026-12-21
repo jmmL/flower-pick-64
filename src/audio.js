@@ -1,7 +1,13 @@
 /* ===== audio ===== */
 let AC=null,master,revOut,revIn,musBus,sfxBus,noiseB,muted=false;try{muted=localStorage.getItem('fp64mute')==='1'}catch(e){}
 function impulse(sec,decay){const n=AC.sampleRate*sec|0,b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay)*(i<AC.sampleRate*.01?i/(AC.sampleRate*.01):1)}return b}
-function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();
+/* iOS mutes Web Audio while the phone is on silent unless the page asks for a playback session.
+   With sound off we hand the session back so other apps' audio carries on. Safari 16.4+. */
+function audioSession(){try{if(navigator.audioSession)navigator.audioSession.type=muted?'ambient':'playback'}catch(e){}}
+/* iOS can leave the context suspended or interrupted (calls, screen lock); only a tap or key press may restart it. */
+function wakeAudio(){if(AC&&AC.state!=='running'&&!document.hidden)AC.resume().catch(()=>{})}
+['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,wakeAudio,true));
+function initAudio(){if(AC)return;audioSession();try{AC=new(window.AudioContext||window.webkitAudioContext)();
 const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.2;
 master=AC.createGain();master.gain.value=muted?0:.8;master.connect(comp);comp.connect(AC.destination);
 const rev=AC.createConvolver();rev.buffer=impulse(2.6,2.4);revIn=AC.createGain();revIn.connect(rev);revOut=AC.createGain();revOut.gain.value=.32;rev.connect(revOut);revOut.connect(master);
