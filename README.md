@@ -9,6 +9,7 @@ You are Gus the gopher, a naturalist and famously good haggler, looking for 27 r
 ## Controls
 
 - **Phone:** touch to move; **A** and **B** buttons to act and jump.
+- **Computer:** arrow keys or WASD to move, or hold the mouse; **Space** or **Z** to act, **X** or **Shift** to jump, **Enter** for the journal.
 - Progress saves in your browser, on the device you play on.
 
 ## Building
