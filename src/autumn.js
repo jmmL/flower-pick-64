@@ -253,9 +253,9 @@ const carpet=(cx,cz,n,far)=>{for(let i=0;i<n;i++){const a=rnd()*6.3,d=.25+Math.p
 broad.forEach(t=>carpet(t.x,t.z,Math.round(165*t.s),2.5*t.s));carpet(OAK.x,OAK.z,800,6.4);
 /* and a light scatter further out */
 for(let k=0;k<28;k++){const a=rnd()*6.3,d=Math.sqrt(rnd())*19;carpet(Math.cos(a)*d,Math.sin(a)*d,28,1.3)}
-leaves(litter,autG,FALLEN,1,.3);
+leaves(litter,autG,FALLEN,1,.3).userData.litter=true;
 /* one or two floating on the pond */
-leaves(Array.from({length:15},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*(POND.r-.35);return[POND.x+Math.cos(a)*d,.07,POND.z+Math.sin(a)*d]}),autG,FALLEN,.9,0);
+leaves(Array.from({length:15},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*(POND.r-.35);return[POND.x+Math.cos(a)*d,.07,POND.z+Math.sin(a)*d]}),autG,FALLEN,.9,0).userData.litter=true;
 
 /* a few brown toadstools tucked among the roots */
 const stalk=new T.CylinderGeometry(.05,.075,.24,8),dome=new T.SphereGeometry(.17,12,8,0,Math.PI*2,0,Math.PI*.55),pale=L(0xd8c8a8),capM=L(0x8c6438);
@@ -269,6 +269,7 @@ onLand.push(()=>{if(!autumn()||area!=='top')return;const p=PILES.find(p=>Math.hy
 
 /* gusts send leaves skittering past */
 const N=40,gust=leaves(Array.from({length:N},()=>[0,-5,0]),autG),G=Array.from({length:N},()=>({x:rand(-14,14),z:rand(-14,14),o:rand(0,9)}));
+gust.userData.litter=true;
 /* low mist in the early morning, clearing as the sun gets up */
 const mistM=new T.SpriteMaterial({map:glowT,color:0xf4ece0,transparent:true,depthWrite:false,opacity:0}),mist=[[8,9],[11,5],[-9,13],[-8,18],[-14,2],[15,8],[-15,-6],[6,15],[17,-3],[-4,16],[13,-13],[-12,-11]].map(([x,z],i)=>{const s=new T.Sprite(mistM);s.scale.set(9,2.4,1);s.position.set(x,.6,z);autG.add(s);return{s,x,i}});
 

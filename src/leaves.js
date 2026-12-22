@@ -33,7 +33,7 @@ m=M(new T.CylinderGeometry(.03,.11,d.length(),6),trunkM.clone());m.userData.src=
 
 /* --- a few leaves coming down; each shrinks away as it lands, so none pile up over the flowers --- */
 const N=70,shape=new T.BufferGeometry();shape.setAttribute('position',new T.Float32BufferAttribute([0,0,-.1,.06,0,0,0,0,.1,0,0,-.1,0,0,.1,-.06,0,0],3));shape.computeVertexNormals();
-const fall=new T.InstancedMesh(shape,L(0xffffff,{side:T.DoubleSide}),N);fall.frustumCulled=false;fall.visible=false;scene.add(fall);
+const fall=new T.InstancedMesh(shape,L(0xffffff,{side:T.DoubleSide}),N);fall.frustumCulled=false;fall.visible=false;fall.userData.litter=true;scene.add(fall);
 const o=new T.Object3D(),sources=broad.map(t=>({x:t.x,z:t.z,r:1.7*t.s,lo:1.9*t.s,hi:3.6*t.s,w:1})).concat({x:OAK.x,z:OAK.z,r:5.4,lo:4.5,hi:9,w:4});
 const leaves=Array.from({length:N},(_,i)=>({y:-1,size:0,o:i*2.4}));
 leaves.forEach((l,i)=>fall.setColorAt(i,PAL[1+i%6]));

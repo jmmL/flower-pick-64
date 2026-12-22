@@ -1,22 +1,6 @@
-/* ===== the look: "tidy the toy box" =====
-   Every choice of colour, lettering, button, line, camera and light lives in STYLE, so it is easy to adjust.
+/* ===== the look, applied: every choice it draws on is in style.js =====
    The stylesheet below only arranges them; the plain layout underneath is in head.html. */
-{const STYLE={
- font:{family:"'M PLUS Rounded 1c'",load:'M+PLUS+Rounded+1c:wght@700;800',size:18},
- colours:{paper:'#fff8e7',page:'#fbf1d9',card:'#fffdf6',ink:'#3a241a',accent:'#e8845f',heading:'#a4483a',small:'#8a5f26',
-  binding:'#8a5b3a',aButton:'#5b8bd8',bButton:'#55a86c',gus:'#a86a36',hoot:'#8066b4'},
- winter:{accent:'#cf5148',heading:'#a83a3c'},
- journal:{hand:"'Caveat'",load:'Caveat:wght@600;700',tape:['rgba(242,194,92,.7)','rgba(134,168,90,.55)','rgba(232,132,95,.55)'],pressed:'saturate(.82) sepia(.12)'},
- counters:{seconds:3.5},/* coins and flowers appear only when they change */
- buttons:{a:74,b:56,ring:5,scale:.88,showJumpLabel:false},
- outline:{on:true,colour:0x3a241a,width:.8,strength:.85},/* width in screen points */
- talk:{portrait:{dist:8.6,side:.9,height:3.3,aim:.25},wide:{dist:6,side:.4,height:2.7,aim:.8}},
- grass:{height:.55,/* a little light of its own by day, so the blades are not black spikes */
-  lift:{spring:0x1c2a10,summer:0x26360f,autumn:0x241804,winter:0},ground:{summer:0xdcead8}},
- /* colour wash over the whole picture: saturation, a lift towards white, and a tint */
- grade:{sat:1,lift:0,tint:[1,1,1]},
- light:{glare:.93,bloom:.12,nightBloom:.42,warm:.14,vignette:.35,sun:0xfff0d8,sky:0xf2f0ff,soften:.5}};
-const C=STYLE.colours,root=document.documentElement;
+{const C=STYLE.colours,root=document.documentElement;
 
 const font=document.createElement('link');font.rel='stylesheet';font.href=`https://fonts.googleapis.com/css2?family=${STYLE.font.load}&display=swap`;document.head.appendChild(font);
 const hand=font.cloneNode();hand.href=`https://fonts.googleapis.com/css2?family=${STYLE.journal.load}&display=swap`;document.head.appendChild(hand);
@@ -94,7 +78,7 @@ html,body{font-family:${STYLE.font.family},system-ui,sans-serif;font-weight:800}
 .press{width:46px;height:46px;transform:rotate(14deg)}.press+.press{width:38px;height:38px;margin-left:-14px;margin-top:12px;transform:rotate(-20deg)}
 .club{font-family:var(--l-font)}
 .bd{border-color:rgba(58,36,26,.35)}
-@media(max-width:360px){.sprigs{display:none}.jc{font-size:16px}.jc .ss{font-size:13px}}
+@media(max-width:360px){.sprigs{display:none}.jp.box{padding:10px 10px;gap:6px;border-width:6px;border-left-width:10px}.jh h2{font-size:28px}#jcount{font-size:16px}.jc{font-size:16px}.jc .ss{font-size:13px}#jgrid{min-height:96px}#jdet{font-size:16px;max-height:22vh}#jdet b{font-size:20px}#jdet .art{width:64px;height:64px}}
 /* mini games and title */
 #mgo button{background:var(--l-card);border-color:var(--l-ink)}
 #mgo button.sel{border-color:var(--l-accent);box-shadow:0 0 0 3px var(--l-accent)}
@@ -125,32 +109,53 @@ perFrame.push(()=>{const on=closeUp(),m=rvA(BASE.x,BASE.z,.55,.2),o=rv(0,1),r=rv
  flowers.forEach(f=>{const x=f.x-m.x,z=f.z-m.z,d=x*o.x+z*o.z,hide=on&&f.st!=='held'&&d>-.3&&d<9&&Math.abs(x*r.x+z*r.z)<3.4;
   if(hide){f.g.visible=false;f.tucked=true}else if(f.tucked){f.g.visible=true;f.tucked=false}})});
 
-/* ---------- a thin ink line round everything, like the flower art ----------
+/* ---------- an ink line round everything, like the flower art ----------
    Drawn in the last step of the picture from the depth of each pixel, so it costs the same however much is
-   in view. A pixel gets ink when something just beside it is much nearer: the line sits outside the shape,
-   and flower stems and petals keep their full colour. Needs WebGL2; older phones simply get no lines. */
-if(STYLE.outline.on&&post){
+   in view. A pixel gets ink when something just beside it is much nearer: the line sits outside the shape.
+   Flowers mark themselves in the picture's alpha channel (opacity .5 on an opaque material) and get a
+   thinner line, so small and dark blooms keep their colour. Needs WebGL2; older phones get no lines. */
+const O=STYLE.outline;
+if(O.on&&post){
  cam.near=1;cam.updateProjectionMatrix();
- Object.assign(compM.uniforms,{tD:{value:null},lPx:{value:new T.Vector2()},lInk:{value:new T.Color(STYLE.outline.colour)},lInkA:{value:STYLE.outline.strength},lNF:{value:new T.Vector2(cam.near,cam.far)}});
- compM.fragmentShader=`uniform sampler2D tD;uniform vec2 lPx,lNF;uniform vec3 lInk;uniform float lInkA;
+ Object.assign(compM.uniforms,{tD:{value:null},lPx:{value:new T.Vector2()},lInk:{value:new T.Color(O.colour)},lInkA:{value:O.strength},lThin:{value:O.thin/O.width},lCrease:{value:O.crease},lNF:{value:new T.Vector2(cam.near,cam.far)}});
+ compM.fragmentShader=`uniform sampler2D tD;uniform vec2 lPx,lNF;uniform vec3 lInk;uniform float lInkA,lThin,lCrease;
  float invZ(vec2 p){return (lNF.y-texture2D(tD,p).x*(lNF.y-lNF.x))/(lNF.x*lNF.y);}
- `+compM.fragmentShader.replace('c+=b*k;',`{float a=invZ(vUv),l=invZ(vUv-vec2(lPx.x,0.)),r=invZ(vUv+vec2(lPx.x,0.)),u=invZ(vUv+vec2(0.,lPx.y)),d=invZ(vUv-vec2(0.,lPx.y));
- float near=max(a,max(max(l,r),max(u,d))),step_=(l+r+u+d-4.*a)/near;
- c=mix(c,lInk,smoothstep(.015,.04,step_)*lInkA*(1.-smoothstep(38.,70.,1./near)));}c+=b*k;`);
+ `+compM.fragmentShader.replace('c+=b*k;',`{vec2 x=vec2(lPx.x,0.),y=vec2(0.,lPx.y),p=x*lThin,q=y*lThin;
+ float a=invZ(vUv),l=invZ(vUv-x),r=invZ(vUv+x),u=invZ(vUv+y),d=invZ(vUv-y),l2=invZ(vUv-p),r2=invZ(vUv+p),u2=invZ(vUv+q),d2=invZ(vUv-q);
+ float near=max(a,max(max(l,r),max(u,d))),wide=(l+r+u+d-4.*a)/near,narrow=(l2+r2+u2+d2-4.*a)/near;
+ float here=texture2D(tS,vUv).a,around=min(min(texture2D(tS,vUv-x).a,texture2D(tS,vUv+x).a),min(texture2D(tS,vUv+y).a,texture2D(tS,vUv-y).a));
+ float bold=max(smoothstep(.014,.03,wide),smoothstep(.0045,.009,abs(narrow))*lCrease*step(.8,here));
+ float fine=smoothstep(.015,.04,narrow)*.85;
+ c=mix(c,lInk,mix(fine,bold,step(.8,min(here,around)))*lInkA*(1.-smoothstep(38.,70.,1./near)));}c+=b*k;`);
  compM.needsUpdate=true;
  const targets=mkTargets;mkTargets=()=>{targets();rtMain.depthTexture=new T.DepthTexture(PW,PH,T.UnsignedShortType);compM.uniforms.tD.value=rtMain.depthTexture;
-  const w=STYLE.outline.width*R.getPixelRatio();compM.uniforms.lPx.value.set(w/PW,w/PH)};mkTargets();
+  const w=O.width*R.getPixelRatio();compM.uniforms.lPx.value.set(w/PW,w/PH)};mkTargets();
  /* grass, and petals or leaves on the wing, are drawn last and leave no depth, so they get no lines */
- grassM.depthWrite=false;driftM.forEach(m=>m.depthWrite=false);drift.forEach(d=>d.m.renderOrder=8)}
+ grassM.depthWrite=false;driftM.forEach(m=>m.depthWrite=false);drift.forEach(d=>d.m.renderOrder=8);
+ /* nor do leaves lying or falling: a line round every one would compete with the flowers */
+ scene.traverse(m=>{if(m.userData.litter){m.material=m.material.clone();m.material.depthWrite=false;m.renderOrder=7}});
+ /* flowers ask for the thin line. Their journal pictures are drawn from the same materials, so those stay solid */
+ const petals=[stemM,...SP.map(s=>s.pm)],mark=v=>petals.forEach(m=>m.opacity=v),icon=iconArt;
+ iconArt=s=>{mark(1);try{return icon(s)}finally{mark(.5)}};mark(.5)}
 
-/* ---------- softer, shorter grass and less glare ---------- */
+/* ---------- softer, shorter grass, flat ground, and two clear tones of light ---------- */
 const grassMesh=scene.children.find(o=>o.material===grassM);
 if(grassMesh){grassMesh.scale.y=STYLE.grass.height;grassMesh.renderOrder=8}
-onSeason.push(s=>topM.color.setHex(STYLE.grass.ground[s]||0xffffff));
-const G=STYLE.light,sunC=new T.Color(G.sun),skyC=new T.Color(G.sky),base=applyTime;
+R.shadowMap.type=T.PCFShadowMap;dl.shadow.radius=1;
+/* one colour with a few clean tufts instead of speckle */
+const tufts=([base,dark,lite])=>ctex(256,256,g=>{g.fillStyle=base;g.fillRect(0,0,256,256);let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;
+ for(let i=0;i<26;i++){const x=20+r()*216,y=20+r()*216,w=9+r()*9;g.strokeStyle=i%2?dark:lite;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(x-w,y-w*.55);g.lineTo(x,y+w*.25);g.lineTo(x+w*.15,y-w*.8);g.moveTo(x,y+w*.25);g.lineTo(x+w,y-w*.5);g.stroke()}},7,7);
+const flat={};for(const s in STYLE.ground)flat[s]=tufts(STYLE.ground[s]);
+onSeason.push(s=>{if(flat[s]){topM.map=flat[s];topM.color.setHex(0xffffff);topM.needsUpdate=true}});
+const G=STYLE.light,K=STYLE.cel,sunC=new T.Color(G.sun),skyC=new T.Color(G.sky),base=applyTime;
 applyTime=t=>{base(t);const day=1-nf;grassM.emissive.setHex(area==='cave'?0:STYLE.grass.lift[season]).multiplyScalar(day);
+ /* a little light of their own by day, so the shaded side of a purple flower is still purple */
+ SP.forEach(s=>{if(!s.glow)s.pm.emissive.setHex(s.col).multiplyScalar(area==='cave'?.18:.08+.1*nf+K.flowerLift*day)});
+ compM.uniforms.lSat.value=area==='cave'?STYLE.grade.sat:K.saturation;
  if(area==='cave')return;
  brightM.uniforms.th.value=Math.max(brightM.uniforms.th.value,lerp(G.glare,.55,nf));
  compM.uniforms.k.value=Math.min(compM.uniforms.k.value,lerp(G.bloom,G.nightBloom,nf));
  compM.uniforms.warm.value=Math.min(compM.uniforms.warm.value,G.warm);compM.uniforms.vig.value=G.vignette;
+ /* the flat shaded side gets light it did not have before, so the lamps are turned down to match */
+ const dim=lerp(1,G.nightDim,nf);hemi.intensity*=lerp(1,K.hemi,day)*dim;dl.intensity*=lerp(1,K.sun,day)*dim;fill.intensity*=K.fill*dim;
  if(season!=='winter'){dl.color.lerp(sunC,G.soften*day);hemi.color.lerp(skyC,.7*G.soften*day)}};}

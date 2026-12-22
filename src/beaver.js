@@ -28,6 +28,6 @@ const T_=[limb([0,.03,.06],[0,0,-.18],.11,.075,DARK),ball([0,0,-.42],[.27,.055,.
 add(tail,clay.mesh(T_,{cell:.018}),skin);
 const TF=clay.field(T_),top=(x,z)=>{let lo=0,hi=.2;for(let i=0;i<14;i++){const m=(lo+hi)/2;TF(x,m,z)<0?lo=m:hi=m}return lo+.004},pts=[];
 for(const dir of[-1,1])for(let c=-4;c<=4;c++){let last=null;for(let i=0;i<=24;i++){const t=i/24*2-1,x=t*.24,z=-.43+c*.105+dir*t*.2,in_=(x/.215)**2+((z+.43)/.31)**2<1,p=in_?[x,top(x,z),z]:null;if(p&&last)pts.push(...last,...p);last=p}}
-const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(pts,3));tail.add(new T.LineSegments(lg,new T.LineBasicMaterial({color:0x6e5648})));
+const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(pts,3));tail.add(new T.LineSegments(lg,new T.LineBasicMaterial({color:0x6e5648,depthWrite:false})));
 const walk=(ph,k)=>{const a=Math.sin(ph)*.45*k;bend({fl:[a,0,0],hr:[a,0,0],fr:[-a,0,0],hl:[-a,0,0]})};
 return{g,body,tail,walk}};
