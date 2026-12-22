@@ -724,6 +724,13 @@ const PLATS=[ROCK,LEDGE];
 const STREAM=[[17,2],[9,5],[3,10],[-5,12],[-10,19],[-9,28],[-13,35],[-17,42],[-19.5,47]];
 const streamDist=(x,z)=>{let d=1e9;for(let i=1;i<STREAM.length;i++){const[ax,az]=STREAM[i-1],bx=STREAM[i][0]-ax,bz=STREAM[i][1]-az,t=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz),0,1);d=Math.min(d,Math.hypot(x-ax-bx*t,z-az-bz*t))}return d};
 const windU={value:0};
+/* cloud shadows: soft patches drifting over the grass and the sand on a clear day. Only the ground takes them, so
+   the flowers stay as bright as ever. polish.js decides how strong; uCl is the drift (x, z) and the strength. */
+const cloudU={value:new T.Vector3()},cloudShT=(()=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;return ctex(128,128,g=>{g.fillStyle='#000';g.fillRect(0,0,128,128);
+for(let i=0;i<7;i++){const x=r()*128,y=r()*128;for(let j=0;j<6;j++){const px=x+(r()-.5)*40,py=y+(r()-.5)*22,pr=9+r()*11;for(const dx of[-128,0,128])for(const dy of[-128,0,128]){const q=g.createRadialGradient(px+dx,py+dy,pr*.5,px+dx,py+dy,pr);q.addColorStop(0,'rgba(255,255,255,.8)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(px+dx-pr,py+dy-pr,pr*2,pr*2)}}}})})();
+const cloudy=s=>{s.uniforms.uCl=cloudU;s.uniforms.uClT={value:cloudShT};
+s.vertexShader='varying vec2 vCl;\n'+s.vertexShader.replace('#include <project_vertex>','vCl=(modelMatrix*vec4(transformed,1.)).xz;\n#include <project_vertex>');
+s.fragmentShader='uniform vec3 uCl;uniform sampler2D uClT;varying vec2 vCl;\n'+s.fragmentShader.replace('#include <tonemapping_fragment>','gl_FragColor.rgb*=1.-uCl.z*texture2D(uClT,(vCl+uCl.xy)/60.).r*vec3(1.,.85,.6);\n#include <tonemapping_fragment>')};
 const topM=L(0xffffff,{map:grassT}),sideM=L(0xffffff,{map:dirtT}),shoreM=L(0xffffff,{map:sandT}),shoreSideM=L(0xdcc28c);
 recolours(shoreSideM);const seaU={sh:{value:new T.Color(0x5cbcb6)},dp:{value:new T.Color(0x2a6898)}},waterM=Ph(0xffffff,{map:waterT,shininess:70,specular:0x9fb8c8});
 waterM.onBeforeCompile=s=>{s.uniforms.uSh=seaU.sh;s.uniforms.uDp=seaU.dp;s.uniforms.uT=windU;
@@ -809,9 +816,10 @@ for(let k=0,n=0;k<600&&n<44;k++){const x=3+(rnd()*2-1)*15,z=-27+(rnd()*2-1)*14;i
 /* the last four have foxgloves and bluebells at their feet, and the first of them the owl */
 tree(0,-20,1);tree(14,-19,1.1);tree(17,-32,.9);tree(-2,-37,1);
 [[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-6,2.1).x,cot(-6,2.1).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
-/* swaying grass */
-const grassM=L(0xffffff,{vertexColors:true});
-grassM.onBeforeCompile=s=>{s.uniforms.uT=windU;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat hh=max(0.,position.y);transformed.x+=sin(uT*1.8+position.x*.6+position.z*.4)*hh*.4;transformed.z+=cos(uT*1.4+position.x*.3)*hh*.25;')};
+topM.onBeforeCompile=shoreM.onBeforeCompile=cloudy;
+/* swaying grass, which bends out of the way of whoever walks through it: uHero is where they are, and how much */
+const grassM=L(0xffffff,{vertexColors:true}),heroU={value:new T.Vector3()};
+grassM.onBeforeCompile=s=>{cloudy(s);s.uniforms.uT=windU;s.uniforms.uHero=heroU;s.vertexShader='uniform float uT;uniform vec3 uHero;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat hh=max(0.,position.y);transformed.x+=sin(uT*1.8+position.x*.6+position.z*.4)*hh*.4;transformed.z+=cos(uT*1.4+position.x*.3)*hh*.25;vec2 dp=position.xz-uHero.xy;float dl=length(dp),pk=(1.-smoothstep(.35,1.3,dl))*uHero.z;transformed.xz+=dp/max(dl,.05)*hh*pk*1.5;transformed.y*=1.-pk*.45;')};
 {const tg=new T.ConeGeometry(.06,.4,4).translate(0,.2,0),cells=new Map(),GC=[0x7fa556,0x8fb35f,0x6f9a4c,0x9cbd5f];for(let i=0;i<4200;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*51,x=Math.cos(a)*r,z=Math.sin(a)*r;if(shoreD(x,z)>-1.4||Math.hypot(x-COT.x,z-COT.z)<3.9)continue;if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.5||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r||Math.hypot(x-GARDEN.x,z-GARDEN.z)<2.6||Math.hypot(x-BASE.x,z-BASE.z)<2||Math.hypot(x-STALL.x,z-STALL.z)<1.8||Math.hypot(x-MP.x,z-MP.z)<1.2||streamDist(x,z)<1.8)continue;const c=GC[rnd()*4|0],h=.7+rnd()*.7,key=Math.floor(x/16)+','+Math.floor(z/16),arr=cells.get(key)||[];cells.set(key,arr);for(let j=0;j<3;j++){const gg=tint(tg.clone().scale(1,h,1).rotateZ((j-1)*.35).rotateY(rnd()*3).translate(x+(j-1)*.06,0,z),c),pp=gg.attributes.position,cc=gg.attributes.color;for(let v=0;v<pp.count;v++){const k=.5+.5*Math.min(1,pp.getY(v)/.4);cc.setXYZ(v,cc.getX(v)*k,cc.getY(v)*k,cc.getZ(v)*k)}arr.push(gg)}}
 cells.forEach(arr=>{const gm=su(M(merge(arr),grassM));gm.receiveShadow=true;scene.add(gm)})}
 /* worn stepping dots from home out to the places, faint so the flowers stay the brightest thing (none lead to the garden) */
@@ -2203,9 +2211,9 @@ pansyCD=60;sfx.magic();burst(RING.x,.6,RING.z,[0xf6d36a,0xd8b8ff,0xffffff],40,{s
 const holeKnown=t=>t.id==='home'||t.id==='cave'||!!(S.q.holes&&S.q.holes[t.id]);
 async function burrow(from){const opts=TUN.filter(t=>t!==from&&holeKnown(t));const i=await ask('',playAs==='erika'&&!S.seen.etun?"Erika isn't a gopher... but she's very small. Where to?":'Where shall we burrow to?',opts.map(t=>({t:t.n})).concat(['Stay here']));S.seen.etun=1;
 if(i>=opts.length){endTalk();return}const to=opts[i];endTalk();mode='busy';tgt=null;
-sfx.tunnel();burst(from.x,.3,from.z,season==='winter'&&from.id!=='cave'?0xffffff:0x8a6040,12,{k:'dirt',spd:2,up:5});pl.x=from.x;pl.z=from.z;pl.pose='dive';await wait(.45);await fadeOut();
+sfx.tunnel();burst(from.x,.3,from.z,season==='winter'&&from.id!=='cave'?0xffffff:0x8a6040,12,{k:'dirt',spd:2,up:5});pl.x=from.x;pl.z=from.z;pl.pose='dive';await wait(.45);await iris(false);
 pl.x=to.x;pl.z=to.z+.05;pl.y=-1.2;pl.vy=0;area=to.id==='cave'?'cave':'top';want=autoSong();snapCam();await wait(.25);
-$('fade').classList.remove('on');pl.pose='';pl.vy=9;pl.gr=false;sfx.pop();burst(to.x,.3,to.z,area==='cave'?0x6a5a7a:(season==='winter'?0xffffff:0x8a6040),14,{k:'dirt',spd:2.5,up:6});await wait(.5);mode='play';
+iris(true);pl.pose='';pl.vy=9;pl.gr=false;sfx.pop();burst(to.x,.3,to.z,area==='cave'?0x6a5a7a:(season==='winter'?0xffffff:0x8a6040),14,{k:'dirt',spd:2.5,up:6});await wait(.5);mode='play';
 if(area==='cave'&&!S.seen.cave){S.seen.cave=1;banner('Crystal Cave','Deep under the island');await wait(1);narrate('Ooh, it is dark down here... and ever so sparkly.')}}
 
 /* ===== garden ===== */
@@ -4439,38 +4447,121 @@ fall.instanceMatrix.needsUpdate=true})}
 /* One instanced mesh, so one draw call. Nothing is pressed into the ground: each print only darkens what is under it
    (multiplied, so it is right by day, by night and in shadow). A print is written once, when the foot lands;
    the fading is done on the graphics chip. To turn them off, take the two calls to footprint() out of game3.js. */
-const FOOT={n:48,
+const FOOT={n:48,/* and as many again for the animals' tracks in winter */more:64,
  /* how strong, what it multiplies the ground by, and how many seconds it lasts */
  snow:{a:.9,col:[.72,.79,.93],life:14},sand:{a:.8,col:[.78,.68,.52],life:10},grass:{a:.5,col:[.56,.68,.42],life:5}};
 const feet=(()=>{
-/* a pad, and three toes that only the gopher has: kids wear shoes */
+/* a pad, three toes for the gopher and the cat, and a bird's three claws. Each print shows the parts its shape has:
+   0 a paw, 1 a shoe, 2 a plain oval (rabbits and squirrels), 3 a bird */
 const oval=(rx,rz,x,z,toe)=>{const g=new T.CircleGeometry(1,10).rotateX(-Math.PI/2).scale(rx,1,rz).translate(x,0,z);g.setAttribute('toe',new T.BufferAttribute(new Float32Array(g.attributes.position.count).fill(toe),1));return g};
-const gs=[oval(.12,.15,0,-.04,0),oval(.045,.055,-.1,.15,1),oval(.048,.06,0,.19,1),oval(.045,.055,.1,.15,1)],
+const gs=[oval(.12,.15,0,-.04,0),oval(.045,.055,-.1,.15,1),oval(.048,.06,0,.19,1),oval(.045,.055,.1,.15,1),...[-.6,0,.6].map(a=>{const g=oval(.022,.11,0,.1,2);g.rotateY(a);return g})],
  geo=merge(gs);geo.setAttribute('toe',new T.Float32BufferAttribute(gs.flatMap(g=>[...g.attributes.toe.array]),1));
-const ink=new T.InstancedBufferAttribute(new Float32Array(FOOT.n*4),4),age=new T.InstancedBufferAttribute(new Float32Array(FOOT.n*3),3),uT={value:0};
+const ink=new T.InstancedBufferAttribute(new Float32Array((FOOT.n+FOOT.more)*4),4),age=new T.InstancedBufferAttribute(new Float32Array((FOOT.n+FOOT.more)*3),3),uT={value:0};
 geo.setAttribute('ink',ink);geo.setAttribute('age',age);
 const mat=B(0xffffff,{transparent:true,blending:T.MultiplyBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
 mat.onBeforeCompile=s=>{s.uniforms.uT=uT;
  s.vertexShader='attribute float toe;attribute vec4 ink;attribute vec3 age;uniform float uT;varying vec4 vInk;\n'+s.vertexShader.replace('#include <begin_vertex>',
-  '#include <begin_vertex>\nfloat gone=(uT-age.x)/max(age.y,.001);vInk=vec4(ink.rgb,ink.a*(1.-smoothstep(.55,1.,gone)));\nif(toe>.5&&age.z>.5)transformed=vec3(0.);if(age.z>.5)transformed.z=(transformed.z+.04)*1.4;');
+  '#include <begin_vertex>\nfloat gone=(uT-age.x)/max(age.y,.001);vInk=vec4(ink.rgb,ink.a*(1.-smoothstep(.55,1.,gone)));\nfloat shape=floor(age.z+.5);bool has=toe<.5?shape<2.5||shape>2.5:toe<1.5?shape<.5:shape>2.5;if(!has)transformed=vec3(0.);else if(shape>.5&&shape<1.5)transformed.z=(transformed.z+.04)*1.4;else if(shape>2.5&&toe<.5)transformed*=.35;');
  s.fragmentShader='varying vec4 vInk;\n'+s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor=vec4(mix(vec3(1.),vInk.rgb,vInk.a),1.);')};
-const m=new T.InstancedMesh(geo,mat,FOOT.n);m.frustumCulled=false;m.renderOrder=2;m.visible=false;scene.add(m);
-return{m,ink,age,uT,next:0,until:0}})();
+const m=new T.InstancedMesh(geo,mat,FOOT.n+FOOT.more);m.frustumCulled=false;m.renderOrder=2;m.visible=false;scene.add(m);
+return{m,ink,age,uT,next:0,other:0,until:0}})();
 const footO=new T.Object3D(),footUp=new T.Vector3(0,1,0),footN=new T.Vector3(),footQ=new T.Quaternion();
 /* what takes a print here, or nothing: not water, ice, rock, the cave or the sea bed */
 function footKind(x,z){if(area!=='top'||inRockPool(x,z)||streamDist(x,z)<1.3||Math.hypot(x-POND.x,z-POND.z)<POND.r+.2)return null;
 return season==='winter'?FOOT.snow:shoreD(x,z)>0?FOOT.sand:FOOT.grass}
+/* write one print into a slot */
+function stamp(i,x,y,z,ang,size,shape,k){footN.set(groundAt(x-.2,z,0)-groundAt(x+.2,z,0),.4,groundAt(x,z-.2,0)-groundAt(x,z+.2,0)).normalize();
+footO.position.set(x,y+.05,z);footO.quaternion.setFromUnitVectors(footUp,footN).multiply(footQ.setFromAxisAngle(footUp,ang));footO.scale.setScalar(size);footO.updateMatrix();
+feet.m.setMatrixAt(i,footO.matrix);feet.ink.setXYZW(i,...k.col,k.a);feet.age.setXYZ(i,now,k.life,shape);
+feet.m.instanceMatrix.needsUpdate=feet.ink.needsUpdate=feet.age.needsUpdate=true;feet.until=Math.max(feet.until,now+k.life);feet.m.visible=true}
 /* side: -1 the left foot, 1 the right */
 function footprint(side){const s=Math.sin(pl.ang),c=Math.cos(pl.ang),kid=HERO!==GUS,out=(kid?.17:.26)*side,ahead=.18,x=pl.x+c*out+s*ahead,z=pl.z-s*out+c*ahead,k=footKind(x,z),y=groundAt(x,z,0);
 if(!k||pl.y-y>.25)return;
-footN.set(groundAt(x-.2,z,0)-groundAt(x+.2,z,0),.4,groundAt(x,z-.2,0)-groundAt(x,z+.2,0)).normalize();
-footO.position.set(x,y+.05,z);footO.quaternion.setFromUnitVectors(footUp,footN).multiply(footQ.setFromAxisAngle(footUp,pl.ang+side*.12));footO.updateMatrix();
-const i=feet.next;feet.next=(i+1)%FOOT.n;feet.m.setMatrixAt(i,footO.matrix);feet.ink.setXYZW(i,...k.col,k.a);feet.age.setXYZ(i,now,k.life,kid?1:0);
-feet.m.instanceMatrix.needsUpdate=feet.ink.needsUpdate=feet.age.needsUpdate=true;feet.until=Math.max(feet.until,now+k.life);feet.m.visible=true}
+stamp(feet.next,x,y,z,pl.ang+side*.12,1,kid?1:0,k);feet.next=(feet.next+1)%FOOT.n}
+/* the animals leave their own tracks in the snow, near enough to be seen */
+const trodden=new Map();
+function track(who,x,z,stride,shape,size,apart){let t=trodden.get(who);if(!t){trodden.set(who,{x,z,side:1});return}
+const dx=x-t.x,dz=z-t.z,d=Math.hypot(dx,dz);if(d<stride)return;t.x=x;t.z=z;t.side=-t.side;
+if(d>2||Math.hypot(x-pl.x,z-pl.z)>24||!footKind(x,z))return;
+const ang=Math.atan2(dx,dz),c=Math.cos(ang),s=Math.sin(ang);
+/* a rabbit lands on two feet at once; everyone else one after the other */
+for(const side of shape===2?[-1,1]:[t.side]){const px=x+c*apart*side,pz=z-s*apart*side;stamp(FOOT.n+feet.other,px,groundAt(px,pz,0),pz,ang,size,shape,FOOT.snow);feet.other=(feet.other+1)%FOOT.more}}
+perFrame.push(()=>{if(season!=='winter'||area!=='top'||mode==='title')return;
+buns.forEach(b=>{if(b.g.visible)track(b,b.x,b.z,1,2,.9,.16)});
+if(catG.visible)track(cat,cat.x,cat.z,.55,0,.6,.14);
+SQUIRRELS.forEach(q=>{if(q.g.visible&&q.st!=='tree')track(q,q.x,q.z,.55,2,.55,.12)});
+pigeonry.birds.forEach(q=>{if(q.g.visible&&q.st==='walk')track(q,q.x,q.z,.42,3,1,.1)})});
 /* prints do not follow you into another place or season */
-const clearFeet=()=>{feet.age.array.fill(0);feet.age.needsUpdate=true;feet.until=0;feet.m.visible=false};
+const clearFeet=()=>{feet.age.array.fill(0);trodden.clear();feet.age.needsUpdate=true;feet.until=0;feet.m.visible=false};
 onSeason.push(clearFeet);
 perFrame.push(()=>{feet.uT.value=now;if(feet.m.visible&&(now>feet.until||area!=='top'))feet.m.visible=false});
+
+/* ===== small touches: rings on the water, flowers that bow, cloud shadows, winter breath and the round wipe ===== */
+
+/* --- rings on water: when you wade, where the rain lands, and behind the duck. One instanced mesh. --- */
+const RINGS={n:40};
+const rings=(()=>{const geo=new T.RingGeometry(.8,1,20).rotateX(-Math.PI/2),age=new T.InstancedBufferAttribute(new Float32Array(RINGS.n*3),3),uT={value:0};geo.setAttribute('age',age);
+const mat=B(0xf2fbff,{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
+mat.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='attribute vec3 age;uniform float uT;varying float vA;\n'+s.vertexShader.replace('#include <begin_vertex>',
+ '#include <begin_vertex>\nfloat k=(uT-age.x)/max(age.y,.001);vA=age.z*(1.-k)*step(0.,k)*step(k,1.);transformed*=.25+.75*sqrt(clamp(k,0.,1.));');
+ s.fragmentShader='varying float vA;\n'+s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( diffuse, vA );')};
+const m=new T.InstancedMesh(geo,mat,RINGS.n);m.frustumCulled=false;m.renderOrder=8;m.visible=false;scene.add(m);return{m,age,uT,next:0,until:0}})();
+const ringO=new T.Object3D();
+function ripple(x,y,z,r,life=1,a=.75){const i=rings.next;rings.next=(i+1)%RINGS.n;ringO.position.set(x,y,z);ringO.scale.setScalar(r);ringO.updateMatrix();rings.m.setMatrixAt(i,ringO.matrix);
+rings.age.setXYZ(i,now,life,a);rings.m.instanceMatrix.needsUpdate=rings.age.needsUpdate=true;rings.until=now+life;rings.m.visible=true}
+{let wade=0,drop=0,wake=0,dx0=duck.x,dz0=duck.z;
+perFrame.push(dt=>{rings.uT.value=now;if(rings.m.visible&&(now>rings.until||area!=='top'))rings.m.visible=false;
+const moved=Math.hypot(duck.x-dx0,duck.z-dz0)/Math.max(dt,.001);dx0=duck.x;dz0=duck.z;
+if(area!=='top')return;
+const open=season!=='winter'/* frozen over */;
+wade-=dt;if(open&&wade<=0&&pl.gr&&mode!=='title'){const sp=Math.hypot(pl.vx,pl.vz),y=groundAt(pl.x,pl.z,0)+.07;
+ if(streamDist(pl.x,pl.z)<1.15&&pl.y-y<.2||inRockPool(pl.x,pl.z)){wade=sp>1?.2:.9;ripple(pl.x,inRockPool(pl.x,pl.z)?-.82:y,pl.z,sp>1?1:.75,1.1)}}
+wake-=dt;if(open&&wake<=0&&moved>.25&&duckG.visible&&Math.hypot(duck.x-POND.x,duck.z-POND.z)<POND.r-.3){wake=.32;ripple(duck.x-Math.sin(duck.ang)*.45,.07,duck.z-Math.cos(duck.ang)*.45,.8,1.3,.6)}
+if(open&&WX.rain>.2){drop-=dt*WX.rain;while(drop<=0){drop+=.07;
+ if(Math.random()<.45){const a=rand(0,6.3),r=Math.sqrt(Math.random())*(POND.r-.4),x=POND.x+Math.cos(a)*r,z=POND.z+Math.sin(a)*r;if(Math.hypot(x-pl.x,z-pl.z)<22)ripple(x,.07,z,rand(.18,.34),.6,.7)}
+ else{const i=Math.random()*(STREAM.length-1)|0,t=Math.random(),x=lerp(STREAM[i][0],STREAM[i+1][0],t)+rand(-.6,.6),z=lerp(STREAM[i][1],STREAM[i+1][1],t)+rand(-.6,.6);if(Math.hypot(x-pl.x,z-pl.z)<18)ripple(x,groundAt(x,z,0)+.07,z,rand(.15,.3),.6,.7)}}}})}
+
+/* --- flowers lean away as you brush past, then spring back; the grass does the same in its shader --- */
+{const axis=new T.Vector3(),yaw=new T.Quaternion(),UP=new T.Vector3(0,1,0);
+perFrame.push(dt=>{const here=area==='top'&&mode!=='title'&&HERO.g.visible&&pl.y-groundAt(pl.x,pl.z,0)<.6;
+heroU.value.set(pl.x,pl.z,here?1:0);
+for(const f of flowers){if(f.st==='held')continue;const dx=f.x-pl.x,dz=f.z-pl.z,d=dx*dx+dz*dz;
+ if(d>3&&!f.lean)continue;
+ const near=area!=='reef'&&mode!=='title'&&d<2.1&&Math.abs(pl.y-f.y)<1?1-Math.sqrt(d)/1.45:0;
+ /* a damped spring, so it wobbles once on the way back */
+ f.leanV=(f.leanV||0)+((near*.75-(f.lean||0))*90-(f.leanV||0)*9)*dt;f.lean=(f.lean||0)+f.leanV*dt;
+ if(near&&d>.01){f.lx=dx/Math.sqrt(d);f.lz=dz/Math.sqrt(d)}
+ if(!near&&Math.abs(f.lean)<.004&&Math.abs(f.leanV)<.02)f.lean=f.leanV=0;
+ if(f.yaw===undefined)f.yaw=f.g.rotation.y;
+ f.g.quaternion.setFromAxisAngle(axis.set(f.lz||0,0,-(f.lx||1)),f.lean).multiply(yaw.setFromAxisAngle(UP,f.yaw))}})}
+
+/* --- cloud shadows: only on a clear, dry day, and faint --- */
+{let k=0;perFrame.push(dt=>{const clear=area==='top'&&season!=='winter'&&(WX.type==='clear'||WX.type==='stars'||WX.type==='fullmoon')&&WX.rain<.05&&WX.fog<.1;
+k+=((clear?1:0)-k)*Math.min(1,dt*.8);cloudU.value.set(now*1.5,now*.6,.2*k*(1-overcast())*clamp(1-nf*2,0,1))})}
+
+/* --- breath you can see in winter --- */
+{/* a little cloud of three rounds, tinged blue at the edge so it shows against snow and is not taken for a flake */
+const breathT=ctex(64,64,g=>{for(const[x,y,r]of[[24,36,17],[40,26,19],[44,42,14]]){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(255,255,255,.95)');q.addColorStop(.65,'rgba(226,236,250,.85)');q.addColorStop(1,'rgba(150,172,206,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}});
+const puffs=Array.from({length:9},()=>{const s=new T.Sprite(new T.SpriteMaterial({map:breathT,transparent:true,opacity:0,depthWrite:false}));s.visible=false;scene.add(s);return{s,t:9}}),next=new Map(),ahead=new T.Vector3(),to=new T.Vector3();let n=0;
+function breathe(A){const p=puffs[n=(n+1)%puffs.length],gus=A.kind==='gus',s=Math.sin(A.ang),c=Math.cos(A.ang),r=gus?.8:.62;
+p.x=A.x+s*r;p.z=A.z+c*r;p.y=(A.y||0)+(gus?1.45:1.55*A.g.scale.y);p.vx=s*.55;p.vz=c*.55;p.t=0}
+perFrame.push(dt=>{if(season==='winter'&&area==='top'&&mode!=='title')[HERO,...NPCS()].forEach((A,i)=>{if(!A.g.visible)return;let t=next.get(A);if(t===undefined)t=1+i;t-=dt;if(t<=0){breathe(A);t=rand(2.4,3.4)}next.set(A,t)});
+cam.getWorldDirection(ahead);
+for(const p of puffs){p.t+=dt;const k=p.t/1.2;p.s.visible=k<1&&area==='top';if(!p.s.visible)continue;
+ p.x+=p.vx*dt*(1-k);p.z+=p.vz*dt*(1-k);p.y+=.25*dt;
+ /* the island curves away from the camera, and sprites do not curve by themselves */
+ const d=to.set(p.x,p.y,p.z).sub(cam.position).dot(ahead);p.s.position.set(p.x,p.y-BEND*d*d,p.z);p.s.scale.setScalar(.45+.55*k);p.s.material.opacity=.95*Math.min(1,k*6)*(1-k)}})}
+
+/* --- the round wipe: the picture closes to a circle round you as you go into a burrow, and opens as you come out --- */
+const wipe=document.createElement('div');wipe.id='wipe';wipe.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:9;display:none';document.body.appendChild(wipe);
+let wiping=null;
+function iris(open){return new Promise(done=>{if(wiping)wiping.done();wiping={open,t:0,done};wipe.style.display='block';drawWipe(open?0:1)})}
+/* k is how far open: 0 shut, 1 the whole screen */
+function drawWipe(k){const v=new T.Vector3(pl.x,Math.max(0,pl.y)+1,pl.z),mv=v.applyMatrix4(cam.matrixWorldInverse);mv.y-=BEND*mv.z*mv.z;v.applyMatrix4(cam.projectionMatrix);
+const x=clamp((v.x+1)/2,.1,.9)*SW,y=clamp((1-v.y)/2,.1,.9)*SH,r=k*Math.hypot(Math.max(x,SW-x),Math.max(y,SH-y));
+wipe.style.background=r<1?'#120a06':`radial-gradient(circle at ${x}px ${y}px,transparent ${r}px,#120a06 ${r+1.5}px)`}
+perFrame.push(dt=>{const w=wiping;if(!w)return;w.t+=dt;const k=Math.min(1,w.t/.45),e=k*k*(3-2*k);drawWipe(w.open?e:1-e);
+if(k>=1){wiping=null;if(w.open)wipe.style.display='none';w.done()}});
 
 /* ===== what Erika's hats can do, the beekeeper's hat, and the tall stone =====
    A hat only works on Gus, and only while he has it on. The stall never says what any of them does. */
