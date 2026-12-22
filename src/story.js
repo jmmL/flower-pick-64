@@ -68,21 +68,30 @@ const fishSpot=spot({x:FP.x,z:FP.z,r:1.3,label:'Look',on:()=>!!S.q.fish&&area===
 
 /* --- Erika's black cat: found in winter, at her side in every season after --- */
 const catG=new T.Group(),catB=new T.Group(),catHead=new T.Group(),catTail=[];
-{const fur=Ph(0x2e2a36,{shininess:25,specular:0x555a70}),pink=L(0xe89aa8);catG.add(catB);
-prop(catB,Sph(.2,16,12),fur,0,.25,-.03).scale.set(.92,.92,1.4);prop(catB,Sph(.16,14,10),fur,0,.27,.16);
-catHead.position.set(0,.47,.27);catB.add(catHead);prop(catHead,Sph(.17,18,14),fur,0,0,0).scale.set(1.1,.95,.95);
-for(const s of[-1,1]){const ear=prop(catHead,new T.ConeGeometry(.072,.16,8),fur,s*.11,.17,0);ear.rotation.z=-s*.3;const inn=prop(catHead,new T.ConeGeometry(.038,.09,8),pink,s*.108,.165,.035);inn.rotation.z=-s*.3;
-prop(catHead,Sph(.047,10,8),B(0xc8f040),s*.072,.025,.142).scale.z=.5;prop(catHead,Sph(.022,8,6),B(0x140c08),s*.072,.025,.168).scale.set(.55,1.5,.5);
-for(const k of[-.02,.02]){const w=prop(catHead,new T.CylinderGeometry(.004,.004,.17,3),B(0xd8d8e8),s*.15,-.04+k,.12);w.rotation.z=Math.PI/2+s*k*7}
-prop(catB,Sph(.062,8,6),fur,s*.09,.05,.22).scale.set(1,.8,1.3);prop(catB,Sph(.072,8,6),fur,s*.11,.06,-.18).scale.set(1,.8,1.4)}
-prop(catHead,Sph(.022,6,4),pink,0,-.035,.165);
-prop(catB,new T.TorusGeometry(.12,.026,8,20),L(0xd8343c),0,.37,.23).rotation.x=Math.PI/2+.45;prop(catB,Sph(.034,8,6),Ph(0xf2c25c,{shininess:120,specular:0xffffff}),0,.3,.34);
-for(let i=0;i<7;i++)catTail.push(prop(catB,Sph(.062-i*.003,8,6),fur,0,0,0));
+{const fur=Ph(0x2e2a36,{shininess:25,specular:0x555a70}),pink=L(0xe89aa8),{ball,limb}=clay,K=0x2e2a36;catG.add(catB);
+const P=[ball([0,.26,-.06],[.19,.19,.27],K),ball([0,.3,.15],[.16,.17,.15],K,{k:.09}),limb([0,.32,.18],[0,.45,.25],.11,.095,K,{k:.07})];
+for(const s of[-1,1])P.push(ball([s*.12,.17,-.2],[.1,.14,.14],K,{k:.035}),limb([s*.08,.28,.19],[s*.09,.055,.25],.07,.052,K,{k:.04}),ball([s*.09,.048,.27],[.065,.048,.08],K,{k:.03}),ball([s*.14,.048,-.11],[.065,.048,.11],K,{k:.03}));
+catB.add(M(clay.mesh(P,{cell:.018}),fur));
+catHead.position.set(0,.47,.27);catB.add(catHead);
+const H=[ball([0,0,0],[.187,.162,.162],K),ball([0,-.045,.09],[.11,.075,.085],K,{k:.05})];for(const s of[-1,1])H.push(limb([s*.095,.095,-.005],[s*.135,.235,-.005],.072,.012,K,{k:.035}));
+catHead.add(M(clay.mesh(H,{cell:.012}),fur));
+for(const s of[-1,1]){const inn=prop(catHead,new T.ConeGeometry(.033,.08,8),pink,s*.115,.155,.038);inn.rotation.z=-s*.28;
+prop(catHead,Sph(.047,12,10),B(0xc8f040),s*.072,.025,.14).scale.z=.5;prop(catHead,Sph(.022,8,6),B(0x140c08),s*.072,.025,.166).scale.set(.55,1.5,.5);
+for(const k of[-.02,.02]){const w=prop(catHead,new T.CylinderGeometry(.0035,.0035,.16,3),B(0xd8d8e8),s*.17,-.045+k,.12);w.rotation.z=Math.PI/2+s*k*7;w.material.depthWrite=false}}
+prop(catHead,Sph(.022,8,6),pink,0,-.032,.178);
+prop(catB,new T.TorusGeometry(.128,.024,8,28),L(0xd8343c),0,.385,.228).rotation.x=Math.PI/2+.55;prop(catB,Sph(.034,8,6),Ph(0xf2c25c,{shininess:120,specular:0xffffff}),0,.31,.36);
+/* the tail is one tube, re-shaped as it swishes */
+const geo=new T.CylinderGeometry(1,1,1,10,12,true);catTail.push(M(geo,fur),prop(catB,Sph(.042,10,8),fur,0,0,0));catTail[0].frustumCulled=false;catB.add(catTail[0]);
 catG.scale.setScalar(1.25);shad(catG);catG.visible=false;scene.add(catG)}
 const cat={x:0,z:0,ang:0,walk:0,on:false,scene:null};
+setTimeout(()=>catPose(0));/* shape the tail before anyone sees it */
 function catPose(dt){const w=cat.walk;catB.rotation.x+=((w?0:-.22)-catB.rotation.x)*Math.min(1,dt*8);catB.position.y=w?Math.abs(Math.sin(now*11))*.07:.05;
 catHead.rotation.x=w?0:.2;catHead.rotation.z=w?0:Math.sin(now*.8)*.12;
-catTail.forEach((t,i)=>{const k=i/6;t.position.set(Math.sin(now*(w?6:1.8)+k*3)*.09*k,.27+k*.42+(k>.7?-(k-.7)*.2:0),-.3-Math.sin(k*2.6)*.19)})}
+const[tube,end]=catTail,pos=tube.geometry.attributes.position,pts=[0,1,2,3,4,5,6].map(i=>{const k=i/6;return new T.Vector3(Math.sin(now*(w?6:1.8)+k*3)*.09*k,.27+k*.42+(k>.7?-(k-.7)*.2:0),-.28-Math.sin(k*2.6)*.21)});
+const cv=new T.CatmullRomCurve3(pts),side=new T.Vector3(),over_=new T.Vector3();
+for(let j=0;j<=12;j++){const t=j/12,p=cv.getPoint(t),d=cv.getTangent(t);side.set(1,0,0).addScaledVector(d,-d.x).normalize();over_.crossVectors(d,side);const r=lerp(.062,.042,t);
+for(let i=0;i<=10;i++){const a=i/10*Math.PI*2,k=j*11+i;pos.setXYZ(k,p.x+(side.x*Math.cos(a)+over_.x*Math.sin(a))*r,p.y+(side.y*Math.cos(a)+over_.y*Math.sin(a))*r,p.z+(side.z*Math.cos(a)+over_.z*Math.sin(a))*r)}}
+pos.needsUpdate=true;tube.geometry.computeVertexNormals();end.position.copy(pts[6])}
 perFrame.push(dt=>{const s=cat.scene;
 if(s){cat.x=s.x;cat.z=s.z;cat.ang=s.ang;cat.walk=0;cat.on=false}
 else{if(!S.q.cat||!ERI.g.visible||(ERI!==HERO&&area!=='top')||mode==='title'){catG.visible=false;cat.on=false;return}

@@ -57,7 +57,7 @@ const nest=new T.Group();prop(nest,new T.TorusGeometry(.26,.11,8,16).rotateX(Mat
 const eggM=Ph(0x9ad0e8),clutch=[[-.08,0],[.09,.05],[0,-.09]].map(([x,z])=>{const e=prop(nest,Sph(.07,10,8),eggM,x,.05,z);e.scale.y=1.3;e.visible=season==='spring';return e});nest.position.set(elbow.x,elbow.y+.17,elbow.z);tree.add(nest);
 tree.position.set(TX,0,TZ);shad(tree);ao(tree,0,0,1.3,1.3,.45);occ(tree,TX,TZ,1.5);scene.add(tree);cols.push({x:TX,z:TZ,r:.65});
 
-const PERCH=V(TX+tip.x+.12,tip.y+.34,TZ+tip.z+.1),bird=robin.clone();bird.visible=true;bird.scale.setScalar(2.2);bird.rotation.order='YXZ';bird.position.copy(PERCH);scene.add(bird);
+const PERCH=V(TX+tip.x+.12,tip.y+.58,TZ+tip.z+.1),bird=robin.clone();bird.visible=true;bird.scale.setScalar(2.2);bird.rotation.order='YXZ';bird.position.copy(PERCH);scene.add(bird);
 const view={p:V(PERCH.x-3.3,PERCH.y+1.5,PERCH.z+3),l:V(PERCH.x+.35,PERCH.y-.15,PERCH.z-.1)},FACE=Math.atan2(-3.3,3);
 const STAND={x:TX-.1,z:TZ-2.1},jp=pts[DAM],ds=side[DAM];
 

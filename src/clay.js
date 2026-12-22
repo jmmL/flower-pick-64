@@ -51,4 +51,7 @@ for(let j=0;j<b.at.length;j++){const i=b.at[j],w=b.w[j],r=w>.999?all:q.copy(none
 v.set(p0[i]-px,p0[i+1]-py,p0[i+2]-pz).applyQuaternion(r);p[i]=v.x+px;p[i+1]=v.y+py;p[i+2]=v.z+pz;
 v.set(n0[i],n0[i+1],n0[i+2]).applyQuaternion(r);n[i]=v.x;n[i+1]=v.y;n[i+2]=v.z}
 P.needsUpdate=N.needsUpdate=true}}}
-return{ball,limb,field,reach,mesh,rig}})();
+/* every skin wears the same material: flat colour, shaded and outlined like everything else */
+const skin=L(0xffffff,{vertexColors:true});
+const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+return{ball,limb,field,reach,mesh,rig,skin,ss}})();
