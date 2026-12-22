@@ -85,8 +85,8 @@ if(pl.y<=g||(pl.gr&&pl.vy<=0&&pl.y-g<.45)){if(!pl.gr){
 }pl.y=g;pl.vy=0;pl.gr=true}else pl.gr=false}
 const s=Math.hypot(pl.vx,pl.vz),speed=Math.min(1,s/SPD);if(talkCam&&mode!=='play'&&s<.5)pl.ang=turn(pl.ang,turn(Math.atan2(MAG.x-pl.x,MAG.z-pl.z),CYAW,.5),Math.min(1,dt*8));else if(s>.6)pl.ang=turn(pl.ang,Math.atan2(pl.vx,pl.vz),Math.min(1,dt*14));
 pl.ph+=s*dt*2.6;const st=Math.floor(pl.ph/Math.PI);
-if(landed)lastStep=st;
-else if(st!==lastStep&&pl.gr&&s>1&&area!=='reef'){lastStep=st;sfx.step(footSurface(),speed)}
+if(landed){lastStep=st;footprint(-1);footprint(1)}
+else if(st!==lastStep&&pl.gr&&s>1&&area!=='reef'){lastStep=st;sfx.step(footSurface(),speed);footprint(st&1?-1:1)}
 if(s>3&&pl.gr&&area!=='reef'&&Math.random()<dt*6)burst(pl.x,pl.y+.1,pl.z,area==='cave'?0x6a5a7a:season==='winter'?0xffffff:0xd8c49a,1,{k:'dirt',spd:.6,up:1.2,life:.35,sz:.7});
 A.x=pl.x;A.y=pl.y;A.z=pl.z;A.ang=pl.ang;A.mv=speed;A.ph=pl.ph;A.air=!pl.gr;A.pose=pl.pose;
 if(tgt&&mode==='play'){marker.visible=true;marker.position.set(tgt.x,groundAt(tgt.x,tgt.z,99)+.05,tgt.z);marker.scale.setScalar(1+Math.sin(now*10)*.15)}else marker.visible=false}
