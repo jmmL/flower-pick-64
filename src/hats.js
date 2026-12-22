@@ -66,7 +66,7 @@ const humHidden=f=>inCaveXZ(f.x,f.z)||inReefXZ(f.x,f.z)||(Math.abs(f.x-GARDENAT.
 const HUM_FAR=18;let humT=0,humK=0;
 perFrame.push(dt=>{let k=0,found_=null;if(hatOn('pith')&&area==='top'&&mode==='play'){let best=HUM_FAR;for(const f of flowers){if(f.sp.r<3||f.garden||(f.st!=='idle'&&f.st!=='grow')||humHidden(f))continue;const d=Math.hypot(f.x-pl.x,f.z-pl.z);if(d<best){best=d;found_=f}}
 if(found_)k=clamp(1-(best-1.8)/(HUM_FAR-1.8),.04,1)}
-humK+=(k-humK)*Math.min(1,dt*5);const h=GUS.hats.pith;h.rotation.z=Math.sin(now*(10+humK*26))*.22*humK;h.rotation.x=Math.cos(now*(8+humK*21))*.1*humK;
+humK+=(k-humK)*Math.min(1,dt*5);const h=GUS.hats.pith;h.rotation.z=Math.sin(now*(10+humK*26))*.16*humK;h.rotation.x=Math.cos(now*(8+humK*21))*.08*humK;h.position.y=.31+.09*humK;
 if(!found_)return;humT-=dt;if(humT<=0){humT=lerp(1.5,.2,k);tweet(0,200+k*320,230+k*380,.16,.03+k*.05,'triangle');
 burst(pl.x,pl.y+2.3,pl.z,k>.75?0xffd860:0xfff6d0,1+(k*4|0),{spd:.5+k,up:1+k*1.5,life:.6,g:0,sz:.5+k*.5});
 if(!S.seen.hum){S.seen.hum=1;hint('Is your helmet... humming?',4)}}});

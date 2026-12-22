@@ -37,7 +37,7 @@ for(const s of[-1,1]){const st=M(new T.BoxGeometry(.2,.07,.04),strapM);st.positi
 const glint=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xffe2a0,blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:.45}));glint.scale.setScalar(.42);glint.position.z=.12;lamp.add(glint)}
 lamp.visible=false;
 /* where it clips on for each hat, as height and distance forward on Gus's head */
-const LAMP_ON={straw:[.5,.47],beanie:[.27,.53],top:[.5,.37],pith:[.33,.53],beret:[.39,.48],prop:[.36,.47],wizard:[.43,.45],party:[.33,.46],crown:[.39,.47],captain:[.44,.55],bee:[.52,.45]};
+const LAMP_ON={straw:[.47,.45],beanie:[.27,.53],top:[.47,.39],pith:[.4,.47],beret:[.42,.48],prop:[.36,.47],wizard:[.43,.45],party:[.34,.45],crown:[.52,.32],captain:[.45,.6],bee:[.52,.45]};
 
 const lampFwd=new T.Vector3(),lampAt=new T.Vector3(),lampHue=new T.Color();
 /* Underground there is no sun, so its shadow map is lent to the lamp: it looks out from the lens in the same

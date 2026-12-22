@@ -42,17 +42,20 @@ let r=0,gg=0,b=0,sum=0;for(let i=0;i<parts.length;i++){const s=parts[i];if(len(x
 tmp.setRGB(r/(sum||1),gg/(sum||1),b/(sum||1));if(paint)paint(tmp,x,y,z,g[0],g[1],g[2]);col.push(tmp.r,tmp.g,tmp.b)}
 const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setIndex(idx);return geo}
 /* bend parts of a finished skin without opening a seam: each bone is {at:[pivot], w:(x,y,z)=>0..1} */
-function rig(geo,bones){const P=geo.attributes.position,N=geo.attributes.normal,p0=P.array.slice(),n0=N.array.slice(),p=P.array,n=N.array;
+function rig(geo,bones){const P=geo.attributes.position,N=geo.attributes.normal,P0=P.array.slice(),N0=N.array.slice(),p0=P0.slice(),n0=N0.slice(),p=P.array,n=N.array;
 /* only the points a bone actually moves are ever touched again */
 const list=Object.entries(bones).map(([name,b])=>{const at=[],w=[];for(let i=0;i<p0.length;i+=3){const k=clamp(b.w(p0[i],p0[i+1],p0[i+2]),0,1);if(k>.002){at.push(i);w.push(k)}}return{name,pivot:b.at,at,w,last:''}});
 const v=new T.Vector3(),q=new T.Quaternion(),all=new T.Quaternion(),none=new T.Quaternion(),e=new T.Euler();
 /* turns is {bone:[x,y,z]} in radians; bones should not share points */
-return turns=>{for(const b of list){const t=turns[b.name]||[0,0,0],key=t.map(a=>Math.round(a*90)).join();if(key===b.last)continue;b.last=key;
+const bend=turns=>{for(const b of list){const t=turns[b.name]||[0,0,0],key=t.map(a=>Math.round(a*90)).join();if(key===b.last)continue;b.last=key;
 all.setFromEuler(e.set(t[0],t[1],t[2],'YXZ'));const[px,py,pz]=b.pivot;
 for(let j=0;j<b.at.length;j++){const i=b.at[j],w=b.w[j],r=w>.999?all:q.copy(none).slerp(all,w);
 v.set(p0[i]-px,p0[i+1]-py,p0[i+2]-pz).applyQuaternion(r);p[i]=v.x+px;p[i+1]=v.y+py;p[i+2]=v.z+pz;
 v.set(n0[i],n0[i+1],n0[i+2]).applyQuaternion(r);n[i]=v.x;n[i+1]=v.y;n[i+2]=v.z}
-P.needsUpdate=N.needsUpdate=true}}}
+P.needsUpdate=N.needsUpdate=true}};
+/* change the shape the bones start from: fn gets every point and normal to rewrite, and the next bend starts afresh */
+bend.reshape=fn=>{p0.set(P0);n0.set(N0);fn(p0,n0);p.set(p0);n.set(n0);for(const b of list)b.last='';P.needsUpdate=N.needsUpdate=true};
+return bend}
 /* every skin wears the same material: flat colour, shaded and outlined like everything else */
 const skin=L(0xffffff,{vertexColors:true});
 const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
