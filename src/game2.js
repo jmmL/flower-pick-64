@@ -129,29 +129,42 @@ if(land){WX.landed=true;const s=meadowSpot(6);if(!s)return;after(1.4,()=>{burst(
 
 /* ===== cutscenes: maypole, science fair, credits ===== */
 const ribbons=[];{const RC=[0xe8845f,0xf2c25c,0x6f94d6,0xeea0b8],N=10;for(let r=0;r<4;r++){const g=new T.BufferGeometry(),pos=new Float32Array((N+1)*2*3),idx=[];for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(idx);const m=M(g,L(RC[r],{side:T.DoubleSide}));m.frustumCulled=false;m.visible=false;scene.add(m);ribbons.push(m)}}
-function setRibbon(m,a,b,w){const p=m.geometry.attributes.position.array,N=10;for(let i=0;i<=N;i++){const t=i/N,x=lerp(a.x,b.x,t),z=lerp(a.z,b.z,t),y=lerp(a.y,b.y,t)-Math.sin(t*Math.PI)*.35;const o=i*6;p[o]=x;p[o+1]=y+w;p[o+2]=z;p[o+3]=x;p[o+4]=y-w;p[o+5]=z}m.geometry.attributes.position.needsUpdate=true;m.geometry.computeVertexNormals()}
+function setRibbon(m,a,b,w){const p=m.geometry.attributes.position.array,N=10;for(let i=0;i<=N;i++){const t=i/N,x=lerp(a.x,b.x,t),z=lerp(a.z,b.z,t),y=lerp(a.y,b.y,t);const o=i*6;p[o]=x;p[o+1]=y+w;p[o+2]=z;p[o+3]=x;p[o+4]=y-w;p[o+5]=z}m.geometry.attributes.position.needsUpdate=true;m.geometry.computeVertexNormals()}
 let dancers=[];
 async function maypoleDance(first){await cutStart();applyLook();maypole.visible=true;mpCol.off=false;mpWrap.scale.y=.001;want='maypole';area='top';flowers.forEach(f=>{if(!f.hab&&!f.garden&&f.st!=='held'&&Math.hypot(f.x-MP.x,f.z-MP.z)<4.5){f.st='fade';f.t=0}});
 dancers=[{a:GUS,dir:1,th:0},{a:MAG,dir:-1,th:Math.PI/2},{a:ERI,dir:1,th:Math.PI},{a:buns[0],dir:-1,th:Math.PI*1.5,bun:1}];
 dancers.forEach(d=>{if(!d.bun){d.a.st='cut';d.a.pose=''}else d.a.st='cut'});GUS.g.visible=true;MAG.g.visible=true;ERI.g.visible=true;heroCut=true;
 placeDancers(0);camOv={orbit:MP,r:9,h:5.5,ly:2.2,sp:.25};snapCam();ribbons.forEach(r=>r.visible=true);
+/* everyone else sits well back: stray bunnies out of the ring, and Erika's cat to watch */
+buns.slice(1).forEach(b=>{const dx=b.x-MP.x,dz=b.z-MP.z,d=Math.hypot(dx,dz)||1;if(d>=6)return;b.st='cut';b.x=MP.x+dx/d*6;b.z=MP.z+dz/d*6;b.ang=Math.atan2(-dx,-dz);b.b.position.y=0;b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=b.ang});
+if(S.q.cat){const q=rvA(MP.x,MP.z,-4.6,-1.6);cat.scene={x:q.x,z:q.z,ang:Math.atan2(MP.x-q.x,MP.z-q.z)}}
 await fadeIn();banner('Maypole Dance!',season==='winter'?'Winter Festival':'Midsummer Festival');
 await say([[SE,first?'Everybody hold a ribbon! Ready? One, two, three!':'Again! Again! Everybody grab a ribbon!']]);endTalk();
 dancing=true;danceT=0;sfx.cheer();await wait(17);dancing=false;
 dancers.forEach(d=>{if(!d.bun)d.a.pose='cheer'});confetti(MP.x,5,MP.z,70);sfx.fanfare();
 await say([[SE,'Best. Day. EVER!'],[SM,first?"Erika says she's never taking the crown off. Not even in the bath.":'My legs are all wobbly.'],[playAs==='erika'?SG:SG,first?'Worth every flower.':'Same time tomorrow?']]);endTalk();
-ribbons.forEach(r=>r.visible=false);heroCut=false;await cutEnd()}
+ribbons.forEach(r=>r.visible=false);heroCut=false;await cutEnd();cat.scene=null;cat.on=false}
 let heroCut=false;
-function placeDancers(dt){const R=2.7,top=new T.Vector3(MP.x,4.75,MP.z);dancers.forEach((d,i)=>{d.th+=d.dir*(dancing?1.05:0)*dt;const r=R+.5*d.dir*Math.cos(d.th*2),x=MP.x+Math.cos(d.th)*r,z=MP.z+Math.sin(d.th)*r;
-const A=d.a;A.x=x;A.z=z;A.ang=Math.atan2(-Math.sin(d.th)*d.dir,Math.cos(d.th)*d.dir)+(d.bun?0:0);
+/* Neighbours go opposite ways, so each pair only ever meets half-way between the quarter marks. There one swings
+   wide and the other ducks in. Over one dance everyone travels five and a half half-turns, ending a quarter apart. */
+function placeDancers(dt){dancers.forEach((d,i)=>{d.th+=d.dir*(dancing?5.5*Math.PI/17:0)*dt;const r=2.7+.9*d.dir*Math.sin(d.th*2),x=MP.x+Math.cos(d.th)*r,z=MP.z+Math.sin(d.th)*r;
+const A=d.a;A.x=x;A.z=z;A.ang=Math.atan2(-Math.sin(d.th)*d.dir,Math.cos(d.th)*d.dir);
 if(d.bun){A.g.position.set(x,0,z);A.g.rotation.y=A.ang;A.b.position.y=dancing?Math.abs(Math.sin(now*9+i))*.45:0}
-else{A.mv=dancing?.6:0;A.ph+=dt*(dancing?9:0);A.pose=dancing?'dance':A.pose;if(A===HERO){pl.x=x;pl.z=z;pl.ang=A.ang}}
-const hand=new T.Vector3(x,(d.bun?.9:A===GUS?1.5:1.5*A.s)+(dancing?Math.abs(Math.sin(now*9+i))*.25:0),z);const tp=top.clone().add(new T.Vector3(Math.cos(d.th)*.22,0,Math.sin(d.th)*.22));setRibbon(ribbons[i],tp,hand,.07)});
+else{A.mv=dancing?.6:0;A.ph+=dt*(dancing?9:0);A.pose=dancing?'dance':A.pose;if(A===HERO){pl.x=x;pl.z=z;pl.ang=A.ang}}});
 if(dancing){danceT+=dt;mpWrap.scale.y=Math.min(1,danceT/16);if(Math.random()<dt*3)burst(MP.x+rand(-3,3),4,MP.z+rand(-3,3),[0xe8845f,0xf2c25c,0xeea0b8,0xffffff],2,{k:'petal',spd:.5,up:0,life:3})}}
+/* each ribbon runs to the paw or hand on the pole's side, so it never has to pass through its holder.
+   Drawn after everyone has been posed for this frame. */
+const handA=new T.Vector3(),handB=new T.Vector3();
+function holding_(d){const A=d.a,near=v=>Math.hypot(v.x-MP.x,v.z-MP.z);A.g.updateMatrixWorld(true);
+if(d.bun){A.b.localToWorld(handA.set(.3,.55,.3));A.b.localToWorld(handB.set(-.3,.55,.3))}
+else if(A.kind==='gus'){A.arms[0].getWorldPosition(handA);A.arms[1].getWorldPosition(handB)}
+else{A.arms[0].localToWorld(handA.set(0,-.52,0));A.arms[1].localToWorld(handB.set(0,-.52,0))}
+return near(handA)<near(handB)?handA:handB}
+function drawRibbons(){if(!ribbons[0].visible)return;dancers.forEach((d,i)=>{setRibbon(ribbons[i],new T.Vector3(MP.x+Math.cos(d.th)*.22,5.0,MP.z+Math.sin(d.th)*.22),holding_(d),.07)})}
 async function scienceFair(it){const s=SPI[it.id];await cutStart();want='day';area='top';fair.visible=true;const fm=mkFlowerModel(s);fm.position.y=0;fm.scale.setScalar(.55);fair.userData.slot.add(fm);
-const fx=fair.position.x,fz=fair.position.z;flowers.forEach(f=>{if(!f.hab&&!f.garden&&f.st!=='held'&&Math.hypot(f.x-fx,f.z-fz)<7){f.st='fade';f.t=0}});OWL.visible=true;{const q=rvA(fx,fz,2.4,.3);OWL.position.set(q.x,.6,q.z)}OWL.rotation.y=-.6+CYAW;owlMode='fair';
-[[MAG,-.7,-1],[PART,.4,-1]].forEach(([k,x,z])=>{const q=rvA(fx,fz,x,z);k.st='cut';k.x=q.x;k.z=q.z;k.ang=CYAW;k.pose=''});heroCut=true;{const q=rvA(fx,fz,-2.3,.9);pl.x=q.x;pl.z=q.z}pl.ang=Math.atan2(2.3,-1.4)+CYAW;
-{const a=rvA(fx,fz,.6,7.5),b=rvA(fx,fz,.6,-.3);camOv={p:new T.Vector3(a.x,3.4,a.z),l:new T.Vector3(b.x,1.2,b.z)}}snapCam();await fadeIn();banner('Junior Science Fair',season==='winter'?'Winter edition':'');
+const fx=fair.position.x,fz=fair.position.z;flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-fx,f.z-fz)<9){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});OWL.visible=true;{const q=rvA(fx,fz,2.4,.3);OWL.position.set(q.x,.6,q.z)}OWL.rotation.y=-.6+CYAW;owlMode='fair';
+[[MAG,-.7,-1],[PART,.4,-1]].forEach(([k,x,z])=>{const q=rvA(fx,fz,x,z);k.st='cut';k.x=q.x;k.z=q.z;k.ang=CYAW;k.pose=''});heroCut=true;{const q=rvA(fx,fz,-2.1,1.3);pl.x=q.x;pl.z=q.z}pl.ang=Math.atan2(2.1,-1.8)+CYAW;
+{const a=rvA(fx,fz,.05,8),b=rvA(fx,fz,.05,-.3);camOv={p:new T.Vector3(a.x,3.4,a.z),l:new T.Vector3(b.x,1.2,b.z)}}snapCam();await fadeIn();banner('Junior Science Fair',season==='winter'?'Winter edition':'');
 const hoot=async l=>{sfx.hoot();owlTalk=1.6;await say([[SPH,l]])};
 await hoot('Hoo-hoo! Ahem. Welcome, welcome, to the Junior Science Fair!');
 await say([[SPH,'First, the volcano.'],[SE,'It exploded on Tuesday.'],[SPH,'...Yes. It certainly did.'],[SPH,'Next, the potato battery.'],[SM,"That's not ours. That's the twins'."],

@@ -88,7 +88,7 @@ const GAMES = {
   autumn: [
     ['apple-bob', `${AWAY};SPOTS.find(s=>s.label==='Bob').act()`],
     ['pumpkin', `${AWAY};SPOTS.find(s=>s.label==='Carve').act()`],
-    ['crumble', `${AWAY};q4().berries=3;q4().picked=2;q4().crumble=0;SPOTS.find(s=>s.label==='Bake').act()`],
+    ['crumble', `${AWAY};q4().berries=3;q4().picked=2;q4().crumble=0;SPOTS.find(s=>s.label==='Oven').act()`],
   ],
 };
 const screensFor = season => {
