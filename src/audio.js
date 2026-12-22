@@ -52,6 +52,7 @@ const SONGS={
  maypole:{bpm:132,sw:0,ch:'D D G A D G A7 D',m:mel('a5 f#5 a5 d6 a5 f#5 a5 - | b5 a5 g5 f#5 e5 - - - | b5 g5 b5 d6 b5 g5 b5 - | c#6 b5 a5 g5 f#5 - e5 - | a5 f#5 a5 d6 a5 f#5 a5 - | b5 d6 b5 g5 e5 - g5 - | f#5 a5 g5 e5 c#5 - e5 - | d5 - f#5 - d5 - . .'),lead:'fl',sty:'maypole'},
  credits:{bpm:84,sw:.05,ch:'C Am7 Fmaj7 G Em7 Am7 Dm7 G7',lead:'fl',sty:'night'}};
 SONGS.credits.m=SONGS.day.m;
+SONGS.reef=Object.assign({},SONGS.rain,{bpm:70});
 Object.values(SONGS).forEach(s=>s.chs=s.ch.split(' ').map(chord));
 let song=null,songG=null,step=0,nextT=0,musicOn=false,want='day';
 function setSong(id){if(!AC)return;if(song===SONGS[id])return;const old=songG;if(old){old.gain.setTargetAtTime(0.0001,AC.currentTime,.35);setTimeout(()=>old.disconnect(),2500)}

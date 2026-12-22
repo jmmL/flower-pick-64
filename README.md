@@ -4,7 +4,7 @@ A cosy 3D flower-hunting game for phones and computers, styled after early-2000s
 
 **Play it: https://jmml.github.io/flower-pick-64/**
 
-You are Gus the gopher, a naturalist and famously good haggler, looking for 41 rare flowers across a meadow island.
+You are Gus the gopher, a naturalist and famously good haggler, looking for 44 rare flowers and seaweeds across a meadow island.
 
 ## Controls
 

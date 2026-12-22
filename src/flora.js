@@ -225,6 +225,17 @@ sunflower(){const R1=(n,len,w,lift,y,col,off)=>ring(n,()=>petal(len,w,col,{shape
 const head=[...R1(16,.32,.14,.03,0,(u)=>mix(0xf8a000,0xffd818,u),0),...R1(16,.25,.12,.09,.015,0xffe838,.5),paint(new T.CylinderGeometry(.22,.24,.08,18),0x4a2408).translate(0,.035,0)];
 for(let i=0;i<34;i++){const a=i*2.4,r=.205*Math.sqrt((i+.5)/34);head.push(ball(.024,r>.15?0xb86818:i%2?0x7a4010:0x32180a,Math.cos(a)*r,.085,Math.sin(a)*r))}
 return{hy:1.5,tilt:1.15,face:1,head,stem:[...stem(1.5,.06),...[[.24,0],[.46,3.1],[.7,.4],[.94,2.8],[1.14,.1]].map(([y,a])=>leaf(.46-y*.1,.3-y*.07,LEAF,0,y,0,a,.2,{shape:'heart',curl:-.14}))]}}
+,
+/* seaweeds: a clump of banded fans, a little stand of green parasols, and feathery pink tufts */
+padina(){/* each fan is a stack of arcs, pale and brown in turn, leaning back so you see its face */
+const fan=(x,z,s,yaw,lean)=>[[0,.13,0x7a5a28],[.13,.22,0xf6e8b0],[.22,.3,0xa87830],[.3,.39,0xfff4c8],[.39,.45,0xb88c40],[.45,.5,0xfffbe4]].map(([r0,r1,c])=>paint(new T.RingGeometry(r0,r1,14,1,Math.PI*.14,Math.PI*.72),c).rotateX(-lean).rotateY(yaw).scale(s,s,s).translate(x,0,z));
+return{hy:.06,face:1,head:[...fan(0,-.16,1.25,0,.35),...fan(-.27,.04,.95,.35,.6),...fan(.27,.05,1,-.3,.55),...fan(.02,.2,.8,.05,.85)],stem:stem(.08,.05,PALE)}},
+wineglass(){const head=[];[[0,.62,0,1.15],[-.24,.44,.08,.95],[.23,.5,.04,1],[.07,.34,.22,.8],[-.1,.3,-.18,.75]].forEach(([x,y,z,s])=>{head.push(...stalk([[x*.3,0,z*.3],[x,y,z]],.018,0xf4fff4));
+head.push(paint(new T.CylinderGeometry(.17*s,.03*s,.07*s,14),0x62e0a4).translate(x,y+.02,z),...ring(10,()=>ball(.022*s,0x5ac8a0,.15*s,.04*s,0,.6)).map(g=>g.translate(x,y,z)),ball(.03*s,0x3a9a78,x,y+.06*s,z,.6))});
+return{hy:.05,head,stem:stem(.05,.06,PALE)}},
+harpoon(){const head=[];[[0,.85,0],[-.3,.6,.1],[.32,.68,-.05],[.1,.45,.28],[-.14,.5,-.26]].forEach(([x,y,z],n)=>{head.push(...stalk([[0,0,0],[x*.5,y*.6,z*.5],[x,y,z]],.022,0xb82a60));
+for(let i=2;i<11;i++){const t=i/10,px=x*t,py=y*t,pz=z*t;for(const s of[-1,1])head.push(ball(.04+t*.015,i%3?0xff5a98:0xffb0cc,px+s*.07*(1.2-t*.6),py+.02,pz,.8))}head.push(ball(.06,0xffb0cc,x,y+.03,z))});
+return{hy:.05,head,stem:stem(.05,.06,DARK)}}
 };
 function ring3(f,len,wid,c,y){return[0,2.1,4.2].flatMap(a=>[-.5,0,.5].map(d=>f(len-Math.abs(d)*.1,wid*.6,c,0,y,0,a+d,.35,{tooth:.04})))}
 
