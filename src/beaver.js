@@ -19,7 +19,7 @@ const bend=clay.rig(geo,{fl:leg(-1,.28,.34),fr:leg(1,.28,.34),hl:leg(-1,-.24,.34
 const add=(par,geo_,mat,x=0,y=0,z=0)=>{const m=M(geo_,mat);m.position.set(x,y,z);par.add(m);return m};
 const eyeM_=Ph(0x1a0f0a,{shininess:120,specular:0x999999}),nose=L(0x2a1c18),tooth=L(0xd98a22);
 const face=(y,z,a)=>clay.reach(F,0,y,z,a);
-for(const s of[-1,1]){const x=face(.62,.66,s*Math.PI/2);add(body,Sph(.034,12,10),eyeM_,s*x,.62,.66);add(body,Sph(.01,6,4),B(0xffffff),s*(x+.028),.635,.675);
+for(const s of[-1,1]){const x=face(.62,.67,s*Math.PI/2)-.027;add(body,Sph(.033,12,10),eyeM_,s*x,.62,.67);add(body,Sph(.008,6,4),B(0xffffff),s*(x+.02),.633,.692);
  add(body,new T.BoxGeometry(.045,.085,.03),tooth,s*.026,.375,.855)}
 const n=add(body,Sph(.06,12,10),nose,0,.54,face(.54,0,0)+.005);n.scale.set(1.35,.8,.6);
 /* the flat scaly paddle, rooted well inside the rump */

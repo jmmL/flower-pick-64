@@ -40,9 +40,13 @@ const sheet=(nu,nv,f)=>{const pos=[],col=[],idx=[];for(let j=0;j<=nv;j++)for(let
  const s=new T.BufferGeometry();s.setAttribute('position',new T.Float32BufferAttribute(pos,3));s.setAttribute('color',new T.Float32BufferAttribute(col,3));s.setIndex(idx);s.computeVertexNormals();
  const n=s.attributes.normal;for(let j=0;j<=nv;j++){const a=j*(nu+1),b=a+nu,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}return s};
 const WIDE=[.13,.17,.23,.24,.2,.115,0],wide=v=>{const i=Math.min(5,v*6|0),t=v*6-i;return lerp(WIDE[i],WIDE[i+1],t)};
-for(const s of[-1,1]){const x=out(.09,.13,s*Math.PI/2);
- const eye=add(head,Sph(.072,14,12),eyeM_,s*(x+.012),.09,.13);eye.scale.set(.6,1,1.05);
- add(head,new T.TorusGeometry(.078,.016,8,20),L(0x8d857d),s*(x+.024),.09,.13).rotation.y=s*1.45;add(head,Sph(.013,6,5),B(0xffffff),s*(x+.058),.117,.165);
+/* the point of the face in direction d from the middle of the head, and which way the skin faces there */
+const socket=(d,sink)=>{let lo=0,hi=.7;for(let i=0;i<18;i++){const m=(lo+hi)/2;F(d.x*m,1.5+d.y*m,.9+d.z*m)<0?lo=m:hi=m}
+ const p=d.clone().multiplyScalar(lo),q=[p.x,1.5+p.y,.9+p.z],h=.02,n=V(F(q[0]+h,q[1],q[2])-F(q[0]-h,q[1],q[2]),F(q[0],q[1]+h,q[2])-F(q[0],q[1]-h,q[2]),F(q[0],q[1],q[2]+h)-F(q[0],q[1],q[2]-h)).normalize();
+ return{p:p.addScaledVector(n,-sink),n}};
+for(const s of[-1,1]){const{p,n}=socket(V(s*.88,.24,.4).normalize(),.022),eye=new T.Group();eye.position.copy(p);eye.quaternion.setFromUnitVectors(V(0,0,1),n);head.add(eye);
+ /* a dark eye set into the skull, in a soft rim */
+ add(eye,Sph(.062,18,14),eyeM_).scale.z=.55;add(eye,new T.TorusGeometry(.064,.011,8,24),L(0x756b62),0,0,.016);add(eye,Sph(.012,6,5),B(0xffffff),-s*.014,.022,.033);
  /* a long cupped ear: dark at the back and round the rim, warmer inside */
  const ear=new T.Group();ear.position.set(s*.2,.27,-.08);ear.rotation.set(-.14,-s*.25,-s*.19);head.add(ear);ears.push(ear);
  add(ear,sheet(20,24,(u,v)=>{const a=u*TAU,w=wide(v),c=Math.cos(a),front=c>0;return[V(Math.sin(a)*w,v*1.12,front?c*w*.14-.03*Math.sin(v*Math.PI):c*w*.45),front&&Math.abs(Math.sin(a))<.72&&v>.08&&v<.9?mix(SKIN,SOFT,v):v>.82||Math.abs(Math.sin(a))>.9?DARK:fur]}),skin)}

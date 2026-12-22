@@ -35,7 +35,7 @@ return[p.addScaledVector(s,Math.sin(a)*k).addScaledVector(f,Math.cos(a)*k),colAt
    [height, forward, half width, half height, half depth] */
 const FIG={hips:[[.2,-.01,.175,.2,.18],[.25,0,.265,.245,.245],[.335,0,.385,.34,.36]],
  chest:[[.42,.02,.125,.18,.125],[.43,.02,.18,.2,.17],[.47,.02,.27,.21,.255]],
- head:[[.745,.05],[.73,.05],[.69,.07]],
+ head:[[.745,.05],[.73,.05],[.735,.07]],
  neck:[[.1,.095],[.12,.11],[.17,.15]]};
 const fig=(n,k)=>{const a=FIG[n],i=k<0?0:1,t=k<0?k+1:k;return a[i].map((v,j)=>lerp(v,a[i+1][j],t))};
 /* the trunk alone, which is what the tunic is measured against */
@@ -109,7 +109,7 @@ add(new T.SphereGeometry(.066,18,8,0,TAU,0,Math.PI*.48),cupM,0,.018,0,nut);add(n
 grow(nut,null);nut.userData.at=k=>{nut.position.set(0,.445,section(.44,k).f+.1)};
 const arms=[];for(const s of[-1,1]){const arm=new T.Group();b.add(arm);arms.push(arm);
 /* the shoulder starts well inside the body; the elbow and forearm hug it */
-const pts=k=>{const z=section(.44,k).f,at=(y,a,o)=>body(y,s*a,k,o);return[at(.52,1.3,-.09),at(.45,1.05,-.025),at(.41,.6,.035),V(s*.072,.432,z+.09)]};
+const pts=k=>{const z=section(.44,k).f,at=(y,a,o)=>body(y,s*a,k,o);return[at(.52-.07*over(k),1.3,-.09),at(.45,1.05,-.025),at(.41,.6,.035),V(s*.072,.432,z+.09)]};
 const thin=k=>1+Math.min(k,0)*.16,thick=(t,k)=>lerp(.072,.033,t)*thin(k);
 grow(add(new T.BufferGeometry(),furMat,0,0,0,arm),k=>limb(pts(k),t=>thick(t,k),t=>mixed(fur,tip,ss(.75,1,t))));
 if(jacket){
@@ -122,7 +122,7 @@ add(blobby(.036,.033,.042,()=>tip),furMat,0,0,0,paw);for(let i=0;i<3;i++){const 
 
 /* --- a ceremonial scarlet tunic in matte linen: stand collar, black frogging, epaulettes and belt --- */
 if(jacket){
-const top=.6,hem=k=>.11-.035*loose(k)+.085*over(k);
+const top=k=>.6-.085*over(k),hem=k=>.11-.035*loose(k)+.085*over(k);
 /* the rows that are buttoned; between them the front pulls apart once it is too tight */
 const ROWS=[.485,.405,.325,.218],held=y=>Math.max(...ROWS.map(r=>Math.exp(-Math.pow((y-r)/.019,2))));
 const gape=(y,k)=>.004+Math.pow(over(k),1.3)*(.05+.4*(1-held(y))*ss(.57,.4,y)+.25*ss(.2,.1,y));
@@ -135,11 +135,11 @@ const flat=c=>()=>c;
 const band=(yOf,a0,a1,o,colAt,nu=40,nv=2)=>grow(add(new T.BufferGeometry(),linen),k=>surf(nu,nv,(u,v)=>{const[y,a]=yOf(u,v,k);return[cloth(y,a,k,o),colAt(u,v,k)]}));
 /* the body of the tunic, open down the front by as much as it is strained; pale stress lines at the buttons */
 const open=(y,u,k)=>lerp(gape(y,k),TAU-gape(y,k),u);
-band((u,v,k)=>{const y=lerp(hem(k),top,v);return[y,open(y,u,k)]},0,0,.02,(u,v,k)=>{const y=lerp(hem(k),top,v),near=Math.min(u,1-u),pull=over(k)*held(y)*ss(.2,.02,near);
+band((u,v,k)=>{const y=lerp(hem(k),top(k),v);return[y,open(y,u,k)]},0,0,.02,(u,v,k)=>{const y=lerp(hem(k),top(k),v),near=Math.min(u,1-u),pull=over(k)*held(y)*ss(.2,.02,near);
 return mixed(mixed(RED,REDD,pull*.8+loose(k)*.3*Math.max(0,Math.sin(u*44+y*9))*ss(.4,.2,y)),C(0xe8695c),over(k)*held(y+.014)*ss(.13,.02,near)*.6)},56,48);
 /* black piping round the hem and down both front edges */
 band((u,v,k)=>{const y=hem(k)+v*.014;return[y,open(y,u,k)]},0,0,.026,flat(BLACK),56,1);
-for(const s of[-1,1])band((u,v,k)=>{const y=lerp(hem(k),top,v);return[y,s*(gape(y,k)+u*.05)]},0,0,.026,flat(BLACK),2,48);
+for(const s of[-1,1])band((u,v,k)=>{const y=lerp(hem(k),top(k),v);return[y,s*(gape(y,k)+u*.05)]},0,0,.026,flat(BLACK),2,48);
 /* black frogging across the chest, a button at each end; it was cut short, so it has to stretch */
 ROWS.slice(0,3).forEach((y,i)=>{const full=[.82,.7,.56][i],wide=k=>full*(1-.22*over(k));
 band((u,v,k)=>[y-.01+v*.02*(1-.3*over(k)),lerp(-wide(k),wide(k),u)],0,0,.029,flat(BLACK),30,1);
@@ -153,9 +153,12 @@ band((u,v,k)=>{const a=open(.218,u,k);return[beltY(a,k)+v*.055*(1-.2*over(k)),a]
 const buckle=add(new T.BoxGeometry(.085,.064,.018),black);grow(buckle,null);buckle.userData.at=k=>{const a=gape(.218,k)*.9;buckle.position.copy(cloth(beltY(0,k)+.028,a,k,.044));buckle.rotation.set(0,a,.12*loose(k))};
 add(new T.BoxGeometry(.045,.03,.008),L(0xbb2c28),0,0,.009,buckle);
 /* tall stand collar: gapes round a thin neck */
-for(const[y0,y1,o]of[[.535,.625,.034],[.615,.634,.041]])band((u,v,k)=>{const y=lerp(y0,y1,v)-.02*loose(k);return[y,lerp(.13+.2*over(k),TAU-.13-.2*over(k),u)]},0,0,o,flat(BLACK),36,2);
+for(const[y0,y1,o]of[[.535,.625,.034],[.615,.634,.041]])band((u,v,k)=>{const y=lerp(y0,y1,v)-.02*loose(k)-.085*over(k);return[y,lerp(.13+.42*over(k),TAU-.13-.42*over(k),u)]},0,0,o,flat(BLACK),36,2);
 /* squared-off shoulders with fringed epaulettes; too wide in spring, they droop */
-for(const s of[-1,1]){const ep=new T.Group();b.add(ep);grow(ep,null);ep.userData.at=k=>{const q=section(.49,cut(k));ep.position.set(s*(q.w+.012+.03*loose(k)),.565-.022*loose(k),.012);ep.rotation.z=-s*(.42+.35*loose(k))};
+for(const s of[-1,1]){const ep=new T.Group();b.add(ep);grow(ep,null);ep.userData.at=k=>{const y=.55-.075*over(k),c=cut(k),w=section(y,c).w,
+ /* lie along the slope of the shoulder, however round it is */
+ slope=Math.atan2(section(y-.03,c).w-section(y+.03,c).w,.06),tilt=clamp(slope,.3,.95)+.3*loose(k);
+ ep.position.set(s*(w+.012+.02*loose(k)),y+.008-.01*loose(k),.012);ep.rotation.z=-s*tilt};
 add(new T.BoxGeometry(.13,.028,.11),black,0,0,0,ep);add(new T.BoxGeometry(.085,.01,.07),L(0xb5332c),-s*.008,.018,0,ep);add(Sph(.016,10,8),black,-s*.035,.022,0,ep);
 for(let i=0;i<7;i++)add(new T.CylinderGeometry(.0085,.0085,.055,5),black,s*.064,-.028,-.048+i*.016,ep)}}
 
