@@ -857,7 +857,7 @@ h.add(wi(M(slab([[-1.75,3.72],[-.9,4.3,-.55,4.86],[0,5.3,.55,4.86],[.9,4.3,1.75,
 /* brick chimney with two pots */
 const chim=new T.BoxGeometry(.62,1.9,.62);{const uv=chim.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.7,uv.getY(i)*2)}
 const bricks=[chim.translate(1.2,4.75,-.4)];box(0x8a4432,.76,.14,.76,1.2,5.74,-.4);for(const x of[1.06,1.34])parts.push(tint(new T.CylinderGeometry(.09,.11,.3,8).translate(x,5.95,-.4),0xc86c48));
-/* the 1960s extension: brick, pitched tiled roof, wide white windows over a blue panel */
+/* the 1960s extension: brick, pitched tiled roof, wide white windows */
 const wall=(w,h_,d,x,y,z)=>{const g=new T.BoxGeometry(w,h_,d),uv=g.attributes.uv,dim=[[d,h_],[d,h_],[w,d],[w,d],[w,h_],[w,h_]];for(let i=0;i<uv.count;i++){const[a,b]=dim[i>>2];uv.setXY(i,uv.getX(i)*a/1.1,uv.getY(i)*b/1.1)}bricks.push(g.translate(x,y,z))};
 wall(2.05,2.2,2.7,-3.2,1.1,-.45);h.add(M(join(bricks),brickM));
 /* a tiled roof, pitched front and back, running into the old house */
@@ -870,9 +870,9 @@ h.add(M(join(tiles),tileM),wi(M(join(snows),roofSnowM)));
 /* brick triangle under the end of the roof */
 const end=new T.ShapeGeometry(new T.Shape([new T.Vector2(-1.35,2.2),new T.Vector2(1.35,2.2),new T.Vector2(0,2.98)])),uv=end.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/1.1,uv.getY(i)/1.1);
 h.add(M(end.rotateY(-Math.PI/2).translate(-4.22,0,-.45),brickM))}
-/* front window and panel */
+/* front window; the berry bush under it is grown in autumn.js */
 glass60.push(new T.PlaneGeometry(1.5,.94).translate(-3.22,1.45,.93));box(WHITE,1.66,.09,.14,-3.22,1.96,.93);box(WHITE,1.66,.11,.2,-3.22,.94,.95);box(WHITE,1.5,.06,.06,-3.22,1.66,.95);
-for(const x of[-4.01,-3.47,-2.43])box(WHITE,.08,1,.1,x,1.45,.95);box(0x5aa6b4,1.58,.62,.05,-3.22,.57,.92);
+for(const x of[-4.01,-3.47,-2.43])box(WHITE,.08,1,.1,x,1.45,.95);
 /* side window */
 glass60.push(new T.PlaneGeometry(1.3,.7).rotateY(-Math.PI/2).translate(-4.24,1.55,-.5));
 for(const[h2,d,y,z]of[[.08,1.46,1.94,-.5],[.1,1.46,1.16,-.5],[.82,.08,1.55,-1.19],[.82,.08,1.55,.19],[.82,.06,1.55,-.5]])box(WHITE,.1,h2,d,-4.25,y,z);
@@ -3519,13 +3519,16 @@ const drunk=()=>autumn()||winter(),near=()=>{const a=rand(0,6.3),d=rand(.3,2.1);
 /* body, breast, neck and tail are one skin; the neck bends down to peck */
 const{ball,limb}=clay,slate=0x8a94a8,shape=[ball([0,.28,-.03],[.2,.19,.28],slate),ball([0,.32,.11],[.17,.17,.17],slate,{k:.08}),limb([0,.37,.15],[0,.57,.24],.115,.082,0x5a9a80,{k:.06}),limb([0,.3,-.2],[0,.31,-.45],.095,.04,0x6a7488,{k:.06})];
 const patchC=new T.Color(0xf4f2ec),birdGeo=clay.mesh(shape,{cell:.016,paint:(c,x,y,z)=>c.lerp(patchC,clay.ss(1.1,.85,Math.hypot((Math.abs(x)-.09)/.04,(y-.47)/.06,(z-.19)/.07)))});
-for(let i=0;i<4;i++){const g=new T.Group(),b=new T.Group();g.add(b);const geo=birdGeo.clone(),body_=M(geo,clay.skin);b.add(body_);const neck=clay.rig(geo,{neck:{at:[0,.34,.1],w:(x,y,z)=>clay.ss(.36,.52,y)*clay.ss(.02,.1,z)}});
+function pigeon(i,roam,house){const g=new T.Group(),b=new T.Group();g.add(b);const geo=birdGeo.clone(),body_=M(geo,clay.skin);b.add(body_);const neck=clay.rig(geo,{neck:{at:[0,.34,.1],w:(x,y,z)=>clay.ss(.36,.52,y)*clay.ss(.02,.1,z)}});
 const hd=new T.Group();hd.position.set(0,.6,.25);b.add(hd);prop(hd,Sph(.112,14,12),bm,0,0,0);prop(hd,new T.ConeGeometry(.035,.11,8).rotateX(Math.PI/2),L(0xe8b040),0,-.02,.14);
 const wings=[];for(const s of[-1,1]){prop(hd,Sph(.024,8,6),eyeM,s*.085,.028,.066);const leg=L(0xd86a6a);prop(b,new T.CylinderGeometry(.018,.018,.16,5),leg,s*.08,.08,0);prop(b,new T.BoxGeometry(.06,.022,.1),leg,s*.08,.012,.025);
 const w=new T.Group();w.position.set(s*.175,.34,0);const m=prop(w,Sph(.14,14,10),wm,s*.02,-.02,-.06);m.scale.set(.25,.6,1.35);b.add(w);wings.push(w)}
 const hic=word('hic!','#e8c8ff');hic.position.y=1.15;g.add(hic);g.scale.setScalar(1.35);b.traverse(m=>{if(m.isMesh)m.castShadow=true});flock.add(g);weld(hd);weld(b,[body_,hd,...wings]);
-const col={x:0,z:0,r:.15,off:true};cols.push(col);birds.push({g,b,hd,neck,wings,hic,col,o:i*2.4,x:0,z:0,y:0,ang:0,st:'walk',t:0,to:null,vx:0,vz:0})}
-const settle=q=>{Object.assign(q,near(),{y:0,st:'walk',t:rand(1,4),to:near()});q.g.visible=true};
+const col={x:0,z:0,r:.15,off:true};cols.push(col);birds.push({g,b,hd,neck,wings,hic,col,o:i*2.4,roam,house,x:0,z:0,y:0,ang:0,st:'walk',t:0,to:null,vx:0,vz:0})}
+for(let i=0;i<4;i++)pigeon(i,near);
+/* one more has found the firethorn under the cottage window, and stays beside it all winter */
+pigeon(4,()=>cot(rand(-3.8,-2.6),rand(1.68,1.9)),true);
+const settle=q=>{Object.assign(q,q.roam(),{y:0,st:'walk',t:rand(1,4),to:q.roam()});q.g.visible=!q.house||winter()};
 onSeason.push(()=>{birds.forEach(settle);berries.visible=drunk()});
 
 /* the wood pigeon's song: hoo HOOO hoo, hoo-hoo. Slurred when it has been at the berries. It goes through the
@@ -3537,10 +3540,10 @@ nz(t,L2,vol*v*.12,'bandpass',f*2,3,sfxBus,0);d+=L2+gap*k}}
 const clatter=()=>{if(!AC)return;for(let i=0;i<9;i++)nz(at(i*.075+Math.random()*.02),.045,.13*(1-i/12),'bandpass',1500+Math.random()*900,1.2,sfxBus,0)};
 let cooT=4;
 perFrame.push(dt=>{const boozy=drunk(),slow=winter()?.17:.28;let closest=99;
-birds.forEach((q,i)=>{const pd=Math.hypot(pl.x-q.x,pl.z-q.z),phase=(now+q.o)%9;let flop=false,peck=false,flap=0,roll=0;
+birds.forEach((q,i)=>{if(q.house&&!winter()){q.col.off=true;q.hic.visible=false;return}const pd=Math.hypot(pl.x-q.x,pl.z-q.z),phase=(now+q.o)%9;let flop=false,peck=false,flap=0,roll=0;
 if(!boozy&&q.st==='walk'&&area==='top'&&mode!=='title'&&pd<3.2){const dx=q.x-pl.x,dz=q.z-pl.z,l=Math.hypot(dx,dz)||1,a=Math.atan2(dz/l,dx/l)+rand(-.5,.5);q.st='fly';q.t=2.6;q.vx=Math.cos(a)*6;q.vz=Math.sin(a)*6;clatter()}
 if(q.st==='walk'){flop=boozy&&phase>(winter()?6.8:7.8);peck=phase<3.5&&!flop;const dx=q.to.x-q.x,dz=q.to.z-q.z,d=Math.hypot(dx,dz);
-if(d<.12){q.t-=dt;if(q.t<=0){q.to=near();q.t=rand(.5,boozy?4:2)}}else if(!flop&&!(boozy&&pd<.75)){const sp=(boozy?slow:.9)*dt;q.x+=dx/d*sp;q.z+=dz/d*sp;q.ang=turn(q.ang,Math.atan2(dx,dz),Math.min(1,dt*(boozy?2:8)));peck=false;roll=Math.sin(now*(boozy?5:11)+q.o)*(boozy?.45:.1)}
+if(d<.12){q.t-=dt;if(q.house){q.ang=turn(q.ang,CYAW+Math.PI,Math.min(1,dt*3));peck=!flop&&phase<6}if(q.t<=0){q.to=q.roam();q.t=rand(.5,boozy?4:2)}}else if(!flop&&!(boozy&&pd<.75)){const sp=(boozy?slow:.9)*dt;q.x+=dx/d*sp;q.z+=dz/d*sp;q.ang=turn(q.ang,Math.atan2(dx,dz),Math.min(1,dt*(boozy?2:8)));peck=false;roll=Math.sin(now*(boozy?5:11)+q.o)*(boozy?.45:.1)}
 if(boozy&&!roll)roll=Math.sin(now*2.2+q.o)*.2}
 else if(q.st==='fly'){q.t-=dt;q.x+=q.vx*dt;q.z+=q.vz*dt;q.y+=(1.5+(2.6-q.t)*2)*dt;q.ang=Math.atan2(q.vx,q.vz);flap=1;if(q.t<=0){q.st='away';q.t=rand(9,18);q.g.visible=false}}
 else if(q.st==='away'){q.t-=dt;if(q.t<=0&&Math.hypot(pl.x-P.x,pl.z-P.z)>6){q.st='back';q.t=2.2;q.from={x:P.x+rand(-9,9),z:P.z+rand(-9,9)};q.to=near();q.g.visible=true}}
@@ -3552,6 +3555,33 @@ q.hic.visible=boozy&&!peck&&(now*1.3+q.o)%2<.7;q.hic.position.y=1.1+((now*1.3+q.
 q.col.x=q.x;q.col.z=q.z;q.col.off=!(boozy&&q.st==='walk'&&area==='top');if(q.st==='walk')closest=Math.min(closest,pd)});
 cooT-=dt;if(cooT<=0){cooT=rand(11,22);if(closest<14&&area==='top'&&mode==='play'&&!isNight())coo(.2*clamp(1.25-closest/14,.2,1),boozy)}});
 spot({x:P.x,z:P.z,r:2,label:'Look',on:()=>drunk()&&area==='top',act:()=>{coo(.2,true);return tell(pickOne(winter()?['These berries have been in the cold for weeks. One sniff and your whiskers go fizzy.','"Hoo HOOO hoo," says a pigeon, to a snowball. It thinks you are two gophers.','A pigeon tries to take off, thinks better of it, and sits on your foot. It is staying there.']:['The berries are just starting to turn fizzy. One pigeon hiccups and sits down.','A pigeon eats one more berry. "Just the one," it says. It has said that all morning.','You ask the pigeon to budge. The pigeon considers this very slowly, and does not.']))}})}
+
+/* --- the firethorn trained flat against the extension, under its window: white in spring, green berries
+   turning in summer, loaded in autumn, and under snow in winter. It is for the birds, so it is not picked. --- */
+{const g=new T.Group(),spring=new T.Group(),summer=new T.Group(),fruit=new T.Group(),snowy=new T.Group();
+const stem=L(0x5e3f2a),leaf=L(0x3f6e34),lit=L(0x5c8a3c),red=Ph(0xd8341c,{shininess:90,specular:0x886666}),young=L(0xb4bc48),petal=L(0xfff6ea),white=L(0xfbf8f2);
+const mats=[stem,leaf,lit,red,young,petal,white];recolours(...mats);cotMs.push(...mats);
+const r=n=>{const v=Math.sin(n*12.9898)*43758.5453;return v-Math.floor(v)};
+/* x runs along the wall and z stands out from it, in the cottage's own measurements */
+const X0=-3.22,Z0=.9,lg=new T.IcosahedronGeometry(.13,0),bg=Sph(.05,8,6),fg=Sph(.042,6,4);
+const twig=(x1,y1,x2,y2,w)=>{const len=Math.hypot(x2-x1,y2-y1),m=prop(g,new T.CylinderGeometry(w*.7,w,len,5),stem,(x1+x2)/2,(y1+y2)/2,Z0+.04);m.rotation.z=Math.atan2(x1-x2,y2-y1)};
+twig(X0,0,X0,.72,.055);for(const s of[-1,1]){twig(X0,.16,X0+s*.74,.34,.032);twig(X0,.36,X0+s*.72,.66,.028);twig(X0,.52,X0+s*.32,.8,.022)}
+/* leaves in a wide low fan, never higher than the sill */
+const spot_=(i,k)=>{const u=(i%9+r(i+k))/9*2-1,v=((i/9|0)+r(i*3+k))/7;return[X0+u*.8*(1-.18*v*v),.12+v*.68]};
+for(let i=0;i<63;i++){const[x,y]=spot_(i,1),m=prop(g,lg,i%3?leaf:lit,x,y,Z0+.08+r(i)*.05);m.scale.set(1,.8,.42);m.rotation.z=r(i+9)*3}
+/* bunches of berries or blossom, sitting proud of the leaves */
+for(let i=0;i<16;i++){const x=X0+((i%6+.2+r(i*7)*.6)/6*2-1)*.72,y=.2+((i/6|0)+r(i*5)*.6)*.21;
+for(const[dx,dy,dz]of[[0,0,.02],[.075,.02,0],[-.035,.065,0],[.03,-.065,.01],[-.07,-.02,0]]){const z=Z0+.19+dz;
+prop(fruit,bg,red,x+dx,y+dy,z);if(i%2)prop(summer,bg,dx<0?red:young,x+dx,y+dy,z).scale.setScalar(.8);prop(spring,fg,petal,x+dx*1.2,y+dy*1.2,z)}}
+/* snow lodged along the top, and berries dropped on the path */
+for(let i=0;i<9;i++){const x=X0+(i/8*2-1)*.68,m=prop(snowy,lg,white,x,.77+r(i*11)*.07,Z0+.12);m.scale.set(1.15,.34,.75)}
+for(let i=0;i<7;i++)prop(snowy,bg,red,X0+(r(i*13)*2-1)*.75,.045,Z0+.4+r(i*17)*.55);
+g.add(spring,summer,fruit,snowy);
+const q=cot(0,0);g.position.set(q.x,0,q.z);g.rotation.y=CYAW;shad(g,true);scene.add(g);
+for(const o of[spring,summer,fruit,snowy,g])weld(o,o===g?[spring,summer,fruit,snowy]:[]);
+for(const x of[-3.65,-2.8]){const p=cot(x,.92);cols.push({x:p.x,z:p.z,r:.32})}
+onSeason.push(s=>{spring.visible=s==='spring';summer.visible=s==='summer';fruit.visible=s==='autumn'||s==='winter';snowy.visible=s==='winter';
+leaf.color.setHex(s==='autumn'?0x56682c:s==='winter'?0x2f5636:0x3f6e34);lit.color.setHex(s==='spring'?0x78a848:s==='autumn'?0x8c7a30:s==='winter'?0x42704a:0x5c8a3c)})}
 
 /* --- blackberries: a handful at a time --- */
 {const leaf=L(0x4a7236),cane=L(0x6a3040),ripe=Ph(0x2a1038,{shininess:110,specular:0x8888aa}),red=Ph(0xa01c40,{shininess:100}),dg=Sph(.075,8,6);

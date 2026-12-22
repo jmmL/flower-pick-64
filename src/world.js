@@ -148,7 +148,7 @@ h.add(wi(M(slab([[-1.75,3.72],[-.9,4.3,-.55,4.86],[0,5.3,.55,4.86],[.9,4.3,1.75,
 /* brick chimney with two pots */
 const chim=new T.BoxGeometry(.62,1.9,.62);{const uv=chim.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.7,uv.getY(i)*2)}
 const bricks=[chim.translate(1.2,4.75,-.4)];box(0x8a4432,.76,.14,.76,1.2,5.74,-.4);for(const x of[1.06,1.34])parts.push(tint(new T.CylinderGeometry(.09,.11,.3,8).translate(x,5.95,-.4),0xc86c48));
-/* the 1960s extension: brick, pitched tiled roof, wide white windows over a blue panel */
+/* the 1960s extension: brick, pitched tiled roof, wide white windows */
 const wall=(w,h_,d,x,y,z)=>{const g=new T.BoxGeometry(w,h_,d),uv=g.attributes.uv,dim=[[d,h_],[d,h_],[w,d],[w,d],[w,h_],[w,h_]];for(let i=0;i<uv.count;i++){const[a,b]=dim[i>>2];uv.setXY(i,uv.getX(i)*a/1.1,uv.getY(i)*b/1.1)}bricks.push(g.translate(x,y,z))};
 wall(2.05,2.2,2.7,-3.2,1.1,-.45);h.add(M(join(bricks),brickM));
 /* a tiled roof, pitched front and back, running into the old house */
@@ -161,9 +161,9 @@ h.add(M(join(tiles),tileM),wi(M(join(snows),roofSnowM)));
 /* brick triangle under the end of the roof */
 const end=new T.ShapeGeometry(new T.Shape([new T.Vector2(-1.35,2.2),new T.Vector2(1.35,2.2),new T.Vector2(0,2.98)])),uv=end.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/1.1,uv.getY(i)/1.1);
 h.add(M(end.rotateY(-Math.PI/2).translate(-4.22,0,-.45),brickM))}
-/* front window and panel */
+/* front window; the berry bush under it is grown in autumn.js */
 glass60.push(new T.PlaneGeometry(1.5,.94).translate(-3.22,1.45,.93));box(WHITE,1.66,.09,.14,-3.22,1.96,.93);box(WHITE,1.66,.11,.2,-3.22,.94,.95);box(WHITE,1.5,.06,.06,-3.22,1.66,.95);
-for(const x of[-4.01,-3.47,-2.43])box(WHITE,.08,1,.1,x,1.45,.95);box(0x5aa6b4,1.58,.62,.05,-3.22,.57,.92);
+for(const x of[-4.01,-3.47,-2.43])box(WHITE,.08,1,.1,x,1.45,.95);
 /* side window */
 glass60.push(new T.PlaneGeometry(1.3,.7).rotateY(-Math.PI/2).translate(-4.24,1.55,-.5));
 for(const[h2,d,y,z]of[[.08,1.46,1.94,-.5],[.1,1.46,1.16,-.5],[.82,.08,1.55,-1.19],[.82,.08,1.55,.19],[.82,.06,1.55,-.5]])box(WHITE,.1,h2,d,-4.25,y,z);
