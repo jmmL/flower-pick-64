@@ -16,8 +16,10 @@ for(let j=0;j<=ACROSS;j++){const u=j/ACROSS*2-1,x=p.x+s.x*u*w/2,z=p.z+s.z*u*w/2,
 g.attributes.position.needsUpdate=true;g.computeVertexNormals()};return m}
 const streaks=ctex(64,128,c=>{c.fillStyle='#d8d8d8';c.fillRect(0,0,64,128);c.lineCap='round';for(let i=0;i<34;i++){const x=6+rnd()*52,y=rnd()*128,l=8+rnd()*22;c.strokeStyle=i%3?'rgba(255,255,255,.95)':'rgba(120,130,140,.45)';c.lineWidth=1.5+rnd()*2;for(const d of[-128,0,128]){c.beginPath();c.moveTo(x,y+d);c.quadraticCurveTo(x+rnd()*5-2,y+d+l/2,x,y+d+l);c.stroke()}}});
 const bankM=L(0x8a6a48),waterM=Ph(0x5fb0d0,{map:streaks,shininess:110,specular:0xbbddee});
-for(const m of[bankM,waterM]){m.polygonOffset=true;m.polygonOffsetFactor=m===waterM?-4:-2}
-const bank=ribbon(bankM,0),water=ribbon(waterM,1);
+/* They leave no depth, so the ink line pass sees only the ground under them: otherwise every step where the
+   water drops down the hill or over the beach gets a jagged black edge. Drawn after the solid ground. */
+for(const m of[bankM,waterM]){m.polygonOffset=true;m.polygonOffsetFactor=m===waterM?-4:-2;m.depthWrite=false}
+const bank=ribbon(bankM,5),water=ribbon(waterM,6);
 /* stones along the banks, and a little pile where the spring comes out of the hill */
 const stoneG=new T.DodecahedronGeometry(1,0),stoneM=L(0xffffff,{map:rockT}),stones=[];
 const stone=(x,z,s,lift=0)=>{const m=prop(scene,stoneG,stoneM,x,floor(x,z)+s*.3+lift,z);m.scale.set(s,s*.7,s);m.rotation.set(rnd()*3,rnd()*6,0);shad(m,true);return m};

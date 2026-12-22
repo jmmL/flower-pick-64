@@ -19,7 +19,7 @@ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttr
 const crowns=[];
 /* own = a material only this mesh uses; tint = the material whose colour it follows outside autumn */
 const add=(m,base,tint)=>{if(crowns.some(c=>c.m===m))return;if(!m.userData.src&&leafM.includes(m.material)){tint=m.material;m.material=m.material.clone()}
-crowns.push({m,tint,green:m.geometry,brown:turned(m.geometry,base,crowns.length*17)})};
+crowns.push({m,tint,soft:pal(base),green:m.geometry,brown:turned(m.geometry,base,crowns.length*17)})};
 const coloured=c=>c.isMesh&&c.geometry.attributes.color;
 const broad=TREES.filter(t=>!t.g.children.some(c=>(c.userData.src||c.material)===cedM));
 broad.forEach((t,i)=>t.g.children.filter(coloured).forEach(m=>add(m,1+(i*3)%5,leafM.includes(m.userData.src)?m.userData.src:null)));
@@ -45,8 +45,10 @@ onSeason.push(s=>{const au=s==='autumn';
 crowns.forEach(c=>{const m=c.m,a=m.material;m.geometry=au?c.brown:c.green;a.side=au?T.DoubleSide:T.FrontSide;a.needsUpdate=true;if(au)a.color.setHex(0xffffff);else if(c.tint)a.color.copy(c.tint.color)});
 boughs.forEach(m=>m.visible=au);fall.visible=au;if(au)leaves.forEach(l=>drop(l,true))});
 perFrame.push(dt=>{fall.visible=season==='autumn'&&area==='top';if(!fall.visible)return;
-/* a faded crown shows only its nearest leaves, or hundreds of them stack up into a smudge */
-crowns.forEach(c=>{const a=c.m.material;if(a.transparent&&a.colorWrite)a.depthWrite=true});
+/* hundreds of see-through leaves stack up into a smudge covered in ink lines, so a crown that has stepped
+   out of the way goes back to its plain solid shape, in brown, and fades as softly as it does in summer */
+crowns.forEach(c=>{const m=c.m,a=m.material,far=a.opacity<.6,g=far?c.green:c.brown;if(m.geometry===g)return;
+m.geometry=g;a.side=far?T.FrontSide:T.DoubleSide;if(far)a.color.copy(c.soft);else a.color.setHex(0xffffff);a.needsUpdate=true});
 leaves.forEach((l,i)=>{const ground=l.y<0?-9:groundAt(l.x,l.z,0)+.07;
 const air=l.y>ground+.01;
 if(air){l.y=Math.max(ground,l.y-l.v*dt);l.x+=(Math.sin(now*1.7+l.o)*.6+.25)*dt;l.z+=Math.cos(now*1.3+l.o*2)*.5*dt}else if((l.size-=dt*1.4)<=0)drop(l);
