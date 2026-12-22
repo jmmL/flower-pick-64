@@ -19,7 +19,7 @@ const item={id:s.id,g,cm:f.size};let vname='';if(vOn){vname=season==='winter'?'R
 S.satchel.push(item);
 drawIcon($('cic'),s,false);$('cnew').hidden=!first;$('cname').textContent=s.name;$('clat').textContent=s.lat;$('cstars').textContent='★'.repeat(s.r)+'☆'.repeat(4-s.r);
 $('cgrade').textContent=`${GR[g][0]} specimen · ${f.size} cm`;$('cnote').textContent=vOn?`★ With a ${vname} resting on it! Worth double.`:s.r>=3?'Found: '+s.where.toLowerCase():(s.id===S.wish?"Erika's wish!":'');
-$('card').hidden=false;sfx.get(Math.max(1,s.r));burst(pl.x,pl.y+2.6,pl.z,[s.col,0xfff6d0],18,{spd:2.5,up:4});updHud();save(true)}
+$('card').hidden=false;sfx.get(Math.max(1,s.r),first);burst(pl.x,pl.y+2.6,pl.z,[s.col,0xfff6d0],18,{spd:2.5,up:4});updHud();save(true)}
 function closeCard(){$('card').hidden=true;if(cardF){cardF.g.parent&&cardF.g.parent.remove(cardF.g);flowers=flowers.filter(f=>f!==cardF);cardF=null}mode='play';pl.pose='';
 if(pending()&&found()>=3&&!S.seen['p'+found()]){S.seen['p'+found()]=1;hint(found()===SP.length?'Every species found! Go and see Magnús and Erika!':'Magnús and Erika want to see you!',5)}}
 function placeDig(d){for(let k=0;k<20;k++){const s=meadowSpot(30,46);/* out of sight, so it is not seen arriving */if(s){d.x=s[0];d.z=s[1];d.g.position.set(d.x,0,d.z);d.g.visible=true;d.on=true;return}}}
@@ -88,13 +88,13 @@ function updVis(dt){const V=season==='winter'?robin:opal;(season==='winter'?opal
 if(vis.st==='off'){V.visible=false;vis.t-=dt;if(vis.t>0||area!=='top'||isNight()||mode==='title')return;const c=flowers.filter(f=>f.st==='idle'&&f.sp.id===VISF[season]&&!f.garden);if(!c.length){vis.t=8;return}
 vis.f=pickOne(c);vis.st='in';vis.x=vis.f.x+14;vis.y=7;vis.z=vis.f.z-8;V.visible=true;return}
 const f=vis.f;let tx,ty,tz;
-if(vis.st==='in'||vis.st==='sit'){if(!f||f.st!=='idle'){vis.st='out';vis.t=0}else{const wp=new T.Vector3();f.hd.getWorldPosition(wp);tx=wp.x;ty=wp.y+(season==='winter'?.24:.2);tz=wp.z}}
+if(vis.st==='in'||vis.st==='sit'){if(!f||f.st!=='idle'){vis.st='out';vis.t=0}else{const wp=new T.Vector3();f.hd.getWorldPosition(wp);tx=wp.x;ty=wp.y+(season==='winter'?.24:.15);tz=wp.z}}
 if(vis.st==='in'){if(Math.hypot(tx-vis.x,ty-vis.y,tz-vis.z)<.15){vis.st='sit';vis.t=32;if(!S.seen['v'+season]&&Math.hypot(pl.x-f.x,pl.z-f.z)<12){S.seen['v'+season]=1;hint(season==='winter'?'A robin! It seems to like that flower.':'An Opal Butterfly! It seems to like that flower.',5)}}}
 else if(vis.st==='sit'){vis.t-=dt;if(vis.t<=0){vis.st='out';vis.t=0}}
 if(vis.st==='out'){tx=vis.x+8;ty=vis.y+5;tz=vis.z-8;vis.t+=dt;if(vis.t>3){vis.st='off';vis.t=rand(30,60);V.visible=false;return}}
 const sp=vis.st==='sit'?20:3.2,dx=tx-vis.x,dy=ty-vis.y,dz=tz-vis.z,d=Math.hypot(dx,dy,dz)||1,mv=Math.min(d,sp*dt);vis.x+=dx/d*mv;vis.y+=dy/d*mv;vis.z+=dz/d*mv;
-const fly=vis.st!=='sit';V.position.set(vis.x,vis.y+(fly?Math.sin(now*4)*.3:0),vis.z);if(fly)V.rotation.y=Math.atan2(dx,dz);
-if(V===opal){const w=fly?Math.sin(now*16)*1.1:Math.sin(now*2)*.5+.6;opal.userData.w[0].rotation.y=w;opal.userData.w[1].rotation.y=-w}else{robin.rotation.x=fly?-.3:0;if(!fly)robin.position.y+=Math.abs(Math.sin(now*3))*.03}}
+const fly=vis.st!=='sit',dip=V===opal?.14:.3;V.position.set(vis.x,vis.y+(fly?Math.sin(now*4)*dip:0),vis.z);if(fly)V.rotation.y=Math.atan2(dx,dz);
+if(V===opal){opal.userData.fly.flutter(dt,now,!fly)}else{robin.rotation.x=fly?-.3:0;if(!fly)robin.position.y+=Math.abs(Math.sin(now*3))*.03}}
 
 /* ===== weather ===== */
 const WX={type:'clear',rain:0,fog:0,bow:0,heavy:0,shoot:0,landed:false};
@@ -159,14 +159,14 @@ const handA=new T.Vector3(),handB=new T.Vector3();
 function holding_(d){const A=d.a,near=v=>Math.hypot(v.x-MP.x,v.z-MP.z);A.g.updateMatrixWorld(true);
 if(d.bun){A.b.localToWorld(handA.set(.3,.55,.3));A.b.localToWorld(handB.set(-.3,.55,.3))}
 else if(A.kind==='gus'){A.arms[0].getWorldPosition(handA);A.arms[1].getWorldPosition(handB)}
-else{A.arms[0].localToWorld(handA.set(0,-.52,0));A.arms[1].localToWorld(handB.set(0,-.52,0))}
+else{A.hands[0].getWorldPosition(handA);A.hands[1].getWorldPosition(handB)}
 return near(handA)<near(handB)?handA:handB}
 function drawRibbons(){if(!ribbons[0].visible)return;dancers.forEach((d,i)=>{setRibbon(ribbons[i],new T.Vector3(MP.x+Math.cos(d.th)*.22,5.0,MP.z+Math.sin(d.th)*.22),holding_(d),.07)})}
 async function scienceFair(it){const s=SPI[it.id];await cutStart();want='day';area='top';fair.visible=true;const fm=mkFlowerModel(s);fm.position.y=0;fm.scale.setScalar(.55);fair.userData.slot.add(fm);
 const fx=fair.position.x,fz=fair.position.z;flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-fx,f.z-fz)<9){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});OWL.visible=true;{const q=rvA(fx,fz,2.4,.3);OWL.position.set(q.x,.6,q.z)}OWL.rotation.y=-.6+CYAW;owlMode='fair';
 [[MAG,-.7,-1],[PART,.4,-1]].forEach(([k,x,z])=>{const q=rvA(fx,fz,x,z);k.st='cut';k.x=q.x;k.z=q.z;k.ang=CYAW;k.pose=''});heroCut=true;{const q=rvA(fx,fz,-2.1,1.3);pl.x=q.x;pl.z=q.z}pl.ang=Math.atan2(2.1,-1.8)+CYAW;
 {const a=rvA(fx,fz,.05,8),b=rvA(fx,fz,.05,-.3);camOv={p:new T.Vector3(a.x,3.4,a.z),l:new T.Vector3(b.x,1.2,b.z)}}snapCam();await fadeIn();banner('Junior Science Fair',season==='winter'?'Winter edition':'');
-const hoot=async l=>{sfx.hoot();owlTalk=1.6;await say([[SPH,l]])};
+const hoot=async l=>{sfx.hoot();await say([[SPH,l]])};
 await hoot('Hoo-hoo! Ahem. Welcome, welcome, to the Junior Science Fair!');
 await say([[SPH,'First, the volcano.'],[SE,'It exploded on Tuesday.'],[SPH,'...Yes. It certainly did.'],[SPH,'Next, the potato battery.'],[SM,"That's not ours. That's the twins'."],
 [SPH,`And finally... a Perfect ${s.name}. Collected by Magnús, and his assistant, Gus.`],[SG,'Partner.'],[SPH,'Partner. Hoo.']]);
@@ -175,7 +175,7 @@ S.q.fairDone=1;MAG.ros.visible=true;sfx.fanfare();confetti(fx,2.5,fz-.5,60);MAG.
 await say([[SM,'WE WON! Gus! Half this ribbon is yours!'],[SG,"I'll take my half in coins."],[SM,"...You can't haggle over a RIBBON."],[SG,'Thirty coins.'],[SM,'...Fine.']]);
 S.coins+=30;sfx.coin();updHud();save(true);await say([[SE,'I helped! I held the jar!']]);endTalk();
 heroCut=false;await cutEnd();fair.visible=false;fair.userData.slot.remove(fm);OWL.visible=false;owlMode='';MAG.pose='';PART.pose=''}
-let owlMode='',owlTalk=0,creditsRes=null,creditsT=0;
+let owlMode='',creditsRes=null,creditsT=0;
 async function rollCredits(){await cutStart();mode='credits';want='credits';area='top';camOv={orbit:{x:-16,z:-4},r:30,h:15,ly:0,sp:.12};snapCam();
 const cr=$('croll');cr.innerHTML='';const add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;cr.appendChild(e)};
 add('div','Flower Pick 64','big');add('h4','Starring');add('div','Gus the Gopher');add('h4','Co-starring');add('div','Magnús');add('div','Erika');add('h4','Special guest judge');add('div','Professor Hoot');

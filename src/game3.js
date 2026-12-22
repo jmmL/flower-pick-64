@@ -54,6 +54,7 @@ else if(inReefXZ(o.x,o.z)){const dx=o.x-RF.x,dz=o.z-RF.z,d=Math.hypot(dx,dz);if(
 else{const pr=Math.hypot(o.x,o.z),lim=coastR(Math.atan2(o.z,o.x))+WALK;if(pr>lim){o.x*=lim/pr;o.z*=lim/pr}}}
 const turn=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k};
 let lastStep=0;
+function footSurface(){if(area==='cave')return 'stone';if(inRockPool(pl.x,pl.z))return 'water';return season==='winter'?'snow':'grass'}
 function updPlayer(dt){const A=HERO;
 if(heroCut){A.x=pl.x;A.z=pl.z;A.y=groundAt(pl.x,pl.z,pl.y);A.ang=pl.ang;A.air=false;return}
 let dx=0,dz=0,sp=0;const kx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),kz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
@@ -63,13 +64,19 @@ const d=Math.hypot(dx,dz)||1,SPD=area==='reef'?3.8:6.4;pl.vx+=(dx/d*SPD*sp-pl.vx
 if(pl.pose==='dive'||pl.pose==='dig'||mode==='busy'&&pl.gr){pl.vx*=.8;pl.vz*=.8}
 const ox0=pl.x,oz0=pl.z;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pushOut(pl,pl.y);
 if(tgt&&!holding&&mode==='play'&&sp>.5){stuck=Math.hypot(pl.x-ox0,pl.z-oz0)<dt*1.5?stuck+dt:0;if(stuck>.35){tgt=null;stuck=0}}
-const g=groundAt(pl.x,pl.z,pl.y);
+const g=groundAt(pl.x,pl.z,pl.y),prevY=pl.y;let landed=false;
 if(pl.pose==='dive'){pl.y-=dt*3.2;pl.vy=0}else{pl.vy-=28*dt;pl.y+=pl.vy*dt;
-if(pl.y<=g||(pl.gr&&pl.vy<=0&&pl.y-g<.45)){if(!pl.gr&&pl.y>g-.5){sfx.land();ringCheck();onLand.forEach(f=>f())}pl.y=g;pl.vy=0;pl.gr=true}else pl.gr=false}
-const s=Math.hypot(pl.vx,pl.vz);if(talkCam&&mode!=='play'&&s<.5)pl.ang=turn(pl.ang,turn(Math.atan2(MAG.x-pl.x,MAG.z-pl.z),CYAW,.5),Math.min(1,dt*8));else if(s>.6)pl.ang=turn(pl.ang,Math.atan2(pl.vx,pl.vz),Math.min(1,dt*14));
-pl.ph+=s*dt*2.6;const st=Math.floor(pl.ph/Math.PI);if(st!==lastStep&&pl.gr&&s>1&&area!=='reef'){lastStep=st;sfx.step()}
+if(pl.y<=g||(pl.gr&&pl.vy<=0&&pl.y-g<.45)){if(!pl.gr){
+ landed=true;
+ if(area!=='reef'&&(prevY>=g||pl.y>g-.5))sfx.land(footSurface(),clamp(-pl.vy/12,0,1));
+ if(pl.y>g-.5){ringCheck();onLand.forEach(f=>f())}
+}pl.y=g;pl.vy=0;pl.gr=true}else pl.gr=false}
+const s=Math.hypot(pl.vx,pl.vz),speed=Math.min(1,s/SPD);if(talkCam&&mode!=='play'&&s<.5)pl.ang=turn(pl.ang,turn(Math.atan2(MAG.x-pl.x,MAG.z-pl.z),CYAW,.5),Math.min(1,dt*8));else if(s>.6)pl.ang=turn(pl.ang,Math.atan2(pl.vx,pl.vz),Math.min(1,dt*14));
+pl.ph+=s*dt*2.6;const st=Math.floor(pl.ph/Math.PI);
+if(landed)lastStep=st;
+else if(st!==lastStep&&pl.gr&&s>1&&area!=='reef'){lastStep=st;sfx.step(footSurface(),speed)}
 if(s>3&&pl.gr&&area!=='reef'&&Math.random()<dt*6)burst(pl.x,pl.y+.1,pl.z,area==='cave'?0x6a5a7a:season==='winter'?0xffffff:0xd8c49a,1,{k:'dirt',spd:.6,up:1.2,life:.35,sz:.7});
-A.x=pl.x;A.y=pl.y;A.z=pl.z;A.ang=pl.ang;A.mv=Math.min(1,s/SPD);A.ph=pl.ph;A.air=!pl.gr;A.pose=pl.pose;
+A.x=pl.x;A.y=pl.y;A.z=pl.z;A.ang=pl.ang;A.mv=speed;A.ph=pl.ph;A.air=!pl.gr;A.pose=pl.pose;
 if(tgt&&mode==='play'){marker.visible=true;marker.position.set(tgt.x,groundAt(tgt.x,tgt.z,99)+.05,tgt.z);marker.scale.setScalar(1+Math.sin(now*10)*.15)}else marker.visible=false}
 function updNPCs(dt){const night=isNight();NPCS().forEach((k,i)=>{k.hop=Math.max(0,k.hop-dt);k.pout=Math.max(0,k.pout-dt);k.talk=Math.max(0,k.talk-dt);if(k.walkAway)k.walkAway=Math.max(0,k.walkAway-dt);
 if(k.st==='cut'){k.y=0;return}
@@ -105,12 +112,32 @@ A.eyes.scale.y=now%3.7<.11?.12:1;A.stail.rotation.x=-(.25+Math.sin(A.ph*2)*.12)*
 if(pose==='show')A.held.position.y=Math.max(2.3,(HAT_TOP[Object.keys(A.hats).find(k=>A.hats[k].visible)]||2.2)+.12);
 if(A.prop)A.prop.rotation.y+=(ra*28+1.5)*dt;
 A.shadow.position.set(A.x,groundAt(A.x,A.z,A.y)+.03,A.z);A.shadow.scale.setScalar(.95/(1+Math.max(0,A.y-groundAt(A.x,A.z,A.y))*.3));A.shadow.visible=A.g.visible}
-function animKid(k,dt){const ra=Math.min(1,(k.mv||0)*1.8),pose=k.pose||'',cheer=k.hop>0||pose==='cheer',hold=k.hold.children.length>0,dance=pose==='dance';
-k.legs[0].rotation.x=Math.sin(k.ph)*.7*ra;k.legs[1].rotation.x=-Math.sin(k.ph)*.7*ra;
-k.arms.forEach((a,j)=>{const sx=j?1:-1;if(pose==='show'){a.rotation.x=-2.8;a.rotation.z=sx*.8}else if(dance){a.rotation.x=-2.4+Math.sin(now*9+j*Math.PI)*.3;a.rotation.z=sx*.4}else{a.rotation.x=hold?-1.25:k.pout>0?-1.4:k.air?-2.5:-Math.sin(k.ph)*.6*ra*sx;a.rotation.z=cheer?sx*2.6:k.pout>0?-sx*.5:sx*(k.girl?.42:.15)}
-if(mode==='title'&&j===1&&(k===ERI||k===MAG))a.rotation.z=2.4+Math.sin(now*7+(k===MAG?2:0))*.3});
-k.b.position.y=cheer?Math.abs(Math.sin(now*12))*.35:dance?Math.abs(Math.sin(now*9))*.3:Math.abs(Math.sin(k.ph))*.08*ra+(k===ERI&&!ra?Math.abs(Math.sin(now*2.2))*.05:0);
-k.hd.rotation.y=k.pout>0?Math.sin(now*14)*.35:0;k.hd.rotation.x=k.pout>0?.25:0;k.mouth.scale.y=k.talk>0?.45+Math.abs(Math.sin(now*22))*1.1:cheer||dance?1.2:.45;
+/* A walk with bent knees and arms that swing against the legs. Left alone they breathe, blink, look about and have
+   little habits of their own: Magnús scratches his head, Erika rocks on her heels with her hands behind her. */
+function animKid(k,dt){const swim=area==='reef'&&k===HERO,ra=swim?0:Math.min(1,(k.mv||0)*1.8),pose=k.pose||'',cheer=k.hop>0||pose==='cheer',hold=k.hold.children.length>0,dance=pose==='dance',dig=pose==='dig',air=!!k.air&&!swim,walk=air?0:ra;
+const s=Math.sin(k.ph),c=Math.cos(k.ph),girl=!!k.girl,off=girl?0:3.7;
+if(k.was&&!air)k.thud=.24;k.was=air;k.thud=Math.max(0,(k.thud||0)-dt);const thud=k.thud>0?Math.sin(k.thud/.24*Math.PI):0;
+const idle=!walk&&!cheer&&!dance&&!pose&&!hold&&!air&&!swim&&!(k.talk>0)&&!(k.pout>0);k.still=idle?(k.still||0)+dt:0;
+const t=(k.still+off)%9,ease=(key,to,r)=>k[key]=(k[key]||0)+(to-(k[key]||0))*Math.min(1,dt*r);
+const habit=ease('habit',idle&&k.still>2&&t>4&&t<6.8?1:0,7),glance=ease('glance',idle&&k.still>1?(t<1.6?.55:t>2.2&&t<3.6?-.55:0):0,6);
+const bounce=cheer?Math.abs(Math.sin(now*12)):0;
+k.legs.forEach((leg,i)=>{const sg=i?-1:1;let hip=sg*s*.62*ra,knee=Math.max(0,-c*sg)*1.15*walk+.04;
+if(air){hip=i?.2:-.55;knee=i?.7:1.1}else if(dig){hip=-.75;knee=1.4}else if(dance){const up=Math.max(0,Math.sin(now*9+i*Math.PI));hip=-up*.6;knee=up}else if(cheer||thud){const low=Math.max(1-bounce*(cheer?1:0),0)*(cheer?.45:0)+thud*.7;hip=-low*.6;knee=low*1.2}
+leg.rotation.x=hip;k.knees[i].rotation.x=knee;k.shoes[i].rotation.x=-(hip+knee)*.6});
+k.arms.forEach((a,j)=>{const sx=j?1:-1,out=girl?.42:.15,el=k.elbows[j];let x=sx*s*.65*ra,z=sx*(out+Math.sin(now*2.4+j)*.03*(1-ra)),ex=-.14-.45*ra-Math.max(0,-sx*s)*.35*ra,ez=0;
+if(pose==='show'){x=-2.8;z=sx*.8;ex=-.25}else if(dance){x=-2.4+Math.sin(now*9+j*Math.PI)*.3;z=sx*.4;ex=-.5+Math.sin(now*9+j*Math.PI)*.4}
+else if(dig){x=-1.1+Math.sin(now*18+j*1.6)*.3;ex=-.6}else if(hold){x=-.75;z=sx*out*.5;ex=-.8}
+else if(k.pout>0){/* hands on hips */x=.15;z=sx*.85;ex=0;ez=-sx*1.6}else if(cheer){x=0;z=sx*2.5;ez=sx*(.3+Math.sin(now*14+j*2)*.35)}else if(air){x=-2.3;z=sx*.6;ex=-.3}
+else if(k.talk>0&&!walk&&j===(girl?0:1)){x=-.55+Math.sin(now*5)*.2;z=sx*.45;ex=-1.2+Math.sin(now*7.5)*.4}
+else if(habit>.001){if(girl){x=lerp(x,.5,habit);z=lerp(z,sx*.12,habit);ez=lerp(ez,-sx*.45,habit)}else if(j){x=lerp(x,-.25,habit);z=lerp(z,1.95,habit);ex=lerp(ex,0,habit);ez=lerp(ez,1.85+Math.sin(now*17)*.14,habit)}}
+a.rotation.x=x;a.rotation.z=z;el.rotation.x=ex;el.rotation.z=ez;
+if(mode==='title'&&j===1&&k===ERI){a.rotation.x=0;a.rotation.z=2.2+Math.sin(now*3.5)*.08;el.rotation.x=0;el.rotation.z=.55+Math.sin(now*7)*.45}});
+k.b.position.y=cheer?bounce*.35:dance?Math.abs(Math.sin(now*9))*.3:Math.abs(c)*.07*walk-(dig?.14:0)-thud*.08;
+k.b.rotation.x=.09*walk+(girl?Math.sin(now*3.2)*.055*habit:0);k.b.rotation.y=s*.1*walk;k.b.rotation.z=s*.035*walk+(!girl?-.05*habit:0);
+k.b.scale.y=1+Math.sin(now*2.4+off)*.012*(1-ra)-thud*.06;
+k.hd.rotation.y=k.pout>0?Math.sin(now*14)*.35:glance-s*.1*walk;k.hd.rotation.x=k.pout>0?.25:k.talk>0?Math.sin(now*9)*.07:Math.abs(s)*.04*walk;k.hd.rotation.z=girl?Math.sin(now*3.2)*.1*habit:.16*habit;
+k.eyes.scale.y=(now+off)%4.2<.12?.12:1;
+k.mouth.scale.y=k.talk>0?.45+Math.abs(Math.sin(now*22))*1.1:cheer||dance?1.2:.45;
 if(k===HERO&&pose==='show'){k.hold.position.set(0,2.35,.1)}else k.hold.position.set(0,1.05,.42)}
 function animActors(dt){[GUS,MAG,ERI].forEach(A=>{if(A!==HERO&&!NPCS().includes(A))return;A.g.position.set(A.x,A.y||0,A.z);A.g.rotation.y=A.ang;if(A===HERO)A.g.visible=pl.y>-1.1||pl.pose!=='dive';A.kind==='gus'?animGus(A,dt):animKid(A,dt)});
 GUS.g.scale.setScalar(1)}
@@ -175,13 +202,16 @@ function snapCam(){camTarget();camP.copy(camT);look.copy(lookT);cam.position.cop
 const bubT=ctex(64,64,g=>{g.fillStyle='#fffaf0';g.strokeStyle='#3a241a';g.lineWidth=4;g.beginPath();g.arc(32,28,22,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(26,46);g.lineTo(32,60);g.lineTo(38,46);g.fill();g.fillStyle='#e8845f';g.font='bold 34px sans-serif';g.textAlign='center';g.fillText('!',32,41)});
 const bubble=new T.Sprite(new T.SpriteMaterial({map:bubT,transparent:true,depthTest:false}));bubble.scale.set(.8,.8,1);bubble.renderOrder=5;scene.add(bubble);
 let hootT=8;
+const hootSpeaking=()=>!$('dlg').hidden&&$('dname').textContent===SPH&&!(dCur&&dCur.done);
 /* keep a drifting thing within `h` of the player, wherever on the island they are */
 const wrapBy=(v,c,h)=>c+((v-c+h)%(2*h)+2*h)%(2*h)-h;
 function updWorld(dt){windU.value=now;waterT.offset.x+=dt*.025;waterT.offset.y+=dt*.01;iceT.offset.x+=dt*.004;pondT.offset.x+=dt*.015;foam.scale.setScalar(1+Math.sin(now*1.5)*.005);foam2.scale.setScalar(1+Math.sin(now*1.5+1.4)*.006);
 
 puffs.forEach(p=>{p.t+=dt;if(p.t>4)p.t-=4;const k=p.t/4;{const q=cot(1.2+Math.sin(k*4+p.i)*.4*k,-.4-k*1.6);p.m.position.set(q.x,6.1+k*4.5,q.z)}p.m.scale.setScalar(.7+k*2.2);p.m.material.opacity=(1-k)*.55*Math.min(1,k*6)});
 const cvx=cam.position.x-pl.x,cvz=cam.position.z-pl.z,cl=Math.hypot(cvx,cvz)||1,qx=COT.x-pl.x,qz=COT.z-pl.z,tt=(qx*cvx+qz*cvz)/cl,pp=Math.abs(qx*cvz-qz*cvx)/cl,behind=tt>-1&&tt<cl&&pp<4.3&&mode!=='title'&&area==='top';cotMs.forEach(m=>{const o=lerp(m.opacity,behind?.18:1,Math.min(1,dt*6));m.transparent=o<.99;m.opacity=o});
-if(season!=='winter'){flies.forEach(f=>{if(Math.abs(f.cx-pl.x)>34||Math.abs(f.cz-pl.z)>34){const a=rand(0,6.3),d=rand(22,30);f.cx=pl.x+Math.cos(a)*d;f.cz=pl.z+Math.sin(a)*d}const a=now*.5+f.o;f.g.position.set(f.cx+Math.sin(a)*4,1.4+Math.sin(a*3)*.5,f.cz+Math.sin(a*1.3)*3);f.g.rotation.y=a;const w=Math.sin(now*18+f.o)*1.1;f.a.rotation.y=w;f.b.rotation.y=-w;f.g.visible=nf<.5&&WX.rain<.3});
+if(season!=='winter'){flies.forEach(f=>{if(Math.abs(f.cx-pl.x)>34||Math.abs(f.cz-pl.z)>34){const a=rand(0,6.3),d=rand(22,30);f.cx=pl.x+Math.cos(a)*d;f.cz=pl.z+Math.sin(a)*d}/* a wandering loop with a smaller jink on top; it faces the way it is going */
+const at=a=>[f.cx+Math.sin(a)*4+Math.sin(a*3.1+f.o)*.7,1.4+Math.sin(a*3)*.4+Math.sin(a*7)*.08,f.cz+Math.sin(a*1.3)*3+Math.cos(a*2.3)*.6],a=now*.45+f.o,p=at(a),q=at(a+.05);
+f.g.position.set(...p);f.face=turn(f.face,Math.atan2(q[0]-p[0],q[2]-p[2]),Math.min(1,dt*6));f.g.rotation.y=f.face;f.b.flutter(dt,now+f.o,false);f.g.visible=nf<.5&&WX.rain<.3});
 if(nf>0){const p=ffGeo.attributes.position.array;ffO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,32);o.z=wrapBy(o.z,pl.z,32);p[i*3]=o.x+Math.sin(now*.4+o.o)*2;p[i*3+1]=.6+Math.sin(now*1.3+o.o*2)*.5+.4;p[i*3+2]=o.z+Math.cos(now*.33+o.o)*2});ffGeo.attributes.position.needsUpdate=true}}
 else{const p=snowGeo.attributes.position.array,sp=1+WX.heavy*1.2;for(let i=0;i<SN;i++){p[i*3+1]-=dt*(1.1+(i%5)*.18)*sp;p[i*3]+=Math.sin(now*.7+i)*dt*(.35+WX.heavy*.8);if(p[i*3+1]<0){p[i*3+1]=22;p[i*3]=pl.x+rand(-30,30);p[i*3+2]=pl.z+rand(-30,24)}}snowGeo.attributes.position.needsUpdate=true;
 const tw=Math.floor(now*2);bulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%3?b.userData.c:0xfff6e6));xstar.rotation.y+=dt}
@@ -189,7 +219,7 @@ snow.visible=season==='winter'&&area==='top';
 pollen.visible=season!=='winter'&&nf<.5&&WX.rain<.3&&area==='top';if(pollen.visible){const p=poGeo.attributes.position.array;poO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,32);o.z=wrapBy(o.z,pl.z,32);p[i*3]=o.x+Math.sin(now*.2+o.o)*3;p[i*3+1]=o.y+Math.sin(now*.5+o.o)*.6;p[i*3+2]=o.z+Math.cos(now*.17+o.o)*3});poGeo.attributes.position.needsUpdate=true}
 if(area==='cave'){caveCrys.forEach((c,i)=>{c.position.y=Math.sin(now*1.3+i)*.05;c.rotation.y+=dt*.1});caveShrooms.forEach((s,i)=>s.children[1].scale.y=1+Math.sin(now*2+i)*.08);caveL1.intensity=.16+Math.sin(now*1.7)*.03;caveL2.intensity=.14+Math.sin(now*1.3+1)*.03;if(AC&&Math.random()<dt*.8)INST.glock(pickOne([96,98,103,105]),at(0),.1,.02,sfxBus,rand(-.8,.8))}
 if(owlMode!=='fair'){const nt=TREES[TREES.length-4];OWL.visible=isNight()&&area==='top'&&mode!=='title';if(OWL.visible){{const q=rvA(nt.x,nt.z,.2,.6);OWL.position.set(q.x,3.75,q.z)}OWL.rotation.y=CYAW+Math.sin(now*.4)*.6;hootT-=dt;if(hootT<=0){hootT=rand(9,18);if(Math.hypot(pl.x-nt.x,pl.z-nt.z)<14)sfx.hoot()}}}
-else{owlTalk=Math.max(0,owlTalk-dt);OWL.rotation.z=owlTalk>0?Math.sin(now*12)*.08:0;OWL.scale.setScalar(1+(owlTalk>0?Math.abs(Math.sin(now*10))*.04:0))}
+if(OWL.visible)HOOT.live(dt,hootSpeaking())
 bubble.visible=pending()&&kidsHere()&&mode==='play'&&playAs!=='erika';if(bubble.visible)bubble.position.set(MAG.x,3.1+Math.abs(Math.sin(now*4))*.15,MAG.z);
 clovers.forEach(c=>{if(c.on)c.m.rotation.y=Math.sin(now+c.x)*.2});
 {const cx=cam.position.x,cz=cam.position.z,vx=look.x-cx,vz=look.z-cz,vl=Math.hypot(vx,vz)||1,on=area==='top'&&mode!=='title';for(const o of OCC){const qx=o.x-cx,qz=o.z-cz,t=(qx*vx+qz*vz)/vl,p=Math.abs(qx*vz-qz*vx)/vl,near=on&&Math.hypot(qx,qz)<o.r+2.5,hide=on&&t>-1&&t<vl-.6&&p<o.r+1,tg=near?0:hide?.22:1;if(Math.abs(o.o-tg)>.005){o.o=Math.abs(o.o-tg)<.02?tg:lerp(o.o,tg,Math.min(1,dt*8));o.g.traverse(m=>{if(m.userData.src){m.material.transparent=o.o<.99;m.material.opacity=o.o;m.material.depthWrite=o.o>=.99;m.material.colorWrite=o.o>.03}else if(m.userData.ao)m.visible=o.o>.03})}}}}
