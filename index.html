@@ -136,42 +136,40 @@ body.cine #hud .tl,body.cine #hud .tr{opacity:0}
 .mgf button[hidden]{display:none}#mgB{background:#8a6a55}#mgX{background:#6a5a4a;min-width:0;flex:1;white-space:nowrap;font-size:16px}.mgf:has(#mgX:not([hidden])){gap:8px}.mgf:has(#mgX:not([hidden])) button:not(#mgX){min-width:96px}#mgA{background:#3f6cc8}
 @media(orientation:landscape) and (max-height:500px){.mgp{display:grid;width:min(640px,100%);grid-template-columns:auto minmax(0,1fr);align-content:center}#mgc{grid-column:1;grid-row:1/5;width:min(74vh,46vw)}#mg h3,#mgs,#mgo,.mgf{grid-column:2}}
 /* title */
-#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:min(14px,2vh);padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:linear-gradient(rgba(58,36,26,0) 40%,rgba(58,36,26,.55));overflow-y:auto}
-#logo{width:min(94vw,580px,72vh);height:auto;overflow:visible;flex:none;filter:drop-shadow(0 10px 14px rgba(58,36,26,.35))}
-#logo .fl{animation:sway 3.2s ease-in-out infinite}
-#logo .gp{animation:peek 2.6s ease-in-out infinite}
-#logo .eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
-#logo .shine{animation:shine 3.6s ease-in-out infinite}
-body:not(.winter) #logo .wi,body.winter #logo .su{display:none}
-#press{font-size:28px;background:none;border:0;animation:blinkT 1.1s steps(1) infinite;padding:10px 20px}
-#tmenu{display:flex;flex-direction:column;gap:2px;padding:10px 12px;min-width:250px}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:min(12px,1.6vh);padding:max(14px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom));overflow-y:auto}
+#logo{width:min(94vw,440px,50vh);height:auto;overflow:visible;flex:none;margin-top:min(12px,1.5vh);filter:drop-shadow(0 8px 10px rgba(58,36,26,.3))}
+#logo .spin{animation:spin 24s linear infinite}
+#press{margin-top:auto;flex:none;white-space:nowrap;font-size:24px;padding:10px 34px;background:#fbf1d8;color:var(--ink);border:4px solid var(--ink);border-radius:999px;box-shadow:0 5px 0 var(--ink);animation:beckon 1.6s ease-in-out infinite}
+#tmenu{display:flex;flex-direction:column;flex:none;margin-top:auto;gap:2px;padding:10px 12px;min-width:250px}
 #tmenu button{background:transparent;border:0;text-align:left;font-size:21px;padding:8px 14px 8px 32px;border-radius:8px;position:relative;min-height:44px}
 #tmenu button.sel{background:rgba(251,239,214,.14)}
 #tmenu button.sel::before{content:'';position:absolute;left:10px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:10px solid var(--honey);border-right:0}
-.foot{font-size:13px;line-height:1.35;text-align:center;text-wrap:balance;max-width:100%;padding:5px 14px;border-radius:14px;background:var(--box);color:var(--cream)}
+.foot{flex:none;font-size:12px;line-height:1.35;text-align:center;text-wrap:balance;max-width:100%;color:#fff;text-shadow:var(--ols)}
+#tmenu:not([hidden])~.foot{display:none}
+@media(orientation:portrait) and (max-height:600px){#title:has(#tmenu:not([hidden])) #logo{width:36vh;margin-top:0}#tmenu button{min-height:40px;font-size:19px;padding-top:6px;padding-bottom:6px}}
 /* credits */
 #credits{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:none;background:linear-gradient(rgba(18,10,6,.55),rgba(18,10,6,.2) 30%,rgba(18,10,6,.2) 70%,rgba(18,10,6,.55))}
 #croll{position:absolute;left:0;right:0;top:100%;text-align:center;font-size:20px;line-height:1.5;text-shadow:var(--ols);animation:roll 46s linear forwards}
 #croll h4{margin:34px 0 4px;font-weight:400;color:var(--honey);font-size:17px}
 #croll .big{font-size:44px;color:#fff7e0}
 @keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
-@keyframes sway{50%{transform:rotate(5deg)}}
-@keyframes peek{50%{transform:translateY(-5px)}}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@keyframes blinkT{50%{opacity:0}}
 @keyframes nudge{to{transform:translateY(3px)}}
 @keyframes drop{from{transform:translate(-50%,-30px);opacity:0}}
-@keyframes shine{0%,60%{transform:translateX(-120px)}100%{transform:translateX(420px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes beckon{50%{transform:scale(1.05)}}
 @media(max-width:600px){#dlg{font-size:17px}.pad{transform:scale(.9);transform-origin:100% 100%}}
 /* phones held sideways: controls stay bottom right with text beside them, and menus use two columns */
 @media(orientation:landscape) and (max-height:500px){
 #dlg{left:max(12px,env(safe-area-inset-left));transform:none;width:min(640px,calc(100% - 210px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
 #dopts{max-height:min(240px,44vh)}
 #hud .pad{bottom:max(16px,env(safe-area-inset-bottom))}
-#title{flex-direction:row;flex-wrap:wrap;align-content:safe center;column-gap:24px}
-#logo{width:min(48vw,420px)}
-#tmenu button{font-size:19px;min-height:40px;padding-top:6px;padding-bottom:6px}
-.foot{flex-basis:100%;background:none;padding:0;text-shadow:var(--ols)}
+#title{align-items:flex-start;padding-left:max(20px,env(safe-area-inset-left));gap:8px}
+#logo{width:min(44vw,400px,80vh);margin-top:0}
+#title:has(#tmenu:not([hidden])) #logo{width:min(44vw,400px,52vh)}
+#press{margin:auto 0;align-self:flex-start;margin-left:min(10vw,90px)}
+#tmenu{display:grid;grid-template-columns:auto auto;margin-top:auto;margin-bottom:auto;min-width:0;width:min(46vw,420px);padding:6px}
+#tmenu button{font-size:17px;min-height:40px;padding:6px 8px 6px 26px;white-space:nowrap}
+.foot{align-self:center}
 .jp{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;height:100%;padding:10px 12px;gap:6px 12px;overflow:hidden}
 .jh,.jtabs{grid-column:1/-1}
 .jh h2{font-size:22px}
@@ -184,9 +182,16 @@ body:not(.winter) #logo .wi,body.winter #logo .su{display:none}
 #dopts button:has(canvas) small{grid-column:2;margin:0}}
 @media(orientation:portrait){#banner{top:max(26%,176px)}}
 @media(prefers-reduced-motion:reduce){#logo *,#press,#dmore{animation:none!important}}
+/* first load: covers the game while the island is built; the flower keeps turning even while the page is busy */
+#loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fbefd6;color:#3a241a;font-size:22px;transition:opacity .6s;animation:lgiveup 0s 40s forwards}
+#loading svg{width:96px;height:96px;animation:lspin 3s linear infinite}
+#loading.done{opacity:0;pointer-events:none}
+@keyframes lspin{to{transform:rotate(360deg)}}
+@keyframes lgiveup{to{visibility:hidden}}
 </style>
 </head>
 <body>
+<div id="loading" role="status"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g fill="#f7b08e" stroke="#3a241a" stroke-width="4"><ellipse cy="-27" rx="14" ry="19"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(60)"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(120)"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(180)"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(240)"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(300)"/><circle r="15" fill="#f2c25c"/></g></svg><p>Picking flowers…</p></div>
 <canvas id="c"></canvas>
 <div id="barT" class="bar"></div><div id="barB" class="bar"></div>
 
@@ -238,70 +243,15 @@ body:not(.winter) #logo .wi,body.winter #logo .su{display:none}
 <div id="fade"></div>
 
 <div id="title">
-  <svg id="logo" viewBox="-30 0 520 270" role="img" aria-label="Flower Pick 64">
-    <defs>
-      <path id="arc" d="M30 140 Q200 18 370 140"/>
-      <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#fbe7bf"/><stop offset="1" stop-color="#f2c25c"/></linearGradient>
-      <radialGradient id="cg" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffefb8"/><stop offset="1" stop-color="#e9a23e"/></radialGradient>
-      <radialGradient id="pg" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#f7b08e"/><stop offset="1" stop-color="#e07450"/></radialGradient>
-      <radialGradient id="wg" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#ee7a6e"/><stop offset="1" stop-color="#b8382f"/></radialGradient>
-      <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <clipPath id="tclip"><text font-family="'Lilita One',system-ui,sans-serif" font-size="58" text-anchor="middle"><textPath href="#arc" startOffset="50%">Flower Pick</textPath></text></clipPath>
-      <ellipse id="pet" cx="0" cy="-58" rx="30" ry="40"/>
-      <path id="ppt" d="M0 -100 C22 -70 22 -40 0 -24 C-22 -40 -22 -70 0 -100Z"/>
-      <path id="lf" d="M0 0 C14 -12 36 -12 50 0 C36 12 14 12 0 0Z"/>
-      <path id="hol" d="M0 0 l8 -6 l6 4 l8 -6 l6 4 l8 -6 l-2 10 l6 4 l-10 2 l-2 8 l-8 -4 l-6 4 l-4 -8 l-8 -2Z"/>
-    </defs>
-    <g class="su" fill="#86a85a" stroke="#3a241a" stroke-width="5" stroke-linejoin="round">
-      <use href="#lf" transform="translate(16 150) rotate(-150)"/><use href="#lf" transform="translate(22 154) rotate(160)"/>
-      <circle cx="30" cy="132" r="9" fill="#f2c25c"/>
-    </g>
-    <g class="wi" stroke="#3a241a" stroke-width="4" stroke-linejoin="round">
-      <use href="#hol" fill="#4f8a62" transform="translate(-6 150) rotate(-20)"/>
-      <circle cx="30" cy="140" r="7" fill="#cf5148"/><circle cx="20" cy="132" r="7" fill="#cf5148"/>
-    </g>
-    <text font-family="'Lilita One',system-ui,sans-serif" font-size="58" text-anchor="middle" fill="#3a241a" stroke="#3a241a" stroke-width="14" stroke-linejoin="round" transform="translate(0 8)"><textPath href="#arc" startOffset="50%">Flower Pick</textPath></text>
-    <text font-family="'Lilita One',system-ui,sans-serif" font-size="58" text-anchor="middle" fill="url(#tg)" stroke="#3a241a" stroke-width="12" stroke-linejoin="round" paint-order="stroke"><textPath href="#arc" startOffset="50%">Flower Pick</textPath></text>
-    <g clip-path="url(#tclip)"><rect class="shine" x="0" y="0" width="70" height="200" fill="url(#sh)" transform="skewX(-20)"/></g>
-    <g class="wi" fill="#fff" stroke="#3a241a" stroke-width="3">
-      <path d="M92 60 q10 -12 22 -4 q8 -10 18 -2 q-4 8 -20 9 q-14 2 -20 -3z"/><path d="M250 34 q10 -10 20 -3 q10 -8 20 2 q-10 7 -22 6 q-12 0 -18 -5z"/>
-    </g>
-    <g transform="translate(410 130) scale(.72) rotate(8)"><g class="fl">
-      <g class="su" fill="url(#pg)" stroke="#3a241a" stroke-width="6">
-        <use href="#pet"/><use href="#pet" transform="rotate(60)"/><use href="#pet" transform="rotate(120)"/><use href="#pet" transform="rotate(180)"/><use href="#pet" transform="rotate(240)"/><use href="#pet" transform="rotate(300)"/>
-      </g>
-      <g class="su" fill="#fbc7ae" opacity=".8"><ellipse cx="-8" cy="-74" rx="7" ry="13"/><ellipse cx="62" cy="-30" rx="7" ry="11" transform="rotate(60 62 -30)"/></g>
-      <g class="wi" fill="url(#wg)" stroke="#3a241a" stroke-width="5" stroke-linejoin="round">
-        <use href="#ppt"/><use href="#ppt" transform="rotate(51)"/><use href="#ppt" transform="rotate(103)"/><use href="#ppt" transform="rotate(154)"/><use href="#ppt" transform="rotate(206)"/><use href="#ppt" transform="rotate(257)"/><use href="#ppt" transform="rotate(309)"/>
-      </g>
-      <circle r="50" fill="url(#cg)" stroke="#3a241a" stroke-width="6"/>
-      <ellipse cx="-16" cy="-22" rx="14" ry="8" fill="#fff" opacity=".55" transform="rotate(-30 -16 -22)"/>
-      <text y="22" font-family="'Lilita One',system-ui,sans-serif" font-size="62" text-anchor="middle" fill="#3a241a" stroke="#3a241a" stroke-width="10" stroke-linejoin="round" transform="translate(0 5)">64</text>
-      <text y="22" font-family="'Lilita One',system-ui,sans-serif" font-size="62" text-anchor="middle" fill="#fffaf0" stroke="#3a241a" stroke-width="8" stroke-linejoin="round" paint-order="stroke">64</text>
-    </g></g>
-    <g class="gp" stroke="#3a241a" stroke-linejoin="round"><g transform="translate(205 218) scale(1.08)">
-      <circle cx="-32" cy="-34" r="12" fill="#9c6a42" stroke-width="5"/><circle cx="32" cy="-34" r="12" fill="#9c6a42" stroke-width="5"/>
-      <circle cx="-32" cy="-34" r="5" fill="#e9a49a" stroke="none"/><circle cx="32" cy="-34" r="5" fill="#e9a49a" stroke="none"/>
-      <ellipse rx="46" ry="42" fill="#b67d4e" stroke-width="6"/>
-      <ellipse cy="14" rx="28" ry="19" fill="#f4dfc0" stroke-width="4"/>
-      <circle cx="-26" cy="10" r="7" fill="#ec9c8c" stroke="none" opacity=".7"/><circle cx="26" cy="10" r="7" fill="#ec9c8c" stroke="none" opacity=".7"/>
-      <g class="eye"><circle cx="-16" cy="-8" r="6" fill="#3a241a" stroke="none"/><circle cx="16" cy="-8" r="6" fill="#3a241a" stroke="none"/></g>
-      <circle cx="-14" cy="-10" r="2" fill="#fff" stroke="none"/><circle cx="18" cy="-10" r="2" fill="#fff" stroke="none"/>
-      <ellipse cy="4" rx="8" ry="5.5" fill="#6b3b2e" stroke="none"/>
-      <path d="M-7 21 h14 v11 a2 2 0 0 1 -2 2 h-10 a2 2 0 0 1 -2 -2z M0 21 v13" fill="#fff" stroke-width="3"/>
-      <ellipse cx="-30" cy="38" rx="14" ry="9" fill="#b67d4e" stroke-width="5"/><ellipse cx="30" cy="38" rx="14" ry="9" fill="#b67d4e" stroke-width="5"/>
-      <g class="su"><ellipse cy="-40" rx="52" ry="9" fill="#ecd08a" stroke-width="5"/><path d="M-26 -44 q0 -28 26 -28 q26 0 26 28z" fill="#ecd08a" stroke-width="5"/><path d="M-25 -48 h50" stroke="#c9675e" stroke-width="7"/><circle cx="22" cy="-58" r="7" fill="#e9a0bd" stroke-width="3"/></g>
-      <g class="wi"><path d="M-38 -38 q2 -42 40 -46 q32 0 48 26 l-14 6 q-12 -16 -30 -14 q-28 4 -30 28z" fill="#cf5148" stroke-width="5"/><rect x="-44" y="-44" width="88" height="16" rx="8" fill="#fff" stroke-width="5"/><circle cx="54" cy="-54" r="10" fill="#fff" stroke-width="4"/></g>
-    </g></g>
-  </svg>
-  <button id="press" class="o">Press Start</button>
+  <svg id="logo" viewBox="-10 0 420 300" role="img" aria-label="Flower Pick 64"></svg>
+  <button id="press">Press Start</button>
   <div id="tmenu" class="box" hidden></div>
   <div class="foot">Touch &amp; hold to walk&nbsp;&middot; A to act&nbsp;&middot; B to jump&nbsp;&middot; Book for journal</div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>(()=>{
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>(async()=>{/* let the loading screen paint before the island is built */await new Promise(r=>setTimeout(r,60));
 /* ===== core: renderer, post-processing, helpers, textures, sky, light ===== */
 const $=id=>document.getElementById(id);
-if(!window.THREE){$('press').textContent='3D engine failed to load';return}
+if(!window.THREE){$('loading').remove();$('press').textContent='3D engine failed to load';return}
 const T=THREE;
 const PV='gl_Position = projectionMatrix * mvPosition;',BEND=T.ShaderChunk.project_vertex.includes(PV)?.0026:0;
 if(BEND)T.ShaderChunk.project_vertex=T.ShaderChunk.project_vertex.replace(PV,'#ifndef NO_BEND\nif(projectionMatrix[3][3]<.5) mvPosition.y -= '+BEND+' * mvPosition.z * mvPosition.z;\n#endif\n'+PV);
@@ -312,7 +262,8 @@ const CYAW=-1.72,CYc=Math.cos(CYAW),CYs=Math.sin(CYAW),rv=(x,z)=>({x:x*CYc+z*CYs
 const noBend=m=>{m.defines=Object.assign(m.defines||{},{NO_BEND:''});return m};
 const MOBILE=matchMedia('(pointer:coarse)').matches;
 const QUAL={px:MOBILE?1.5e6:2.6e6,sh:MOBILE?1024:2048};
-let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:!window.WebGL2RenderingContext/* the picture is smoothed before it reaches the canvas */,powerPreference:'high-performance'})}catch(e){$('press').textContent='WebGL is not available';return}
+let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:!window.WebGL2RenderingContext/* the picture is smoothed before it reaches the canvas */,powerPreference:'high-performance'})}catch(e){$('loading').remove();$('press').textContent='WebGL is not available';return}
+R.debug.checkShaderErrors=false;/* asking makes the phone wait for each shader in turn */
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();scene.fog=new T.Fog(0xf2e1c2,34,95);
 const cam=new T.PerspectiveCamera(50,1,.3,500);
@@ -401,12 +352,14 @@ for(let i=0;i<520;i++)rnd(); // the old star field used these; keeps the island 
    Shapes: clay.ball(centre, radii, colour, o) and clay.limb(from, to, r0, r1, colour, o), where
    o.k is how far the shape melts into its neighbours. */
 const clay=(()=>{
-const sdf=(s,x,y,z)=>{if(s.r){const dx=x-s.c[0],dy=y-s.c[1],dz=z-s.c[2],a=Math.hypot(dx/s.r[0],dy/s.r[1],dz/s.r[2]),b=Math.hypot(dx/(s.r[0]*s.r[0]),dy/(s.r[1]*s.r[1]),dz/(s.r[2]*s.r[2]));return b?a*(a-1)/b:-s.min}
-const px=x-s.a[0],py=y-s.a[1],pz=z-s.a[2],t=clamp((px*s.d[0]+py*s.d[1]+pz*s.d[2])/s.len2,0,1);return Math.hypot(px-s.d[0]*t,py-s.d[1]*t,pz-s.d[2]*t)-s.r0-(s.r1-s.r0)*t};
+/* (these use Math.sqrt: Math.hypot is several times slower, and this runs millions of times while loading) */
+const len=(x,y,z)=>Math.sqrt(x*x+y*y+z*z);
+const sdf=(s,x,y,z)=>{if(s.r){const dx=x-s.c[0],dy=y-s.c[1],dz=z-s.c[2],a=len(dx/s.r[0],dy/s.r[1],dz/s.r[2]),b=len(dx/(s.r[0]*s.r[0]),dy/(s.r[1]*s.r[1]),dz/(s.r[2]*s.r[2]));return b?a*(a-1)/b:-s.min}
+const px=x-s.a[0],py=y-s.a[1],pz=z-s.a[2],t=clamp((px*s.d[0]+py*s.d[1]+pz*s.d[2])/s.len2,0,1);return len(px-s.d[0]*t,py-s.d[1]*t,pz-s.d[2]*t)-s.r0-(s.r1-s.r0)*t};
 const ball=(c,r,col,o={})=>{const R=typeof r==='number'?[r,r,r]:r;return{c,r:R,col,k:o.k??.08,min:Math.min(...R),mid:c,reach:Math.max(...R)}};
 const limb=(a,b,r0,r1,col,o={})=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],len2=d[0]*d[0]+d[1]*d[1]+d[2]*d[2]||1e-6;return{a,d,len2,r0,r1,col,k:o.k??.08,mid:[a[0]+d[0]/2,a[1]+d[1]/2,a[2]+d[2]/2],reach:Math.sqrt(len2)/2+Math.max(r0,r1)}};
 /* the melted distance to all the shapes at once */
-function field(parts){return(x,y,z)=>{let d=1e3;for(let i=0;i<parts.length;i++){const s=parts[i],far=Math.hypot(x-s.mid[0],y-s.mid[1],z-s.mid[2])-s.reach;if(far>d+s.k)continue;
+function field(parts){return(x,y,z)=>{let d=1e3;for(let i=0;i<parts.length;i++){const s=parts[i],dx=x-s.mid[0],dy=y-s.mid[1],dz=z-s.mid[2],far=d+s.k+s.reach;if(far<0||dx*dx+dy*dy+dz*dz>far*far)continue;
 const e=sdf(s,x,y,z),h=clamp(.5+.5*(d-e)/s.k,0,1);d=d+(e-d)*h-s.k*h*(1-h)}return d}}
 /* how far out from (cx,y,cz), heading at angle a, the skin lies: for clothes that follow a body */
 function reach(f,cx,y,cz,a,off=0,max=1){const sx=Math.sin(a),sz=Math.cos(a);let lo=0,hi=max;for(let i=0;i<16;i++){const m=(lo+hi)/2;f(cx+sx*m,y,cz+sz*m)<off?lo=m:hi=m}return lo}
@@ -432,7 +385,7 @@ inside?idx.push(A,B_,C,A,C,D):idx.push(A,C,B_,A,D,C)}}
 const nor=[],col=[],h=cell*.4,tmp=new T.Color(),cols=parts.map(s=>new T.Color(s.col));
 const grad=(x,y,z)=>{const gx=f(x+h,y,z)-f(x-h,y,z),gy=f(x,y+h,z)-f(x,y-h,z),gz=f(x,y,z+h)-f(x,y,z-h),l=Math.hypot(gx,gy,gz)||1;return[gx/l,gy/l,gz/l]};
 for(let v=0;v<pos.length;v+=3){let x=pos[v],y=pos[v+1],z=pos[v+2];let g=grad(x,y,z);const d=clamp(f(x,y,z),-cell,cell);x-=g[0]*d;y-=g[1]*d;z-=g[2]*d;pos[v]=x;pos[v+1]=y;pos[v+2]=z;nor.push(g[0],g[1],g[2]);
-let r=0,gg=0,b=0,sum=0;for(let i=0;i<parts.length;i++){const s=parts[i];if(Math.hypot(x-s.mid[0],y-s.mid[1],z-s.mid[2])-s.reach>.1)continue;const w=Math.exp(-Math.max(0,sdf(s,x,y,z))/.018);r+=cols[i].r*w;gg+=cols[i].g*w;b+=cols[i].b*w;sum+=w}
+let r=0,gg=0,b=0,sum=0;for(let i=0;i<parts.length;i++){const s=parts[i];if(len(x-s.mid[0],y-s.mid[1],z-s.mid[2])-s.reach>.1)continue;const w=Math.exp(-Math.max(0,sdf(s,x,y,z))/.018);r+=cols[i].r*w;gg+=cols[i].g*w;b+=cols[i].b*w;sum+=w}
 tmp.setRGB(r/(sum||1),gg/(sum||1),b/(sum||1));if(paint)paint(tmp,x,y,z,g[0],g[1],g[2]);col.push(tmp.r,tmp.g,tmp.b)}
 const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setIndex(idx);return geo}
 /* bend parts of a finished skin without opening a seam: each bone is {at:[pivot], w:(x,y,z)=>0..1} */
@@ -1503,7 +1456,7 @@ function chirp(){if(!AC)return;const t=AC.currentTime,base=rand(2200,3800),n=2+(
 function cricket(){if(!AC)return;const t=AC.currentTime,f=rand(4200,4800),p=rand(-.9,.9);for(let i=0;i<3;i++){const a=osc('sine',f,t+i*.06),g=gn(0.0001,t+i*.06);g.gain.linearRampToValueAtTime(.012,t+i*.06+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.06+.04);a.connect(g);panTo(g,p,sfxBus);a.start(t+i*.06);a.stop(t+i*.06+.05)}}
 /* voices: formant babble */
 const VOW=[[800,1150],[400,1700],[300,2300],[480,850],[350,1900]];
-const VOX={'Gus':[175,.9],'Magnús':[255,1],'Erika':[370,1.05],'Professor Hoot':[140,.8],'':[300,1]};
+const VOX={'Gus':[175,.9],'Magnús':[255,1],'Erika':[370,1.05],'Professor Hoot':[140,.8],'Duck':[520,.7],'':[300,1]};
 function voice(who){if(!AC)return;const[b,sp]=VOX[who]||VOX[''];const t=AC.currentTime,f0=b*rand(.9,1.25),vw=pickOne(VOW),o=osc('sawtooth',f0,t);o.frequency.linearRampToValueAtTime(f0*rand(.85,1.2),t+.07);if(who==='Gus')o.frequency.linearRampToValueAtTime(f0*1.35,t+.05);
 const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(.12,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.085*sp);
 vw.forEach((fr,i)=>{const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fr*(who==='Erika'?1.15:1);bp.Q.value=5;const bg=gn(i?.5:1,t);o.connect(bp);bp.connect(bg);bg.connect(g)});g.connect(sfxBus);o.start(t);o.stop(t+.12)}
@@ -2084,11 +2037,13 @@ PAL.autumn={day:{fog:C(0xeed6b4),hs:C(0xffdcb0),hg:C(0x7e6440),hi:.66,dc:C(0xffc
 const RAINP={fog:C(0xa8b0b4),hs:C(0xd0d8e0),hg:C(0x6a7068),hi:.8,dc:C(0xc0c8d0),di:.25};
 const SEAS={summer:{ground:grassT,side:dirtT,shore:sandT,shoreC:0xdcc28c,water:waterT,pond:pondT,leaf:[0x6f9a4c,0x7ea957,0x8fb35f],ced:0x5c8a55,bun:0xc9a27e,roof:0xffffff,stem:0x4e7f3c,cap:0x7fa556,dig:0x9a7050,mTop:0x86a85a,eTop:0xec9ea0,mBot:0x5f6f92},
  winter:{ground:snowT,side:snowSideT,shore:icyT,shoreC:0xe6e8ec,water:iceT,pond:pondIceT,leaf:[0xe6ece8,0xeef2ee,0xf6f7f4],ced:0x3f7656,bun:0xf6f2ec,roof:0xded8d4,stem:0x4f7d52,cap:0xfbf8f2,dig:0xe4e0dc,mTop:0x4f7a9a,eTop:0xcf5148,mBot:0x4a5068}};
+let planted='';
 function applySeason(s){season=s;const Q=SEAS[s];document.body.classList.toggle('winter',s==='winter');
 topM.map=Q.ground;sideM.map=Q.side;shoreM.map=Q.shore;shoreSideM.color.setHex(Q.shoreC);waterM.map=Q.water;pondM.map=Q.pond;[topM,sideM,shoreM,waterM,pondM].forEach(m=>m.needsUpdate=true);
 leafM.forEach((m,i)=>m.color.setHex(Q.leaf[i]));cedM.color.setHex(Q.ced);bunM.color.setHex(Q.bun);bunM.color.r/=bunBase.r;bunM.color.g/=bunBase.g;bunM.color.b/=bunBase.b;/* the season's coat, over the painted skin */roofM.color.setHex(Q.roof);stemM.color.setHex(Q.stem);capM.color.setHex(Q.cap);digM.color.setHex(Q.dig);mTop.color.setHex(Q.mTop);eTop.color.setHex(Q.eTop);mBot.color.setHex(Q.mBot);
 seaU.sh.value.setHex(s==="winter"?0xc8dce8:0x5cbcb6);seaU.dp.value.setHex(s==="winter"?0x6a8cae:0x2a6898);OCC.forEach(o=>o.g.traverse(m=>{const r=m.userData.src;if(r){m.material.color.copy(r.color);m.material.map=r.map;m.material.needsUpdate=true}}));SUM.forEach(o=>o.visible=s!=='winter');WIN.forEach(o=>o.visible=s==='winter');
-flowers.forEach(f=>{if(f.st!=='held')scene.remove(f.g)});flowers=flowers.filter(f=>f.st==='held');HAB.forEach(h=>{h.f=null;h.t=rand(0,2)});clearDyn(['harebell']);
+/* the meadow stays put unless the season changes, so pressing Start does not replant it before your eyes */
+{const keep=f=>f.st==='held'||(s===planted&&!f.hab&&!f.garden);flowers.forEach(f=>{if(!keep(f))scene.remove(f.g)});flowers=flowers.filter(keep);planted=s}HAB.forEach(h=>{h.f=null;h.t=rand(0,2)});clearDyn(['harebell']);
 onSeason.forEach(f=>f(s));plantMeadow();spawnGarden();setupWeather();applyLook();
 try{localStorage.setItem('fp64season',s)}catch(e){}updHud()}
 function cyc(t){if(t<.6)return['day','day',0];if(t<.68)return['day','dusk',(t-.6)/.08];if(t<.74)return['dusk','night',(t-.68)/.06];if(t<.9)return['night','night',0];if(t<.95)return['night','dusk',(t-.9)/.05];return['dusk','day',(t-.95)/.05]}
@@ -2229,7 +2184,7 @@ const camP=new T.Vector3(0,10,30),look=new T.Vector3(),lookT=new T.Vector3(),cam
 function camTarget(){
 if(camOv){const wide=clamp(.68/cam.aspect,1,1.5);// tall phones stand further back so a whole cutscene fits across
 if(camOv.orbit){const a=now*camOv.sp,o=camOv.orbit;camT.set(o.x+Math.sin(a)*camOv.r,camOv.h,o.z+Math.cos(a)*camOv.r);lookT.set(o.x,camOv.ly,o.z)}else{camT.copy(camOv.p);lookT.copy(camOv.l)}camT.sub(lookT).multiplyScalar(wide).add(lookT);return}
-if(mode==='title'){const a=now*.08;camT.set(-14+Math.sin(a)*28,17,-2+Math.cos(a)*28);lookT.set(-14,1,-2);return}
+if(mode==='title'){titleCam();return}
 if(talkCam&&(mode==='dialog'||mode==='haggle')){const mx=(TALK.x+BASE.x)/2,mz=(TALK.z+BASE.z)/2,c=rvA(mx,mz,portrait?.35:-.2,portrait?11:7.4),l=rvA(mx,mz,portrait?.35:-.2,0);camT.set(c.x,portrait?4:3.1,c.z);lookT.set(l.x,portrait?-.4:.7,l.z);return}
 const cv=area==='cave',cx=cv?CAVE.x:0,cz=cv?CAVE.z:0,off=cv?(portrait?[0,8.5,9.5,-2.5]:[0,7,9,-2.5]):portrait?[0,13,12.5,-3.5]:[0,10,11.5,-3];
 const R=rv(1,0),O=rv(0,1),rx=pl.x-cx,rz=pl.z-cz,a=rx*R.x+rz*R.z,b=rx*O.x+rz*O.z,cb=b*(cv?.85:1);
@@ -2284,7 +2239,7 @@ const it=list[jSel];if(!it)return;
 const pic=document.createElement('canvas');pic.className='art';pic.width=pic.height=192;drawIcon(pic,it.s,jTab==='fl'&&!it.j);det.appendChild(pic);det.scrollTop=0;
 if(jTab==='fl'&&!it.j){const b=document.createElement('b');b.textContent='???';det.appendChild(b);det.appendChild(document.createElement('br'));det.append(`Not yet found. ${seasonNote(it.s)} Magnús and Erika sell hints.`);return}
 const b=document.createElement('b');b.textContent=it.s.name+' ';det.appendChild(b);const la=document.createElement('i');la.textContent=it.s.lat;det.appendChild(la);det.appendChild(document.createElement('br'));
-det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n}. Best: ${GR[it.j.best][0]}. Largest: ${it.j.cm} cm.`:''))}
+det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n}. Best: ${GR[it.j.best][0]}. Largest: ${it.j.cm} cm.`:'')+duckNote(it.s.id))}
 function renderClub(grid,det){const w=document.createElement('div');w.className='club';const r=RANKS[S.rank],nx=RANKS[S.rank+1];
 const h=document.createElement('h3');h.textContent=r.n;w.appendChild(h);const p=document.createElement('div');p.textContent=nx?`${found()} species found. ${nx.n} at ${nx.at}${rankDue()>S.rank?' — go and see Magnús and Erika!':'.'}`:'The highest rank there is. Well done, Grand Naturalist.';w.appendChild(p);
 const bs=document.createElement('div');bs.className='badges';const badge=(name,have,col)=>{const d=document.createElement('div');d.className='bd'+(have?'':' no');const i=document.createElement('i');i.style.background=col;d.appendChild(i);d.append(have?name:'???');bs.appendChild(d)};
@@ -3702,6 +3657,139 @@ if(!tur.seen&&Math.abs(x)<6&&mode==='play'){tur.seen=true;if(!S.q.turtle){S.q.tu
 if(k>=1){tur=null;turtle.visible=false}}});
 onSeason.push(()=>{if(dive){dive=null;mode='play'}});
 
+/* ===== the duck: lives on the pond, quacks a lot, eats duckweed, and tastes whatever you give it ===== */
+/* S.q.duck keeps the score (out of 5) for each thing it has tasted. A flower fed to it leaves the satchel,
+   but stays in the journal. */
+
+/* what it thinks of everything: [quacks out of 5, what it has to say] */
+const TASTE={
+ poppy:[3,'Papery. Like eating a very small red napkin. Quack.'],butter:[4,'Buttery! Well. Not really. But nearly!'],corn:[2,'Too frilly. It tickles on the way down.'],daisy:[3,'A good honest daisy. Crunchy middle.'],
+ fox:[1,'PTOO! Spotty AND bitter. No no no.'],thrift:[4,'Salty! Like a chip from the seaside.'],violet:[4,'Small but fancy. Tastes like a sweetie.'],edel:[2,'Woolly. I have eaten a sock. It was like that.'],
+ saxi:[2,'Tastes of rock. Tough little thing.'],moon:[5,'It GLOWS. My tummy is a lamp! QUACK!'],truffle:[4,'Muddy, nutty, lovely. A gopher grows good snacks.'],pansy:[5,'Fizzy! I saw a fairy. She was cross.'],
+ snowdrop:[2,'Cold. My beak has gone numb.'],aconite:[3,'Sunny in the middle, frosty outside.'],crocus:[3,'Purple flavour. A sound, sensible purple.'],xrose:[4,'Tastes like presents. And a bit like ribbon.'],
+ lotus:[5,'Crunchy ice and sweet petals. A pond pudding!'],yule:[5,'Warm all the way to my feet. My cold, cold feet.'],harebell:[4,'Sweet. Somewhere a bunny is upset with us.'],puddle:[5,'Puddle flavoured! My favourite flavour of wet.'],
+ rainbow:[5,'It tastes of ALL the colours. Even the hiding ones.'],mist:[1,'Did I eat it? Was there anything there?'],stardrop:[4,'Zingy! I am quacking sparkles.'],selene:[4,'Cool and quiet. I shall be quiet too. QUACK.'],
+ snowstar:[3,'A crunchy bit of sky.'],crystal:[1,'That is a ROCK. You gave a duck a rock.'],deepglow:[3,'Very bright. I can see my own insides.'],
+ primrose:[4,'Soft and mild. Tastes like the first warm day.'],tulip:[3,'A cup with nothing in it. Good chewy cup.'],bluebell:[3,'It rang on the way down.'],blossom:[5,'Pink snow! More pink snow, please!'],
+ dandelion:[2,'Pff! Fluff everywhere. Fluff up my nose.'],magnolia:[4,'So big. Lemony. I need a little sit down.'],michaelmas:[3,'A daisy in its autumn coat. Nice.'],saffron:[2,'Much too posh for a duck.'],
+ heather:[2,'Twiggy. Like eating a tiny broom.'],lantern:[3,'Pop! There was a berry hiding inside.'],toadlily:[1,'Tastes like it has been sat on by a toad.'],ghost:[4,'BOO! ...Sorry. It was in my throat.'],
+ lavender:[1,'Soap! I am clean on the inside. Yuck.'],sunflower:[5,'SEEDS! Hundreds of seeds! Best day ever!'],
+ padina:[3,'Wavy. Chewy. Tastes of holidays.'],wineglass:[4,'A little salty drink. Cheers!'],harpoon:[2,'Prickly. It argued with me.'],
+ apple:[4,'Crunch! Juicy! Some of it even went in my mouth.'],berry:[5,'Squish! Now my beak is purple. Worth it.'],crumble:[5,'HOT. CRUMBLY. FRUITY. I will never be the same duck.'],clover:[3,'Leafy. The bunnies can keep the rest.']};
+const duckNote=id=>{const n=S.q.duck&&S.q.duck[id];return n?` The duck gave it ${n} quack${n>1?'s':''} out of 5.`:''};
+
+/* --- the model: one skin from tail to crown, with a hinged bill --- */
+const duckG=new T.Group(),duckB=new T.Group(),duckNeck=new T.Group(),duckJaw=new T.Group(),duckFeet=new T.Group();
+let duckBend;
+{const{ball,limb}=clay,W=0xf8efda,V=(x,y,z)=>new T.Vector3(x,y,z),PIV=[0,.36,.24];
+const P=[ball([0,.2,-.07],[.34,.27,.47],W),ball([0,.24,.2],[.29,.26,.27],W,{k:.15}),limb([0,.25,-.38],[0,.5,-.64],.18,.035,W,{k:.1}),
+ limb([0,.34,.27],[0,.68,.38],.16,.12,W,{k:.11}),ball([0,.77,.42],[.19,.18,.195],W,{k:.06})];
+for(const s of[-1,1])P.push(ball([s*.29,.3,-.1],[.1,.17,.31],0xe6d6b6,{k:.025}),limb([s*.3,.32,-.28],[s*.19,.4,-.55],.07,.02,0xd8c6a4,{k:.03}));
+const geo=clay.mesh(P,{cell:.022});duckB.add(M(geo,clay.skin));
+duckBend=clay.rig(geo,{head:{at:PIV,w:(x,y,z)=>clay.ss(0,.32,(y-.38)+(z-.3)*.5)}});
+duckNeck.position.set(...PIV);duckB.add(duckNeck);const head=new T.Group();head.position.set(-PIV[0],-PIV[1],-PIV[2]);duckNeck.add(head);
+const bill=Ph(0xf29a28,{shininess:50}),dark=Ph(0x1a0f0a,{shininess:120,specular:0x999999});
+prop(head,Sph(1,16,10),bill,0,.745,.63).scale.set(.095,.042,.13);
+duckJaw.position.set(0,.715,.54);head.add(duckJaw);prop(duckJaw,Sph(1,12,8),Ph(0xd87a18),0,-.008,.08).scale.set(.072,.022,.095);
+for(const s of[-1,1]){prop(head,Sph(.034,12,10),dark,s*.14,.815,.545);prop(head,Sph(.01,6,5),B(0xffffff),s*.148,.828,.574)}
+/* feet only show when the pond is frozen and it has to stand about */
+for(const s of[-1,1]){prop(duckFeet,new T.CylinderGeometry(.03,.03,.2,6),bill,s*.13,-.05,0);prop(duckFeet,Sph(1,10,6),bill,s*.13,-.14,.07).scale.set(.09,.025,.14)}
+duckB.add(duckFeet);duckG.add(duckB);duckG.scale.setScalar(1.5);shad(duckG);scene.add(duckG)}
+
+/* --- duckweed: a few flat, quiet patches. It gets eaten and grows back --- */
+const weedM=L(0x93bd62,{depthWrite:false}),leafG=new T.CircleGeometry(.085,8).rotateX(-Math.PI/2);
+const weeds=[[.5,2.6],[1.9,1.9],[3.0,2.8],[4.3,2.3],[5.4,2.9]].map(([a,r])=>{const gs=[];for(let i=0;i<22;i++){const t=i*2.4,d=Math.sqrt(i/22)*.5;gs.push(leafG.clone().scale(1-i%3*.18,1,1-i%3*.18).translate(Math.cos(t)*d*1.3,0,Math.sin(t)*d))}
+const m=M(merge(gs),weedM);m.renderOrder=1;m.position.set(POND.x+Math.cos(a)*r,.047,POND.z+Math.sin(a)*r);m.rotation.y=a;scene.add(m);return{m,x:m.position.x,z:m.position.z,k:1}});
+
+/* --- its voice --- */
+function quackSound(d,v,p=0){if(!AC||v<=.002)return;const t=at(d),o=osc('sawtooth',rand(560,660),t),f=AC.createBiquadFilter(),g=gn(.0001,t);o.frequency.exponentialRampToValueAtTime(330,t+.15);f.type='bandpass';f.Q.value=3.5;f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1500,t+.05);f.frequency.linearRampToValueAtTime(950,t+.15);
+g.gain.linearRampToValueAtTime(v,t+.018);g.gain.setValueAtTime(v,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(f);f.connect(g);panTo(g,p,sfxBus);o.start(t);o.stop(t+.2)}
+/* the word floats up too, for anyone playing with the sound off */
+const quackWords=[0,1,2].map(()=>{const s=word('Quack!','#ffd866');s.scale.set(1.5,.75,1);s.visible=false;scene.add(s);return{s,t:0}});let quackN=0;
+const duck={x:POND.x+1.6,z:POND.z+1.2,ang:0,tx:POND.x-1,tz:POND.z+1.5,t:2,st:'swim',weed:null,call:1,open:0,queue:[],food:null,eat:0};
+function quack(n,loud){for(let i=0;i<n;i++)duck.queue.push({t:i*.24,v:loud})}
+function quackNow(v){const dx=duck.x-pl.x,dz=duck.z-pl.z;duck.open=.18;quackSound(0,v,clamp((dx*CYc-dz*CYs)/10,-.8,.8));
+const w=quackWords[quackN++%3];w.t=.9;w.s.visible=true;w.s.position.set(duck.x+rand(-.8,.8),1.9,duck.z+rand(-.2,.2))}
+
+/* --- feeding time --- */
+function duckFood(id){const g=new T.Group();
+if(SPI[id]){const s=SPI[id],h=M(s.hg,s.pm);h.rotation.x=.5;h.position.y=.08;g.add(h);g.scale.setScalar(.8)}
+else if(id==='apple'){prop(g,Sph(.17,14,10),Ph(0xd83a30,{shininess:80}),0,.13,0);prop(g,new T.CylinderGeometry(.015,.015,.09,5),L(0x5a3a1a),0,.31,0)}
+else if(id==='berry')[[0,.1,0],[.07,.08,.03],[-.06,.08,.04],[.01,.16,.02],[0,.08,-.07]].forEach(p=>prop(g,Sph(.065,8,6),Ph(0x3a1848,{shininess:90}),...p))
+else if(id==='crumble'){prop(g,new T.CylinderGeometry(.28,.22,.13,16),Ph(0x5a84b0,{shininess:70}),0,.07,0);const top=prop(g,lumpy(.25,2),L(0xd89a48),0,.13,0);top.scale.y=.45}
+else for(let i=0;i<3;i++){const a=i*2.09;prop(g,new T.CircleGeometry(.11,10).rotateX(-Math.PI/2),L(0x5fa04a),Math.cos(a)*.1,.06,Math.sin(a)*.1)}
+shad(g);scene.add(g);return g}
+function duckMenu(){const out=S.satchel.map(x=>({id:x.id,x,t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm'+(x.vis?' ★':''),icon:SPI[x.id]}));
+if(q4().crumble)out.push({id:'crumble',t:'Blackberry & apple crumble',r:'Still warm'});
+if(stock().apples)out.push({id:'apple',t:'An apple',r:'You have '+stock().apples});
+if(stock().berries)out.push({id:'berry',t:'A blackberry',r:'You have '+stock().berries});
+if(clover)out.push({id:'clover',t:'Some clover',r:'You have '+clover});
+return out}
+/* why someone might be sorry to see this go, or nothing if it is easy to get another */
+function duckPrecious(it){const x=it.x;
+if(it.id==='crumble')return'You baked it for somebody.';
+if((it.id==='apple'||it.id==='berry')&&crumbly())return'You might want it for a crumble.';
+if(!x)return'';
+if(S.q.crownAsk&&!S.q.crownDone&&CROWN[season].includes(x.id))return"It is one of the flowers for Erika's crown.";
+if(x.id===S.wish)return'Erika is wishing for one.';
+if(x.vis)return'It has a visitor, so it is worth double.';
+if(x.g==='S')return'It is a Perfect specimen.';
+if(SPI[x.id].r>=3)return'It is a rare one.';
+return''}
+function duckTake(it){
+if(it.x){const i=S.satchel.indexOf(it.x);if(i<0)return false;S.satchel.splice(i,1)}
+else if(it.id==='crumble'){if(!q4().crumble)return false;q4().crumble=0}
+else if(it.id==='clover'){if(!clover)return false;clover--}
+else{const k=it.id==='apple'?'apples':'berries',carried=it.id==='apple'?'picked':'berries';if(q4()[carried]>0)q4()[carried]--;else if(larder()[k]>0)larder()[k]--;else return false}
+return true}
+function duckFeed(it){if(!duckTake(it))return;const[n,line]=TASTE[it.id]||[3,'Quack.'];(S.q.duck||(S.q.duck={}))[it.id]=n;updHud();save(true);
+mode='busy';tgt=null;pl.vx=pl.vz=0;duck.st='eat';duck.eat=1.7;duck.food=duckFood(it.id);duck.col=SPI[it.id]?SPI[it.id].col:0xfff6d0;duck.ang=Math.atan2(pl.x-duck.x,pl.z-duck.z)+.9;
+quack(2,.14);after(.45,()=>sfx.munch());after(1.05,()=>sfx.munch());
+after(1.75,async()=>{if(n>3){confetti(duck.x,1.2,duck.z,n*7)}else if(n<2)burst(duck.x,1,duck.z,0x9ad8ff,14,{spd:2,up:3});
+quack(Math.max(1,n),.16);await say([['Duck',`${line} ${n} quack${n>1?'s':''} out of 5.`]]);endTalk();duck.st='swim';duck.t=0})}
+const duckSpot=spot({x:duck.x,z:duck.z,r:3.2,label:'Hello',on:()=>area==='top'&&duck.st!=='eat',act:async()=>{tgt=null;pl.vx=pl.vz=0;quack(2,.15);
+const list=duckMenu();if(!list.length){await narrate('The duck peers hopefully at your empty paws. Quack?');return}
+const opts=list.map(o=>({t:o.t,r:o.r,icon:o.icon}));opts.push('Never mind');
+const i=await ask('Duck','Quack? It is looking very hard at your satchel.',opts);endTalk();if(i>=list.length)return;
+const it=list[i],why=duckPrecious(it);if(!why){duckFeed(it);return}
+askSure(`Give away ${it.id==='apple'?'an apple':it.id==='berry'?'a blackberry':'your '+(it.x?SPI[it.id].name:'crumble')}?`,why+' Once it is eaten, it is gone.','Keep it','Give it to the duck',()=>duckFeed(it))}});
+
+onSeason.push(()=>{duck.st='swim';duck.t=0;weeds.forEach(w=>w.k=1)});
+perFrame.push(dt=>{const ice=season==='winter';
+weeds.forEach(w=>{if(duck.weed!==w)w.k=Math.min(1,w.k+dt/60);w.m.visible=!ice&&w.k>.05;w.m.scale.set(w.k,1,w.k)});
+quackWords.forEach(w=>{if(w.t<=0)return;w.t-=dt;w.s.position.y+=dt*.7;w.s.material.opacity=Math.min(1,w.t*3);if(w.t<=0)w.s.visible=false});
+for(let i=duck.queue.length;i--;){const q=duck.queue[i];q.t-=dt;if(q.t<=0){duck.queue.splice(i,1);quackNow(q.v)}}
+duck.open=Math.max(0,duck.open-dt);
+const px=pl.x-POND.x,pz=pl.z-POND.z,pd=Math.hypot(px,pz),dp=Math.hypot(duck.x-pl.x,duck.z-pl.z),company=area==='top'&&pd<POND.r+3.2&&mode!=='title';
+/* chatter: often by day, sleepily at night, and quieter the further off you are */
+if(mode==='play'&&area==='top'){duck.call-=dt;if(duck.call<=0){const sleepy=isNight();duck.call=sleepy?rand(9,15):rand(1.6,4.5);const loud=.15*Math.pow(clamp(1-dp/22,0,1),1.6)*(sleepy?.5:1);
+ if(dp<22){const n=sleepy?1:1+(Math.random()*Math.random()*4|0);quack(n,loud)}}}
+let dip=0,speed=ice?.5:.7;
+if(duck.st==='eat'){duck.eat-=dt;/* if the talk about it was lost, carry on */if(duck.eat<-3&&mode==='play')duck.st='swim';dip=.6+Math.sin(now*15)*.3;
+ const fx=duck.x+Math.sin(duck.ang)*1.05,fz=duck.z+Math.cos(duck.ang)*1.05;if(duck.food){duck.food.position.set(fx,.05,fz);const k=clamp(duck.eat/1.2,0,1);duck.food.scale.setScalar((duck.food.userData.s||(duck.food.userData.s=duck.food.scale.x))*k)
+  if(duck.eat<=0){scene.remove(duck.food);duck.food=null}else if(Math.random()<dt*14)burst(fx,.25,fz,duck.col,1,{spd:1.2,up:2,life:.5})}
+ if(duck.eat<=0)dip=0}
+else if(company){duck.weed=null;/* paddles over to the bank nearest you, hoping */
+ const r=clamp(pd-1.4,ice?1.3:0,POND.r-.8),a=Math.atan2(pz,px),/* a little to one side, so you are not standing in the way of it */
+  side=k=>Math.abs((POND.x+Math.cos(a+k)*r-pl.x)*CYc-(POND.z+Math.sin(a+k)*r-pl.z)*CYs);if(!duck.side||side(.6*duck.side)+.5<side(-.6*duck.side))duck.side=side(.6)>side(-.6)?1:-1;
+ duck.tx=POND.x+Math.cos(a+.6*duck.side)*r;duck.tz=POND.z+Math.sin(a+.6*duck.side)*r;speed=ice?1:1.6;duck.t=1}
+else{duck.t-=dt;
+ if(duck.st==='nibble'){const w=duck.weed;dip=.85+Math.sin(now*11)*.2;w.k=Math.max(.15,w.k-dt*.16);if(duck.t<=0){duck.st='swim';duck.weed=null;duck.t=0;quack(2,.1*clamp(1-dp/22,0,1))}}
+ else if(duck.t<=0){const full=ice?[]:weeds.filter(w=>w.k>.5);
+  if(full.length&&Math.random()<.65){duck.weed=pickOne(full);duck.tx=duck.weed.x;duck.tz=duck.weed.z}else{duck.weed=null;const a=rand(0,6.3),r=rand(1.3,2.9);duck.tx=POND.x+Math.cos(a)*r;duck.tz=POND.z+Math.sin(a)*r}duck.t=rand(5,9)}}
+let moving=false;
+if(duck.st!=='eat'){const dx=duck.tx-duck.x,dz=duck.tz-duck.z,d=Math.hypot(dx,dz),reach=duck.weed?.75:.12;
+ if(d>reach){const mv=Math.min(d-reach+.01,speed*dt);duck.x+=dx/d*mv;duck.z+=dz/d*mv;duck.ang=turn(duck.ang,Math.atan2(dx,dz),Math.min(1,dt*5));moving=true}
+ else if(duck.weed&&duck.st==='swim'){duck.st='nibble';duck.t=rand(2.5,4)}
+ else if(company)duck.ang=turn(duck.ang,turn(Math.atan2(pl.x-duck.x,pl.z-duck.z),CYAW,.55),Math.min(1,dt*3))
+ if(company&&duck.st==='nibble')duck.st='swim'}
+duckG.visible=area==='top';duckFeet.visible=ice;
+duckG.position.set(duck.x,ice?.22+(moving?Math.abs(Math.sin(now*9))*.05:0):.04+Math.sin(now*2.2)*.012,duck.z);duckG.rotation.y=duck.ang;
+duckB.rotation.z=moving?Math.sin(now*(ice?9:5))*(ice?.14:.04):0;duckB.rotation.x+=(dip*.2-duckB.rotation.x)*Math.min(1,dt*9);
+const a=duckNeck.rotation.x+(dip+(moving?Math.sin(now*6)*.08:0)-duckNeck.rotation.x)*Math.min(1,dt*9);duckNeck.rotation.x=a;duckBend({head:[a,0,0]});
+duckJaw.rotation.x=duck.open>0?Math.sin(duck.open/.18*Math.PI)*.55:duck.st!=='swim'?Math.abs(Math.sin(now*14))*.3:0;
+duckSpot.x=duck.x;duckSpot.z=duck.z});
+
 /* ===== autumn leaves: every broad-leaved crown turns to mixed browns, thins out and sheds ===== */
 {const PAL=[0x3f2a18,0x533420,0x673b22,0x6f4a28,0x825c34,0x8e7044,0x9e865a].map(c=>new T.Color(c));
 const hsh=n=>{const h=Math.sin(n*12.9898+4.137)*43758.5453;return h-Math.floor(h)},pal=i=>PAL[clamp(i,0,PAL.length-1)];
@@ -4066,8 +4154,7 @@ html,body{font-family:${STYLE.font.family},system-ui,sans-serif;font-weight:800}
 /* mini games and title */
 #mgo button{background:var(--l-card);border-color:var(--l-ink)}
 #mgo button.sel{border-color:var(--l-accent);box-shadow:0 0 0 3px var(--l-accent)}
-.foot{background:var(--l-paper);color:var(--l-ink);border:2px solid var(--l-ink)}
-@media(orientation:landscape) and (max-height:500px){.foot{background:none;border:0;color:#fff;text-shadow:var(--ols)}.jp.box{border-width:5px}.sprigs{display:none}.jh h2{font-size:28px}}`;
+@media(orientation:landscape) and (max-height:500px){.jp.box{border-width:5px}.sprigs{display:none}.jh h2{font-size:28px}}`;
 
 /* the colour wash, added to the last step of the picture so it costs next to nothing */
 {const g=STYLE.grade;Object.assign(compM.uniforms,{lSat:{value:g.sat},lLift:{value:g.lift},lTint:{value:new T.Vector3(...g.tint)}});
@@ -4142,6 +4229,56 @@ applyTime=t=>{base(t);const day=1-nf;grassM.emissive.setHex(area==='cave'?0:STYL
  /* the flat shaded side gets light it did not have before, so the lamps are turned down to match */
  const dim=lerp(1,G.nightDim,nf);hemi.intensity*=lerp(1,K.hemi,day)*dim;dl.intensity*=lerp(1,K.sun,day)*dim;fill.intensity*=K.fill*dim;
  if(season!=='winter'){dl.color.lerp(sunC,G.soften*day);hemi.color.lerp(skyC,.7*G.soften*day)}};}
+
+/* ===== title screen: the logo, and a close-up of the two friends outside the cottage ===== */
+
+/* ---- logo ---- */
+const LOGOS={
+ summer:{top:['#fffaf0','#ffd45c','#c9822c'],low:['#ff9a6e','#e4503c','#9c2f27'],bloom:[8,'#fffaf0','#f2a93c'],leaf:'#6fae45',badge:['#f2a93c','#2f8a4c','#1d5c31']},
+ spring:{top:['#fffaf0','#ffe07a','#c9902c'],low:['#ff9ebd','#e2588a','#99305c'],bloom:[5,'#ffc4d8','#ffd45c'],leaf:'#8cc44e',badge:['#ff9ebd','#3f9a55','#246a37']},
+ autumn:{top:['#fff4d6','#ffc247','#b06a1c'],low:['#f98a3c','#cf4a24','#83280f'],bloom:[12,'#ffb52e','#7a3f1d'],leaf:'#d9772b',badge:['#ffb52e','#8a4a24','#5a2c12']},
+ winter:{top:['#ffffff','#d8ecff','#6f95c4'],low:['#f0685c','#bd2f2c','#7c1a1e'],bloom:[7,'#e0453c','#ffd45c'],leaf:'#3f8456',badge:['#fffaf0','#2e6b4a','#184530'],snow:true},
+};
+function drawLogo(){const c=LOGOS[season]||LOGOS.summer,K='#3a241a',F="'Lilita One',system-ui,sans-serif";
+const petals=(n,rx,ry,d,fill,sw)=>Array.from({length:n},(_,i)=>`<ellipse cy="${-d}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${K}" stroke-width="${sw}" transform="rotate(${i*360/n})"/>`).join('');
+const leaf=(x,y,r)=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(1.05)" d="M0 0C14-18 42-18 58 0C42 18 14 18 0 0ZM8 0H40" fill="${c.leaf}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`;
+/* one chunky letter with a solid side under it */
+const letter=(ch,x,y,size,rot,face,side)=>{const t=(dy,fill,st,sw)=>`<text y="${dy}" font-family="${F}" font-size="${size}" text-anchor="middle" fill="${fill}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke">${ch}</text>`;
+ let s=t(11,K,K,13);for(let d=9;d>0;d-=1.5)s+=t(d,side,side,3);return `<g transform="translate(${x} ${y}) rotate(${rot})">${s}${t(0,K,K,7)}${t(0,face,face,0)}</g>`};
+const cap=(x,y,r,w)=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(${w})" d="M-22 4C-28-6-12-12-4-9C2-16 18-13 20-6C30-3 26 8 18 5C14 12 6 10 4 4C-4 2-8 14-14 8C-16 5-19 6-22 4Z" fill="#fff" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/>`;
+const grad=(id,g)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="${g[0]}"/><stop offset="1" stop-color="${g[1]}"/></linearGradient>`;
+const [n,pc,mid]=c.bloom;
+let s=`<defs>${grad('lgTop',c.top)}${grad('lgLow',c.low)}</defs>`+leaf(52,150,155)+leaf(346,62,-30);
+for(const [ch,x,y,r] of [['F',47,108,-9],['L',105,100,-4],['W',245,94,2],['E',311,100,5],['R',368,111,10]])s+=letter(ch,x,y,104,r,'url(#lgTop)',c.top[2]);
+s+=`<g transform="translate(169 64) scale(1.2)"><g class="spin">${petals(n,n<7?17:n>9?8:11,n<7?21:19,n<7?20:22,pc,4)}</g><circle r="16" fill="${mid}" stroke="${K}" stroke-width="4"/><circle cx="-5" cy="-6" r="4" fill="#fff" opacity=".6"/></g>`;
+for(const [ch,x,y,r] of [['P',92,218,-7],['I',152,211,-2],['C',212,212,3],['K',294,220,7]])s+=letter(ch,x,y,134,r,'url(#lgLow)',c.low[2]);
+if(c.snow)s+=cap(46,36,-9,1)+cap(103,28,-4,.85)+cap(313,28,5,.9)+cap(372,40,10,.85)+cap(88,123,-7,1.05)+cap(154,117,-2,.8)+cap(300,126,7,.95);
+s+=`<g transform="translate(330 250) rotate(9)">${petals(12,11,15,38,c.badge[0],4)}<circle r="39" fill="${c.badge[1]}" stroke="${K}" stroke-width="5"/></g>`+letter('64',330,265,46,9,'#fffaf0',c.badge[2]);
+$('logo').innerHTML=s}
+onSeason.push(drawLogo);
+
+/* ---- the scene behind it ---- */
+let tScene=null;
+const tSpot=cot(1.5,8.5),tOut=rv(0,1),tRight=rv(1,0),tAt=(a,b)=>({x:tSpot.x+tRight.x*a+tOut.x*b,z:tSpot.z+tRight.z*a+tOut.z*b});
+/* a few blooms set round the friends; they are scenery, so they stay out of the list you can pick from */
+const TBEDS=[[-1.7,.1],[-1.25,1.2],[-1.45,2.4],[1.5,1.7],[1.7,2.1],[-2.3,-1.6],[2.6,-2.6]];
+function dressTitle(){const pool=SP.filter(s=>s.common&&inSeason(s)),beds=[];
+if(pool.length)TBEDS.forEach(([a,b],i)=>{const p=tAt(a,b),f=mkFlower(pool[i%Math.min(2,pool.length)],p.x,p.z,{bloom:1});flowers.pop();f.g.scale.setScalar(f.sc*.55);beds.push(f)});
+tScene={season,beds,hid:[]};clearTitle()}
+/* meadow flowers that grow near the camera would fill the screen, so they wait out of sight */
+function clearTitle(){for(const f of flowers)if(f.g.visible&&f.st!=='held'&&Math.hypot(f.x-tSpot.x,f.z-tSpot.z)<13){f.g.visible=false;tScene.hid.push(f)}}
+function undressTitle(){if(!tScene)return;tScene.beds.forEach(f=>scene.remove(f.g));tScene.hid.forEach(f=>f.g.visible=true);tScene=null}
+function titleCam(){if(tScene&&tScene.season!==season)undressTitle();if(!tScene)dressTitle();
+const bob=Math.sin(now*.25)*.25,wide=cam.aspect>1,squat=cam.aspect>.52,open=!$('tmenu').hidden;
+/* upright: friends under the logo, raised clear of the menu. Sideways: friends to the right of it */
+const side=wide?-3.1:0,d=8.5,h=wide?2.6:2.7,ly=wide?2.3:open?(squat?1.6:2.1):squat?2.6:3.3;
+camT.set(tSpot.x+tOut.x*d+tRight.x*(side+bob),h,tSpot.z+tOut.z*d+tRight.z*(side+bob));lookT.set(tSpot.x+tRight.x*side,ly,tSpot.z+tRight.z*side)}
+/* stand the friends on their marks; leaving the title, starting the game puts everyone back */
+perFrame.push(()=>{if(mode!=='title'){undressTitle();return}
+if(tScene)clearTitle();
+Object.assign(pl,{x:tSpot.x,z:tSpot.z,y:0,vx:0,vz:0,vy:0,ang:CYAW+.1,pose:''});HERO.x=pl.x;HERO.z=pl.z;HERO.y=0;HERO.ang=pl.ang;HERO.g.visible=true;
+const p=tAt(1.9,-1.6);Object.assign(PART,{x:p.x,z:p.z,y:0,ang:CYAW-.2,st:'cut',mv:0});PART.g.visible=true;MAG.st='cut';MAG.g.visible=false});
+drawLogo();
 
 /* ===== settings, "are you sure?", the scrapbook map and lists that scroll ===== */
 
@@ -4250,8 +4387,14 @@ document.head.appendChild(document.createElement('style')).textContent=`
 /* ===== boot ===== */
 let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
 setRoles();applySeason(s0);applyTime(.3);snapCam();updSky();
+/* draw everything once behind the loading screen, seen or not, so nothing has to be prepared the first time Gus walks up to it */
+{const culled=[];scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}});render();culled.forEach(o=>o.frustumCulled=true)}
+flowers.forEach(f=>{if(f.st==='grow')f.t=1});/* already in bloom when first seen */
 requestAnimationFrame(frame);
+/* lift the loading screen once frames are arriving steadily, or after a second and a half regardless */
+{const el=$('loading');let first=0,was=0,n=0,good=0;const tick=t=>{first=first||t;good=t-was<90?good+1:0;was=t;
+if(++n>3&&(good>=4||t-first>1500)){el.classList.add('done');setTimeout(()=>el.remove(),700)}else requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 /* draw the journal's flower pictures a few at a time, so opening it the first time does not stall */
-{let i=0;const next=()=>{if(i>=SP.length)return;if(mode==='title'||mode==='play')iconArt(SP[i++]);setTimeout(next,250)};setTimeout(next,2000)}
+{let i=0;const next=()=>{if(i>=SP.length)return;/* only while Gus stands still: each one holds up a frame */if(mode==='dialog'||(mode==='play'&&Math.hypot(pl.vx,pl.vz)<.05))iconArt(SP[i++]);setTimeout(next,250)};setTimeout(next,2000)}
 
 })();</script></body></html>

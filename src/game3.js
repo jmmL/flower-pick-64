@@ -16,11 +16,13 @@ PAL.autumn={day:{fog:C(0xeed6b4),hs:C(0xffdcb0),hg:C(0x7e6440),hi:.66,dc:C(0xffc
 const RAINP={fog:C(0xa8b0b4),hs:C(0xd0d8e0),hg:C(0x6a7068),hi:.8,dc:C(0xc0c8d0),di:.25};
 const SEAS={summer:{ground:grassT,side:dirtT,shore:sandT,shoreC:0xdcc28c,water:waterT,pond:pondT,leaf:[0x6f9a4c,0x7ea957,0x8fb35f],ced:0x5c8a55,bun:0xc9a27e,roof:0xffffff,stem:0x4e7f3c,cap:0x7fa556,dig:0x9a7050,mTop:0x86a85a,eTop:0xec9ea0,mBot:0x5f6f92},
  winter:{ground:snowT,side:snowSideT,shore:icyT,shoreC:0xe6e8ec,water:iceT,pond:pondIceT,leaf:[0xe6ece8,0xeef2ee,0xf6f7f4],ced:0x3f7656,bun:0xf6f2ec,roof:0xded8d4,stem:0x4f7d52,cap:0xfbf8f2,dig:0xe4e0dc,mTop:0x4f7a9a,eTop:0xcf5148,mBot:0x4a5068}};
+let planted='';
 function applySeason(s){season=s;const Q=SEAS[s];document.body.classList.toggle('winter',s==='winter');
 topM.map=Q.ground;sideM.map=Q.side;shoreM.map=Q.shore;shoreSideM.color.setHex(Q.shoreC);waterM.map=Q.water;pondM.map=Q.pond;[topM,sideM,shoreM,waterM,pondM].forEach(m=>m.needsUpdate=true);
 leafM.forEach((m,i)=>m.color.setHex(Q.leaf[i]));cedM.color.setHex(Q.ced);bunM.color.setHex(Q.bun);bunM.color.r/=bunBase.r;bunM.color.g/=bunBase.g;bunM.color.b/=bunBase.b;/* the season's coat, over the painted skin */roofM.color.setHex(Q.roof);stemM.color.setHex(Q.stem);capM.color.setHex(Q.cap);digM.color.setHex(Q.dig);mTop.color.setHex(Q.mTop);eTop.color.setHex(Q.eTop);mBot.color.setHex(Q.mBot);
 seaU.sh.value.setHex(s==="winter"?0xc8dce8:0x5cbcb6);seaU.dp.value.setHex(s==="winter"?0x6a8cae:0x2a6898);OCC.forEach(o=>o.g.traverse(m=>{const r=m.userData.src;if(r){m.material.color.copy(r.color);m.material.map=r.map;m.material.needsUpdate=true}}));SUM.forEach(o=>o.visible=s!=='winter');WIN.forEach(o=>o.visible=s==='winter');
-flowers.forEach(f=>{if(f.st!=='held')scene.remove(f.g)});flowers=flowers.filter(f=>f.st==='held');HAB.forEach(h=>{h.f=null;h.t=rand(0,2)});clearDyn(['harebell']);
+/* the meadow stays put unless the season changes, so pressing Start does not replant it before your eyes */
+{const keep=f=>f.st==='held'||(s===planted&&!f.hab&&!f.garden);flowers.forEach(f=>{if(!keep(f))scene.remove(f.g)});flowers=flowers.filter(keep);planted=s}HAB.forEach(h=>{h.f=null;h.t=rand(0,2)});clearDyn(['harebell']);
 onSeason.forEach(f=>f(s));plantMeadow();spawnGarden();setupWeather();applyLook();
 try{localStorage.setItem('fp64season',s)}catch(e){}updHud()}
 function cyc(t){if(t<.6)return['day','day',0];if(t<.68)return['day','dusk',(t-.6)/.08];if(t<.74)return['dusk','night',(t-.68)/.06];if(t<.9)return['night','night',0];if(t<.95)return['night','dusk',(t-.9)/.05];return['dusk','day',(t-.95)/.05]}
@@ -161,7 +163,7 @@ const camP=new T.Vector3(0,10,30),look=new T.Vector3(),lookT=new T.Vector3(),cam
 function camTarget(){
 if(camOv){const wide=clamp(.68/cam.aspect,1,1.5);// tall phones stand further back so a whole cutscene fits across
 if(camOv.orbit){const a=now*camOv.sp,o=camOv.orbit;camT.set(o.x+Math.sin(a)*camOv.r,camOv.h,o.z+Math.cos(a)*camOv.r);lookT.set(o.x,camOv.ly,o.z)}else{camT.copy(camOv.p);lookT.copy(camOv.l)}camT.sub(lookT).multiplyScalar(wide).add(lookT);return}
-if(mode==='title'){const a=now*.08;camT.set(-14+Math.sin(a)*28,17,-2+Math.cos(a)*28);lookT.set(-14,1,-2);return}
+if(mode==='title'){titleCam();return}
 if(talkCam&&(mode==='dialog'||mode==='haggle')){const mx=(TALK.x+BASE.x)/2,mz=(TALK.z+BASE.z)/2,c=rvA(mx,mz,portrait?.35:-.2,portrait?11:7.4),l=rvA(mx,mz,portrait?.35:-.2,0);camT.set(c.x,portrait?4:3.1,c.z);lookT.set(l.x,portrait?-.4:.7,l.z);return}
 const cv=area==='cave',cx=cv?CAVE.x:0,cz=cv?CAVE.z:0,off=cv?(portrait?[0,8.5,9.5,-2.5]:[0,7,9,-2.5]):portrait?[0,13,12.5,-3.5]:[0,10,11.5,-3];
 const R=rv(1,0),O=rv(0,1),rx=pl.x-cx,rz=pl.z-cz,a=rx*R.x+rz*R.z,b=rx*O.x+rz*O.z,cb=b*(cv?.85:1);
@@ -216,7 +218,7 @@ const it=list[jSel];if(!it)return;
 const pic=document.createElement('canvas');pic.className='art';pic.width=pic.height=192;drawIcon(pic,it.s,jTab==='fl'&&!it.j);det.appendChild(pic);det.scrollTop=0;
 if(jTab==='fl'&&!it.j){const b=document.createElement('b');b.textContent='???';det.appendChild(b);det.appendChild(document.createElement('br'));det.append(`Not yet found. ${seasonNote(it.s)} Magnús and Erika sell hints.`);return}
 const b=document.createElement('b');b.textContent=it.s.name+' ';det.appendChild(b);const la=document.createElement('i');la.textContent=it.s.lat;det.appendChild(la);det.appendChild(document.createElement('br'));
-det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n}. Best: ${GR[it.j.best][0]}. Largest: ${it.j.cm} cm.`:''))}
+det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n}. Best: ${GR[it.j.best][0]}. Largest: ${it.j.cm} cm.`:'')+duckNote(it.s.id))}
 function renderClub(grid,det){const w=document.createElement('div');w.className='club';const r=RANKS[S.rank],nx=RANKS[S.rank+1];
 const h=document.createElement('h3');h.textContent=r.n;w.appendChild(h);const p=document.createElement('div');p.textContent=nx?`${found()} species found. ${nx.n} at ${nx.at}${rankDue()>S.rank?' — go and see Magnús and Erika!':'.'}`:'The highest rank there is. Well done, Grand Naturalist.';w.appendChild(p);
 const bs=document.createElement('div');bs.className='badges';const badge=(name,have,col)=>{const d=document.createElement('div');d.className='bd'+(have?'':' no');const i=document.createElement('i');i.style.background=col;d.appendChild(i);d.append(have?name:'???');bs.appendChild(d)};

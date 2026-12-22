@@ -1,6 +1,6 @@
 /* ===== core: renderer, post-processing, helpers, textures, sky, light ===== */
 const $=id=>document.getElementById(id);
-if(!window.THREE){$('press').textContent='3D engine failed to load';return}
+if(!window.THREE){$('loading').remove();$('press').textContent='3D engine failed to load';return}
 const T=THREE;
 const PV='gl_Position = projectionMatrix * mvPosition;',BEND=T.ShaderChunk.project_vertex.includes(PV)?.0026:0;
 if(BEND)T.ShaderChunk.project_vertex=T.ShaderChunk.project_vertex.replace(PV,'#ifndef NO_BEND\nif(projectionMatrix[3][3]<.5) mvPosition.y -= '+BEND+' * mvPosition.z * mvPosition.z;\n#endif\n'+PV);
@@ -11,7 +11,8 @@ const CYAW=-1.72,CYc=Math.cos(CYAW),CYs=Math.sin(CYAW),rv=(x,z)=>({x:x*CYc+z*CYs
 const noBend=m=>{m.defines=Object.assign(m.defines||{},{NO_BEND:''});return m};
 const MOBILE=matchMedia('(pointer:coarse)').matches;
 const QUAL={px:MOBILE?1.5e6:2.6e6,sh:MOBILE?1024:2048};
-let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:!window.WebGL2RenderingContext/* the picture is smoothed before it reaches the canvas */,powerPreference:'high-performance'})}catch(e){$('press').textContent='WebGL is not available';return}
+let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:!window.WebGL2RenderingContext/* the picture is smoothed before it reaches the canvas */,powerPreference:'high-performance'})}catch(e){$('loading').remove();$('press').textContent='WebGL is not available';return}
+R.debug.checkShaderErrors=false;/* asking makes the phone wait for each shader in turn */
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();scene.fog=new T.Fog(0xf2e1c2,34,95);
 const cam=new T.PerspectiveCamera(50,1,.3,500);
