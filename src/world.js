@@ -9,6 +9,13 @@ const PLATS=[ROCK,LEDGE];
 const STREAM=[[17,2],[9,5],[3,10],[-5,12],[-10,19],[-9,28],[-13,35],[-17,42],[-19.5,47]];
 const streamDist=(x,z)=>{let d=1e9;for(let i=1;i<STREAM.length;i++){const[ax,az]=STREAM[i-1],bx=STREAM[i][0]-ax,bz=STREAM[i][1]-az,t=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz),0,1);d=Math.min(d,Math.hypot(x-ax-bx*t,z-az-bz*t))}return d};
 const windU={value:0};
+/* cloud shadows: soft patches drifting over the grass and the sand on a clear day. Only the ground takes them, so
+   the flowers stay as bright as ever. polish.js decides how strong; uCl is the drift (x, z) and the strength. */
+const cloudU={value:new T.Vector3()},cloudShT=(()=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;return ctex(128,128,g=>{g.fillStyle='#000';g.fillRect(0,0,128,128);
+for(let i=0;i<7;i++){const x=r()*128,y=r()*128;for(let j=0;j<6;j++){const px=x+(r()-.5)*40,py=y+(r()-.5)*22,pr=9+r()*11;for(const dx of[-128,0,128])for(const dy of[-128,0,128]){const q=g.createRadialGradient(px+dx,py+dy,pr*.5,px+dx,py+dy,pr);q.addColorStop(0,'rgba(255,255,255,.8)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(px+dx-pr,py+dy-pr,pr*2,pr*2)}}}})})();
+const cloudy=s=>{s.uniforms.uCl=cloudU;s.uniforms.uClT={value:cloudShT};
+s.vertexShader='varying vec2 vCl;\n'+s.vertexShader.replace('#include <project_vertex>','vCl=(modelMatrix*vec4(transformed,1.)).xz;\n#include <project_vertex>');
+s.fragmentShader='uniform vec3 uCl;uniform sampler2D uClT;varying vec2 vCl;\n'+s.fragmentShader.replace('#include <tonemapping_fragment>','gl_FragColor.rgb*=1.-uCl.z*texture2D(uClT,(vCl+uCl.xy)/60.).r*vec3(1.,.85,.6);\n#include <tonemapping_fragment>')};
 const topM=L(0xffffff,{map:grassT}),sideM=L(0xffffff,{map:dirtT}),shoreM=L(0xffffff,{map:sandT}),shoreSideM=L(0xdcc28c);
 recolours(shoreSideM);const seaU={sh:{value:new T.Color(0x5cbcb6)},dp:{value:new T.Color(0x2a6898)}},waterM=Ph(0xffffff,{map:waterT,shininess:70,specular:0x9fb8c8});
 waterM.onBeforeCompile=s=>{s.uniforms.uSh=seaU.sh;s.uniforms.uDp=seaU.dp;s.uniforms.uT=windU;
@@ -94,9 +101,10 @@ for(let k=0,n=0;k<600&&n<44;k++){const x=3+(rnd()*2-1)*15,z=-27+(rnd()*2-1)*14;i
 /* the last four have foxgloves and bluebells at their feet, and the first of them the owl */
 tree(0,-20,1);tree(14,-19,1.1);tree(17,-32,.9);tree(-2,-37,1);
 [[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-6,2.1).x,cot(-6,2.1).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
-/* swaying grass */
-const grassM=L(0xffffff,{vertexColors:true});
-grassM.onBeforeCompile=s=>{s.uniforms.uT=windU;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat hh=max(0.,position.y);transformed.x+=sin(uT*1.8+position.x*.6+position.z*.4)*hh*.4;transformed.z+=cos(uT*1.4+position.x*.3)*hh*.25;')};
+topM.onBeforeCompile=shoreM.onBeforeCompile=cloudy;
+/* swaying grass, which bends out of the way of whoever walks through it: uHero is where they are, and how much */
+const grassM=L(0xffffff,{vertexColors:true}),heroU={value:new T.Vector3()};
+grassM.onBeforeCompile=s=>{cloudy(s);s.uniforms.uT=windU;s.uniforms.uHero=heroU;s.vertexShader='uniform float uT;uniform vec3 uHero;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat hh=max(0.,position.y);transformed.x+=sin(uT*1.8+position.x*.6+position.z*.4)*hh*.4;transformed.z+=cos(uT*1.4+position.x*.3)*hh*.25;vec2 dp=position.xz-uHero.xy;float dl=length(dp),pk=(1.-smoothstep(.35,1.3,dl))*uHero.z;transformed.xz+=dp/max(dl,.05)*hh*pk*1.5;transformed.y*=1.-pk*.45;')};
 {const tg=new T.ConeGeometry(.06,.4,4).translate(0,.2,0),cells=new Map(),GC=[0x7fa556,0x8fb35f,0x6f9a4c,0x9cbd5f];for(let i=0;i<4200;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*51,x=Math.cos(a)*r,z=Math.sin(a)*r;if(shoreD(x,z)>-1.4||Math.hypot(x-COT.x,z-COT.z)<3.9)continue;if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.5||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r||Math.hypot(x-GARDEN.x,z-GARDEN.z)<2.6||Math.hypot(x-BASE.x,z-BASE.z)<2||Math.hypot(x-STALL.x,z-STALL.z)<1.8||Math.hypot(x-MP.x,z-MP.z)<1.2||streamDist(x,z)<1.8)continue;const c=GC[rnd()*4|0],h=.7+rnd()*.7,key=Math.floor(x/16)+','+Math.floor(z/16),arr=cells.get(key)||[];cells.set(key,arr);for(let j=0;j<3;j++){const gg=tint(tg.clone().scale(1,h,1).rotateZ((j-1)*.35).rotateY(rnd()*3).translate(x+(j-1)*.06,0,z),c),pp=gg.attributes.position,cc=gg.attributes.color;for(let v=0;v<pp.count;v++){const k=.5+.5*Math.min(1,pp.getY(v)/.4);cc.setXYZ(v,cc.getX(v)*k,cc.getY(v)*k,cc.getZ(v)*k)}arr.push(gg)}}
 cells.forEach(arr=>{const gm=su(M(merge(arr),grassM));gm.receiveShadow=true;scene.add(gm)})}
 /* worn stepping dots from home out to the places, faint so the flowers stay the brightest thing (none lead to the garden) */

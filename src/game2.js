@@ -41,9 +41,9 @@ pansyCD=60;sfx.magic();burst(RING.x,.6,RING.z,[0xf6d36a,0xd8b8ff,0xffffff],40,{s
 const holeKnown=t=>t.id==='home'||t.id==='cave'||!!(S.q.holes&&S.q.holes[t.id]);
 async function burrow(from){const opts=TUN.filter(t=>t!==from&&holeKnown(t));const i=await ask('',playAs==='erika'&&!S.seen.etun?"Erika isn't a gopher... but she's very small. Where to?":'Where shall we burrow to?',opts.map(t=>({t:t.n})).concat(['Stay here']));S.seen.etun=1;
 if(i>=opts.length){endTalk();return}const to=opts[i];endTalk();mode='busy';tgt=null;
-sfx.tunnel();burst(from.x,.3,from.z,season==='winter'&&from.id!=='cave'?0xffffff:0x8a6040,12,{k:'dirt',spd:2,up:5});pl.x=from.x;pl.z=from.z;pl.pose='dive';await wait(.45);await fadeOut();
+sfx.tunnel();burst(from.x,.3,from.z,season==='winter'&&from.id!=='cave'?0xffffff:0x8a6040,12,{k:'dirt',spd:2,up:5});pl.x=from.x;pl.z=from.z;pl.pose='dive';await wait(.45);await iris(false);
 pl.x=to.x;pl.z=to.z+.05;pl.y=-1.2;pl.vy=0;area=to.id==='cave'?'cave':'top';want=autoSong();snapCam();await wait(.25);
-$('fade').classList.remove('on');pl.pose='';pl.vy=9;pl.gr=false;sfx.pop();burst(to.x,.3,to.z,area==='cave'?0x6a5a7a:(season==='winter'?0xffffff:0x8a6040),14,{k:'dirt',spd:2.5,up:6});await wait(.5);mode='play';
+iris(true);pl.pose='';pl.vy=9;pl.gr=false;sfx.pop();burst(to.x,.3,to.z,area==='cave'?0x6a5a7a:(season==='winter'?0xffffff:0x8a6040),14,{k:'dirt',spd:2.5,up:6});await wait(.5);mode='play';
 if(area==='cave'&&!S.seen.cave){S.seen.cave=1;banner('Crystal Cave','Deep under the island');await wait(1);narrate('Ooh, it is dark down here... and ever so sparkly.')}}
 
 /* ===== garden ===== */
