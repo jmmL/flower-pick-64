@@ -164,7 +164,7 @@ if((f.sp.r>=3||f.perfect&&f.bloom>=1)&&!f.garden&&Math.random()<dt*(f.sp.r>=3?3:
 else if(f.st==='fade'){const k=Math.min(1,f.t/.5);g.scale.setScalar(f.sc*(1-k)+.001);if(k>=1)f.st='gone'}}
 const gone=flowers.filter(f=>f.st==='gone');if(gone.length){gone.forEach(f=>scene.remove(f.g));flowers=flowers.filter(f=>f.st!=='gone')}
 /* nothing sprouts during a set piece, or it comes up through whoever is standing there */
-if(!inCut&&(mode==='title'||mode==='play'||mode==='dialog'||mode==='busy')){habT-=dt;if(habT<=0){habT=.5;
+if(!inCut&&(mode==='title'||mode==='play'||mode==='sit'||mode==='dialog'||mode==='busy')){habT-=dt;if(habT<=0){habT=.5;
 /* far flowers cast no shadow: too small to see at that range, and a third of what they cost to draw */
 flowers.forEach(f=>{const sh=Math.hypot(f.x-pl.x,f.z-pl.z)<28;if(f.sh!==sh){f.sh=sh;f.g.traverse(m=>{if(m.isMesh&&!m.userData.ao)m.castShadow=sh})}});
 /* keep the meadow full; what is picked comes up again somewhere out of sight */
@@ -191,7 +191,7 @@ function setLabels(){let a='',b='',s='';
 if(mode==='play'){a=near?{flower:'Sample',dig:'Dig',talk:'Talk',tunnel:'Burrow',plant:'Plant',tend:'Tend',clover:'Pick',feed:'Feed',spot:near.sp&&near.sp.label}[near.k]:'';b='Jump'}
 else if(mode==='dialog'){a=optOn?'Choose':'Next';b=optOn?'Back':''}
 else if(mode==='haggle'){a='Haggle';b=H&&!H.end?'Deal':'';s=H&&!H.walk&&!H.end?'Walk away':''}
-else if(mode==='card')a='OK';else if(mode==='golf'){a=golfLabel();b='Stop'}else if(mode==='mg'){a=MG.al;b=MG.bl}else if(mode==='credits')a=creditsT>4?'Skip':'';
+else if(mode==='card')a='OK';else if(mode==='golf'){a=golfLabel();b='Stop'}else if(mode==='mg'){a=MG.al;b=MG.bl}else if(mode==='sit')a='Get up';else if(mode==='credits')a=creditsT>4?'Skip':'';
 if(a!==labA){labA=a;$('la').textContent=a;$('bA').classList.toggle('dim',!a)}if(b!==labB){labB=b;$('lb').textContent=b;$('bB').classList.toggle('dim',!b)}if(s!==labS){labS=s;$('ls').textContent=s}}
 
 /* ===== haggle meter ===== */
@@ -207,7 +207,7 @@ if(talkCam&&(mode==='dialog'||mode==='haggle')){const mx=(TALK.x+BASE.x)/2,mz=(T
 const cv=area==='cave',cx=cv?CAVE.x:0,cz=cv?CAVE.z:0,off=cv?(portrait?[0,8.5,9.5,-2.5]:[0,7,9,-2.5]):portrait?[0,13,12.5,-3.5]:[0,10,11.5,-3];
 const R=rv(1,0),O=rv(0,1),rx=pl.x-cx,rz=pl.z-cz,a=rx*R.x+rz*R.z,b=rx*O.x+rz*O.z,cb=b*(cv?.85:1);
 const fa=cv?.85:1,fl=cv?.9:1;camT.set(cx+R.x*a*fa+O.x*(cb+off[2]),off[1]+pl.y*.7,cz+R.z*a*fa+O.z*(cb+off[2]));lookT.set(cx+R.x*a*fl+O.x*(b+off[3]),1+pl.y*.7,cz+R.z*a*fl+O.z*(b+off[3]))}
-function updCam(dt){camTarget();const k=Math.min(1,dt*(mode==='title'||mode==='credits'?2:3.5));camP.lerp(camT,k);look.lerp(lookT,k);cam.position.copy(camP);cam.lookAt(look);updSky()}
+function updCam(dt){camTarget();const k=Math.min(1,dt*(mode==='sit'?1.6:mode==='title'||mode==='credits'?2:3.5));camP.lerp(camT,k);look.lerp(lookT,k);cam.position.copy(camP);cam.lookAt(look);updSky()}
 function snapCam(){camTarget();camP.copy(camT);look.copy(lookT);cam.position.copy(camP);cam.lookAt(look)}
 
 /* ===== world animation ===== */
@@ -334,8 +334,8 @@ let last=performance.now(),saveT=0;const DAYLEN=300;
 const WXNAME={clear:'A fine day',rain:'Rain on the way',fog:'A foggy morning',stars:'Clear skies tonight',fullmoon:'Full moon tonight',snow:'Snowy day'};
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;now+=dt;
 for(let i=timers.length-1;i>=0;i--){const x=timers[i];x.t-=dt;if(x.t<=0){timers.splice(i,1);x.r()}}
-if(['play','dialog','haggle','busy','card'].includes(mode)){const pt=tday;tday+=dt/DAYLEN;if(tday>=1)tday-=1;S.tday=tday;
-if(pt<.93&&tday>=.93){S.day++;rollWeather();save();if(mode==='play'&&area==='top')banner('Day '+S.day,WX.first?'First snow!':WXNAME[S.wx])}}
+if(['play','dialog','haggle','busy','card','sit'].includes(mode)){const pt=tday;tday+=dt/DAYLEN*sitPace();if(tday>=1)tday-=1;S.tday=tday;
+if(pt<.93&&tday>=.93){S.day++;rollWeather();save();if((mode==='play'||mode==='sit')&&area==='top')banner('Day '+S.day,WX.first?'First snow!':WXNAME[S.wx])}}
 if(mode==='credits')creditsT+=dt;
 if(mode!=='title'){updWeather(dt)}
 applyTime(mode==='title'?.3:tday);updWorld(dt);
