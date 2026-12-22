@@ -108,7 +108,8 @@ let rainWas=0,bowWas=0,fogWas=0;
 /* how much of the sun the weather hides, 0 to 1: falling snow, rain or fog */
 const overcast=()=>Math.max(season==='winter'?WX.heavy:0,WX.rain,WX.fog*.8);
 function pickW(list){let t=list.reduce((a,b)=>a+b[1],0)*Math.random();for(const [k,w] of list){if((t-=w)<=0)return k}return list[0][0]}
-function rollWeather(){let w;if(season==='winter')w=!S.firstSnow?'snow':moonAge(S.day)?pickW([['clear',45],['snow',20],['fog',15],['stars',10]]):'fullmoon';else w=!moonAge(S.day)?'fullmoon':pickW({spring:[['clear',34],['rain',36],['fog',10],['stars',10]],summer:[['clear',42],['rain',24],['fog',14],['stars',10]],autumn:[['clear',36],['rain',18],['fog',26],['stars',10]]}[season]);
+function rollWeather(){let w;/* snow and fog never follow one another, so crisp blue days with snow on the ground come round often */
+if(season==='winter')w=!S.firstSnow?'snow':!moonAge(S.day)?'fullmoon':S.wx==='snow'||S.wx==='fog'?'clear':pickW([['clear',55],['snow',20],['fog',10],['stars',10]]);else w=!moonAge(S.day)?'fullmoon':pickW({spring:[['clear',34],['rain',36],['fog',10],['stars',10]],summer:[['clear',42],['rain',24],['fog',14],['stars',10]],autumn:[['clear',36],['rain',18],['fog',26],['stars',10]]}[season]);
 /* the wizard's hat has had its say */
 if(S.q.spell){w=S.q.spell;delete S.q.spell}
 if(w==='snow'&&!S.firstSnow){S.firstSnow=true;WX.first=true}else WX.first=false;S.wx=w;setupWeather()}

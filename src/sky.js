@@ -157,7 +157,7 @@ const texel=60/dl.shadow.mapSize.x;for(const v of[sunSide,sunTop]){const d=sunMi
 dl.target.position.copy(sunMid);dl.position.copy(sunAt).multiplyScalar(45).add(sunMid)}
 
 /* Weather and time of day; applyTime has already mixed the colours. */
-function setSky(t){const full=WX.type==='fullmoon',snowing=season==='winter'?WX.heavy:0,over=Math.max(WX.rain,snowing),clear=(1-WX.rain)*(1-snowing*.8);
+function setSky(t){const full=WX.type==='fullmoon',snowing=season==='winter'?WX.heavy:0,over=Math.max(WX.rain,snowing*(.7+.1*daylight(t))),clear=(1-WX.rain)*(1-snowing*.8);
 skyU.night.value=nf;skyU.over.value=over;skyU.fog.value=WX.fog;const K=skyOf();skyU.wint.value=K.wint;skyU.haze.value.copy(scene.fog.color);
 /* across the sky from right to left; below the horizon the sea hides it */
 const k=sunK(t),up=k<=1,P=pathOf();sunX=P.wide*(1-2*(up?k:k<(1+SUNDARK)/2?1:0));/* it clears the far hills soon after rising and lingers above them in the evening */

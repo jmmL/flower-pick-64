@@ -163,8 +163,8 @@ applyTime=t=>{base(t);const day=1-nf;grassM.emissive.setHex(area==='cave'?0:STYL
  /* the flat shaded side gets light it did not have before, so the lamps are turned down to match */
  const dim=lerp(1,G.nightDim,nf);hemi.intensity*=lerp(1,K.hemi,day)*dim;dl.intensity*=lerp(1,K.sun,day)*dim;fill.intensity*=K.fill*dim;
  if(season!=='winter'){dl.color.lerp(sunC,G.soften*day);hemi.color.lerp(skyC,.7*G.soften*day)}
- /* snow sends light back up, so it is lit enough to read as white and not as concrete */
- else hemi.intensity*=1+G.snowLift*day;
- /* under cloud the light comes from the whole sky: most of the sun's share moves there, and shadows turn faint */
- const veil=overcast();if(veil>0){const moved=dl.intensity*G.cloudSoften*veil;dl.intensity-=moved;hemi.intensity+=moved;
-  if(season==='winter'){const w=veil*day*snowWhite(t);hemi.color.lerp(snowSkyC,w);hemi.groundColor.lerp(snowBounceC,w)}}};}
+ /* cloud by day moves some of the sun's light to the whole sky, and the soft shadows under things deepen */
+ const veil=overcast()*daylight(t);shadowM.opacity=1+G.cloudContact*veil;
+ if(veil>0){const moved=dl.intensity*G.cloudSoften*veil;dl.intensity-=moved;hemi.intensity+=moved;
+  /* snow sends light back up, so it reads as white and not as concrete */
+  if(season==='winter'){hemi.intensity*=1+G.snowLift*veil;hemi.color.lerp(snowSkyC,.5*veil);hemi.groundColor.lerp(snowBounceC,.5*veil)}}};}
