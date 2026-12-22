@@ -1,7 +1,7 @@
 /* ===== world ===== */
 const POND={x:29,z:-19,r:3.8},HILL={x:18,z:-1,r:9},ROCK={x:39,z:25,r:1.25,top:1.55},RING={x:2.5,z:-28,r:1.7},BASE={x:-26.9,z:-5.4};
 const XT={x:-14.8,z:-6.6},GARDEN={x:-17,z:-1},STALL={x:-23,z:-7.05},MP={x:-18.5,z:7.5},CAVE={x:0,z:320,r:10};
-const GARDENAT={x:-11,z:-30},COT={x:-21,z:-11},cot=(x,z)=>rvA(COT.x,COT.z,x,z);
+const MOOR={x:28,z:25,r:8},GARDENAT={x:-11,z:-30},COT={x:-21,z:-11},cot=(x,z)=>rvA(COT.x,COT.z,x,z);
 const OCC=[],occ=(g,x,z,r)=>{g.traverse(m=>{if(m.isMesh&&!m.userData.ao){m.userData.src=m.material;m.material=m.material.clone()}});OCC.push({x,z,r,g,o:1})};
 const LEDGE={x:CAVE.x+5,z:CAVE.z-4.6,r:1.3,top:1.35};
 const PLATS=[ROCK,LEDGE];
@@ -80,7 +80,7 @@ clumps.push([Math.cos(t)*.95,2.3,Math.sin(t)*.95,.82],[Math.cos(t+2)*.5,3.35,Mat
 g.add(leafy(M(crown(clumps),mat)))}
 g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,x,z,1.7*s);scene.add(g);cols.push({x,z,r:.75*s});TREES.push({x,z,g,s})}
 /* what the woods must keep clear of */
-const KEEP=[[29,-19,7],[39,25,8],[13,23,11],[-25,17,11],[-23,-3,12],[18,-1,9],[7,-28,8],[-11,-30,10],[-32,35,7],[13,18,3],[10,-20,3],[-28,9,3],[33,22,3]];
+const KEEP=[[29,-19,7],[39,25,8],[13,23,11],[-25,17,11],[-23,-3,12],[18,-1,9],[7,-28,8],[-11,-30,10],[-32,35,7],[13,18,3],[10,-20,3],[-28,9,3],[33,22,3],[28,25,11]];
 const nearSeg=(x,z,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-ax-dx*t,z-az-dz*t)};
 const woodOK=(x,z)=>!KEEP.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)&&streamDist(x,z)>3.5&&nearSeg(x,z,-12,-19,-31,11)>5&&!TREES.some(t=>Math.hypot(t.x-x,t.z-z)<3.4);
 /* a broken ring round the coast, open towards the cove */
@@ -88,7 +88,7 @@ for(let i=0;i<52;i++){const d=i/52*360+rnd()*5;if(d>100&&d<150)continue;const p=
 /* Oak Wood */
 for(let k=0,n=0;k<600&&n<44;k++){const x=3+(rnd()*2-1)*15,z=-27+(rnd()*2-1)*14;if(shoreD(x,z)<-2.5&&woodOK(x,z)){tree(x,z,.85+rnd()*.45);n++}}
 /* a screen of trees round the secret garden, open on its right and framing its arch */
-[[-19.8,-33.4],[-19.8,-26.6],[-16,-38.6],[-12,-38.8],[-8,-38.6],[-3.6,-37],[-3.4,-33],[-3.2,-29],[-3.6,-25],[-7,-22.2]].forEach(([x,z])=>tree(x,z,.95+rnd()*.3));
+[[-20.4,-27.2],[-19.2,-22.6],[-20,-33],[-19.4,-37],[-23.6,-30.2],[-23.2,-23.6],[-16,-38.6],[-12,-38.8],[-8,-38.6],[-3.6,-37],[-3.4,-33],[-3.2,-29],[-3.6,-25],[-7,-22.2]].forEach(([x,z])=>tree(x,z,.95+rnd()*.3));
 /* the last four have foxgloves and bluebells at their feet, and the first of them the owl */
 tree(0,-20,1);tree(14,-19,1.1);tree(17,-32,.9);tree(-2,-37,1);
 [[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-4.7,1.3).x,cot(-4.7,1.3).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});

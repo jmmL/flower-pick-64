@@ -1,18 +1,23 @@
 /* ===== the secret garden: walled, ringed by trees, with no path to it ===== */
-{const C=GARDENAT,HD=5,HW=6,GAP=1.7,x0=C.x-HD,x1=C.x+HD,z0=C.z-HW,z1=C.z+HW;
-const stone=[0x9a917f,0x877f70,0xa89e8a].map(c=>L(c,{map:rockT})),lots=[[],[],[]];
-const course=(ax,az,bx,bz,h)=>{const len=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(len/.9)),rows=Math.max(1,Math.round(h/.36)),a=Math.atan2(-(bz-az),bx-ax);
-for(let r=0;r<rows;r++)for(let i=0;i<n;i++){const t=(i+.5+(r%2?.18:-.18))/n,g=new T.BoxGeometry(len/n*.94,h/rows*.92,.5+rnd()*.08).rotateY(a).translate(lerp(ax,bx,t),(r+.5)*h/rows,lerp(az,bz,t));lots[rnd()*3|0].push(g)}
-for(let i=0,k=Math.ceil(len/.8);i<=k;i++){const t=i/k;cols.push({x:lerp(ax,bx,t),z:lerp(az,bz,t),r:.3})}};
-course(x1,z0,x1,z1,2.1);course(x0,z0,x1,z0,1.8);course(x0,z1,x1,z1,1.8);
-course(x0,z0,x0,C.z-GAP,.75);course(x0,C.z+GAP,x0,z1,.75);
+{const C=GARDENAT,HD=5,HW=6,GAP=1.3,AZ=C.z+2.6,x0=C.x-HD,x1=C.x+HD,z0=C.z-HW,z1=C.z+HW;
+/* dry stone: rough stones laid without mortar, big ones low down, a row of thin ones stood on edge along the top */
+const stone=[0x9b978a,0x858076,0xaaa492].map(c=>L(c)),lots=[[],[],[]],core=[],sg=new T.DodecahedronGeometry(1,0);
+const lay=(x,y,z,sx,sy,sz,a,lean)=>lots[rnd()*3|0].push(sg.clone().scale(sx,sy,sz).rotateX((rnd()-.5)*.3).rotateZ(lean+(rnd()-.5)*.25).rotateY(a+(rnd()-.5)*.25).translate(x,y,z));
+const course=(ax,az,bx,bz,h)=>{const len=Math.hypot(bx-ax,bz-az),a=Math.atan2(-(bz-az),bx-ax),at=d=>[lerp(ax,bx,d/len),lerp(az,bz,d/len)],body=h-.25;
+core.push(new T.BoxGeometry(len,body*.9,.26).rotateY(a).translate((ax+bx)/2,body*.45,(az+bz)/2));
+for(let y=0;y<body-.05;){const rh=Math.min(body-y,(y<body*.4?.34:.25)*(.85+rnd()*.3));for(let d=rnd()*.2;d<len;){const w=Math.min(len-d,.3+rnd()*.45),[x,z]=at(d+w/2);lay(x,y+rh/2,z,w*.6,rh*.62,.3+rnd()*.06,a,0);d+=w}y+=rh}
+for(let d=.1;d<len;d+=.19+rnd()*.08){const[x,z]=at(d);lay(x,body+.12,z,.11+rnd()*.04,.17+rnd()*.07,.29,a,.2)}
+for(let i=0,k=Math.ceil(len/.7);i<=k;i++){const t=i/k;cols.push({x:lerp(ax,bx,t),z:lerp(az,bz,t),r:.3})}};
+course(x1,z0,x1,z1,2.1);course(x0,z0,x1,z0,1.9);course(x0,z1,x1,z1,1.9);
+course(x0,z0,x0,AZ-GAP,1.7);course(x0,AZ+GAP,x0,z1,1.7);
 lots.forEach((a,i)=>{const m=M(merge(a),stone[i]);shad(m,true);scene.add(m)});
-/* the arch, with a little ivy */
-{const g=new T.Group(),ivy=L(0x5f7f46);
-for(const s of[-1,1])prop(g,new T.BoxGeometry(.6,2.2,.6),stone[1],0,1.1,s*GAP);
-prop(g,new T.TorusGeometry(GAP,.26,8,24,Math.PI).rotateY(Math.PI/2),stone[0],0,2.2,0);
-for(let i=0;i<26;i++){const a=rnd()*Math.PI,side=rnd()<.5?-1:1,low=i<9;const m=prop(g,Sph(.13+rnd()*.12,7,5),ivy,-.22,low?.4+rnd()*1.8:2.2+Math.sin(a)*GAP,low?side*GAP:Math.cos(a)*GAP);m.scale.x=.6}
-g.position.set(x0,0,C.z);shad(g,true);occ(g,x0,C.z,2.2);scene.add(g);weld(g)}
+{const m=M(merge(core),L(0x4e4a42));scene.add(m)}
+/* the arch: low, off to one side and smothered in ivy, so it has to be looked for */
+{const g=new T.Group(),ivy=[0x4f7040,0x64854a].map(c=>L(c));
+for(const s of[-1,1])for(let y=0;y<6;y++){const m=prop(g,sg,stone[(y+(s>0))%3],0,.16+y*.3,s*GAP);m.scale.set(.36,.2,.34);m.rotation.set(rnd()*.3,rnd()*6,rnd()*.3)}
+for(let i=0;i<=8;i++){const a=i/8*Math.PI,m=prop(g,sg,stone[i%3],0,1.8+Math.sin(a)*GAP*.7,Math.cos(a)*GAP);m.scale.set(.36,.22,.24);m.rotation.x=a-Math.PI/2}
+for(let i=0;i<90;i++){const a=rnd()*Math.PI,low=i<34,side=rnd()<.5?-1:1;const m=prop(g,Sph(.16+rnd()*.17,6,4),ivy[i%2],-.2-rnd()*.2,low?.3+rnd()*1.6:1.75+Math.sin(a)*GAP*.75,low?side*(GAP+rnd()*.5):Math.cos(a)*GAP*(1+rnd()*.15));m.scale.x=.55}
+g.position.set(x0,0,AZ);shad(g,true);occ(g,x0,AZ,2);scene.add(g);weld(g)}
 /* moss and herbs: low, soft colours, so the flowers still stand out */
 {const bed=su(new T.Group()),herbs=new T.Group();scene.add(bed,herbs);const moss=[0x6c8a48,0x7d9556].map(c=>L(c)),herb=[0x8ea58a,0x74906c,0x9a93a8].map(c=>L(c));
 for(let i=0;i<34;i++){const m=M(Sph(.18+rnd()*.3,8,4),moss[i%2]);m.position.set(x0+.8+rnd()*(HD*2-1.6),0,z0+.8+rnd()*(HW*2-1.6));m.scale.set(1,.09,.8+rnd()*.5);m.rotation.y=rnd()*6;m.receiveShadow=true;bed.add(m)}

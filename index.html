@@ -631,7 +631,7 @@ const full=WX.type==='fullmoon',hv=skyOf().harvest,y=hv?.25:.3,s=hv?1.3:1;skyPla
 /* ===== world ===== */
 const POND={x:29,z:-19,r:3.8},HILL={x:18,z:-1,r:9},ROCK={x:39,z:25,r:1.25,top:1.55},RING={x:2.5,z:-28,r:1.7},BASE={x:-26.9,z:-5.4};
 const XT={x:-14.8,z:-6.6},GARDEN={x:-17,z:-1},STALL={x:-23,z:-7.05},MP={x:-18.5,z:7.5},CAVE={x:0,z:320,r:10};
-const GARDENAT={x:-11,z:-30},COT={x:-21,z:-11},cot=(x,z)=>rvA(COT.x,COT.z,x,z);
+const MOOR={x:28,z:25,r:8},GARDENAT={x:-11,z:-30},COT={x:-21,z:-11},cot=(x,z)=>rvA(COT.x,COT.z,x,z);
 const OCC=[],occ=(g,x,z,r)=>{g.traverse(m=>{if(m.isMesh&&!m.userData.ao){m.userData.src=m.material;m.material=m.material.clone()}});OCC.push({x,z,r,g,o:1})};
 const LEDGE={x:CAVE.x+5,z:CAVE.z-4.6,r:1.3,top:1.35};
 const PLATS=[ROCK,LEDGE];
@@ -710,7 +710,7 @@ clumps.push([Math.cos(t)*.95,2.3,Math.sin(t)*.95,.82],[Math.cos(t+2)*.5,3.35,Mat
 g.add(leafy(M(crown(clumps),mat)))}
 g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,x,z,1.7*s);scene.add(g);cols.push({x,z,r:.75*s});TREES.push({x,z,g,s})}
 /* what the woods must keep clear of */
-const KEEP=[[29,-19,7],[39,25,8],[13,23,11],[-25,17,11],[-23,-3,12],[18,-1,9],[7,-28,8],[-11,-30,10],[-32,35,7],[13,18,3],[10,-20,3],[-28,9,3],[33,22,3]];
+const KEEP=[[29,-19,7],[39,25,8],[13,23,11],[-25,17,11],[-23,-3,12],[18,-1,9],[7,-28,8],[-11,-30,10],[-32,35,7],[13,18,3],[10,-20,3],[-28,9,3],[33,22,3],[28,25,11]];
 const nearSeg=(x,z,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-ax-dx*t,z-az-dz*t)};
 const woodOK=(x,z)=>!KEEP.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)&&streamDist(x,z)>3.5&&nearSeg(x,z,-12,-19,-31,11)>5&&!TREES.some(t=>Math.hypot(t.x-x,t.z-z)<3.4);
 /* a broken ring round the coast, open towards the cove */
@@ -718,7 +718,7 @@ for(let i=0;i<52;i++){const d=i/52*360+rnd()*5;if(d>100&&d<150)continue;const p=
 /* Oak Wood */
 for(let k=0,n=0;k<600&&n<44;k++){const x=3+(rnd()*2-1)*15,z=-27+(rnd()*2-1)*14;if(shoreD(x,z)<-2.5&&woodOK(x,z)){tree(x,z,.85+rnd()*.45);n++}}
 /* a screen of trees round the secret garden, open on its right and framing its arch */
-[[-19.8,-33.4],[-19.8,-26.6],[-16,-38.6],[-12,-38.8],[-8,-38.6],[-3.6,-37],[-3.4,-33],[-3.2,-29],[-3.6,-25],[-7,-22.2]].forEach(([x,z])=>tree(x,z,.95+rnd()*.3));
+[[-20.4,-27.2],[-19.2,-22.6],[-20,-33],[-19.4,-37],[-23.6,-30.2],[-23.2,-23.6],[-16,-38.6],[-12,-38.8],[-8,-38.6],[-3.6,-37],[-3.4,-33],[-3.2,-29],[-3.6,-25],[-7,-22.2]].forEach(([x,z])=>tree(x,z,.95+rnd()*.3));
 /* the last four have foxgloves and bluebells at their feet, and the first of them the owl */
 tree(0,-20,1);tree(14,-19,1.1);tree(17,-32,.9);tree(-2,-37,1);
 [[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-4.7,1.3).x,cot(-4.7,1.3).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
@@ -2247,19 +2247,19 @@ const seasonNote=s=>s.s==='r'?'Rare: it needs a special sky.':s.s.length===1&&s.
 {id:'magnolia',name:'Dawn Magnolia',lat:'Magnolia aurorae',r:4,s:'p',col:0xf890c0,cen:0xd8c050,cm:15,glow:.3,where:'On the hill at first light in spring',desc:'Opens with the sunrise and closes before breakfast.'},
 {id:'michaelmas',name:'Michaelmas Daisy',lat:'Aster autumnalis',r:1,s:'a',col:0x9038d8,cen:0xffc020,cm:8,common:1,where:'Open meadow in autumn',desc:'A shaggy purple star for the end of September.'},
 {id:'saffron',name:'Meadow Saffron',lat:'Colchicum pratense',r:1,s:'a',col:0xf090d0,cen:0xf89010,cm:9,common:1,where:'Open meadow in autumn',desc:'Comes up bare, without any leaves to hide behind.'},
-{id:'heather',name:'Heather',lat:'Calluna collina',r:2,s:'a',col:0xb83498,cen:0xe890d0,cm:25,where:'On the slopes of the stony hill in autumn',desc:'Springy purple sprigs. The whole hill smells of honey.'},
+{id:'heather',name:'Heather',lat:'Calluna collina',r:2,s:'a',col:0xb83498,cen:0xe890d0,cm:25,where:'On Heather Moor in autumn',desc:'Springy purple sprigs. The whole moor smells of honey.'},
 {id:'lantern',name:'Chinese Lantern',lat:'Alkekengi lucerna',r:3,s:'a',col:0xff7a08,cen:0xe84000,cm:9,glow:.5,where:'Among the pumpkins in autumn',desc:'A papery orange lamp that glows at dusk.'},
 {id:'toadlily',name:'Toad Lily',lat:'Tricyrtis bufonis',r:3,s:'a',col:0xecdcf8,cen:0x78108a,cm:7,where:'Beside the pond in autumn',desc:'Freckled all over, like the toad it is named for.'},
 {id:'ghost',name:'Ghost Orchid',lat:'Dendrophylax umbrae',r:4,s:'a',col:0xd0ffe8,cen:0xf8ffc0,cm:9,glow:1,where:'Behind the cottage, in autumn fog or after dark',desc:'Pale and shy. Some say it floats.'},
 {id:'lavender',name:'Lavender',lat:'Lavandula aestiva',r:1,s:'s',col:0x7a64e4,cen:0xb8a8ff,cm:30,common:1,where:'Open meadow in summer',desc:'Rub a leaf and your paws smell lovely all day.'},
 {id:'sunflower',name:'Sunflower',lat:'Helianthus gopheri',r:3,s:'s',col:0xffc810,cen:0x4a2408,cm:35,where:'Beside the garden in summer',desc:'Taller than a gopher, and very pleased about it.'}
 ].forEach(s=>{SP.push(s);SPI[s.id]=s;buildFlora(s)});
-Object.assign(HINTS,{primrose:'Primroses are all over the spring meadow. Pale yellow!',tulip:'Red tulips, standing up straight. You cannot miss them.',bluebell:'Look under the trees for blue bells.',blossom:'Stand by a tree and jump. Then jump again! Something might fall down.',dandelion:'The fluffy white balls pop up all over in spring.',magnolia:'Be on top of the little hill as the sun comes up.',michaelmas:'Purple shaggy daisies, everywhere in autumn.',saffron:'Pink goblets with no leaves. All over the meadow.',heather:'The hill goes purple in autumn. Go and see!',lantern:'Something orange hides by the pumpkins, and it is not a pumpkin.',toadlily:'Spotty flowers by the pond. Toads not included.',ghost:'Behind the cottage, when it is foggy or dark. Do not be scared.',lavender:'Purple spikes in the summer meadow. Follow your nose.',sunflower:'It is next to the garden. It is BIG.'});
+Object.assign(HINTS,{primrose:'Primroses are all over the spring meadow. Pale yellow!',tulip:'Red tulips, standing up straight. You cannot miss them.',bluebell:'Look under the trees for blue bells.',blossom:'Stand by a tree and jump. Then jump again! Something might fall down.',dandelion:'The fluffy white balls pop up all over in spring.',magnolia:'Be on top of the little hill as the sun comes up.',michaelmas:'Purple shaggy daisies, everywhere in autumn.',saffron:'Pink goblets with no leaves. All over the meadow.',heather:'The moor out by Far Rock goes purple in autumn. Go and see!',lantern:'Something orange hides by the pumpkins, and it is not a pumpkin.',toadlily:'Spotty flowers by the pond. Toads not included.',ghost:'Behind the cottage, when it is foggy or dark. Do not be scared.',lavender:'Purple spikes in the summer meadow. Follow your nose.',sunflower:'It is next to the garden. It is BIG.'});
 
 /* --- where the special ones grow --- */
 const spring=()=>season==='spring',autumn=()=>season==='autumn';
 [[0,-20],[14,-19],[17,-32],[-2,-37]].forEach(([x,z],i)=>{hab('bluebell',x+1.4,z+.9,null,.8);hab('bluebell',x-1.2,z+1.3,null,.6)});
-for(let i=0;i<4;i++){const a=i*1.45+.4;hab('heather',HILL.x+Math.cos(a)*5.8,HILL.z+Math.sin(a)*5.8,null,.8)}
+for(let i=0;i<4;i++){const a=i*1.45+.4;hab('heather',MOOR.x+Math.cos(a)*4,MOOR.z+Math.sin(a)*4,null,.8)}
 for(let i=0;i<3;i++){const a=i*2.1+3;hab('dandelion',Math.cos(a)*11-6,Math.sin(a)*9+8,null,.7)}
 hab('magnolia',HILL.x-.8,HILL.z+.6,()=>tday>=.93||tday<.14);
 hab('lantern',-30.5,21,null,.6);hab('toadlily',POND.x+3.6,POND.z-1.4,null,.6);
@@ -3251,20 +3251,25 @@ put(gust,i,x,shoreD(x,z)<0?groundAt(x,z,0)+.1+hop:-9,z,1.1,hop*3*Math.sin(spin),
 mistM.opacity=.3*clamp((.34-tday)/.14,0,1)*(area==='top'&&mode!=='title'?1:0);mist.forEach(m=>m.s.position.x=m.x+Math.sin(now*.12+m.i)*1.6)})}
 
 /* ===== the secret garden: walled, ringed by trees, with no path to it ===== */
-{const C=GARDENAT,HD=5,HW=6,GAP=1.7,x0=C.x-HD,x1=C.x+HD,z0=C.z-HW,z1=C.z+HW;
-const stone=[0x9a917f,0x877f70,0xa89e8a].map(c=>L(c,{map:rockT})),lots=[[],[],[]];
-const course=(ax,az,bx,bz,h)=>{const len=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(len/.9)),rows=Math.max(1,Math.round(h/.36)),a=Math.atan2(-(bz-az),bx-ax);
-for(let r=0;r<rows;r++)for(let i=0;i<n;i++){const t=(i+.5+(r%2?.18:-.18))/n,g=new T.BoxGeometry(len/n*.94,h/rows*.92,.5+rnd()*.08).rotateY(a).translate(lerp(ax,bx,t),(r+.5)*h/rows,lerp(az,bz,t));lots[rnd()*3|0].push(g)}
-for(let i=0,k=Math.ceil(len/.8);i<=k;i++){const t=i/k;cols.push({x:lerp(ax,bx,t),z:lerp(az,bz,t),r:.3})}};
-course(x1,z0,x1,z1,2.1);course(x0,z0,x1,z0,1.8);course(x0,z1,x1,z1,1.8);
-course(x0,z0,x0,C.z-GAP,.75);course(x0,C.z+GAP,x0,z1,.75);
+{const C=GARDENAT,HD=5,HW=6,GAP=1.3,AZ=C.z+2.6,x0=C.x-HD,x1=C.x+HD,z0=C.z-HW,z1=C.z+HW;
+/* dry stone: rough stones laid without mortar, big ones low down, a row of thin ones stood on edge along the top */
+const stone=[0x9b978a,0x858076,0xaaa492].map(c=>L(c)),lots=[[],[],[]],core=[],sg=new T.DodecahedronGeometry(1,0);
+const lay=(x,y,z,sx,sy,sz,a,lean)=>lots[rnd()*3|0].push(sg.clone().scale(sx,sy,sz).rotateX((rnd()-.5)*.3).rotateZ(lean+(rnd()-.5)*.25).rotateY(a+(rnd()-.5)*.25).translate(x,y,z));
+const course=(ax,az,bx,bz,h)=>{const len=Math.hypot(bx-ax,bz-az),a=Math.atan2(-(bz-az),bx-ax),at=d=>[lerp(ax,bx,d/len),lerp(az,bz,d/len)],body=h-.25;
+core.push(new T.BoxGeometry(len,body*.9,.26).rotateY(a).translate((ax+bx)/2,body*.45,(az+bz)/2));
+for(let y=0;y<body-.05;){const rh=Math.min(body-y,(y<body*.4?.34:.25)*(.85+rnd()*.3));for(let d=rnd()*.2;d<len;){const w=Math.min(len-d,.3+rnd()*.45),[x,z]=at(d+w/2);lay(x,y+rh/2,z,w*.6,rh*.62,.3+rnd()*.06,a,0);d+=w}y+=rh}
+for(let d=.1;d<len;d+=.19+rnd()*.08){const[x,z]=at(d);lay(x,body+.12,z,.11+rnd()*.04,.17+rnd()*.07,.29,a,.2)}
+for(let i=0,k=Math.ceil(len/.7);i<=k;i++){const t=i/k;cols.push({x:lerp(ax,bx,t),z:lerp(az,bz,t),r:.3})}};
+course(x1,z0,x1,z1,2.1);course(x0,z0,x1,z0,1.9);course(x0,z1,x1,z1,1.9);
+course(x0,z0,x0,AZ-GAP,1.7);course(x0,AZ+GAP,x0,z1,1.7);
 lots.forEach((a,i)=>{const m=M(merge(a),stone[i]);shad(m,true);scene.add(m)});
-/* the arch, with a little ivy */
-{const g=new T.Group(),ivy=L(0x5f7f46);
-for(const s of[-1,1])prop(g,new T.BoxGeometry(.6,2.2,.6),stone[1],0,1.1,s*GAP);
-prop(g,new T.TorusGeometry(GAP,.26,8,24,Math.PI).rotateY(Math.PI/2),stone[0],0,2.2,0);
-for(let i=0;i<26;i++){const a=rnd()*Math.PI,side=rnd()<.5?-1:1,low=i<9;const m=prop(g,Sph(.13+rnd()*.12,7,5),ivy,-.22,low?.4+rnd()*1.8:2.2+Math.sin(a)*GAP,low?side*GAP:Math.cos(a)*GAP);m.scale.x=.6}
-g.position.set(x0,0,C.z);shad(g,true);occ(g,x0,C.z,2.2);scene.add(g);weld(g)}
+{const m=M(merge(core),L(0x4e4a42));scene.add(m)}
+/* the arch: low, off to one side and smothered in ivy, so it has to be looked for */
+{const g=new T.Group(),ivy=[0x4f7040,0x64854a].map(c=>L(c));
+for(const s of[-1,1])for(let y=0;y<6;y++){const m=prop(g,sg,stone[(y+(s>0))%3],0,.16+y*.3,s*GAP);m.scale.set(.36,.2,.34);m.rotation.set(rnd()*.3,rnd()*6,rnd()*.3)}
+for(let i=0;i<=8;i++){const a=i/8*Math.PI,m=prop(g,sg,stone[i%3],0,1.8+Math.sin(a)*GAP*.7,Math.cos(a)*GAP);m.scale.set(.36,.22,.24);m.rotation.x=a-Math.PI/2}
+for(let i=0;i<90;i++){const a=rnd()*Math.PI,low=i<34,side=rnd()<.5?-1:1;const m=prop(g,Sph(.16+rnd()*.17,6,4),ivy[i%2],-.2-rnd()*.2,low?.3+rnd()*1.6:1.75+Math.sin(a)*GAP*.75,low?side*(GAP+rnd()*.5):Math.cos(a)*GAP*(1+rnd()*.15));m.scale.x=.55}
+g.position.set(x0,0,AZ);shad(g,true);occ(g,x0,AZ,2);scene.add(g);weld(g)}
 /* moss and herbs: low, soft colours, so the flowers still stand out */
 {const bed=su(new T.Group()),herbs=new T.Group();scene.add(bed,herbs);const moss=[0x6c8a48,0x7d9556].map(c=>L(c)),herb=[0x8ea58a,0x74906c,0x9a93a8].map(c=>L(c));
 for(let i=0;i<34;i++){const m=M(Sph(.18+rnd()*.3,8,4),moss[i%2]);m.position.set(x0+.8+rnd()*(HD*2-1.6),0,z0+.8+rnd()*(HW*2-1.6));m.scale.set(1,.09,.8+rnd()*.5);m.rotation.y=rnd()*6;m.receiveShadow=true;bed.add(m)}
@@ -3296,6 +3301,33 @@ if(on)bulbs.forEach((b,i)=>b.scale.setScalar(1+.18*Math.sin(now*2+i*1.7)))});
 /* coming across a burrow on foot opens it for travel */
 perFrame.push(()=>{if(mode!=='play'||area!=='top')return;const t=TUN.find(t=>!holeKnown(t)&&Math.hypot(t.x-pl.x,t.z-pl.z)<3.2);if(!t)return;
 (S.q.holes||(S.q.holes={}))[t.id]=1;save();sfx.pop();hint(`Found a burrow: ${t.n}. You can travel here from any other hole now.`,4)});
+
+/* ===== heather moor, rock pools and stepping stones ===== */
+{const rough=new T.DodecahedronGeometry(1,0),grey=[0x8f8b80,0xa29d8e,0x7b776e].map(c=>L(c));
+/* the moor: open ground turned brown and mauve, with low clumps and a few boulders. Soft colours: flowers stay brightest */
+{const soft=ctex(128,128,g=>{const h=n=>{const v=Math.sin(n*91.7)*43758.5;return v-Math.floor(v)};for(let i=0;i<150;i++){const a=h(i)*6.3,d=Math.sqrt(h(i+.3))*50,x=64+Math.cos(a)*d,y=64+Math.sin(a)*d,r=4+h(i+.6)*9,c=['150,116,96','138,100,124','122,128,84'][i%3],gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${c},.55)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}});
+const patch=su(M(new T.PlaneGeometry(22,22,12,12).rotateX(-Math.PI/2),L(0xffffff,{map:soft,transparent:true,depthWrite:false})));patch.position.set(MOOR.x,.015,MOOR.z);patch.receiveShadow=true;scene.add(patch);
+const tufts=new T.Group(),mats=[0x8c6478,0x7d5a6e,0x8a7358,0x66703f].map(c=>L(c)),cone=new T.ConeGeometry(.07,.34,4).translate(0,.17,0);
+for(let i=0;i<110;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*MOOR.r,x=MOOR.x+Math.cos(a)*d,z=MOOR.z+Math.sin(a)*d;if(shoreD(x,z)>-1||Math.hypot(x-ROCK.x,z-ROCK.z)<2.5)continue;const m=mats[rnd()*4|0];for(let k=0;k<4;k++){const c=prop(tufts,cone,m,x+(rnd()-.5)*.5,0,z+(rnd()-.5)*.5);c.rotation.set((rnd()-.5)*.8,0,(rnd()-.5)*.8-.2);c.scale.setScalar(.6+rnd()*.7)}}
+scene.add(tufts);weld(tufts);
+[[-4,-5,.9],[5,-3,.6],[-6,4,.7],[1,6,1.1]].forEach(([dx,dz,s])=>{const x=MOOR.x+dx,z=MOOR.z+dz,m=prop(scene,rough,grey[rnd()*3|0],x,s*.35,z);m.scale.set(s,s*.65,s*.85);m.rotation.set(rnd(),rnd()*6,rnd()*.4);shad(m,true);ao(scene,x,z,s*1.4,s*1.3,.4);cols.push({x,z,r:s*.8})})}
+/* rock pools along the shore beyond Oak Wood: splash in them, and sea thrift grows between */
+{const rocks=new T.Group(),water=Ph(0x5fb8bc,{shininess:120,specular:0xbbddee,transparent:true,opacity:.85}),deep=L(0x3f7f8c);
+const pools=[[256,3.3,1.4],[263,3.7,1.1],[271,3.4,1.6],[279,3.7,1.2],[286,3.3,1.4]].map(([deg,out,r])=>{const p=shoreAt(deg,out),y=-.9;
+prop(scene,new T.CircleGeometry(r*.6,18).rotateX(-Math.PI/2),deep,p.x,y+.03,p.z);const w=prop(scene,new T.CircleGeometry(r,24).rotateX(-Math.PI/2),water,p.x,y+.06,p.z);w.receiveShadow=true;
+for(let i=0,n=Math.round(r*9);i<n;i++){const a=i/n*6.3+rnd()*.3,s=.2+rnd()*.22,m=prop(rocks,rough,grey[rnd()*3|0],p.x+Math.cos(a)*(r+.1),y+s*.3,p.z+Math.sin(a)*(r+.1));m.scale.set(s*1.3,s*.8,s);m.rotation.set(rnd(),rnd()*6,rnd())}
+/* a starfish on the floor of each */
+const st=new T.Group(),sm=L(0xd98a62);for(let k=0;k<5;k++){const arm=prop(st,new T.ConeGeometry(.07,.32,5).rotateZ(-Math.PI/2).translate(.16,0,0),sm,0,0,0);arm.rotation.y=k*1.257}st.position.set(p.x+r*.3,y+.09,p.z-r*.2);scene.add(st);weld(st);
+return{x:p.x,z:p.z,r}});
+shad(rocks,true);scene.add(rocks);weld(rocks);
+[260,267.5,275,282.5].forEach(d=>{const p=shoreAt(d,4.1);hab('thrift',p.x,p.z,null,.6)});
+let t=0;perFrame.push(dt=>{t-=dt;if(t>0||area!=='top'||!pl.gr||Math.hypot(pl.vx,pl.vz)<2)return;if(pools.some(p=>Math.hypot(p.x-pl.x,p.z-pl.z)<p.r)){t=.22;burst(pl.x,pl.y+.15,pl.z,0x9ad8ff,6,{spd:1.6,up:2.6,life:.5,sz:.6});sfx.step()}})}
+/* stepping stones where you cross the stream: a spring flood covers them */
+{const curve=new T.CatmullRomCurve3(STREAM.map(([x,z])=>new T.Vector3(x,0,z)),false,'catmullrom',.5),flat=new T.CylinderGeometry(.42,.48,.3,9),g=new T.Group();
+const path=new T.CatmullRomCurve3([[-19,2],[-8,9],[2,17],[10,21]].map(([x,z])=>new T.Vector3(x,0,z)));let cross=.3,best=1e9;
+for(let i=0;i<=80;i++){const p=curve.getPointAt(i/80);for(let j=0;j<=80;j++){const d=p.distanceTo(path.getPointAt(j/80));if(d<best){best=d;cross=i/80}}}
+for(const u of[cross,.8]){const p=curve.getPointAt(u),t=curve.getTangentAt(u);for(let k=-2;k<=2;k++){const x=p.x+t.z*k*.9+(rnd()-.5)*.2,z=p.z-t.x*k*.9+(rnd()-.5)*.2,m=prop(g,flat,grey[(k+2)%3],x,groundAt(x,z,0)+.04,z);m.rotation.y=rnd()*6;m.scale.set(1,1,.85+rnd()*.3);m.receiveShadow=true}}
+scene.add(g);weld(g)}}
 
 /* ===== autumn leaves: every broad-leaved crown turns to mixed browns, thins out and sheds ===== */
 {const PAL=[0x3f2a18,0x533420,0x673b22,0x6f4a28,0x825c34,0x8e7044,0x9e865a].map(c=>new T.Color(c));
