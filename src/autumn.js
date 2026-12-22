@@ -49,7 +49,9 @@ g.scale.setScalar(1.55);shad(g);sqG.add(g);SQ.push({sq,g,b,nut,x,z,tx:x,tz:z,t:r
 const oakSpot=(jacket,near=2.6,far=5.2)=>{const a=jacket?rand(1.75,4.53):rand(0,6.3),d=rand(near,far);return[OAK.x+Math.cos(a)*d,OAK.z+Math.sin(a)*d]};
 mk(OAK.x-3,OAK.z-1,'chestnut',true);mk(OAK.x-1,OAK.z-3.6,'russet');mk(OAK.x+3.4,OAK.z-1,'grey');mk(OAK.x+1.5,OAK.z+3.4,'russet');
 for(let i=0;i<12;i++){const a=rnd()*6.3,d=2.4+rnd()*3;prop(autG,Sph(.08,8,6),Ph(0xa87838,{shininess:60}),OAK.x+Math.cos(a)*d,.09,OAK.z+Math.sin(a)*d)}
-const fat=()=>1.1+Math.min(.9,q4().acorns/60);
+/* each autumn starts them trim again: only the acorns buried this autumn fatten them */
+onSeason.push(n=>{if(n!=='autumn')q4().autumnFrom=q4().acorns});
+const fat=()=>1.1+.9*clamp((q4().acorns-(q4().autumnFrom||0))/240,0,1);
 perFrame.push(dt=>{const out=sqOut();SQ.forEach((s,i)=>{if(i>=out)return;s.t-=dt;const f=autumn()?fat()+(s.jacket?0:(i-2)*.06):1;s.sq.set(sqK(f));s.sq.live(now,i*1.7,s.st==='bury');
 if(s.st==='bury'){s.b.rotation.set(.45,0,0);s.b.position.y=Math.abs(Math.sin(now*16))*.06;if(Math.random()<dt*6)burst(s.x,.15,s.z,0x8a6040,1,{k:'dirt',spd:1,up:2,life:.4,sz:.6});
 if(s.t<=0){const m=mounds[mi++%12];m.position.set(s.x+Math.sin(s.g.rotation.y)*.5,groundAt(s.x,s.z,0),s.z+Math.cos(s.g.rotation.y)*.5);m.visible=true;if(mode==='play'){q4().acorns++;save()}s.st='go';s.t=6;[s.tx,s.tz]=oakSpot(s.jacket);s.nut.visible=true}}
