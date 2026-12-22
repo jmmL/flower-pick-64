@@ -115,13 +115,7 @@ for(const s of[-1,1]){for(let i=0;i<4;i++){const l=prop(g,new T.CylinderGeometry
 const claw=prop(g,Sph(.15,8,6),sh,s*.36,.26,.38);claw.scale.set(.8,.6,1.3);
 prop(g,Sph(.06,8,6),B(0xfffaf0),s*.11,.47,.26);prop(g,Sph(.032,6,4),eyeM,s*.11,.48,.31)}
 g.scale.setScalar(1.15);shad(g);reefG.add(g);return{g,legs,hx:x,hz:z,x,z,t:0,v:0}});
-const turtle=new T.Group(),flip=[];
-{const shell=L(0xa85a2c),plate=L(0x8a4420),skin=L(0xe0b468);
-prop(turtle,Sph(1,24,16),shell,0,0,0).scale.set(.85,.36,1.1);prop(turtle,Sph(.98,20,12),skin,0,-.08,0).scale.set(.82,.26,1.02);
-for(let i=-2;i<=2;i++)for(const s of[-1,0,1]){if(Math.abs(i)===2&&s)continue;const x=s*.45,z=i*.38,y=.36*Math.sqrt(Math.max(0,1-x*x/.72-z*z/1.21));prop(turtle,Sph(.19,8,6),plate,x,y-.02,z).scale.set(1,.3,1)}
-prop(turtle,Sph(.34,16,12),skin,0,.04,1.36).scale.set(.95,.8,1.1);for(const s of[-1,1])prop(turtle,Sph(.05,8,6),eyeM,s*.24,.14,1.56);
-for(const s of[-1,1])for(const[z,l,a]of[[.62,1.25,.5],[-.8,.7,-.7]]){const f=new T.Group(),m=prop(f,Sph(.5,12,8),skin,s*l*.45,0,0);m.scale.set(l,.12,.42);f.position.set(s*.66,-.05,z);f.rotation.y=s*a*-1;turtle.add(f);flip.push({f,s,front:z>0})}
-turtle.scale.setScalar(1.25);shad(turtle);turtle.visible=false;reefG.add(turtle)}
+const TURTLE=mkTurtle(),turtle=TURTLE.g;turtle.scale.setScalar(1.2);shad(turtle);turtle.visible=false;reefG.add(turtle);
 let tur=null;
 function turtleVisit(){tur={t:0,seen:false};turtle.visible=true}
 
@@ -195,8 +189,8 @@ crabs.forEach((c,i)=>{const q0=rAt(c.x,c.z),close=Math.hypot(q0.x-pl.x,q0.z-pl.z
 if(close&&c.t<.4){c.t=1;c.v=(Math.hypot(c.x+1-c.hx,c.z-c.hz)<3?1:-1)*3}else if(c.t<=0){c.t=rand(1.5,4);c.v=c.v?0:(c.x>c.hx?-1:1)*.8}
 c.x=clamp(c.x+c.v*dt,c.hx-2.5,c.hx+2.5);const q=rAt(c.x,c.z);c.g.position.set(q.x,RF.floor,q.z);c.g.rotation.y=CYAW;
 c.legs.forEach((l,k)=>l.rotation.x=c.v&&c.t>0?Math.sin(now*22+k*1.7)*.4:0)});
-if(tur){tur.t+=dt/22;const k=tur.t,x=-13+k*26,z=1-Math.sin(k*Math.PI)*4,q=rAt(x,z);turtle.position.set(q.x,-1.9+Math.sin(k*9)*.3,q.z);turtle.rotation.y=CYAW+Math.PI/2+Math.cos(k*Math.PI)*.45;
-flip.forEach(o=>o.f.rotation.z=o.s*Math.sin(now*(o.front?2.2:3))*(o.front?.55:.2));
+if(tur){tur.t+=dt/22;const k=tur.t,x=-13+k*26,z=2.6-Math.sin(k*Math.PI)*1.6,q=rAt(x,z);turtle.position.set(q.x,-1.55+Math.sin(now*2.3+2)*.08,q.z);
+turtle.rotation.set(Math.sin(now*2.3)*.05,CYAW+Math.PI/2+Math.cos(k*Math.PI)*.19,0,'YXZ');TURTLE.swim(now);
 if(!tur.seen&&Math.abs(x)<6&&mode==='play'){tur.seen=true;if(!S.q.turtle){S.q.turtle=S.day;save(true);banner('A Sea Turtle!','Hardly anyone sees one');sfx.magic()}}
 if(k>=1){tur=null;turtle.visible=false}}});
 onSeason.push(()=>{if(dive){dive=null;mode='play'}});
