@@ -1,7 +1,7 @@
 /* ===== world ===== */
 const POND={x:29,z:-19,r:3.8},HILL={x:18,z:-1,r:9},ROCK={x:39,z:25,r:1.25,top:1.55},RING={x:2.5,z:-28,r:1.7},BASE={x:-26.9,z:-5.4};
 const XT={x:-14.8,z:-6.6},GARDEN={x:-17,z:-1},STALL={x:-23,z:-7.05},MP={x:-18.5,z:7.5},CAVE={x:0,z:320,r:10};
-const COT={x:-21,z:-11},cot=(x,z)=>rvA(COT.x,COT.z,x,z);
+const GARDENAT={x:-11,z:-30},COT={x:-21,z:-11},cot=(x,z)=>rvA(COT.x,COT.z,x,z);
 const OCC=[],occ=(g,x,z,r)=>{g.traverse(m=>{if(m.isMesh&&!m.userData.ao){m.userData.src=m.material;m.material=m.material.clone()}});OCC.push({x,z,r,g,o:1})};
 const LEDGE={x:CAVE.x+5,z:CAVE.z-4.6,r:1.3,top:1.35};
 const PLATS=[ROCK,LEDGE];
@@ -86,6 +86,8 @@ const woodOK=(x,z)=>!KEEP.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)&&streamDist(x,z
 for(let i=0;i<52;i++){const d=i/52*360+rnd()*5;if(d>100&&d<150)continue;const p=shoreAt(d,-2.2-rnd()*2);if(woodOK(p.x,p.z))tree(p.x,p.z,.85+rnd()*.4)}
 /* Oak Wood */
 for(let k=0,n=0;k<600&&n<44;k++){const x=3+(rnd()*2-1)*15,z=-27+(rnd()*2-1)*14;if(shoreD(x,z)<-2.5&&woodOK(x,z)){tree(x,z,.85+rnd()*.45);n++}}
+/* a screen of trees round the secret garden, open on its right and framing its arch */
+[[-19.8,-33.4],[-19.8,-26.6],[-16,-38.6],[-12,-38.8],[-8,-38.6],[-3.6,-37],[-3.4,-33],[-3.2,-29],[-3.6,-25],[-7,-22.2]].forEach(([x,z])=>tree(x,z,.95+rnd()*.3));
 /* the last four have foxgloves and bluebells at their feet, and the first of them the owl */
 tree(0,-20,1);tree(14,-19,1.1);tree(17,-32,.9);tree(-2,-37,1);
 [[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-3.3,1.4).x,cot(-3.3,1.4).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
@@ -94,6 +96,11 @@ const grassM=L(0xffffff,{vertexColors:true});
 grassM.onBeforeCompile=s=>{s.uniforms.uT=windU;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat hh=max(0.,position.y);transformed.x+=sin(uT*1.8+position.x*.6+position.z*.4)*hh*.4;transformed.z+=cos(uT*1.4+position.x*.3)*hh*.25;')};
 {const tg=new T.ConeGeometry(.06,.4,4).translate(0,.2,0),cells=new Map(),GC=[0x7fa556,0x8fb35f,0x6f9a4c,0x9cbd5f];for(let i=0;i<4200;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*51,x=Math.cos(a)*r,z=Math.sin(a)*r;if(shoreD(x,z)>-1.4||Math.hypot(x-COT.x,z-COT.z)<3.9)continue;if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.5||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r||Math.hypot(x-GARDEN.x,z-GARDEN.z)<2.6||Math.hypot(x-BASE.x,z-BASE.z)<2||Math.hypot(x-STALL.x,z-STALL.z)<1.8||Math.hypot(x-MP.x,z-MP.z)<1.2||streamDist(x,z)<1.8)continue;const c=GC[rnd()*4|0],h=.7+rnd()*.7,key=Math.floor(x/16)+','+Math.floor(z/16),arr=cells.get(key)||[];cells.set(key,arr);for(let j=0;j<3;j++){const gg=tint(tg.clone().scale(1,h,1).rotateZ((j-1)*.35).rotateY(rnd()*3).translate(x+(j-1)*.06,0,z),c),pp=gg.attributes.position,cc=gg.attributes.color;for(let v=0;v<pp.count;v++){const k=.5+.5*Math.min(1,pp.getY(v)/.4);cc.setXYZ(v,cc.getX(v)*k,cc.getY(v)*k,cc.getZ(v)*k)}arr.push(gg)}}
 cells.forEach(arr=>{const gm=su(M(merge(arr),grassM));gm.receiveShadow=true;scene.add(gm)})}
+/* worn stepping dots from home out to the places, faint so the flowers stay the brightest thing (none lead to the garden) */
+{const dots=[],dg=new T.CircleGeometry(.24,9).rotateX(-Math.PI/2);
+[[[-21,0],[-22,8],[-25,13]],[[-19,2],[-8,9],[2,17],[10,21]],[[-19,0],[-6,-4],[4,-8],[9,-12],[8,-21],[4,-26]],[[9,-12],[17,-13],[22,-15]],[[10,21],[20,22],[29,23],[36,25]]].forEach(way=>{const c=new T.CatmullRomCurve3(way.map(([x,z])=>new T.Vector3(x,0,z))),n=Math.floor(c.getLength()/1.1);
+for(let i=0;i<=n;i++){const p=c.getPointAt(i/n),x=p.x+(rnd()-.5)*.3,z=p.z+(rnd()-.5)*.3;if(streamDist(x,z)<1.9||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r+.3)continue;const k=.7+rnd()*.5;dots.push(dg.clone().scale(k,1,k*.8).rotateY(rnd()*6).translate(x,.025,z))}});
+const m=su(M(merge(dots),L(0xc3b97c,{transparent:true,opacity:.7,depthWrite:false})));m.receiveShadow=true;scene.add(m)}
 /* cottage */
 const roofM=L(0xc47b5c),winM=L(0xffffff,{map:winT,emissive:0x000000}),cotMs=[];
 {const h=new T.Group(),wallM=L(0xf3e3c6),chM=L(0x9c8070),drM=L(0x7d5c42),trimM=L(0xfff6e6);cotMs.push(wallM,roofM,chM,drM,winM,trimM);
