@@ -88,7 +88,7 @@ if(b.st==='calm'){tx=pl.x+Math.cos(now*1.6)*1.5;ty=pl.y+2.1;tz=pl.z+Math.sin(now
 if(b.st==='leave'){tx=b.x+10;ty=b.y+6;tz=b.z-10;b.t-=dt;if(b.t<=0){b.st='off';b.t=hatOn('bee')?rand(12,20):rand(40,70)}}
 const dx=tx-b.x,dy=ty-b.y,dz=tz-b.z,d=Math.hypot(dx,dy,dz)||1,mv=Math.min(d,sp*dt);b.x+=dx/d*mv;b.y+=dy/d*mv;b.z+=dz/d*mv;
 b.g.position.set(b.x+Math.sin(now*7)*.15,b.y+Math.sin(now*5)*.2,b.z);b.g.rotation.y=Math.atan2(dx,dz);b.wing.forEach((w,i)=>w.rotation.z=(i?1:-1)*Math.sin(now*60)*.6);
-buzz(Math.max(0,1-Math.hypot(b.x-pl.x,b.z-pl.z)/12))}
+buzz(Math.max(0,1-Math.hypot(b.x-pl.x,b.z-pl.z)/12),(b.x-pl.x)/6)}
 const VISF={spring:'primrose',summer:'corn',autumn:'michaelmas',winter:'snowdrop'};
 function updVis(dt){const V=season==='winter'?robin:opal;(season==='winter'?opal:robin).visible=false;
 if(vis.st==='off'){V.visible=false;vis.t-=dt;if(vis.t>0||area!=='top'||isNight()||mode==='title')return;const c=flowers.filter(f=>f.st==='idle'&&f.sp.id===VISF[season]&&!f.garden);if(!c.length){vis.t=8;return}
