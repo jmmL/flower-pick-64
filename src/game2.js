@@ -1,12 +1,14 @@
 /* ===== particles ===== */
-const parts=[],ppool={glow:[],petal:[],dirt:[]},petalG=new T.PlaneGeometry(.18,.11),dirtG=Sph(.07,6,4);
+const parts=[],ppool={glow:[],petal:[],dirt:[]},petalG=(()=>{const s=new T.Shape();s.moveTo(-.1,0);s.quadraticCurveTo(-.01,.1,.1,0);s.quadraticCurveTo(-.01,-.1,-.1,0);return new T.ShapeGeometry(s,5)})(),
+/* 0 right in front of the camera, 1 from nine paces: anything small and close would fill a patch of the screen */
+lensFade=p=>clamp((p.distanceTo(cam.position)-4)/5,0,1),dirtG=Sph(.07,6,4);
 function mkPart(k){if(k==='glow')return new T.Sprite(new T.SpriteMaterial({map:sparkT,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));return M(k==='petal'?petalG:dirtG,L(0xffffff,{side:T.DoubleSide}))}
 function burst(x,y,z,col,n,o={}){const k=o.k||'glow',spd=o.spd!=null?o.spd:3,up=o.up!=null?o.up:4,life=o.life||.8,sz=o.sz||1,gr=o.g!=null?o.g:(k==='petal'?1.5:k==='glow'?6:14);
 for(let i=0;i<n;i++){const m=ppool[k].pop()||mkPart(k);m.material.color.setHex(Array.isArray(col)?col[i%col.length]:col);m.position.set(x+(o.spread?rand(-o.spread,o.spread):0),y,z+(o.spread?rand(-o.spread,o.spread):0));scene.add(m);const a=Math.random()*Math.PI*2,s=spd*(.4+Math.random()*.6);
 parts.push({m,k,vx:Math.cos(a)*s,vy:up*(.5+Math.random()*.7),vz:Math.sin(a)*s,l:life*(.7+Math.random()*.5),L:life,s:sz,g:gr,r:Math.random()*6})}}
 function updParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt;p.vy-=p.g*dt;if(p.k==='petal'){p.vx*=.985;p.vz*=.985;p.vy=Math.max(p.vy,-1.2);p.m.rotation.set(now*4+p.r,now*3+p.r,p.r)}
 p.m.position.x+=p.vx*dt;p.m.position.y=Math.max(-.8,p.m.position.y+p.vy*dt);p.m.position.z+=p.vz*dt;const f=Math.max(.01,Math.min(1,p.l/p.L*1.5));
-if(p.k==='glow')p.m.scale.setScalar(.55*p.s*f);else p.m.scale.setScalar(p.s*(p.k==='petal'?Math.min(1,p.l*2):f));if(p.l<=0){scene.remove(p.m);ppool[p.k].push(p.m);parts.splice(i,1)}}}
+if(p.k==='glow')p.m.scale.setScalar(.55*p.s*f);else p.m.scale.setScalar(p.s*(p.k==='petal'?Math.min(1,p.l*2)*lensFade(p.m.position):f));if(p.l<=0){scene.remove(p.m);ppool[p.k].push(p.m);parts.splice(i,1)}}}
 const confetti=(x,y,z,n=50)=>burst(x,y,z,[0xe8845f,0xf2c25c,0x6f94d6,0xeea0b8,0x86a85a,0xffffff],n,{k:'petal',spd:3.5,up:7,life:3,spread:1.5});
 
 /* ===== sampling ===== */

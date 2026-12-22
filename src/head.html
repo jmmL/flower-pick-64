@@ -67,6 +67,7 @@ body:has(#banner) #hint{opacity:0;transition:none}
 #barT{top:0}#barB{bottom:0}
 body.cine .bar{height:8vh}
 body.cine #hud .tl,body.cine #hud .tr{opacity:0}
+body.cine .pad{bottom:max(calc(max(16px,env(safe-area-inset-bottom)) + var(--lift,0px)),calc(8vh + 12px))}
 /* dialogue */
 #dlg{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(640px,calc(100% - 20px));padding:16px 20px 18px;font-size:19px;line-height:1.35;min-height:96px;color:var(--cream);z-index:5}
 #dname{position:absolute;left:16px;top:-17px;background:var(--honey);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:1px 12px;font-size:16px}
