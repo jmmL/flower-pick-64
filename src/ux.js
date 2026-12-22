@@ -65,10 +65,11 @@ g.font=`700 30px ${STYLE.journal.hand},cursive`;g.textAlign='center';g.textBasel
 const name=(t,x,z,dy=0,show=mapKnows(x,z))=>{if(!show)return;const[u,v]=mapPt(x,z);g.lineWidth=7;g.strokeStyle='rgba(255,248,231,.92)';g.strokeText(t,u,v+dy);g.fillStyle='#3a241a';g.fillText(t,u,v+dy)};
 name('Cottage',COT.x,COT.z,-34);name('Great Oak',OAK.x,OAK.z,42);name('Pond',POND.x,POND.z,38);name('The Hill',HILL.x,HILL.z);name('Oak Wood',4,-26);name('Orchard',-28,9,20);
 name('Far Rock',ROCK.x,ROCK.z,-28);name('Heather Moor',MOOR.x-3,MOOR.z-2);name('Rock Pools',shoreAt(271,0).x,shoreAt(271,0).z,mapS(6));name('The Cove',BEACH.x,BEACH.z,-24);
+name('Coral Reef',BAY.x,BAY.z,-20,!!S.q.dived);
 name('Secret Garden',GARDENAT.x,GARDENAT.z,-mapS(7),!!S.q.walled);
 if(area==='top'){const[u,v]=mapPt(pl.x,pl.z);g.beginPath();g.arc(u,v,13,0,7);g.fillStyle='#e8553c';g.fill();g.lineWidth=5;g.strokeStyle='#fffdf6';g.stroke();g.lineWidth=2;g.strokeStyle=ink;g.beginPath();g.arc(u,v,16,0,7);g.stroke()}}
 function renderMap(grid){const c=document.createElement('canvas');c.id='jmap';c.width=c.height=MAPW;drawMap(c);grid.appendChild(c);
-const p=document.createElement('p');p.className='mapnote';p.textContent=area==='top'?'The red dot is you. Walk about to draw more.':'You are underground. The map shows the island above.';grid.appendChild(p)}
+const p=document.createElement('p');p.className='mapnote';p.textContent=area==='top'?'The red dot is you. Walk about to draw more.':area==='reef'?'You are out swimming. The map shows the island.':'You are underground. The map shows the island above.';grid.appendChild(p)}
 
 /* lists that carry on past the bottom (or top) fade out there, so you know to scroll */
 {const lists=['dopts','jgrid','jdet','mgo'].map($);let t=0;const mark=el=>{const up=el.scrollTop>4,down=el.scrollHeight-el.scrollTop-el.clientHeight>4;el.classList.toggle('more-up',up);el.classList.toggle('more-down',down)};

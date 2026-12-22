@@ -41,13 +41,14 @@ skyGrp.visible=true;
 if(area==='cave'){scene.fog.color.setHex(0x07040d);scene.fog.near=7;scene.fog.far=34;hemi.color.setHex(0x7a6aaa);hemi.groundColor.setHex(0x201830);hemi.intensity=.24;dl.intensity=0;fill.intensity=.02;skyGrp.visible=false;brightM.uniforms.th.value=.78;compM.uniforms.k.value=.35;compM.uniforms.cave.value=.6}
 R.setClearColor(scene.fog.color)}
 const SEASON_SONG={spring:'spring',summer:'day',autumn:'autumn',winter:'win'};
-const autoSong=()=>area==='cave'?'cave':isNight()?'night':WX.rain>.3?'rain':SEASON_SONG[season];
+const autoSong=()=>area==='cave'?'cave':area==='reef'?'reef':isNight()?'night':WX.rain>.3?'rain':SEASON_SONG[season];
 
 /* ===== movement & animation ===== */
 const marker=M(new T.RingGeometry(.35,.55,24),B(0xfff6e6,{transparent:true,opacity:.8,depthWrite:false}));marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
 function pushOut(o,y=0){for(const c of cols){if(c.pass||c.off||(c.s&&c.s!==(season==='winter'?'winter':'summer')))continue;const ox=o.x-c.x,oz=o.z-c.z,od=Math.hypot(ox,oz),r=c.r+.45;if(od<r&&od>0){o.x=c.x+ox/od*r;o.z=c.z+oz/od*r}}
 for(const p of PLATS)if(y<p.top-.3){const ox=o.x-p.x,oz=o.z-p.z,od=Math.hypot(ox,oz),r=p.r+.5;if(od<r&&od>0){o.x=p.x+ox/od*r;o.z=p.z+oz/od*r}}
 if(inCaveXZ(o.x,o.z)){const dx=o.x-CAVE.x,dz=o.z-CAVE.z,d=Math.hypot(dx,dz),Rr=CAVE.r-.6;if(d>Rr){o.x=CAVE.x+dx/d*Rr;o.z=CAVE.z+dz/d*Rr}}
+else if(inReefXZ(o.x,o.z)){const dx=o.x-RF.x,dz=o.z-RF.z,d=Math.hypot(dx,dz);if(d>RF.r){o.x=RF.x+dx/d*RF.r;o.z=RF.z+dz/d*RF.r}}
 else{const pr=Math.hypot(o.x,o.z),lim=coastR(Math.atan2(o.z,o.x))+WALK;if(pr>lim){o.x*=lim/pr;o.z*=lim/pr}}}
 const turn=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k};
 let lastStep=0;
@@ -56,7 +57,7 @@ if(heroCut){A.x=pl.x;A.z=pl.z;A.y=groundAt(pl.x,pl.z,pl.y);A.ang=pl.ang;A.air=fa
 let dx=0,dz=0,sp=0;const kx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),kz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
 if(mode==='play'){if(kx||kz){const kv=rv(kx,kz);dx=kv.x;dz=kv.z;tgt=null;sp=1}else if(tgt){dx=tgt.x-pl.x;dz=tgt.z-pl.z;const d=Math.hypot(dx,dz);if(d<.2){if(!holding)tgt=null}else sp=Math.min(1,d/.8)}}
 else if(talkCam&&(mode==='dialog'||mode==='haggle')){dx=TALK.x-pl.x;dz=TALK.z-pl.z;const d=Math.hypot(dx,dz);sp=d>.1?Math.min(.6,d):0}
-const d=Math.hypot(dx,dz)||1,SPD=6.4;pl.vx+=(dx/d*SPD*sp-pl.vx)*Math.min(1,dt*11);pl.vz+=(dz/d*SPD*sp-pl.vz)*Math.min(1,dt*11);
+const d=Math.hypot(dx,dz)||1,SPD=area==='reef'?3.8:6.4;pl.vx+=(dx/d*SPD*sp-pl.vx)*Math.min(1,dt*11);pl.vz+=(dz/d*SPD*sp-pl.vz)*Math.min(1,dt*11);
 if(pl.pose==='dive'||pl.pose==='dig'||mode==='busy'&&pl.gr){pl.vx*=.8;pl.vz*=.8}
 const ox0=pl.x,oz0=pl.z;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pushOut(pl,pl.y);
 if(tgt&&!holding&&mode==='play'&&sp>.5){stuck=Math.hypot(pl.x-ox0,pl.z-oz0)<dt*1.5?stuck+dt:0;if(stuck>.35){tgt=null;stuck=0}}
@@ -64,8 +65,8 @@ const g=groundAt(pl.x,pl.z,pl.y);
 if(pl.pose==='dive'){pl.y-=dt*3.2;pl.vy=0}else{pl.vy-=28*dt;pl.y+=pl.vy*dt;
 if(pl.y<=g||(pl.gr&&pl.vy<=0&&pl.y-g<.45)){if(!pl.gr&&pl.y>g-.5){sfx.land();ringCheck();onLand.forEach(f=>f())}pl.y=g;pl.vy=0;pl.gr=true}else pl.gr=false}
 const s=Math.hypot(pl.vx,pl.vz);if(talkCam&&mode!=='play'&&s<.5)pl.ang=turn(pl.ang,turn(Math.atan2(MAG.x-pl.x,MAG.z-pl.z),CYAW,.5),Math.min(1,dt*8));else if(s>.6)pl.ang=turn(pl.ang,Math.atan2(pl.vx,pl.vz),Math.min(1,dt*14));
-pl.ph+=s*dt*2.6;const st=Math.floor(pl.ph/Math.PI);if(st!==lastStep&&pl.gr&&s>1){lastStep=st;sfx.step()}
-if(s>3&&pl.gr&&Math.random()<dt*6)burst(pl.x,pl.y+.1,pl.z,area==='cave'?0x6a5a7a:season==='winter'?0xffffff:0xd8c49a,1,{k:'dirt',spd:.6,up:1.2,life:.35,sz:.7});
+pl.ph+=s*dt*2.6;const st=Math.floor(pl.ph/Math.PI);if(st!==lastStep&&pl.gr&&s>1&&area!=='reef'){lastStep=st;sfx.step()}
+if(s>3&&pl.gr&&area!=='reef'&&Math.random()<dt*6)burst(pl.x,pl.y+.1,pl.z,area==='cave'?0x6a5a7a:season==='winter'?0xffffff:0xd8c49a,1,{k:'dirt',spd:.6,up:1.2,life:.35,sz:.7});
 A.x=pl.x;A.y=pl.y;A.z=pl.z;A.ang=pl.ang;A.mv=Math.min(1,s/SPD);A.ph=pl.ph;A.air=!pl.gr;A.pose=pl.pose;
 if(tgt&&mode==='play'){marker.visible=true;marker.position.set(tgt.x,groundAt(tgt.x,tgt.z,99)+.05,tgt.z);marker.scale.setScalar(1+Math.sin(now*10)*.15)}else marker.visible=false}
 function updNPCs(dt){const night=isNight();NPCS().forEach((k,i)=>{k.hop=Math.max(0,k.hop-dt);k.pout=Math.max(0,k.pout-dt);k.talk=Math.max(0,k.talk-dt);if(k.walkAway)k.walkAway=Math.max(0,k.walkAway-dt);
@@ -114,7 +115,7 @@ const gone=flowers.filter(f=>f.st==='gone');if(gone.length){gone.forEach(f=>scen
 /* nothing sprouts during a set piece, or it comes up through whoever is standing there */
 if(!inCut&&(mode==='title'||mode==='play'||mode==='dialog'||mode==='busy')){habT-=dt;if(habT<=0){habT=.5;
 /* meadow flowers grow round wherever you are, and wither once you are far off */
-const c=area==='cave'?HOMEAT:pl;let near=0;flowers.forEach(f=>{if(f.hab||f.garden||f.st==='held')return;const d=Math.hypot(f.x-c.x,f.z-c.z);if(d<30)near++;else if(d>40&&f.st==='idle'){f.st='fade';f.t=0}});
+const c=area!=='top'?HOMEAT:pl;let near=0;flowers.forEach(f=>{if(f.hab||f.garden||f.st==='held')return;const d=Math.hypot(f.x-c.x,f.z-c.z);if(d<30)near++;else if(d>40&&f.st==='idle'){f.st='fade';f.t=0}});
 for(let k=0;k<3&&near+k*3<48;k++)spawnCommon(false);
 for(let i=HAB.length-1;i>=0;i--){const h=HAB[i],ok=inSeason(h.sp)&&h.cond();if(h.f&&h.f.st!=='idle'&&h.f.st!=='grow')h.f=null;
 if(!ok){if(h.f){h.f.st='fade';h.f.t=0;h.f=null}if(h.dyn){HAB.splice(i,1);continue}h.t=Math.max(h.t,2)}
@@ -124,7 +125,7 @@ if(Math.random()<dt*6){const d=pickOne(digs);if(d.on)burst(d.x+rand(-.3,.3),.5,d
 
 /* ===== near & labels ===== */
 function updNear(){near=null;if(mode!=='play')return setLabels();const c=[];const add=(k,d,r,o)=>{if(d<r)c.push(Object.assign({k,s:d/r},o))};
-for(const f of flowers){if(f.st!=='idle'&&f.st!=='grow')continue;if(f.garden)continue;add('flower',Math.hypot(f.x-pl.x,f.z-pl.z)+(Math.abs(f.y-pl.y)>1?9:0),1.4,{f})}
+for(const f of flowers){if(f.st!=='idle'&&f.st!=='grow')continue;if(f.garden)continue;add('flower',Math.hypot(f.x-pl.x,f.z-pl.z)+(Math.abs(f.y-pl.y)>1&&!f.sp.sea?9:0),f.sp.sea?1.9:1.4,{f})}
 for(const d of digs)if(d.on)add('dig',Math.hypot(d.x-pl.x,d.z-pl.z),1.3,{d});
 for(const t of TUN)add('tunnel',Math.hypot(t.x-pl.x,t.z-pl.z),1.1,{t});
 gardenSpots.forEach((s,i)=>add(S.garden.some(g=>g.i===i)?'tend':'plant',Math.hypot(s.x-pl.x,s.z-pl.z),.55,{i}));
@@ -208,7 +209,7 @@ det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n
 function renderClub(grid,det){const w=document.createElement('div');w.className='club';const r=RANKS[S.rank],nx=RANKS[S.rank+1];
 const h=document.createElement('h3');h.textContent=r.n;w.appendChild(h);const p=document.createElement('div');p.textContent=nx?`${found()} species found. ${nx.n} at ${nx.at}${rankDue()>S.rank?' — go and see Magnús and Erika!':'.'}`:'The highest rank there is. Well done, Grand Naturalist.';w.appendChild(p);
 const bs=document.createElement('div');bs.className='badges';const badge=(name,have,col)=>{const d=document.createElement('div');d.className='bd'+(have?'':' no');const i=document.createElement('i');i.style.background=col;d.appendChild(i);d.append(have?name:'???');bs.appendChild(d)};
-RANKS.forEach((k,i)=>badge(k.n,S.rank>=i,hex(k.c)));badge('Golden Tooth',!!S.badges.tooth,'#f2c25c');badge('Science Fair Partner',!!S.q.fairDone,'#4a78d4');badge('Flower Crown',!!S.q.crownDone,'#eea0b8');badge('Opal Butterfly card',!!S.stats.vis['Opal Butterfly'],'#9ad8ff');badge('Robin card',!!S.stats.vis.Robin,'#d8583a');
+RANKS.forEach((k,i)=>badge(k.n,S.rank>=i,hex(k.c)));badge('Golden Tooth',!!S.badges.tooth,'#f2c25c');badge('Science Fair Partner',!!S.q.fairDone,'#4a78d4');badge('Sea Turtle',!!S.q.turtle,'#a85a2c');badge('Flower Crown',!!S.q.crownDone,'#eea0b8');badge('Opal Butterfly card',!!S.stats.vis['Opal Butterfly'],'#9ad8ff');badge('Robin card',!!S.stats.vis.Robin,'#d8583a');
 const bh=document.createElement('h3');bh.textContent='Badges';w.appendChild(bh);w.appendChild(bs);
 const sh=document.createElement('h3');sh.textContent='Records';w.appendChild(sh);const st=document.createElement('div');st.textContent=`Samples sold: ${S.stats.sold}. Best bargain: ${S.stats.best?S.stats.best.toFixed(2)+'× what it was worth':'none yet'}. Hats owned: ${S.hats.length} of ${HAT_LIST.length}. Garden: ${S.garden.length} of 9 beds planted.`;w.appendChild(st);
 grid.appendChild(w);det.textContent=S.q.crownAsk&&!S.q.crownDone?`Erika's crown needs: ${CROWN[season].map(id=>SPI[id].name).join(', ')}.`:S.q.fairAsk&&!S.q.fairDone?'Magnús needs a Perfect specimen of a 3★ or rarer flower for the science fair.':'Talk to Magnús and Erika at the picnic blanket.'}
