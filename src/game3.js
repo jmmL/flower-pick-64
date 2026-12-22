@@ -31,7 +31,7 @@ nf=t<.68?0:t<.74?(t-.68)/.06:t<.9?1:t<.95?1-(t-.9)/.05:0;
 mix('fog',scene.fog.color);if(WX.fog>0)scene.fog.color.lerp(tc3.set(nf>.5?0x5a6480:0xe8e8e4),WX.fog*.7);
 mix('hs',hemi.color);mix('hg',hemi.groundColor);hemi.intensity=mixN('hi');mix('dc',dl.color);dl.intensity=mixN('di');fill.intensity=.22;
 scene.fog.near=lerp(lerp(34,18,WX.rain),5,WX.fog);scene.fog.far=lerp(lerp(95,70,WX.rain),34,WX.fog);
-const sa=clamp(t/.68,0,1);{const lp=rv(lerp(-30,26,sa),22);dl.position.set(lp.x,34-Math.abs(sa-.5)*16,lp.z)}
+const sa=clamp(t/.68,0,1);{const lp=rv(lerp(-30,26,sa),22),/* the shadows travel with the view */fx=area==='cave'?0:Math.round(look.x),fz=area==='cave'?0:Math.round(look.z);dl.position.set(lp.x+fx,34-Math.abs(sa-.5)*16,lp.z+fz);dl.target.position.set(fx,0,fz)}
 skyColours(a,b,k,rw);
 setSky(t);ffM.opacity=nf*.9*(1-WX.rain);
 winM.emissive.setHex(0xe09040).multiplyScalar(.12+.9*Math.max(nf,WX.rain*.5));
@@ -48,7 +48,7 @@ const marker=M(new T.RingGeometry(.35,.55,24),B(0xfff6e6,{transparent:true,opaci
 function pushOut(o,y=0){for(const c of cols){if(c.pass||c.off||(c.s&&c.s!==(season==='winter'?'winter':'summer')))continue;const ox=o.x-c.x,oz=o.z-c.z,od=Math.hypot(ox,oz),r=c.r+.45;if(od<r&&od>0){o.x=c.x+ox/od*r;o.z=c.z+oz/od*r}}
 for(const p of PLATS)if(y<p.top-.3){const ox=o.x-p.x,oz=o.z-p.z,od=Math.hypot(ox,oz),r=p.r+.5;if(od<r&&od>0){o.x=p.x+ox/od*r;o.z=p.z+oz/od*r}}
 if(inCaveXZ(o.x,o.z)){const dx=o.x-CAVE.x,dz=o.z-CAVE.z,d=Math.hypot(dx,dz),Rr=CAVE.r-.6;if(d>Rr){o.x=CAVE.x+dx/d*Rr;o.z=CAVE.z+dz/d*Rr}}
-else{const pr=Math.hypot(o.x,o.z);if(pr>REACH){o.x*=REACH/pr;o.z*=REACH/pr}}}
+else{const pr=Math.hypot(o.x,o.z),lim=coastR(Math.atan2(o.z,o.x))+WALK;if(pr>lim){o.x*=lim/pr;o.z*=lim/pr}}}
 const turn=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k};
 let lastStep=0;
 function updPlayer(dt){const A=HERO;
@@ -109,7 +109,9 @@ if((f.sp.r>=3||f.perfect&&f.bloom>=1)&&!f.garden&&Math.random()<dt*(f.sp.r>=3?3:
 else if(f.st==='fade'){const k=Math.min(1,f.t/.5);g.scale.setScalar(f.sc*(1-k)+.001);if(k>=1)f.st='gone'}}
 const gone=flowers.filter(f=>f.st==='gone');if(gone.length){gone.forEach(f=>scene.remove(f.g));flowers=flowers.filter(f=>f.st!=='gone')}
 if(mode==='title'||mode==='play'||mode==='dialog'||mode==='busy'){habT-=dt;if(habT<=0){habT=.5;
-if(flowers.filter(f=>!f.hab&&!f.garden).length<42)spawnCommon(false);
+/* meadow flowers grow round wherever you are, and wither once you are far off */
+const c=area==='cave'?HOMEAT:pl;let near=0;flowers.forEach(f=>{if(f.hab||f.garden||f.st==='held')return;const d=Math.hypot(f.x-c.x,f.z-c.z);if(d<30)near++;else if(d>40&&f.st==='idle'){f.st='fade';f.t=0}});
+for(let k=0;k<3&&near+k*3<48;k++)spawnCommon(false);
 for(let i=HAB.length-1;i>=0;i--){const h=HAB[i],ok=inSeason(h.sp)&&h.cond();if(h.f&&h.f.st!=='idle'&&h.f.st!=='grow')h.f=null;
 if(!ok){if(h.f){h.f.st='fade';h.f.t=0;h.f=null}if(h.dyn){HAB.splice(i,1);continue}h.t=Math.max(h.t,2)}
 else if(!h.f){h.t-=.5;if(h.t<=0){if(Math.random()<h.chance)h.f=mkFlower(h.sp,h.x,h.z,{hab:h,y:h.y});else h.t=rand(15,30)}}}
@@ -143,11 +145,11 @@ const camP=new T.Vector3(0,10,30),look=new T.Vector3(),lookT=new T.Vector3(),cam
 function camTarget(){
 if(camOv){const wide=clamp(.68/cam.aspect,1,1.5);// tall phones stand further back so a whole cutscene fits across
 if(camOv.orbit){const a=now*camOv.sp,o=camOv.orbit;camT.set(o.x+Math.sin(a)*camOv.r,camOv.h,o.z+Math.cos(a)*camOv.r);lookT.set(o.x,camOv.ly,o.z)}else{camT.copy(camOv.p);lookT.copy(camOv.l)}camT.sub(lookT).multiplyScalar(wide).add(lookT);return}
-if(mode==='title'){const a=now*.08;camT.set(Math.sin(a)*28,11,Math.cos(a)*28);lookT.set(0,1,0);return}
+if(mode==='title'){const a=now*.08;camT.set(-14+Math.sin(a)*28,17,-2+Math.cos(a)*28);lookT.set(-14,1,-2);return}
 if(talkCam&&(mode==='dialog'||mode==='haggle')){const mx=(TALK.x+BASE.x)/2,mz=(TALK.z+BASE.z)/2,c=rvA(mx,mz,portrait?.35:-.2,portrait?11:7.4),l=rvA(mx,mz,portrait?.35:-.2,0);camT.set(c.x,portrait?4:3.1,c.z);lookT.set(l.x,portrait?-.4:.7,l.z);return}
 const cv=area==='cave',cx=cv?CAVE.x:0,cz=cv?CAVE.z:0,off=cv?(portrait?[0,8.5,9.5,-2.5]:[0,7,9,-2.5]):portrait?[0,13,12.5,-3.5]:[0,10,11.5,-3];
 const R=rv(1,0),O=rv(0,1),rx=pl.x-cx,rz=pl.z-cz,a=rx*R.x+rz*R.z,b=rx*O.x+rz*O.z,cb=b*(cv?.85:1);
-camT.set(cx+R.x*a*.85+O.x*(cb+off[2]),off[1]+pl.y*.7,cz+R.z*a*.85+O.z*(cb+off[2]));lookT.set(cx+R.x*a*.9+O.x*(b+off[3]),1+pl.y*.7,cz+R.z*a*.9+O.z*(b+off[3]))}
+const fa=cv?.85:1,fl=cv?.9:1;camT.set(cx+R.x*a*fa+O.x*(cb+off[2]),off[1]+pl.y*.7,cz+R.z*a*fa+O.z*(cb+off[2]));lookT.set(cx+R.x*a*fl+O.x*(b+off[3]),1+pl.y*.7,cz+R.z*a*fl+O.z*(b+off[3]))}
 function updCam(dt){camTarget();const k=Math.min(1,dt*(mode==='title'||mode==='credits'?2:3.5));camP.lerp(camT,k);look.lerp(lookT,k);cam.position.copy(camP);cam.lookAt(look);updSky()}
 function snapCam(){camTarget();camP.copy(camT);look.copy(lookT);cam.position.copy(camP);cam.lookAt(look)}
 
@@ -155,16 +157,18 @@ function snapCam(){camTarget();camP.copy(camT);look.copy(lookT);cam.position.cop
 const bubT=ctex(64,64,g=>{g.fillStyle='#fffaf0';g.strokeStyle='#3a241a';g.lineWidth=4;g.beginPath();g.arc(32,28,22,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(26,46);g.lineTo(32,60);g.lineTo(38,46);g.fill();g.fillStyle='#e8845f';g.font='bold 34px sans-serif';g.textAlign='center';g.fillText('!',32,41)});
 const bubble=new T.Sprite(new T.SpriteMaterial({map:bubT,transparent:true,depthTest:false}));bubble.scale.set(.8,.8,1);bubble.renderOrder=5;scene.add(bubble);
 let hootT=8;
-function updWorld(dt){windU.value=now;waterT.offset.x+=dt*.025;waterT.offset.y+=dt*.01;iceT.offset.x+=dt*.004;pondT.offset.x+=dt*.015;foam.scale.setScalar(1+Math.sin(now*1.5)*.012);foam2.scale.setScalar(1+Math.sin(now*1.5+1.4)*.015);
+/* keep a drifting thing within `h` of the player, wherever on the island they are */
+const wrapBy=(v,c,h)=>c+((v-c+h)%(2*h)+2*h)%(2*h)-h;
+function updWorld(dt){windU.value=now;waterT.offset.x+=dt*.025;waterT.offset.y+=dt*.01;iceT.offset.x+=dt*.004;pondT.offset.x+=dt*.015;foam.scale.setScalar(1+Math.sin(now*1.5)*.005);foam2.scale.setScalar(1+Math.sin(now*1.5+1.4)*.006);
 
 puffs.forEach(p=>{p.t+=dt;if(p.t>4)p.t-=4;const k=p.t/4;{const q=cot(1.2+Math.sin(k*4+p.i)*.4*k,-.4-k*1.6);p.m.position.set(q.x,5.2+k*4.5,q.z)}p.m.scale.setScalar(.7+k*2.2);p.m.material.opacity=(1-k)*.55*Math.min(1,k*6)});
 const cvx=cam.position.x-pl.x,cvz=cam.position.z-pl.z,cl=Math.hypot(cvx,cvz)||1,qx=COT.x-pl.x,qz=COT.z-pl.z,tt=(qx*cvx+qz*cvz)/cl,pp=Math.abs(qx*cvz-qz*cvx)/cl,behind=tt>-1&&tt<cl&&pp<3.4&&mode!=='title'&&area==='top';cotMs.forEach(m=>{const o=lerp(m.opacity,behind?.3:1,Math.min(1,dt*6));m.transparent=o<.99;m.opacity=o});
-if(season!=='winter'){flies.forEach(f=>{const a=now*.5+f.o;f.g.position.set(f.cx+Math.sin(a)*4,1.4+Math.sin(a*3)*.5,f.cz+Math.sin(a*1.3)*3);f.g.rotation.y=a;const w=Math.sin(now*18+f.o)*1.1;f.a.rotation.y=w;f.b.rotation.y=-w;f.g.visible=nf<.5&&WX.rain<.3});
-if(nf>0){const p=ffGeo.attributes.position.array;ffO.forEach((o,i)=>{p[i*3]=o.x+Math.sin(now*.4+o.o)*2;p[i*3+1]=.6+Math.sin(now*1.3+o.o*2)*.5+.4;p[i*3+2]=o.z+Math.cos(now*.33+o.o)*2});ffGeo.attributes.position.needsUpdate=true}}
+if(season!=='winter'){flies.forEach(f=>{if(Math.abs(f.cx-pl.x)>18||Math.abs(f.cz-pl.z)>18){f.cx=pl.x+rand(-12,12);f.cz=pl.z+rand(-10,10)}const a=now*.5+f.o;f.g.position.set(f.cx+Math.sin(a)*4,1.4+Math.sin(a*3)*.5,f.cz+Math.sin(a*1.3)*3);f.g.rotation.y=a;const w=Math.sin(now*18+f.o)*1.1;f.a.rotation.y=w;f.b.rotation.y=-w;f.g.visible=nf<.5&&WX.rain<.3});
+if(nf>0){const p=ffGeo.attributes.position.array;ffO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,18);o.z=wrapBy(o.z,pl.z,18);p[i*3]=o.x+Math.sin(now*.4+o.o)*2;p[i*3+1]=.6+Math.sin(now*1.3+o.o*2)*.5+.4;p[i*3+2]=o.z+Math.cos(now*.33+o.o)*2});ffGeo.attributes.position.needsUpdate=true}}
 else{const p=snowGeo.attributes.position.array,sp=1+WX.heavy*1.2;for(let i=0;i<SN;i++){p[i*3+1]-=dt*(1.1+(i%5)*.18)*sp;p[i*3]+=Math.sin(now*.7+i)*dt*(.35+WX.heavy*.8);if(p[i*3+1]<0){p[i*3+1]=22;p[i*3]=pl.x+rand(-30,30);p[i*3+2]=pl.z+rand(-30,24)}}snowGeo.attributes.position.needsUpdate=true;
 const tw=Math.floor(now*2);bulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%3?b.userData.c:0xfff6e6));xstar.rotation.y+=dt}
 snow.visible=season==='winter'&&area==='top';
-pollen.visible=season!=='winter'&&nf<.5&&WX.rain<.3&&area==='top';if(pollen.visible){const p=poGeo.attributes.position.array;poO.forEach((o,i)=>{p[i*3]=o.x+Math.sin(now*.2+o.o)*3;p[i*3+1]=o.y+Math.sin(now*.5+o.o)*.6;p[i*3+2]=o.z+Math.cos(now*.17+o.o)*3});poGeo.attributes.position.needsUpdate=true}
+pollen.visible=season!=='winter'&&nf<.5&&WX.rain<.3&&area==='top';if(pollen.visible){const p=poGeo.attributes.position.array;poO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,20);o.z=wrapBy(o.z,pl.z,20);p[i*3]=o.x+Math.sin(now*.2+o.o)*3;p[i*3+1]=o.y+Math.sin(now*.5+o.o)*.6;p[i*3+2]=o.z+Math.cos(now*.17+o.o)*3});poGeo.attributes.position.needsUpdate=true}
 if(area==='cave'){caveCrys.forEach((c,i)=>{c.position.y=Math.sin(now*1.3+i)*.05;c.rotation.y+=dt*.1});caveShrooms.forEach((s,i)=>s.children[1].scale.y=1+Math.sin(now*2+i)*.08);caveL1.intensity=1.2+Math.sin(now*1.7)*.2;caveL2.intensity=1+Math.sin(now*1.3+1)*.2;if(AC&&Math.random()<dt*.8)INST.glock(pickOne([96,98,103,105]),at(0),.1,.02,sfxBus,rand(-.8,.8))}
 if(owlMode!=='fair'){const nt=TREES[TREES.length-4];OWL.visible=isNight()&&area==='top'&&mode!=='title';if(OWL.visible){{const q=rvA(nt.x,nt.z,.2,.6);OWL.position.set(q.x,3.75,q.z)}OWL.rotation.y=CYAW+Math.sin(now*.4)*.6;hootT-=dt;if(hootT<=0){hootT=rand(9,18);if(Math.hypot(pl.x-nt.x,pl.z-nt.z)<14)sfx.hoot()}}}
 else{owlTalk=Math.max(0,owlTalk-dt);OWL.rotation.z=owlTalk>0?Math.sin(now*12)*.08:0;OWL.scale.setScalar(1+(owlTalk>0?Math.abs(Math.sin(now*10))*.04:0))}

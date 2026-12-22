@@ -30,11 +30,11 @@ Object.assign(HINTS,{primrose:'Primroses are all over the spring meadow. Pale ye
 
 /* --- where the special ones grow --- */
 const spring=()=>season==='spring',autumn=()=>season==='autumn';
-[[-10,-3],[11,-8],[15,1],[-14,-9]].forEach(([x,z],i)=>{hab('bluebell',x+1.4,z+.9,null,.8);hab('bluebell',x-1.2,z+1.3,null,.6)});
-for(let i=0;i<4;i++){const a=i*1.45+.4;hab('heather',HILL.x+Math.cos(a)*2.7,HILL.z+Math.sin(a)*2.7,null,.8)}
-for(let i=0;i<3;i++){const a=i*2.1+3;hab('dandelion',Math.cos(a)*11,Math.sin(a)*9,null,.7)}
+[[0,-20],[14,-19],[17,-32],[-2,-37]].forEach(([x,z],i)=>{hab('bluebell',x+1.4,z+.9,null,.8);hab('bluebell',x-1.2,z+1.3,null,.6)});
+for(let i=0;i<4;i++){const a=i*1.45+.4;hab('heather',HILL.x+Math.cos(a)*5.8,HILL.z+Math.sin(a)*5.8,null,.8)}
+for(let i=0;i<3;i++){const a=i*2.1+3;hab('dandelion',Math.cos(a)*11-6,Math.sin(a)*9+8,null,.7)}
 hab('magnolia',HILL.x-.8,HILL.z+.6,()=>tday>=.93||tday<.14);
-hab('lantern',8.2,-10.6,null,.6);hab('toadlily',POND.x+3.6,POND.z-1.4,null,.6);
+hab('lantern',-30.5,21,null,.6);hab('toadlily',POND.x+3.6,POND.z-1.4,null,.6);
 {const q=cot(2.6,-3.4);hab('ghost',q.x,q.z,()=>isNight()||WX.fog>.3,.7)}
 hab('sunflower',GARDEN.x+3,GARDEN.z-.5,null,.8);
 let blossomCD=0;

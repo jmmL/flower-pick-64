@@ -2,7 +2,7 @@
 /* Its course is STREAM in world.js. On rainy spring days a beaver's dam floods it, until someone pulls the dam apart. */
 {const curve=new T.CatmullRomCurve3(STREAM.map(([x,z])=>new T.Vector3(x,0,z)),false,'catmullrom',.5),N=90,ACROSS=6;
 const pts=curve.getSpacedPoints(N),len=curve.getLength(),side=pts.map((p,i)=>{const t=curve.getTangentAt(i/N);return{x:t.z,z:-t.x}});
-const floor=(x,z)=>{const r=Math.hypot(x,z);return r>27?-.9-(r-27)*.8:groundAt(x,z,0)};
+const floor=(x,z)=>{const d=shoreD(x,z)-SAND;return d>0?-.9-d*.8:groundAt(x,z,0)};
 /* where the dam sits, and how far upstream of it point i is (1 = behind the dam, 0 = below it) */
 const DAM=Math.round(N*.56),behind=i=>clamp((DAM+4-i)/8,0,1),taper=i=>{const f=i/N;return(.35+.65*Math.min(1,f*5))*(1+.3*Math.max(0,f-.8)*3)*(1+.08*Math.sin(i*.7))};
 const wide=(i,l)=>(2.7+l*(1.6+1.6*behind(i)))*taper(i),swell=(i,l)=>l*(.18+.24*behind(i));
@@ -49,7 +49,7 @@ const mouth=pts[N],out=Math.atan2(mouth.x,mouth.z);
 const fan=prop(scene,new T.PlaneGeometry(17,13,32,26).rotateX(-Math.PI/2).translate(0,0,6.1),B(0xffffff,{map:fanT,transparent:true,depthWrite:false}),mouth.x*.985,-1.05,mouth.z*.985);fan.rotation.y=out;fan.renderOrder=2;fan.visible=false;
 
 /* --- the robin's tree, with a low branch reaching out over the water --- */
-const TX=-6.1,TZ=14.3,tree=new T.Group();
+const bough0=curve.getPointAt(.4),TX=bough0.x+2.6,TZ=bough0.z+2.2,tree=new T.Group();
 const limb=(a,b,r0,r1,mat,parent=tree)=>{const d=new T.Vector3().subVectors(b,a),m=prop(parent,new T.CylinderGeometry(r1,r0,d.length(),8),mat,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return m};
 const V=(x,y,z)=>new T.Vector3(x,y,z),root=V(0,0,0),fork=V(-.1,1.25,-.1),elbow=V(-1.1,.9,-.95),tip=V(-2.15,1.05,-1.85);
 limb(root,V(-.1,2.3,0),.34,.2,trunkM);limb(fork,elbow,.17,.12,trunkM);limb(elbow,tip,.12,.06,trunkM);
@@ -95,7 +95,7 @@ BV.walk(now*11,walking?1:0);bBody.position.y=walking?Math.abs(Math.sin(now*11))*
 const drift=[0,1,2,3,4,5,6].map(i=>prop(scene,i%2?new T.CircleGeometry(.17,7).rotateX(-Math.PI/2):new T.BoxGeometry(.5,.08,.09),L(i%2?0x8fb35f:0x6a4a32),0,-5,0));
 const foam=Array.from({length:14},()=>prop(scene,new T.CircleGeometry(.16,9).rotateX(-Math.PI/2),B(0xfff6e6,{transparent:true,opacity:.8,depthWrite:false}),0,-5,0));
 
-const fanView={p:V(mouth.x*.62,10,mouth.z*.62),l:V(mouth.x*1.14,-1,mouth.z*1.14)};
+const fanView={p:V(mouth.x*.78,10,mouth.z*.78),l:V(mouth.x*1.08,-1,mouth.z*1.08)};
 const rainyDay=()=>season==='spring'&&S.wx==='rain'&&tday>.1&&tday<.93;
 const jamDone=()=>q4().jamDay===S.day,pulled=()=>q4().pullDay===S.day?q4().pulls:0,inFlood=()=>rainyDay()&&!jamDone();
 let level=0,silt=0,drawn=-1,peep=2,song=0,beat=0,chirpT=3,close=null;
@@ -116,7 +116,7 @@ if(inFlood()){tweet(0,3600,4300,.1);tweet(.16,3600,4300,.1);await say([['','Peep
 lookAt(view);sing();
 hint(season==='winter'?pickOne(['The robin puffs out his red chest and sings, just for you.','Tweedle-ee! Winter is not so bad with company.']):rainyDay()?'His nest is safe and dry. He sings you his very best song.':season==='spring'?'The robin is keeping his eggs warm. He sings a little hello.':'The robin bobs on his branch and sings.',4)}});
 spot({x:mouth.x-3.6,z:mouth.z-2.6,r:2.2,label:'Look',on:()=>area==='top'&&fan.visible,act:()=>{lookAt(fanView);close.t=5;hint('All the mud the flood carried, spread out where the stream meets the sea. That is a fan!',5)}});
-spot({x:jp.x-2.7,z:jp.z,r:1.9,label:'Pull',on:()=>area==='top'&&inFlood(),act:()=>{const n=pulled()+1,g=sticks[n-1];mode='busy';pl.pose='dig';sfx.dig();
+spot({x:jp.x-ds.x*2.8,z:jp.z-ds.z*2.8,r:1.9,label:'Pull',on:()=>area==='top'&&inFlood(),act:()=>{const n=pulled()+1,g=sticks[n-1];mode='busy';pl.pose='dig';sfx.dig();
 after(.7,async()=>{pl.pose='';mode='play';q4().pullDay=S.day;q4().pulls=n;sfx.pop();burst(g.position.x,g.position.y+.2,g.position.z,[0x9ad8ff,0x9a7440],22,{spd:3,up:5,life:1});
 if(n<3){save(true);hint(['Heave! One stick out.','Nearly there. One more!'][n-1],3);return}
 q4().jamDay=S.day;const first=!q4().jamPaid;q4().jamPaid=1;const c=first?25:5;S.coins+=c;updHud();save(true);sfx.fanfare();confetti(PERCH.x,2.2,PERCH.z,40);

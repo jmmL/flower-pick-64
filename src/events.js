@@ -33,7 +33,7 @@ perFrame.push(dt=>floats.forEach(f=>{if(f.t<=0)return;f.t-=dt;f.m.position.y+=dt
 const daily=key=>{if(q4()[key]===S.day)return false;q4()[key]=S.day;return true};
 
 /* --- spring: the frog choir. Three little speckled frogs, sat on a speckled log. --- */
-{const P={x:5.2,z:8.6},g=new T.Group(),speckle=(base,dot,n,r)=>ctex(64,64,c=>{c.fillStyle=base;c.fillRect(0,0,64,64);for(let i=0;i<n;i++){c.fillStyle=dot[i%dot.length];c.beginPath();c.arc(rnd()*64,rnd()*64,1+rnd()*r,0,7);c.fill()}});
+{const P={x:23.5,z:-14},g=new T.Group(),speckle=(base,dot,n,r)=>ctex(64,64,c=>{c.fillStyle=base;c.fillRect(0,0,64,64);for(let i=0;i<n;i++){c.fillStyle=dot[i%dot.length];c.beginPath();c.arc(rnd()*64,rnd()*64,1+rnd()*r,0,7);c.fill()}});
 const logM=L(0xffffff,{map:speckle('#8a6444',['#5a3c28','#5a3c28','#d8c090'],70,2.5)});prop(g,new T.CylinderGeometry(.38,.42,3,14),logM,0,.4,0).rotation.z=Math.PI/2;
 for(const s of[-1,1])prop(g,new T.CircleGeometry(.39,16),L(0xd0a870),s*1.51,.4,0).rotation.y=s*Math.PI/2;
 const fm=L(0xffffff,{map:speckle('#7ab848',['#3f7a30'],26,2.5)}),belly=L(0xf2e8b0),mouthM=B(0x7a2a30);
@@ -82,7 +82,7 @@ onSeason.push(()=>{if(game){stop();closeMg()}else reset()})}
 
 /* --- spring: egg golf, presided over by Barnaby, a Flemish Giant rabbit --- */
 /* Where it all happens: the rabbit, the painting table and the tee. Move TEE and everything follows. */
-const TEE={x:-16,z:0},HOST='Barnaby';
+const TEE={x:-12,z:-19},FAR={x:-31,z:11},HOST='Barnaby';
 const EGGCOL=['#f6b0c8','#9ad0f0','#fbe37a','#c0a8f0','#a8e0a0','#fff6e6'],PAINT=['#c8243c','#2f6fc0','#2f8a4c','#7a3ab0','#e07818','#fffaf0'],FOILC=['#e8c050','#70a8e8','#e87098'];
 function eggPath(c,x,y,r){c.beginPath();c.moveTo(x,y-r*1.3);c.bezierCurveTo(x+r*.7,y-r*1.3,x+r,y-r*.35,x+r,y+r*.2);c.bezierCurveTo(x+r,y+r*.8,x+r*.55,y+r*1.1,x,y+r*1.1);c.bezierCurveTo(x-r*.55,y+r*1.1,x-r,y+r*.8,x-r,y+r*.2);c.bezierCurveTo(x-r,y-r*.35,x-r*.7,y-r*1.3,x,y-r*1.3);c.closePath()}
 /* a flower stencil: the flower's shape, painted in one colour */
@@ -115,15 +115,18 @@ const foilG=(()=>{const g=new T.IcosahedronGeometry(.36,2),p=g.attributes.positi
 const eggs=FOILC.map(col=>{const c=new T.Color(col),m=M(foilG,Ph(c,{shininess:140,specular:0xffffff,flatShading:true,emissive:c,emissiveIntensity:.18}));m.visible=false;m.castShadow=true;scene.add(m);return m});
 const clubs=[0,1,2].map(()=>{const g=new T.Group();prop(g,new T.CylinderGeometry(.035,.035,1.4,6),L(0x8b6b4c),0,.7,0);prop(g,new T.BoxGeometry(.34,.14,.14),Ph(0xbbbbcc),.13,.05,0);g.visible=false;g.rotation.order='YXZ';scene.add(g);return g});
 const arrow=new T.Group();const arrowM=B(0xfff6e6,{depthTest:false,transparent:true,opacity:.9});prop(arrow,new T.BoxGeometry(.26,.04,2),arrowM,0,0,1.7).renderOrder=4;prop(arrow,new T.ConeGeometry(.5,.8,3).rotateX(Math.PI/2),arrowM,0,0,3.1).renderOrder=4;arrow.visible=false;scene.add(arrow);
-let G=null;const GOAL=16,START=TEE.x,golfCam={p:new T.Vector3(),l:new T.Vector3()};
+/* course paces (x ahead, z across) to island places and back */
+const GOAL=32,START=0,TH=Math.atan2(FAR.z-TEE.z,FAR.x-TEE.x),FC=Math.cos(TH),FS=Math.sin(TH),
+toW=(x,z)=>({x:TEE.x+FC*x-FS*z,z:TEE.z+FS*x+FC*z}),toC=(x,z)=>({x:FC*(x-TEE.x)+FS*(z-TEE.z),z:-FS*(x-TEE.x)+FC*(z-TEE.z)});
+let G=null;const golfCam={p:new T.Vector3(),l:new T.Vector3()};
 /* a flag at the start, one at the finish, and a chequered line to cross */
-const course=new T.Group();course.visible=false;scene.add(course);
-[[START-1.2,0x86a85a],[GOAL,0xe0604c]].forEach(([x,col])=>{for(const z of x>0?[-6,6]:[TEE.z-5]){const f=new T.Group();prop(f,new T.CylinderGeometry(.06,.06,2.6,6),L(0xfff6e6),0,1.3,0);prop(f,new T.BoxGeometry(.05,.6,1),L(col),0,2.25,.52);f.position.set(x,0,z);shad(f);course.add(f)}});
+const course=new T.Group();course.visible=false;course.position.set(TEE.x,0,TEE.z);course.rotation.y=-TH;scene.add(course);
+[[START-1.2,0x86a85a],[GOAL,0xe0604c]].forEach(([x,col])=>{for(const z of x>0?[-6,6]:[-5]){const f=new T.Group();prop(f,new T.CylinderGeometry(.06,.06,2.6,6),L(0xfff6e6),0,1.3,0);prop(f,new T.BoxGeometry(.05,.6,1),L(col),0,2.25,.52);f.position.set(x,0,z);shad(f);course.add(f)}});
 for(let i=0;i<24;i++)for(let j=0;j<2;j++){const sq=prop(course,new T.PlaneGeometry(.5,.5).rotateX(-Math.PI/2),B((i+j)%2?0x3a241a:0xfff6e6),GOAL+j*.5,.05,-5.75+i*.5)}
 const golfLabel=()=>!G||G.turn?'':G.st==='aim'?'Swing':G.st==='power'?'Hit!':'';
 const onGreen=()=>G&&mode==='golf';
 function golfStart(egg){const names=[HERO.name,MAG.name,PART.name];
-G={egg,names,b:names.map((n,i)=>({x:START,z:TEE.z+[0,-3.2,3.2][i],vx:0,vz:0,hits:0,bumps:0,a:Math.PI/2,stuck:0,px:START})),turn:0,st:'aim',t:0,a:Math.PI/2,p:0,quit:0,msg:''};
+G={egg,names,b:names.map((n,i)=>({x:START,z:[0,-3.2,3.2][i],vx:0,vz:0,hits:0,bumps:0,a:Math.PI/2,stuck:0,px:START})),turn:0,st:'aim',t:0,a:Math.PI/2,p:0,quit:0,msg:''};
 mode='golf';tgt=null;holding=false;area='top';camOv=golfCam;course.visible=true;eggs.forEach(e=>e.visible=true);golfTurn();golfFrame(0);snapCam()}
 function golfTurn(){const b=G.b[G.turn];G.st='aim';G.t=0;G.a=Math.atan2(GOAL+3-b.x,-b.z*.5);if(G.turn){const stuck=b.hits&&b.x-b.px<3;b.stuck=stuck?b.stuck+1:0;G.aim=G.a+rand(-.3,.3)+(b.stuck%2?(Math.random()<.5?-1:1)*rand(.5,1.1):0);G.pw=rand(.42,.76)}b.px=b.x}
 function golfHit(a,p){const b=G.b[G.turn],v=5+p*19;b.a=a;b.vx=Math.sin(a)*v;b.vz=Math.cos(a)*v;b.hits++;if(p>.8)b.bumps++;G.st='roll';G.t=0;G.msg='';arrow.visible=false;
@@ -141,31 +144,34 @@ a:()=>{if(done){closeMg();return}if(!opening){opening=true;crinkle()}},
 tick:dt=>{if(!opening||done)return;k=Math.max(0,k-dt*.8);mgx.clearRect(0,0,600,600);drawEgg(mgx,egg,dmg);drawFoil(mgx,FOILC[0],k);if(!k){done=true;sfx.magic();mgNote(`${HOST} gives it a long, careful sniff. ${verdict} You get ${prize} coins.`);$('mgA').textContent=MG.al='Done'}}});
 mgx.clearRect(0,0,600,600);drawFoil(mgx,FOILC[0],1)}
 function golfRoll(b,dt){const n=Math.ceil(dt/.008);for(let i=0;i<n;i++){const d=dt/n;b.x+=b.vx*d;b.z+=b.vz*d;const k=Math.pow(.2,d);b.vx*=k;b.vz*=k;
-for(const c of cols){if(c.pass||c.off||c.s)continue;const ox=b.x-c.x,oz=b.z-c.z,od=Math.hypot(ox,oz),r=c.r+.3;if(od<r&&od>0){const nx=ox/od,nz_=oz/od,v=b.vx*nx+b.vz*nz_;b.x=c.x+nx*r;b.z=c.z+nz_*r;if(v<0){b.vx-=1.7*v*nx;b.vz-=1.7*v*nz_;if(v<-7){b.bumps++;sfx.land();if(!G.turn)G.msg='Bonk! That will have cracked it.'}}}}
-if(Math.hypot(b.x-POND.x,b.z-POND.z)<POND.r){sfx.pop();burst(b.x,.3,b.z,0x9ad8ff,20,{spd:2,up:5});b.x=POND.x-1;b.z=POND.z-POND.r-1;b.vx=b.vz=0;if(!G.turn)G.msg='Splosh! Fished out onto the bank.'}
-const rr=Math.hypot(b.x,b.z);if(rr>20.5){const nx=b.x/rr,nz_=b.z/rr;b.x=nx*20.5;b.z=nz_*20.5;const v=b.vx*nx+b.vz*nz_;if(v>0){b.vx-=1.4*v*nx;b.vz-=1.4*v*nz_}}}}
+/* bumps are with things on the island, so step out into island places for them */
+const c0=toW(b.x,b.z),w={x:c0.x,z:c0.z,vx:FC*b.vx-FS*b.vz,vz:FS*b.vx+FC*b.vz};
+for(const c of cols){if(c.pass||c.off||c.s)continue;const ox=w.x-c.x,oz=w.z-c.z,od=Math.hypot(ox,oz),r=c.r+.3;if(od<r&&od>0){const nx=ox/od,nz_=oz/od,v=w.vx*nx+w.vz*nz_;w.x=c.x+nx*r;w.z=c.z+nz_*r;if(v<0){w.vx-=1.7*v*nx;w.vz-=1.7*v*nz_;if(v<-7){b.bumps++;sfx.land();if(!G.turn)G.msg='Bonk! That will have cracked it.'}}}}
+if(Math.hypot(w.x-POND.x,w.z-POND.z)<POND.r){sfx.pop();burst(w.x,.3,w.z,0x9ad8ff,20,{spd:2,up:5});w.x=POND.x-1;w.z=POND.z-POND.r-1;w.vx=w.vz=0;if(!G.turn)G.msg='Splosh! Fished out onto the bank.'}
+const rr=Math.hypot(w.x,w.z),lim=coastR(Math.atan2(w.z,w.x))-1.5;if(rr>lim){const nx=w.x/rr,nz_=w.z/rr;w.x=nx*lim;w.z=nz_*lim;const v=w.vx*nx+w.vz*nz_;if(v>0){w.vx-=1.4*v*nx;w.vz-=1.4*v*nz_}}
+const back=toC(w.x,w.z);b.x=back.x;b.z=back.z;b.vx=FC*w.vx+FS*w.vz;b.vz=-FS*w.vx+FC*w.vz}}
 function golfFrame(dt){let b=G.b[G.turn];G.t+=dt;G.quit=Math.max(0,G.quit-dt);
 if(G.st==='aim'){if(!G.turn){const turnKey=(keys.arrowleft||keys.a?1:0)-(keys.arrowright||keys.d?1:0);G.a+=turnKey*dt*1.6}else{G.a=G.aim;if(G.t>.7)golfHit(G.aim,G.pw)}}
 if(G.st==='power')G.p=.5-.5*Math.cos(G.t*3);
 if(G.st==='roll'){golfRoll(b,G.turn?dt*1.6:dt);
 if(b.x>=GOAL){golfEnd(G.turn);return}
 if(Math.hypot(b.vx,b.vz)<.6&&G.t>.3){b.vx=b.vz=0;G.turn=(G.turn+1)%3;golfTurn();b=G.b[G.turn]}}
-G.b.forEach((o,i)=>{const e=eggs[i],y=groundAt(o.x,o.z,0);e.position.set(o.x,y+.4,o.z);if(Math.hypot(o.vx,o.vz)>.3){e.rotation.x+=o.vz*dt*2;e.rotation.z-=o.vx*dt*2}
+G.b.forEach((o,i)=>{const e=eggs[i],ow=toW(o.x,o.z),y=groundAt(ow.x,ow.z,0);e.position.set(ow.x,y+.4,ow.z);if(Math.hypot(o.vx,o.vz)>.3){e.rotation.x+=o.vz*dt*2;e.rotation.z-=o.vx*dt*2}
 /* each golfer walks along beside their egg with a club, and swings it on their turn */
-const up=i===G.turn&&G.st!=='roll',a=up?G.a:o.a,side=i===G.turn?1.4:i===2?-1.6:1.6,sx=o.x-Math.sin(a)*(up?.2:.6)+Math.cos(a)*side,sz=o.z-Math.cos(a)*(up?.2:.6)-Math.sin(a)*side,sy=groundAt(sx,sz,0),swing=up?(G.st==='power'?-G.p*1.4:0):i===G.turn&&G.t<.5?1.1*(1-G.t*2):0,cl=clubs[i];
+const up=i===G.turn&&G.st!=='roll',a=(up?G.a:o.a)-TH,side=i===G.turn?1.4:i===2?-1.6:1.6,sx=ow.x-Math.sin(a)*(up?.2:.6)+Math.cos(a)*side,sz=ow.z-Math.cos(a)*(up?.2:.6)-Math.sin(a)*side,sy=groundAt(sx,sz,0),swing=up?(G.st==='power'?-G.p*1.4:0):i===G.turn&&G.t<.5?1.1*(1-G.t*2):0,cl=clubs[i];
 cl.visible=true;cl.position.set(sx-Math.cos(a)*.5,sy+.05,sz+Math.sin(a)*.5);cl.rotation.set(swing,a,0);
 const k=[null,MAG,PART][i];if(k){const far=Math.hypot(sx-k.x,sz-k.z);k.st='cut';const step=Math.min(1,dt*(far>.3?5:12));k.x+=(sx-k.x)*step;k.z+=(sz-k.z)*step;k.mv=far>.3?1:0;k.ph+=far>.3?dt*11:0;k.ang=a-Math.PI/2*(far>.3?0:1);k.g.visible=true;k.g.position.set(k.x,groundAt(k.x,k.z,0),k.z);k.g.rotation.y=k.ang}
 else{pl.x=sx;pl.z=sz;pl.y=sy;pl.ang=a-Math.PI/2;pl.vx=pl.vz=0;HERO.g.position.set(sx,sy,sz);HERO.g.rotation.y=pl.ang}});
-const y=groundAt(b.x,b.z,0),a=G.st==='roll'?b.a:G.a,fx=Math.sin(a),fz=Math.cos(a);
-arrow.visible=!G.turn&&G.st!=='roll';arrow.position.set(b.x,y+.14,b.z);arrow.rotation.y=G.a;arrow.scale.set(1,1,G.st==='power'?.5+G.p:1);
-golfCam.l.set(b.x+fx*3.5,y+.3,b.z+fz*3.5);golfCam.p.set(b.x-fx*6,y+9.5,b.z-fz*6);
+const bw=toW(b.x,b.z),y=groundAt(bw.x,bw.z,0),a=(G.st==='roll'?b.a:G.a)-TH,fx=Math.sin(a),fz=Math.cos(a);
+arrow.visible=!G.turn&&G.st!=='roll';arrow.position.set(bw.x,y+.14,bw.z);arrow.rotation.y=G.a-TH;arrow.scale.set(1,1,G.st==='power'?.5+G.p:1);
+golfCam.l.set(bw.x+fx*3.5,y+.3,bw.z+fz*3.5);golfCam.p.set(bw.x-fx*6,y+9.5,bw.z-fz*6);
 const togo=Math.max(1,Math.round(GOAL-b.x));
 caption(G.quit>0?'Tap Stop again to give up the game.':G.turn?`${G.names[G.turn]} takes a swing...`:G.st==='aim'?(G.msg||`Hit ${b.hits+1}, ${togo} paces to go. Drag to aim, then Swing.`):G.st==='power'?(G.p>.8?'Whopper! That will crack the shell.':'Hit! when the bar is where you want it.'):(G.msg||'Wheee!'),!G.turn&&G.st==='power'?G.p:null)}
 perFrame.push(dt=>{if(onGreen())golfFrame(dt);else if(G){const m=mode;golfClear();mode=m}});
 {let drag=null;cv.addEventListener('pointerdown',e=>{if(onGreen()){drag=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});cv.addEventListener('pointermove',e=>{if(drag==null)return;if(onGreen()&&!G.turn&&G.st==='aim'){G.a-=(e.clientX-drag)/SW*2.4;G.msg=''}drag=e.clientX});const end=()=>drag=null;cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 onSeason.push(()=>{if(G)golfClear()});
 /* the rabbit himself is built in rabbit.js */
-const RAB={x:TEE.x-.9,z:TEE.z+2},FRONT=rvA(RAB.x,RAB.z,-.7,1.6);
+const RAB=toW(-.9,2),FRONT=rvA(RAB.x,RAB.z,-.7,1.6);
 const BARN=mkRabbit(),rabbit=BARN.g,rEars=BARN.ears,rNose=BARN.nose,rBody=BARN.body;let rTurn=0;
 rabbit.scale.setScalar(1.15);rabbit.position.set(RAB.x,groundAt(RAB.x,RAB.z,0),RAB.z);rabbit.rotation.y=CYAW-.7;shad(rabbit);ao(rabbit,0,0,1.3,1.2,.4);sprG.add(rabbit);
 cols.push({x:RAB.x,z:RAB.z,r:1,get off(){return season!=='spring'}});
