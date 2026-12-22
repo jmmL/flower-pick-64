@@ -117,11 +117,12 @@ rain.material.opacity=WX.rain*.55*(area==='top'?1:0);if(WX.rain>.01&&area==='top
 rainbow.children.forEach(m=>m.material.opacity=WX.bow*.38);if(WX.bow<.01)rainbow.visible=false;
 const wet=Math.max(WX.rain,ty==='rain'&&t<.6&&t>.1?.6:0);puddles.forEach(p=>{const s=p.on?clamp(wet*1.3,.001,1):Math.max(.001,p.g.scale.x-dt);p.g.scale.setScalar(s);p.g.visible=s>.01;p.rp.forEach((r,i)=>{const k=(now*.8+i*.5+p.x)%1;r.scale.setScalar(.5+k*3);r.material.opacity=(1-k)*.6*WX.rain})});
 snails.forEach(s=>{s.g.visible=wet>.2&&area==='top'&&season==='summer';if(s.g.visible){s.a+=Math.sin(now*.3+s.x)*dt*.3;s.x+=Math.sin(s.a)*dt*.12;s.z+=Math.cos(s.a)*dt*.12;s.g.position.set(s.x,groundAt(s.x,s.z,0),s.z);s.g.rotation.y=s.a;s.g.children[0].scale.z=2.2+Math.sin(now*3)*.2}});
-// shooting stars
+// shooting stars (drawn by the sky shader)
 if(ty==='stars'&&nf>.8&&area==='top'){WX.shoot-=dt;if(WX.shoot<=0){WX.shoot=rand(3,7);shootStar(!WX.landed&&tday>.78)}}
-if(streak.visible){streak.userData.t+=dt;const k=streak.userData.t/1.1;streak.position.lerpVectors(streak.userData.a,streak.userData.b,k);streak.material.opacity=Math.sin(Math.min(1,k)*Math.PI);if(k>=1)streak.visible=false}
+if(meteor.t<1)meteor.t+=dt/1.1;
 snowPM.size=.3+WX.heavy*.12;snowPM.opacity=1}
-function shootStar(land){streak.visible=true;streak.userData.t=0;const a=new T.Vector3(rand(-80,80),rand(70,110),-170),b=a.clone().add(new T.Vector3(rand(30,60)*(Math.random()<.5?-1:1),-45,0));streak.userData.a=a;streak.userData.b=b;streak.position.copy(a);streak.rotation.z=Math.atan2(b.y-a.y,b.x-a.x);if(mode==='play')sfx.star();
+function shootStar(land){meteor.t=0;meteor.dir=Math.random()<.5?-1:1;meteor.u=rand(-.12,.12)-meteor.dir*.1;meteor.y=rand(.34,.42);
+if(mode==='play')sfx.star();
 if(land){WX.landed=true;const s=meadowSpot(6);if(!s)return;after(1.4,()=>{burst(s[0],3,s[1],[0xfff0a0,0xf8c8e0,0xffffff],50,{spd:2,up:-6,life:1.6,g:-2});burst(s[0],.5,s[1],[0xfff0a0,0xffffff],30,{spd:3,up:4,life:1.4});sfx.magic();hab('stardrop',s[0],s[1],()=>WX.type==='stars',1,{dyn:1,t:.8});if(mode==='play')hint('Something landed on the island!',4)})}}
 
 /* ===== cutscenes: maypole, science fair, credits ===== */

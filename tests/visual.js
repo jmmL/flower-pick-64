@@ -54,7 +54,7 @@ const SCREENS = [
   ['menu', `localStorage.setItem('fp64save',JSON.stringify(Object.assign(fresh(),{erika:1,intro:true})));titleA()`],
   ['play', `begin(false);${SAVE};hint('Magnús and Erika want to see you!',999)`],
   ['banner', `banner('Golden Tooth!','Hardest Bargainer in the Whole World')`],
-  ['journal-flowers', `$('banner').remove();hint('',0);openJournal()`],
+  ['journal-flowers', `$('banner')?.remove();hint('',0);openJournal()`],
   ['journal-satchel', `jTab='sa';renderJournal()`],
   ['journal-club', `jTab='cl';renderJournal()`],
   ['specimen-card', `closeJournal();takeSample(mkFlower(SPI.rainbow,pl.x,pl.z,{bloom:1}))`],
@@ -66,7 +66,7 @@ const SCREENS = [
   ['plant', `endTalk();mode='play';S.satchel=SP.slice(0,8).map(s=>({id:s.id,g:'S',cm:33}));plantAt(0);advance()`],
   ['intro-talk', `endTalk();talkCam=true;mode='play';snapCam();say([['Erika','Some flowers are super duper rare! They hide in funny places. And some only come out in rain, or fog, or at night!']]);talkCam=true;advance();snapCam()`],
   ['cave', `endTalk();area='cave';pl.x=CAVE.x;pl.z=CAVE.z;snapCam();banner('Crystal Cave','Deep under the island')`],
-  ['science-fair', `$('banner').remove();area='top';endTalk();scienceFair({id:'thrift',g:'S',cm:30})`, 'dlg'],
+  ['science-fair', `$('banner')?.remove();area='top';endTalk();scienceFair({id:'thrift',g:'S',cm:30})`, 'dlg'],
   ['maypole', `timers.length=0;heroCut=false;inCut=false;camOv=null;fair.visible=false;OWL.visible=false;owlMode='';endTalk();cine(false);S.q.crownDone=1;maypoleDance(true)`, 'dlg'],
   ['credits', `timers.length=0;dancers=[];dancing=false;heroCut=false;inCut=false;endTalk();$('fade').classList.remove('on');rollCredits()`, 'credits'],
 ];
