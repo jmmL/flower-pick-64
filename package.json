@@ -1,6 +1,6 @@
 {
   "name": "flower-pick-64",
   "private": true,
-  "scripts": { "build": "./build.sh", "test": "node tests/visual.js" },
+  "scripts": { "build": "./build.sh", "test": "node tests/visual.js && node tests/android.js", "test:android": "node tests/android.js && ONLY=android,pixel,pixel-sideways,galaxy,galaxy-sideways node tests/visual.js" },
   "devDependencies": { "playwright": "^1.50.0", "three": "0.128.0" }
 }
