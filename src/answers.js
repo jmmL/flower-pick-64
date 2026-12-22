@@ -47,9 +47,9 @@ after(1,()=>{const all=pigeonry.birds.filter(b=>b.st==='walk'&&b.g.visible&&Math
 perFrame.push(dt=>{cooSpot.x=pl.x+6.5;cooSpot.z=pl.z;
 if(cooing){cooing.t-=dt;cooing.list.forEach((b,i)=>{if(b.st!=='walk')return;b.to={x:b.x,z:b.z};b.t=1;b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);b.g.rotation.y=b.ang;b.g.position.y+=Math.abs(Math.sin(now*9+i))*.16});if(cooing.t<=0)cooing=null}});
 
-/* --- the well: call down it, between the boards --- */
+/* --- the well: call down it, from under the table --- */
 {const q=cot(-4.2,3.9);
-spot({x:q.x,z:q.z,r:2.4,label:'Call',on:()=>area==='top'&&quiet(),act:()=>{const n=again('well');answerAt=now+3;callOut(q.x,q.z);
+spot({x:q.x,z:q.z,r:2.9,label:'Call',on:()=>area==='top'&&quiet(),act:()=>{const n=again('well');answerAt=now+3;callOut(q.x,q.z);
 tweet(0,330,500,.3,.1,'triangle');sayAt('Hello?',pl.x,pl.y+2.9,pl.z);
 if(n>=3){/* someone down there has had enough */asked.well.n=0;after(1.3,()=>{tweet(0,150,110,.35,.12,'sawtooth');sayAt('SHHH!',q.x,2.2,q.z,'#ffb0a0');burst(q.x,1.1,q.z,0x9ad8ff,22,{spd:1.6,up:4,life:1})});return}
 ['Hello?','...ello?','...lo?'].forEach((t,i)=>{tweet(1+i*.55,300,450,.26,.055/(i+1));sayAt(t,q.x,2.7+i*.35,q.z,'#bfe6ff',1+i*.55)})}})}

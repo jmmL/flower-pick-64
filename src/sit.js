@@ -24,10 +24,17 @@ SEATS.splice(0).forEach(s=>{const g=new T.Group();s.id==='pond'?bench(g):s.id===
    n finishes "We saw you sitting ...". solids: how far along the seat, to either side of its middle, to put
    something solid that lets go while he sits; leave it out for one in the middle, or give [] for none. If the
    seat already has its own entries in cols, give them as s.cols instead. on: when it can be used, if not always.
+   off: how far forward he steps to get up, less than nothing to step off the back. eye and look: a fixed view as
+   [x,y,z], in place of back, up and side. settle: where company waits, as [x,z] places, if not in front.
    Call it from a file that build.sh puts after sit. */
 function addSeat(s,solids=[0]){s.y=groundAt(s.x,s.z,0);s.dx=Math.sin(s.f);s.dz=Math.cos(s.f);/* the way it faces; to its right is (-dz,dx) */
  if(!s.cols)s.cols=solids.map(k=>{const c={x:s.x-s.dz*k-s.dx*.05,z:s.z+s.dx*k-s.dz*.05,r:.32};cols.push(c);return c});
  SEATS.push(s);s.spot=spot({x:s.x,z:s.z,r:s.r||1.7,label:'Sit',on:()=>area==='top'&&!sit.on&&(!s.on||s.on()),act:()=>sitDown(s)});return s}
+
+/* the four benches round the well face the table, so he steps off the back of them, and one view does for all */
+for(let k=0;k<4;k++){const a=WELL_TURN+k*Math.PI/2,x=WELL.x+Math.cos(a)*1.86,z=WELL.z-Math.sin(a)*1.86;
+ addSeat({id:'well'+k,n:'by the well',x,z,f:Math.atan2(WELL.x-x,WELL.z-z),h:.51,r:1.15,off:-1.05,cols:cols.filter(c=>Math.hypot(c.x-WELL.x,c.z-WELL.z)<.01||Math.hypot(c.x-x,c.z-z)<.9),
+  eye:[WELL.x-4.5,3.5,WELL.z+6.1],look:[WELL.x+.1,1.4,WELL.z-.2],settle:[[-2,-.55],[-2.2,.5],[-3.4,.1]].map(([d,t])=>[WELL.x+Math.cos(-2.21+t)*(2+Math.abs(d)*.5),WELL.z-Math.sin(-2.21+t)*(2+Math.abs(d)*.5)])})}
 
 function sitDown(s){sit.on=s;sit.t=0;sit.out=0;tgt=null;holding=false;mode='sit';pl.vx=pl.vz=pl.vy=0;pl.pose='sit';pl.ang=s.f;pl.x=s.x+s.dx*.12;pl.z=s.z+s.dz*.12;pl.y=s.y;pl.gr=true;s.cols.forEach(c=>c.off=true);sfx.land(footSurface(),.3);
  camOv={p:new T.Vector3(),l:new T.Vector3()};
@@ -38,14 +45,15 @@ function sitDown(s){sit.on=s;sit.t=0;sit.out=0;tgt=null;holding=false;mode='sit'
  sitFrame(0);$('hint').hidden=true;if(!S.seen.sit){S.seen.sit=1;hint('Tap anywhere to get up',3.5)}}
 function standUp(){const s=sit.on;if(!s||sit.t<.4)return;/* the tap that sat him down must not get him up */
  s.cols.forEach(c=>c.off=false);if(sit.t>=20&&HERO===GUS)noteMemory('sat',{at:s.n});
- pl.x=s.x+s.dx*.95;pl.z=s.z+s.dz*.95;pl.y=groundAt(pl.x,pl.z,s.y);pl.pose='';sit.on=null;sit.guests=[];camOv=null;mode='play';flowers.forEach(f=>f.g.visible=true);sfx.ok()}
+ const off=s.off||.95;pl.x=s.x+s.dx*off;pl.z=s.z+s.dz*off;pl.y=groundAt(pl.x,pl.z,s.y);pl.pose='';sit.on=null;sit.guests=[];camOv=null;mode='play';flowers.forEach(f=>f.g.visible=true);sfx.ok()}
 /* where a guest settles: either side of the seat and a little in front, where the camera can see them */
 const SETTLE=[[1.75,.9],[-1.6,1.15],[.7,2.3]];
 {const before=partyTarget;partyTarget=o=>{const i=sit.on?sit.guests.indexOf(o):-1;if(i<0)return before(o);
- const s=sit.on,[a,b]=SETTLE[i],wait=sit.t<2+i*2.5,x=wait?o.x:s.x-s.dz*a+s.dx*b,z=wait?o.z:s.z+s.dx*a+s.dz*b,d=Math.hypot(x-o.x,z-o.z);return{x,z,d,dance:false,sp:Math.min(2.6,.8+d*.6)}}}
+ const s=sit.on,[a,b]=SETTLE[i],wait=sit.t<2+i*2.5,[gx,gz]=s.settle?s.settle[i]:[s.x-s.dz*a+s.dx*b,s.z+s.dx*a+s.dz*b],x=wait?o.x:gx,z=wait?o.z:gz,d=Math.hypot(x-o.x,z-o.z);return{x,z,d,dance:false,sp:Math.min(2.6,.8+d*.6)}}}
 /* the camera starts close behind and eases slowly back, looking past him at the view */
 function sitFrame(t){const s=sit.on,k=.62+.38*(1-Math.exp(-t/7)),b=s.back*k,y=pl.y;
  camOv.p.set(s.x-s.dx*b-s.dz*s.side*k,y+s.up*k+.3,s.z-s.dz*b+s.dx*s.side*k);camOv.l.set(s.x+s.dx*7,y+2.5,s.z+s.dz*7);
+ if(s.eye){camOv.l.set(...s.look);camOv.p.set(...s.eye).sub(camOv.l).multiplyScalar(k).add(camOv.l)}
  /* nothing in bloom right in front of the lens */
  flowers.forEach(f=>f.g.visible=Math.hypot(f.x-cam.position.x,f.z-cam.position.z)>4.6)}
 perFrame.push(dt=>{const on=mode==='sit'&&!!sit.on;document.body.classList.toggle('sitting',on);

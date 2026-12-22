@@ -79,6 +79,7 @@ for(;;){const o=[['Sell a sample',sellFlow]];if(S.q.stall)o.push(["Erika's Hat S
 if(S.q.crownAsk&&!S.q.crownDone)o.push(['Give Erika the crown flowers',giveCrown]);
 if(S.q.fairAsk&&!S.q.fairDone)o.push(['Give Magnús a perfect specimen',giveFair]);
 if(S.q.crownDone)o.push(['Maypole dance!',()=>maypoleDance(false)]);
+if(picnicFood())o.push(['Picnic at the well',picnic]);
 o.push(['Buy a hint (10 coins)',buyHint],["What's Erika wishing for?",askWish],['See you later!',null]);
 const i=await ask(SM,first?'What can we do for you?':'Anything else?',o.map(x=>x[0]));first=false;
 if(!o[i][1]){await say([[SE,pickOne(['Bye bye!','See you, Gus!','Bring pretty ones!','Bye Gussy!'])]]);endTalk();return}
