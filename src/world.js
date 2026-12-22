@@ -287,8 +287,8 @@ const PO=240,poP=new Float32Array(PO*3),poO=[];for(let i=0;i<PO;i++)poO.push({x:
 const poGeo=new T.BufferGeometry();poGeo.setAttribute('position',new T.BufferAttribute(poP,3));const poM=new T.PointsMaterial({size:.12,map:glowT,color:0xfff2c0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.6});const pollen=new T.Points(poGeo,poM);pollen.frustumCulled=false;scene.add(pollen);
 /* butterflies (the clouds are painted in sky.js) */
 for(let i=0;i<10;i++){const n=4+(rnd()*4|0);for(let j=0;j<3*n+4;j++)rnd()} // as above: the old 3D clouds used these
-const flies=[],wingG=new T.PlaneGeometry(.35,.3).translate(.18,0,0);
-for(let i=0;i<4;i++){const g=su(new T.Group()),m=L([0xf0b0b8,0xf6dc94,0xb8d0de,0xfff6e8][i],{side:T.DoubleSide}),a=M(wingG,m),b=M(wingG,m);b.scale.x=-1;g.add(a,b);scene.add(g);flies.push({g,a,b,o:rnd()*9,cx:-21+rand(-12,12),cz:rand(-10,10)})}
+const flies=[];
+['white','brimstone','fritillary','blue'].forEach(kind=>{const b=mkButterfly(kind,.38),g=su(b.g);scene.add(g);flies.push({g,b,face:0,o:rnd()*9,cx:-21+rand(-12,12),cz:rand(-10,10)})});
 /* clover patches */
 const clovers=[];{const lf=Sph(.09,8,6).scale(1,.25,1),arr=[];for(let k=0;k<3;k++){const bx=(k-1)*.22,bz=(k%2)*.15;arr.push(new T.CylinderGeometry(.012,.012,.22,4).translate(bx,.11,bz));for(let i=0;i<3;i++){const a=i/3*Math.PI*2;arr.push(lf.clone().translate(bx+Math.cos(a)*.08,.23,bz+Math.sin(a)*.08))}}
 const cg=merge(arr),cm=L(0x5fa04a);for(let i=0;i<6;i++){const m=M(cg,cm);m.scale.setScalar(1.4);m.visible=false;shad(m);scene.add(m);clovers.push({m,x:0,z:0,on:false,t:i*2+1})}}
