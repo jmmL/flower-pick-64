@@ -204,12 +204,35 @@ for(const sz of[-.65,.6]){const c=M(new T.BoxGeometry(1,.06,.12),rnM);c.position
 sl.add(tube([[-.4,.4,1.06],[-.25,.3,1.35],[0,.07,1.55],[.25,.3,1.35],[.4,.4,1.06]],.018));
 {const q=rvA(BASE.x,BASE.z,1.3,-.9);sl.position.set(q.x,0,q.z)}sl.rotation.y=.5+CYAW;shad(sl);scene.add(sl);cols.push({x:BASE.x,z:BASE.z,r:1.3,pass:1});weld(sl)}
 /* Christmas tree, presents, snowmen */
-let xstar;
+/* [material, its glow by day, how much more by night]: a little light of her own, so she shows after dark */
+const dancerGlow=[],lit=(m,day,more)=>{recolours(m);dancerGlow.push([m,day,more]);return m};
+/* the ballerina on top of it, up on one toe with her arms rounded over her head. She is modelled from
+   the tip of that toe, facing +z */
+function ballerina(){const g=new T.Group(),skin=0xf6c9a8,tights=0xfbe3e0,pink=0xf08cab,hair=0x7a4a2c;
+const{ball,limb}=clay,parts=[limb([0,.015,0],[0,.13,0],.028,.034,tights,{k:.03}),limb([0,.13,0],[0,.33,0],.034,.048,tights,{k:.03}),limb([0,.33,0],[0,.54,0],.048,.066,tights,{k:.03}),
+/* the other foot drawn up to her knee */
+limb([.04,.54,0],[.23,.41,.03],.062,.042,tights,{k:.03}),limb([.23,.41,.03],[.045,.31,.035],.042,.026,tights,{k:.02}),
+ball([0,.56,0],[.092,.075,.078],pink,{k:.05}),ball([0,.66,0],[.062,.085,.055],pink,{k:.05}),ball([0,.755,0],[.092,.085,.068],pink,{k:.05}),
+limb([0,.8,0],[0,.92,0],.033,.033,skin,{k:.03}),ball([0,1.025,.005],.132,skin,{k:.025}),ball([0,1.14,-.075],.068,hair,{k:.02}),
+...[-1,1].flatMap(s=>[limb([s*.075,.795,0],[s*.235,.95,.01],.036,.031,skin,{k:.025}),limb([s*.235,.95,.01],[s*.19,1.17,.03],.031,.027,skin,{k:.02}),limb([s*.19,1.17,.03],[s*.04,1.27,.04],.027,.027,skin,{k:.02})])];
+const C={tights:new T.Color(tights),pink:new T.Color(pink),hair:new T.Color(hair),skin:new T.Color(skin)};
+const geo=clay.mesh(parts,{cell:.014,paint:(c,x,y,z)=>{if(y<.12)c.copy(C.pink);else if(y>.5&&y<.8&&Math.abs(x)<.1)c.copy(C.pink);
+ else if(Math.hypot(x,y-1.025,z-.005)<.15||y>1.13&&z<0){/* hair over the crown and the back of her head, parted above her face */
+  if(Math.abs(x)<.16&&(z<-.025||y-1.025>.085-Math.abs(x)*.35))c.copy(C.hair)}}});
+g.add(M(geo,lit(L(0xffffff,{vertexColors:true,emissive:0x2a1a18}),1,2.4)));
+/* two frilled layers of tutu */
+const frill=(r,y,drop,col,turn)=>{const n=48,pos=[],idx=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2+turn,w=i%4<2?1:.88,s=Math.sin(a),c=Math.cos(a);pos.push(s*.06,y,c*.06,s*r*w,y-drop+(i%4<2?0:.012),c*r*w)}
+ for(let i=0;i<n;i++){const a=i*2,b=(i+1)%n*2;idx.push(a,a+1,b+1,a,b+1,b)}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(pos,3));q.setIndex(idx);q.computeVertexNormals();
+ return M(q,lit(L(col,{side:T.DoubleSide,emissive:col,emissiveIntensity:.18}),.18,.2))};
+g.add(frill(.31,.605,.085,0xf4a6bf,0),frill(.27,.635,.06,0xfdd9e4,.13));
+for(const s of[-1,1]){const e=M(Sph(.017,8,6),B(0x3b2c2a));e.position.set(s*.045,1.02,.134);g.add(e);const k=M(Sph(.022,8,6),L(0xee9a92));k.scale.z=.4;k.position.set(s*.077,.983,.118);g.add(k)}
+shad(g);weld(g);return g}
+let dancer;
 {const xt=wi(new T.Group()),xm=L(0x3f7656,{vertexColors:true}),XF=[0,1,2,3].map(i=>[2-i*.4,1.6,.95+i*.95]);xt.add(M(trunkG,trunkM));
 xt.add(leafy(M(fir(XF),xm)),leafy(M(fir(XF,true),boughSnowM)));
 for(let i=0;i<4;i++){for(let j=0;j<6;j++){const a=j/6*Math.PI*2+i,rr=(1.9-i*.4)*.76,col=[0xd8564f,0xf2c75a,0x8ab0e0,0xe9a0bd][(i+j)%4],b=M(Sph(.12,10,8),Ph(col,{emissive:col,emissiveIntensity:.25,shininess:90,specular:0xffffff}));b.position.set(Math.cos(a)*rr,1.4+i*.95,Math.sin(a)*rr);xt.add(b)}}
-xstar=M(new T.OctahedronGeometry(.38,0),B(0xfff0a0));xstar.scale.set(1,1.3,.5);xstar.position.y=5.65;xt.add(xstar);
-xt.position.set(XT.x,0,XT.z);shad(xt);xstar.castShadow=false;scene.add(xt);weld(xt,[xstar]);cols.push({x:XT.x,z:XT.z,r:1.3,s:'winter'});
+dancer=ballerina();dancer.scale.setScalar(1.15);dancer.position.y=5.3;dancer.rotation.y=CYAW;
+xt.position.set(XT.x,0,XT.z);shad(xt);xt.add(dancer);scene.add(xt);weld(xt,[dancer]);cols.push({x:XT.x,z:XT.z,r:1.3,s:'winter'});
 [[-16,-5,0xcf5148,0xf2d27a],[-13.6,-5.3,0x4f8a62,0xf2d27a],[-14.7,-4.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);for(const k of[-1,1]){const lp=M(new T.TorusGeometry(s*.14,s*.05,8,16),rb);lp.position.set(k*s*.14,s*.8+s*.1,0);lp.rotation.z=-k*.5;lp.scale.y=.7;g.add(lp)}const kn=M(Sph(s*.09,10,8),rb);kn.position.y=s*.84;g.add(kn);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g)});
 [[-30,2],[-12,12]].forEach(([x,z])=>{const g=wi(new T.Group());[[.6,.55],[.43,1.45],[.32,2.12]].forEach(([r,y])=>{const s=M(Sph(r,16,12),snowM);s.position.y=y;g.add(s)});
 const n=M(new T.ConeGeometry(.07,.4,8),L(0xe8844a));n.rotation.x=Math.PI/2;n.position.set(0,2.12,.48);g.add(n);for(const sx of[-1,1]){const e=M(Sph(.045,8,6),B(0x3b2c2a));e.position.set(sx*.11,2.22,.28);g.add(e);const ar=M(new T.CylinderGeometry(.03,.03,.8,5),trunkM);ar.rotation.z=sx;ar.position.set(sx*.65,1.6,0);g.add(ar)}

@@ -62,7 +62,7 @@ const SM='Magnús',SE='Erika',SG='Gus',SPH='Professor Hoot';
 const kidsHere=()=>!isNight()&&MAG.st==='base'&&area==='top';
 function wishFor(){const pool=SP.filter(s=>inSeason(s)&&!s.sea&&s.r<=3&&!['moon','harebell','puddle','mist','crystal'].includes(s.id));const f=pool.filter(s=>S.journal[s.id]);return pickOne(f.length&&Math.random()<.6?f:pool).id}
 function greet(){if(!S.wish||!inSeason(SPI[S.wish]))S.wish=wishFor();const hatId=S.hat!=='auto'?S.hat:null,hat=HAT_LIST.find(h=>h.id===hatId);
-const m=season==='winter'?['Brrr! Hi Gus! Found anything frosty?',"Oh no, it's Gus. Erika, hide the piggy bank!",'Gus! Did you see the Christmas tree? It has a star!',"Hi Gus. I've been practising my haggling. In the mirror."]
+const m=season==='winter'?['Brrr! Hi Gus! Found anything frosty?',"Oh no, it's Gus. Erika, hide the piggy bank!",'Gus! Did you see the Christmas tree? There is a ballerina on top!',"Hi Gus. I've been practising my haggling. In the mirror."]
 :['Hi Gus! Find anything good?',"Oh no, it's Gus. Erika, hide the piggy bank!","Gus! We're having lemonade. No, you can't buy it.","Hey Gus! I've been practising my haggling. In the mirror."];
 const sl={spring:['Look, blossom! It is snowing pink!','I saw a duck! A real one!'],autumn:['I found the BIGGEST leaf.','Sue needs a cuddle, I think.']}[season];const e=sl&&Math.random()<.6?sl:hat&&Math.random()<.6?[`Ooh, your ${hat.n}! I made that!`]:season==='winter'?['My hat has a pom-pom!','I can see my breath! Hahh!','Is it nearly Christmas?']:['Hi Gussy!','I found a ladybird! It flew away.','Can I see your flowers?','I like your whiskers.'];
 return[[SM,pickOne(m)],[SE,pickOne(e)]]}
