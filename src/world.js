@@ -295,6 +295,7 @@ const cg=merge(arr),cm=L(0x5fa04a);for(let i=0;i<6;i++){const m=M(cg,cm);m.scale
 
 /* ground height */
 function inCaveXZ(x,z){return Math.abs(z-CAVE.z)<60}
-function groundAt(x,z,y){let h;if(inCaveXZ(x,z))h=0;else{const d=shoreD(x,z);h=d<0?0:d<1.5?-d/1.5*.9:-.9;
+const inReefXZ=(x,z)=>z>500;
+function groundAt(x,z,y){let h;if(inCaveXZ(x,z)||inReefXZ(x,z))h=0;else{const d=shoreD(x,z);h=d<0?0:d<1.5?-d/1.5*.9:-.9;
 const dh=Math.hypot(x-HILL.x,z-HILL.z);if(dh<HILL.r)h=Math.max(h,.45*Math.sqrt(HILL.r*HILL.r-dh*dh))}
 for(const p of PLATS)if(Math.hypot(x-p.x,z-p.z)<p.r&&y>=p.top-.3)h=Math.max(h,p.top);return h}
