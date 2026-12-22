@@ -24,12 +24,24 @@ for(let i=5;i<N-4;i+=4){const p=pts[i],s=side[i],u=(i%8?1:-1)*(.85+rnd()*.15);st
 {const before=clearOf;clearOf=(x,z,pad)=>streamDist(x,z)>pad+.8&&before(x,z,pad)}
 
 /* --- the alluvial fan: silt the flood drops where the stream meets the sea --- */
-const fanT=ctex(256,256,c=>{const lobe=(r,spread,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(128,0);for(let i=0;i<=60;i++){const a=Math.PI/2-spread*1.15+i/60*spread*2.3,k=r*(.88+.12*Math.sin(i/60*Math.PI))*(1+.05*Math.sin(i*.55)+.025*Math.sin(i*1.3));c.lineTo(128+Math.cos(a)*k,Math.sin(a)*k)}c.closePath();c.fill()};
-lobe(236,.64,'rgba(150,110,62,.62)');lobe(194,.62,'rgba(156,116,66,.95)');lobe(172,.62,'#d9b77c');lobe(72,.7,'#c39a62');
-c.lineCap='round';const branch=(x,y,a,l,w)=>{const x1=x+Math.cos(a)*l,y1=y+Math.sin(a)*l;c.strokeStyle='#8a6c42';c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo((x+x1)/2+rnd()*14-7,(y+y1)/2,x1,y1);c.stroke();if(w>4){branch(x1,y1,a-.34,l*.78,w*.62);branch(x1,y1,a+.34,l*.78,w*.62)}};
-branch(128,0,Math.PI/2,62,17);for(let i=0;i<240;i++){const a=Math.PI/2+rnd()*1.1-.55,r=30+rnd()*150;c.fillStyle=i%2?'rgba(240,214,160,.8)':'rgba(140,108,66,.55)';c.beginPath();c.arc(128+Math.cos(a)*r,Math.sin(a)*r,1+rnd()*2,0,7);c.fill()}});
+/* a silty plume, painted pixel by pixel so it has no edges: sandy at the mouth, thinning to nothing out at sea */
+const fanT=ctex(256,256,c=>{const img=c.createImageData(256,256),d=img.data;
+const hash=(x,y)=>{const h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)},ease=t=>t*t*(3-2*t);
+const noise=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=ease(x-i),v=ease(y-j);return lerp(lerp(hash(i,j),hash(i+1,j),u),lerp(hash(i,j+1),hash(i+1,j+1),u),v)};
+const cloud=(x,y)=>noise(x,y)*.55+noise(x*2.3+7,y*2.3)*.3+noise(x*5.1,y*5.1+3)*.15;
+for(let py=0;py<256;py++)for(let px=0;px<256;px++){
+/* warp the point before measuring, so the outline wanders */
+const wx=(px-128)/256+(cloud(px/34,py/34)-.5)*.2,wy=py/256+(cloud(px/34+9,py/34+4)-.5)*.2;
+const sx=Math.max(0,Math.abs(wx)-.085),r=Math.hypot(sx*1.15,Math.max(0,wy)),a=Math.atan2(wx,Math.max(.001,wy)+.12);
+const fade=clamp(1-(r-.3)/.64,0,1)*clamp(1-(Math.abs(a)-.62)/.55,0,1),streak=noise(a*11+3,r*3.5),
+/* stay clear of the picture's border whatever the noise does */
+border=clamp(Math.min(px,255-px,255-py)/28,0,1);
+const alpha=clamp(Math.pow(ease(fade),.7)*(.75+.6*cloud(px/15,py/15))*(.55+.9*streak),0,1)*border;
+const sand=clamp(1-r/.62+(streak-.5)*1.1,0,1),k=4*(cloud(px/6,py/6)-.5)*9,o=(py*256+px)*4;
+d[o]=lerp(150,214,sand)+k;d[o+1]=lerp(116,180,sand)+k;d[o+2]=lerp(70,122,sand)+k;d[o+3]=alpha*245}
+c.putImageData(img,0,0)});
 const mouth=pts[N],out=Math.atan2(mouth.x,mouth.z);
-const fan=prop(scene,new T.PlaneGeometry(11,10,22,20).rotateX(-Math.PI/2).translate(0,0,5),B(0xffffff,{map:fanT,transparent:true,depthWrite:false}),mouth.x*.985,-1.05,mouth.z*.985);fan.rotation.y=out;fan.renderOrder=2;fan.visible=false;
+const fan=prop(scene,new T.PlaneGeometry(14,12,28,24).rotateX(-Math.PI/2).translate(0,0,5.6),B(0xffffff,{map:fanT,transparent:true,depthWrite:false}),mouth.x*.985,-1.05,mouth.z*.985);fan.rotation.y=out;fan.renderOrder=2;fan.visible=false;
 
 /* --- the robin's tree, with a low branch reaching out over the water --- */
 const TX=-6.1,TZ=14.3,tree=new T.Group();
@@ -39,7 +51,7 @@ limb(root,V(-.1,2.3,0),.34,.2,trunkM);limb(fork,elbow,.17,.12,trunkM);limb(elbow
 for(const[a,b]of[[fork,elbow],[elbow,tip]]){const s=wi(limb(a,b,.09,.07,snowM));s.position.y+=.09}
 tree.add(leafy(M(crown([[0,3,0,1.15],[.7,2.6,.5,.8],[.5,2.8,-.8,.8],[-.3,3.6,.1,.75]]),leafM[1])));
 const nest=new T.Group();prop(nest,new T.TorusGeometry(.26,.11,8,16).rotateX(Math.PI/2),L(0x9a7a4a),0,0,0);prop(nest,new T.CircleGeometry(.26,14).rotateX(-Math.PI/2),L(0x7a5a3a),0,-.02,0);
-[[-.08,0],[.09,.05],[0,-.09]].forEach(([x,z])=>prop(nest,Sph(.07,10,8),Ph(0x9ad0e8),x,.05,z).scale.y=1.3);nest.position.set(elbow.x,elbow.y+.17,elbow.z);tree.add(nest);
+const eggM=Ph(0x9ad0e8),clutch=[[-.08,0],[.09,.05],[0,-.09]].map(([x,z])=>{const e=prop(nest,Sph(.07,10,8),eggM,x,.05,z);e.scale.y=1.3;return e});nest.position.set(elbow.x,elbow.y+.17,elbow.z);tree.add(nest);
 tree.position.set(TX,0,TZ);shad(tree);ao(tree,0,0,1.3,1.3,.45);occ(tree,TX,TZ,1.5);scene.add(tree);cols.push({x:TX,z:TZ,r:.65});
 
 const PERCH=V(TX+tip.x+.12,tip.y+.34,TZ+tip.z+.1),bird=robin.clone();bird.visible=true;bird.scale.setScalar(2.2);bird.rotation.order='YXZ';bird.position.copy(PERCH);scene.add(bird);
@@ -62,6 +74,7 @@ const sing=()=>{song=2.4;[[0,2600,3400,.16],[.2,3500,2900,.12],[.36,2400,3900,.2
 const unlook=()=>{if(close){if(camOv===close.v)camOv=null;close=null}};
 const lookAt=v=>{tgt=null;pl.vx=pl.vz=0;close={x:pl.x,z:pl.z,v};camOv=v};
 onSeason.push(s=>{song=0;unlook();
+clutch.forEach(e=>e.visible=s!=='winter');/* no eggs in winter */
 /* the first spring anyone sees is a rainy one, so the flood gets met */
 if(s==='spring'&&mode!=='title'&&!q4().firstRain){q4().firstRain=1;S.wx='rain'}
 level=inFlood()?1:0;silt=level;shape()});
