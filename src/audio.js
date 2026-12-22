@@ -104,7 +104,7 @@ if(si%2===0){
    if(bar>=8&&si===0)INST.nylon(pitch-12,t+.012,d*.9,.058,o,-.27);
    INST[lead](pitch,t,d*.85,accent*(lead==='fl'?.076:.126),o,reply?.17:-.12)
   }else if(S.sty==='haggle')INST.clar(pitch,t,spb*1.4,.09,o,.1);
-  else INST[S.lead](pitch,t,d*.95,S.lead==='fl'?.11:S.lead==='bell'?.09:.12,o,.1)
+  else INST[S.lead](pitch,t,d*.95,S.lead==='fl'?.11:S.sty==='cave'?.045:S.lead==='bell'?.09:.12,o,.1)
  }
 }
 switch(S.sty){
@@ -144,7 +144,7 @@ case 'reef':
  if(si===3||si===9||si===14)INST.mar(tone(si===3?2:si===9?4:3,1),t,spb,.053,o,si===9?.4:-.35);
  if(si===11&&bar%2===1)INST.ep(tone(2,1),t,spb*3,.033,o,.25);break;
 case 'cave':if(si===0){INST.bass(C.root-12,t,spb*15,.15,o);INST.pad(C.root+C.tones[1]+12,t,spb*15,.025,o,.3);INST.pad(C.root+12,t,spb*15,.025,o,-.3)}
- if(si%3===0&&Math.random()<.7)INST.mar(tone((si/3|0)+2,1),t,spb,.04,o,Math.random()*1.4-.7);if(si===10&&Math.random()<.5)INST.glock(tone(4,2),t,spb,.025,o,.5);break;
+ if(si%3===0&&Math.random()<.7)INST.mar(tone((si/3|0)+2,1),t,spb,.04,o,Math.random()*1.4-.7);if(si===10&&Math.random()<.5)INST.glock(tone(4,2),t,spb,.011,o,.5);break;
 case 'haggle':if(si%4===0)INST.pizz((si%8?C.root+7:C.root)-12,t,spb,.2,o);if(si%4===2)C.tones.forEach((n,i)=>INST.pizz(C.root+n+12,t,spb,.05,o,i%2?.3:-.3));
  if(si===0||si===8)DR.kick(t,.2,o);if(si===4||si===12)DR.brush(t,.08,o);if(si%2===0)DR.shk(t,.03,o);break;
 case 'maypole':if(si%4===0)INST.pizz(C.root-12+(si%8?7:0),t,spb,.22,o);if(si%4===2)C.tones.forEach((n,i)=>INST.pizz(C.root+n+12,t,spb,.06,o,i%2?.35:-.35));
@@ -251,5 +251,13 @@ const sfx={
  star:()=>{if(!AC)return;const s=AC.createBufferSource();s.buffer=noiseB;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=4;f.frequency.setValueAtTime(6000,at(0));f.frequency.exponentialRampToValueAtTime(900,at(1.2));const g=gn(.0001,at(0));g.gain.linearRampToValueAtTime(.08,at(.3));g.gain.exponentialRampToValueAtTime(.0001,at(1.3));s.connect(f);f.connect(g);g.connect(sfxBus);s.start();s.stop(at(1.4));INST.bell(91,at(1.1),1,.05,sfxBus)},
  hoot:()=>{if(!AC)return;[0,.35].forEach(d=>{const a=osc('sine',420,at(d));a.frequency.linearRampToValueAtTime(360,at(d+.25));const g=gn(.0001,at(d));g.gain.linearRampToValueAtTime(.1,at(d+.05));g.gain.exponentialRampToValueAtTime(.0001,at(d+.3));a.connect(g);g.connect(sfxBus);a.start(at(d));a.stop(at(d+.35))})},
  cheer:()=>{if(!AC)return;for(let i=0;i<8;i++)voice(i%2?'Erika':'Magnús',i*.06)}};
-let buzzO=null,buzzG=null;
-function buzz(v){if(!AC)return;if(!buzzO){buzzO=osc('sawtooth',190,AC.currentTime);const lfo=osc('sine',23,AC.currentTime),lg=gn(14,AC.currentTime);lfo.connect(lg);lg.connect(buzzO.frequency);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;buzzG=gn(0,AC.currentTime);buzzO.connect(lp);lp.connect(buzzG);buzzG.connect(sfxBus);buzzO.start();lfo.start()}buzzG.gain.setTargetAtTime(v*.05,AC.currentTime,.1)}
+let buzzG=null,buzzP=null;
+/* A bee: two soft voices a few Hz apart so the hum throbs, a quick wing flutter, and a pitch that wanders as it
+   works. Kept to low partials, because a phone speaker turns a bright saw into a rasp. It comes from the side
+   the bee is on. */
+function buzz(v,pan=0){if(!AC)return;if(!buzzG){const t=AC.currentTime,wave=AC.createPeriodicWave(new Float32Array(8),new Float32Array([0,1,.75,.5,.28,.15,.08,.04])),
+  wings=gn(1,t),wob=(node,hz,depth)=>{const l=osc('sine',hz,t),g=gn(depth,t);l.connect(g);g.connect(node);l.start(t)};
+ [[196,.6],[203,.4]].forEach(([f,a])=>{const o=osc('sine',f,t),g=gn(a,t);o.setPeriodicWave(wave);wob(o.frequency,1.3,11);wob(o.frequency,.47,9);wob(o.frequency,6.1,3);o.connect(g);g.connect(wings);o.start(t)});
+ wob(wings.gain,29,.22);wob(wings.gain,2.3,.16);
+ buzzG=gn(0,t);wings.connect(buzzG);if(AC.createStereoPanner){buzzP=AC.createStereoPanner();buzzG.connect(buzzP);buzzP.connect(sfxBus)}else buzzG.connect(sfxBus)}
+ buzzG.gain.setTargetAtTime(v*.034,AC.currentTime,.1);if(buzzP)buzzP.pan.setTargetAtTime(clamp(pan,-.7,.7),AC.currentTime,.1)}
