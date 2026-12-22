@@ -122,9 +122,9 @@ perFrame.push(()=>{const on=closeUp(),m=rvA(BASE.x,BASE.z,.55,.2),o=rv(0,1),r=rv
 const O=STYLE.outline;
 if(O.on&&post){
  cam.near=1;cam.updateProjectionMatrix();
- Object.assign(compM.uniforms,{tD:{value:null},lPx:{value:new T.Vector2()},lInk:{value:new T.Color(O.colour)},lInkA:{value:O.strength},lThin:{value:O.thin/O.width},lCrease:{value:O.crease},lNF:{value:new T.Vector2(cam.near,cam.far)}});
+ Object.assign(compM.uniforms,{tD:{value:null},lPx:{value:new T.Vector2()},lInk:{value:new T.Color(O.colour)},lInkA:{value:O.strength},lThin:{value:O.thin/O.width},lCrease:{value:O.crease},lNF:{value:new T.Vector2(cam.near,cam.far)},lFade:{value:new T.Vector2(38,70)}});
  compM.fragmentShader=`uniform highp sampler2D tD;/* phones read a sampler at half precision unless told otherwise: the ground turns to stripes */
- uniform vec2 lPx,lNF;uniform vec3 lInk;uniform float lInkA,lThin,lCrease;
+ uniform vec2 lPx,lNF,lFade;uniform vec3 lInk;uniform float lInkA,lThin,lCrease;
  float invZ(vec2 p){return (lNF.y-texture2D(tD,p).x*(lNF.y-lNF.x))/(lNF.x*lNF.y);}
  `+compM.fragmentShader.replace('c+=b*k;',`{vec2 x=vec2(lPx.x,0.),y=vec2(0.,lPx.y),p=x*lThin,q=y*lThin;
  float a=invZ(vUv),l=invZ(vUv-x),r=invZ(vUv+x),u=invZ(vUv+y),d=invZ(vUv-y),l2=invZ(vUv-p),r2=invZ(vUv+p),u2=invZ(vUv+q),d2=invZ(vUv-q);
@@ -132,7 +132,7 @@ if(O.on&&post){
  float here=texture2D(tS,vUv).a,around=min(min(texture2D(tS,vUv-x).a,texture2D(tS,vUv+x).a),min(texture2D(tS,vUv+y).a,texture2D(tS,vUv-y).a));
  float bold=max(smoothstep(.014,.03,wide),smoothstep(.0045,.009,abs(narrow))*lCrease*step(.8,here));
  float fine=smoothstep(.015,.04,narrow)*.85;
- c=mix(c,lInk,mix(fine,bold,step(.8,min(here,around)))*lInkA*(1.-smoothstep(38.,70.,1./near)));}c+=b*k;`);
+ c=mix(c,lInk,mix(fine,bold,step(.8,min(here,around)))*lInkA*(1.-smoothstep(lFade.x,lFade.y,1./near)));}c+=b*k;`);
  compM.needsUpdate=true;
  const targets=mkTargets;mkTargets=()=>{targets();rtMain.depthTexture=new T.DepthTexture(PW,PH,T.UnsignedShortType);compM.uniforms.tD.value=rtMain.depthTexture;
   const w=O.width*R.getPixelRatio();compM.uniforms.lPx.value.set(w/PW,w/PH)};mkTargets();
@@ -167,6 +167,8 @@ applyTime=t=>{base(t);const day=1-nf;grassM.emissive.setHex(area==='cave'?0:STYL
  /* a little light of their own by day, so the shaded side of a purple flower is still purple */
  SP.forEach(s=>{if(!s.glow)s.pm.emissive.setHex(s.col).multiplyScalar(area==='cave'?.18:.08+.1*nf+K.flowerLift*day)});
  compM.uniforms.lSat.value=area==='cave'?STYLE.grade.sat:K.saturation;
+ /* fog swallows the ink lines too, or distant things turn into a drawing on white paper */
+ if(compM.uniforms.lFade){const f=scene.fog,top=area==='top';compM.uniforms.lFade.value.set(top?38*f.near/34:38,top?70*f.far/95:70)}
  if(area==='cave')return;
  brightM.uniforms.th.value=Math.max(brightM.uniforms.th.value,lerp(G.glare,.55,nf));
  compM.uniforms.k.value=Math.min(compM.uniforms.k.value,lerp(G.bloom,G.nightBloom,nf));

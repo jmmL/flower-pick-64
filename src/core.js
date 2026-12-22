@@ -89,7 +89,7 @@ const rockT=ctex(64,64,g=>{g.fillStyle='#b5a994';g.fillRect(0,0,64,64);blots(g,3
 
 const hemi=new T.HemisphereLight(0xffe8c4,0x7a7448,.82);scene.add(hemi);
 const dl=new T.DirectionalLight(0xffd49a,.7);dl.position.set(-18,34,22);dl.castShadow=true;scene.add(dl);scene.add(dl.target);
-dl.shadow.mapSize.set(QUAL.sh,QUAL.sh);Object.assign(dl.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:110});dl.shadow.bias=-.0006;dl.shadow.normalBias=.03;dl.shadow.radius=3;
+dl.shadow.mapSize.set(QUAL.sh,QUAL.sh);Object.assign(dl.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:110});dl.shadow.bias=-.0006;dl.shadow.normalBias=.08;/* less than this and the hill shades itself in sawtooth stripes under a low sun */dl.shadow.radius=3;
 const fill=new T.DirectionalLight(0x9ab4e0,.22);fill.position.set(14,8,-20);scene.add(fill);
 const skyGrp=new T.Group();scene.add(skyGrp);
 for(let i=0;i<520;i++)rnd(); // the old star field used these; keeps the island laid out as before
