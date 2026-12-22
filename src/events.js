@@ -1,4 +1,4 @@
-/* ===== mini-game panel, winter robin, spring: frog choir, flooded nest, egg golf ===== */
+/* ===== mini-game panel, spring: frog choir, egg golf ===== */
 const spot=o=>(SPOTS.push(Object.assign({r:1.6},o)),SPOTS[SPOTS.length-1]);
 const here=s=>()=>season===s&&area==='top';
 const prop=(parent,geo,mat,x,y,z)=>{const m=M(geo,mat);m.position.set(x,y,z);parent.add(m);return m};
@@ -30,21 +30,6 @@ function puffNote(x,y,z){const f=floats[floatI++%floats.length];f.t=1.4;f.o=rand
 perFrame.push(dt=>floats.forEach(f=>{if(f.t<=0)return;f.t-=dt;f.m.position.y+=dt*.9;f.m.position.x+=Math.sin(now*4+f.o)*dt*.3;f.m.material.opacity=Math.min(1,f.t*1.6);if(f.t<=0)f.m.visible=false}));
 /* coins in full once a day, so the games are for fun and not a money press */
 const daily=key=>{if(q4()[key]===S.day)return false;q4()[key]=S.day;return true};
-
-/* --- winter: a robin singing on the snowy garden post --- */
-{const P={x:-8.6,z:-6.2},post=new T.Group();prop(post,new T.CylinderGeometry(.09,.11,1.1,8),L(0x8b6b4c),0,.55,0);prop(post,Sph(.15,10,8),snowM,0,1.11,0).scale.y=.45;
-const bird=robin.clone();bird.visible=true;bird.scale.setScalar(2);bird.position.set(0,1.42,0);bird.rotation.order='YXZ';bird.rotation.y=CYAW;post.add(bird);solid(post,P.x,P.z,.4,scene);
-let t=2,song=0,beat=0,close=null;
-const at3=(x,y,z)=>{const q=rvA(P.x,P.z,x,z);return new T.Vector3(q.x,y,q.z)},view={p:at3(.5,2.7,3.6),l:at3(0,1.7,0)};
-const look=()=>{close={x:pl.x,z:pl.z};camOv=view};
-const unlook=()=>{if(close){close=null;if(camOv===view)camOv=null}};
-const sing=()=>{song=2.4;t=8;[[0,2600,3400,.16],[.2,3500,2900,.12],[.36,2400,3900,.22],[.66,3800,3100,.09],[.77,3800,3100,.09],[.88,3800,3100,.09],[1.08,2900,2200,.2],[1.4,2500,3600,.18],[1.66,4100,2700,.26]].forEach(([d,a,b,l])=>tweet(d,a,b,l,.07))};
-onSeason.push(s=>{post.visible=s==='winter';song=0;unlook()});
-perFrame.push(dt=>{if(close){if(song<=0||mode!=='play'||Math.hypot(pl.x-close.x,pl.z-close.z)>.4)unlook();else{HERO.g.visible=false;if(HERO===GUS)GUS.shadow.visible=false}}
-if(season!=='winter'||area!=='top')return;
-if(song>0){song-=dt;beat-=dt;if(beat<=0){beat=.34;puffNote(P.x,2,P.z)}bird.rotation.x=-.35+Math.sin(now*22)*.08;bird.position.y=1.42+Math.abs(Math.sin(now*11))*.05}
-else{bird.rotation.x=0;bird.position.y=1.42;bird.rotation.y=CYAW+Math.sin(now*.7)*.5;if(mode==='play'&&!isNight()){t-=dt;if(t<=0){t=8;if(Math.hypot(pl.x-P.x,pl.z-P.z)<12)sing()}}}});
-spot({x:P.x,z:P.z,r:1.7,label:'Listen',on:here('winter'),act:()=>{bird.rotation.y=CYAW;sing();tgt=null;pl.vx=pl.vz=0;look();hint(pickOne(['The robin puffs out his red chest and sings, just for you.','Tweedle-ee! Winter is not so bad with company.','He finishes his song and waits for applause. You clap your paws.']),4)}})}
 
 /* --- spring: the frog choir. Three little speckled frogs, sat on a speckled log. --- */
 {const P={x:5.2,z:8.6},g=new T.Group(),speckle=(base,dot,n,r)=>ctex(64,64,c=>{c.fillStyle=base;c.fillRect(0,0,64,64);for(let i=0;i<n;i++){c.fillStyle=dot[i%dot.length];c.beginPath();c.arc(rnd()*64,rnd()*64,1+rnd()*r,0,7);c.fill()}});
@@ -88,37 +73,6 @@ else{game.t+=dt;bug.position.set(Math.sin(game.t*1.8)*1.4,1.38+Math.sin(game.t*9
 frogs.forEach(o=>{o.croak=Math.max(0,o.croak-dt);const k=o.croak>0?Math.sin(o.croak/.28*Math.PI):0;o.mouth.scale.y=.14+k*.75;o.throat.scale.set(1+k*.55,.7+k*.5,.7+k*.55);
 if(o.in){o.t=Math.min(1,o.t+dt*1.1);o.f.position.set(o.x*(1-o.t*.35),.74*(1-o.t)+Math.sin(o.t*Math.PI)*1.2-o.t*.22,o.t*1.75)}else o.f.position.y=.74+k*.08+Math.max(0,Math.sin(now*2+o.i*2.1)-.9)*1.4})});
 onSeason.push(()=>{if(game){stop();closeMg()}else reset()})}
-
-/* --- spring: the rain is flooding the robin's hollow. Dig him a drain to the sea. --- */
-{const N={x:12.6,z:2.2},g=new T.Group();prop(g,new T.CylinderGeometry(.1,.16,.8,8),trunkM,0,.4,0);prop(g,new T.TorusGeometry(.3,.13,8,16).rotateX(Math.PI/2),L(0x9a7a4a),0,.85,0);prop(g,new T.CircleGeometry(.3,14).rotateX(-Math.PI/2),L(0x7a5a3a),0,.82,0);
-[[-.08,0],[.1,.05],[0,-.1]].forEach(([x,z])=>prop(g,Sph(.08,10,8),Ph(0x9ad0e8),x,.9,z).scale.y=1.3);solid(g,N.x,N.z,.6,sprG);
-const ragged=(geo,flat)=>{const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),f=1+.16*Math.sin(a*3+1)+.1*Math.sin(a*7);p.setXYZ(i,x*f,p.getY(i),z*f)}return geo};
-const water=prop(sprG,ragged(new T.CylinderGeometry(2.3,2.4,1,48)),Ph(0x8a6c42,{transparent:true,opacity:.9,shininess:140,specular:0xccbbaa,depthWrite:false}),N.x,0,N.z);
-const foam=prop(sprG,ragged(new T.RingGeometry(2.22,2.48,48).rotateX(-Math.PI/2)),B(0xfff6e6,{transparent:true,opacity:.85,depthWrite:false}),N.x,0,N.z);
-const ripples=[0,1,2].map(()=>prop(sprG,new T.RingGeometry(.3,.37,24).rotateX(-Math.PI/2),B(0xfff6e6,{transparent:true,depthWrite:false}),N.x,0,N.z));
-const tufts=[[-1.5,.5],[1.2,1.2],[.4,-1.6],[-.9,-1.2],[1.7,-.4],[-.3,1.6]].map(([x,z])=>{const t=new T.Group();for(let k=-1;k<2;k++)prop(t,new T.ConeGeometry(.05,.55,4),L(0x6f9a4c),k*.1,.27,0).rotation.z=-k*.35;t.position.set(N.x+x,0,N.z+z);sprG.add(t);return t});
-const leaves=[0,1,2,3,4,5].map(i=>prop(sprG,i%3?new T.CircleGeometry(.2,7).rotateX(-Math.PI/2):new T.BoxGeometry(.6,.08,.1),L(i%3===0?0x6a4a32:i%3===1?0x8fb35f:0xe0b868),N.x,0,N.z));
-const bird=robin.clone();bird.visible=true;bird.scale.setScalar(1.8);sprG.add(bird);
-const D=[[15.3,3.4],[17.5,4],[19.7,4.4]],dug=()=>q4().drain||0,LEVEL=[.6,.42,.24,0];
-const trench=[[[14.2,2.9],D[0]],[D[0],D[1]],[D[1],D[2]]].map(([a,b],i)=>{const t=new T.Group(),len=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);
-const seg=(p,q)=>{const m=prop(t,new T.BoxGeometry(len(p,q)+.3,.05,.6),L(0x6a4a32),(p[0]+q[0])/2,.06,(p[1]+q[1])/2);m.rotation.y=-Math.atan2(q[1]-p[1],q[0]-p[0]);const w=prop(t,new T.BoxGeometry(len(p,q)+.3,.03,.3),Ph(0x7ab4d0,{shininess:120}),m.position.x,.09,m.position.z);w.rotation.y=m.rotation.y};
-seg(a,b);if(i===2)seg(b,[21.8,4.8]);sprG.add(t);return t});
-const marks=D.map(([x,z])=>prop(sprG,Sph(.45,14,8),digM,x,0,z));marks.forEach(m=>m.scale.y=.55);
-let level=LEVEL[0],peep=2;
-const show=()=>{const n=dug();trench.forEach((t,i)=>t.visible=i<n);marks.forEach((m,i)=>m.visible=i>=n)};
-onSeason.push(()=>{show();level=LEVEL[dug()]});
-perFrame.push(dt=>{if(season!=='spring')return;const n=dug(),done=n>=3,a=now*(done?.7:4.5),r=done?.3:1.1;
-level+=(LEVEL[n]-level)*Math.min(1,dt*1.5);water.visible=level>.03;water.scale.set(.6+level*.66,Math.max(.01,level),.6+level*.66);water.position.y=level/2+Math.sin(now*2)*.012;
-foam.visible=water.visible;foam.scale.set(water.scale.x*(1+Math.sin(now*2.4)*.015),1,water.scale.z*(1+Math.sin(now*2.4)*.015));foam.position.y=level+.025;tufts.forEach(t=>t.visible=water.visible);
-ripples.forEach((m,i)=>{const k=(now*.6+i/3)%1;m.visible=water.visible;m.position.set(N.x+Math.cos(i*2.3+1)*1.3,level+.03,N.z+Math.sin(i*2.3+1)*1.3);m.scale.setScalar(.4+k*1.8);m.material.opacity=(1-k)*.8});
-leaves.forEach((l,i)=>{const b=now*.25+i*1.26;l.visible=water.visible;l.position.set(N.x+Math.cos(b)*(1.1+i%2*.5),level+.03,N.z+Math.sin(b)*(1.1+i%2*.5));l.rotation.y=b*2});
-bird.position.set(N.x+Math.cos(a)*r,done?1.2+Math.abs(Math.sin(now*3))*.08:1.75+Math.sin(now*7)*.28,N.z+Math.sin(a)*r);bird.rotation.y=done?CYAW:-a;
-if(!done&&mode==='play'&&area==='top'){peep-=dt;if(peep<=0){peep=rand(2.2,3.4);if(Math.hypot(pl.x-N.x,pl.z-N.z)<10){tweet(0,3600,4300,.1);tweet(.16,3600,4300,.1);burst(bird.position.x,2.2,bird.position.z,0x9ad8ff,4,{spd:.8,up:1.5,life:.6,sz:.6})}}}});
-spot({x:N.x-1.6,z:N.z-.6,r:2,label:'Robin',on:here('spring'),act:async()=>{if(dug()>=3){[0,.18,.36,.62,.8].forEach((d,i)=>tweet(d,2600+i*250,3800-i*120,.16,.08));await narrate('The robin sings you his very best song. His eggs are warm and dry.');return}
-q4().robinAsk=1;save();await say([['','Peep! Peep! The robin is in a flap. All this spring rain is filling up his hollow, and the water is nearly at the nest!'],['','Water runs downhill, and you are very good at digging. Dig him a drain to the sea, one mound at a time. Start at the mound beside the water.']]);endTalk()}});
-D.forEach(([x,z],i)=>spot({x,z,r:1.4,label:'Dig',on:()=>spring()&&area==='top'&&!!q4().robinAsk&&dug()===i,act:()=>{mode='busy';pl.pose='dig';sfx.dig();burst(x,.3,z,0x8a6040,14,{k:'dirt',spd:2.5,up:5});after(.8,async()=>{pl.pose='';mode='play';q4().drain=i+1;show();save(true);
-(i?[D[i-1],D[i]]:[[14.2,2.9],D[0]]).forEach(p=>burst(p[0],.2,p[1],0x9ad8ff,14,{spd:1.5,up:3,life:1}));
-if(i<2)hint(['Gurgle! The water is going down. Keep digging towards the sea.','Nearly there. One more mound!'][i],3.5);else{S.coins+=25;updHud();save(true);sfx.fanfare();confetti(N.x,2,N.z,40);await narrate('Whoosh! The water rushes away to the sea. The robin drops a shiny treasure at your feet: 25 coins!')}})}}))}
 
 /* --- spring: Erika's egg golf --- */
 const EGGCOL=['#f6b0c8','#9ad0f0','#fbe37a','#c0a8f0','#a8e0a0','#fff6e6'],PAINT=['#c8243c','#2f6fc0','#2f8a4c','#7a3ab0','#e07818','#fffaf0'],FOILC=['#e8c050','#70a8e8','#e87098'];

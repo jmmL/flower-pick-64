@@ -5,6 +5,9 @@ const COT={x:0,z:-16},cot=(x,z)=>rvA(COT.x,COT.z,x,z);STALL.x=-2.0;STALL.z=-12.0
 const OCC=[],occ=(g,x,z,r)=>{g.traverse(m=>{if(m.isMesh&&!m.userData.ao){m.userData.src=m.material;m.material=m.material.clone()}});OCC.push({x,z,r,g,o:1})};
 const LEDGE={x:CAVE.x+5,z:CAVE.z-4.6,r:1.3,top:1.35};
 const PLATS=[ROCK,LEDGE];
+/* the stream: from a spring on the hill down to the beach (src/stream.js draws it) */
+const STREAM=[[-9.5,8.3],[-9.2,9.7],[-8,12],[-9.3,15.3],[-7.5,19],[-7,22],[-6.8,24.6],[-6.6,27.3]];
+const streamDist=(x,z)=>{let d=1e9;for(let i=1;i<STREAM.length;i++){const[ax,az]=STREAM[i-1],bx=STREAM[i][0]-ax,bz=STREAM[i][1]-az,t=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz),0,1);d=Math.min(d,Math.hypot(x-ax-bx*t,z-az-bz*t))}return d};
 const windU={value:0};
 const topM=L(0xffffff,{map:grassT}),sideM=L(0xffffff,{map:dirtT}),shoreM=L(0xffffff,{map:sandT}),shoreSideM=L(0xdcc28c);
 const seaU={sh:{value:new T.Color(0x5cbcb6)},dp:{value:new T.Color(0x2a6898)}},waterM=Ph(0xffffff,{map:waterT,shininess:70,specular:0x9fb8c8});
@@ -68,11 +71,11 @@ g.add(leafy(M(crown(clumps),mat)))}
 g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,x,z,1.7*s);scene.add(g);cols.push({x,z,r:.75*s});TREES.push({x,z,g,s})}
 for(let i=0;i<20;i++){const a=i/20*Math.PI*2+rnd()*.2,r=19.8+rnd()*1.3,x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>6&&Math.abs(x)<14)continue;if(z<-11&&Math.abs(x)<6)continue;tree(x,z,.85+rnd()*.4)}
 tree(-10,-3,1);tree(11,-8,1.1);tree(15,1,.9);tree(-14,-9,1);
-[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-3.3,1.4).x,cot(-3.3,1.4).z,.7],[-18,-1,1],[12.5,12,.9],[-8,14.5,.8],[17,6.5,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
+[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-3.3,1.4).x,cot(-3.3,1.4).z,.7],[-18,-1,1],[12.5,12,.9],[-11.2,16.6,.8],[17,6.5,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
 /* swaying grass */
 const grassM=L(0xffffff,{vertexColors:true});
 grassM.onBeforeCompile=s=>{s.uniforms.uT=windU;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat hh=max(0.,position.y);transformed.x+=sin(uT*1.8+position.x*.6+position.z*.4)*hh*.4;transformed.z+=cos(uT*1.4+position.x*.3)*hh*.25;')};
-{const tg=new T.ConeGeometry(.06,.4,4).translate(0,.2,0),arr=[],GC=[0x7fa556,0x8fb35f,0x6f9a4c,0x9cbd5f];for(let i=0;i<1100;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*20.6,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-COT.x,z-COT.z)<3.9)continue;if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.5||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r||Math.hypot(x-GARDEN.x,z-GARDEN.z)<2.6||Math.hypot(x-BASE.x,z-BASE.z)<2||Math.hypot(x-STALL.x,z-STALL.z)<1.8||Math.hypot(x-MP.x,z-MP.z)<1.2)continue;const c=GC[rnd()*4|0],h=.7+rnd()*.7;for(let j=0;j<3;j++){const gg=tint(tg.clone().scale(1,h,1).rotateZ((j-1)*.35).rotateY(rnd()*3).translate(x+(j-1)*.06,0,z),c),pp=gg.attributes.position,cc=gg.attributes.color;for(let v=0;v<pp.count;v++){const k=.5+.5*Math.min(1,pp.getY(v)/.4);cc.setXYZ(v,cc.getX(v)*k,cc.getY(v)*k,cc.getZ(v)*k)}arr.push(gg)}}
+{const tg=new T.ConeGeometry(.06,.4,4).translate(0,.2,0),arr=[],GC=[0x7fa556,0x8fb35f,0x6f9a4c,0x9cbd5f];for(let i=0;i<1100;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*20.6,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-COT.x,z-COT.z)<3.9)continue;if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.5||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r||Math.hypot(x-GARDEN.x,z-GARDEN.z)<2.6||Math.hypot(x-BASE.x,z-BASE.z)<2||Math.hypot(x-STALL.x,z-STALL.z)<1.8||Math.hypot(x-MP.x,z-MP.z)<1.2)continue;const c=GC[rnd()*4|0],h=.7+rnd()*.7,wet=streamDist(x,z)<1.1;/* skip the push, not the rnd() calls, so nothing seeded later moves */for(let j=0;j<3;j++){const gg=tint(tg.clone().scale(1,h,1).rotateZ((j-1)*.35).rotateY(rnd()*3).translate(x+(j-1)*.06,0,z),c),pp=gg.attributes.position,cc=gg.attributes.color;for(let v=0;v<pp.count;v++){const k=.5+.5*Math.min(1,pp.getY(v)/.4);cc.setXYZ(v,cc.getX(v)*k,cc.getY(v)*k,cc.getZ(v)*k)}if(!wet)arr.push(gg)}}
 const gm=su(M(merge(arr),grassM));gm.receiveShadow=true;scene.add(gm)}
 /* cottage */
 const roofM=L(0xc47b5c),winM=L(0xffffff,{map:winT,emissive:0x000000}),cotMs=[];
