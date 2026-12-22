@@ -64,6 +64,9 @@ function feedBunny(b){clover--;updHud();b.st='munch';b.t=1.8;b.ang=Math.atan2(pl
 const n=pickNook(b);b.nook=n;if(!S.seen.bun){S.seen.bun=1;after(.5,()=>hint('The bunny wants you to follow it!',4))}}
 function updBuns(dt){buns.forEach(b=>{if(b.st==='cut')return;b.t-=dt;const dp=Math.hypot(b.x-pl.x,b.z-pl.z);let sp=0,tx=b.x,tz=b.z;
 if(area!=='top'){b.g.visible=true}
+const pt=b.st==='wander'&&partyTarget(b);
+if(pt){b.go=0;const dx=pt.x-b.x,dz=pt.z-b.z,d=pt.d;if(d>.25){b.ph+=dt*14;const k=.35+1.02*Math.abs(Math.sin(b.ph)),mv=Math.min(d,pt.sp*k*dt);b.x+=dx/d*mv;b.z+=dz/d*mv;b.go=1;b.ang=Math.atan2(dx,dz)}else{b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);if(pt.dance){b.ph+=dt*9;b.go=.8;b.ang+=Math.sin(now*3+b.x)*.9}}
+pushOut(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10));return}
 if(b.st==='munch'){if(b.t<=0){b.st=b.nook?'lead':'wander';b.t=0}}
 else if(b.st==='lead'){[tx,tz]=b.nook;sp=dp>6?0:3.4;if(Math.hypot(tx-b.x,tz-b.z)<.6){b.st='wait'}}
 else if(b.st==='wait'){b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);b.b.position.y=Math.abs(Math.sin(now*5))*.15;if(dp<2.8){const[nx,nz]=b.nook;const h=hab('harebell',nx+.6,nz+.3,()=>true,1,{dyn:1,t:0});h.t=0;sfx.magic();burst(nx+.6,.6,nz+.3,[0xa8a0e8,0xffffff],26,{spd:2,up:5,life:1.2});b.st='wander';b.t=1.5;if(!S.seen.bun2){S.seen.bun2=1;after(.6,()=>hint('The bunny found you a secret flower!',4))}}}
@@ -78,8 +81,9 @@ const c=flowers.filter(f=>f.st==='idle'&&f.sp.r>=3&&!f.garden&&!inCaveXZ(f.x,f.z
 c.sort((p,q)=>(S.journal[p.sp.id]?1:0)-(S.journal[q.sp.id]?1:0)||Math.hypot(p.x-pl.x,p.z-pl.z)-Math.hypot(q.x-pl.x,q.z-pl.z));b.tgt=c[0];b.st='lead';b.x=pl.x+2;b.y=pl.y+2.6;b.z=pl.z+1;b.g.visible=true;
 if(!S.seen.bee){S.seen.bee=1;narrate('A bee! Bees always know where the best flowers are. Follow it!')}else hint('A bee! Follow it...',3);return}
 let tx,ty,tz,sp=3.4;const f=b.tgt,dp=Math.hypot(b.x-pl.x,b.z-pl.z);
-if(b.st==='lead'){if(!f||f.st!=='idle'){b.st='leave';b.t=3}else if(dp>6){tx=pl.x;ty=pl.y+2.4;tz=pl.z;sp=2}else{tx=f.x;ty=f.y+1.4;tz=f.z;if(Math.hypot(b.x-f.x,b.z-f.z)<.8){tx=f.x+Math.cos(now*3)*.6;tz=f.z+Math.sin(now*3)*.6;if(Math.hypot(pl.x-f.x,pl.z-f.z)<1.8){b.st='leave';b.t=3}}}}
-if(b.st==='leave'){tx=b.x+10;ty=b.y+6;tz=b.z-10;b.t-=dt;if(b.t<=0){b.st='off';b.t=rand(40,70)}}
+if(b.st==='lead'){if(!f||f.st!=='idle'){b.st='leave';b.t=3}else if(dp>6){tx=pl.x;ty=pl.y+2.4;tz=pl.z;sp=2}else{tx=f.x;ty=f.y+1.4;tz=f.z;if(Math.hypot(b.x-f.x,b.z-f.z)<.8){tx=f.x+Math.cos(now*3)*.6;tz=f.z+Math.sin(now*3)*.6;if(Math.hypot(pl.x-f.x,pl.z-f.z)<1.8){b.st=hatOn('bee')?'calm':'leave';b.t=hatOn('bee')?14:3}}}}
+if(b.st==='calm'){tx=pl.x+Math.cos(now*1.6)*1.5;ty=pl.y+2.1;tz=pl.z+Math.sin(now*1.6)*1.5;b.t-=dt;if(b.t<=0||!hatOn('bee')){b.st='leave';b.t=3}}
+if(b.st==='leave'){tx=b.x+10;ty=b.y+6;tz=b.z-10;b.t-=dt;if(b.t<=0){b.st='off';b.t=hatOn('bee')?rand(12,20):rand(40,70)}}
 const dx=tx-b.x,dy=ty-b.y,dz=tz-b.z,d=Math.hypot(dx,dy,dz)||1,mv=Math.min(d,sp*dt);b.x+=dx/d*mv;b.y+=dy/d*mv;b.z+=dz/d*mv;
 b.g.position.set(b.x+Math.sin(now*7)*.15,b.y+Math.sin(now*5)*.2,b.z);b.g.rotation.y=Math.atan2(dx,dz);b.wing.forEach((w,i)=>w.rotation.z=(i?1:-1)*Math.sin(now*60)*.6);
 buzz(Math.max(0,1-Math.hypot(b.x-pl.x,b.z-pl.z)/12))}
@@ -101,6 +105,8 @@ const WX={type:'clear',rain:0,fog:0,bow:0,heavy:0,shoot:0,landed:false};
 let rainWas=0,bowWas=0,fogWas=0;
 function pickW(list){let t=list.reduce((a,b)=>a+b[1],0)*Math.random();for(const [k,w] of list){if((t-=w)<=0)return k}return list[0][0]}
 function rollWeather(){let w;if(season==='winter')w=!S.firstSnow?'snow':moonAge(S.day)?pickW([['clear',45],['snow',20],['fog',15],['stars',10]]):'fullmoon';else w=!moonAge(S.day)?'fullmoon':pickW({spring:[['clear',34],['rain',36],['fog',10],['stars',10]],summer:[['clear',42],['rain',24],['fog',14],['stars',10]],autumn:[['clear',36],['rain',18],['fog',26],['stars',10]]}[season]);
+/* the wizard's hat has had its say */
+if(S.q.spell){w=S.q.spell;delete S.q.spell}
 if(w==='snow'&&!S.firstSnow){S.firstSnow=true;WX.first=true}else WX.first=false;S.wx=w;setupWeather()}
 function setupWeather(){if(season==='winter'&&S.wx==='rain')S.wx='snow';if(season!=='winter'&&S.wx==='snow')S.wx='rain';WX.type=S.wx;WX.landed=false;
 clearDyn(['puddle','rainbow','mist','stardrop','snowstar']);puddles.forEach(p=>{p.on=false});
