@@ -97,10 +97,15 @@ spot({x:-3.9,z:-8.6,r:1.5,label:'Thread?',on:()=>autumn()&&!!st().ask&&!st().thr
 {const P={x:7.5,z:1.5},flock=new T.Group(),berries=new T.Group(),bm=L(0x8a94a8),wm=L(0x6a7488),nm=Ph(0x5a9a80,{shininess:90}),white=L(0xf4f2ec),birds=[],berry=Ph(0xc81830,{shininess:90}),bg=Sph(.085,8,6);scene.add(flock);flock.add(berries);
 for(let i=0;i<20;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*1.9;prop(berries,bg,berry,P.x+Math.cos(a)*d,.09,P.z+Math.sin(a)*d)}
 const drunk=()=>autumn()||winter(),near=()=>{const a=rand(0,6.3),d=rand(.3,2.1);return{x:P.x+Math.cos(a)*d,z:P.z+Math.sin(a)*d}};
-for(let i=0;i<4;i++){const g=new T.Group(),b=new T.Group();g.add(b);prop(b,Sph(.22,14,10),bm,0,.28,0).scale.set(.9,.85,1.35);prop(b,Sph(.12,10,8),nm,0,.46,.2);const hd=new T.Group();hd.position.set(0,.6,.25);b.add(hd);prop(hd,Sph(.11,10,8),bm,0,0,0);prop(hd,new T.ConeGeometry(.035,.11,6).rotateX(Math.PI/2),L(0xe8b040),0,-.02,.14);
-const wings=[];for(const s of[-1,1]){prop(hd,Sph(.027,6,4),eyeM,s*.07,.03,.07);prop(b,Sph(.06,8,6),white,s*.085,.47,.17).scale.set(.5,.8,1);prop(b,new T.CylinderGeometry(.018,.018,.16,4),L(0xd86a6a),s*.08,.08,0);const w=new T.Group();w.position.set(s*.18,.34,0);const m=prop(w,Sph(.14,10,8),wm,s*.04,-.02,-.04);m.scale.set(.3,.6,1.3);b.add(w);wings.push(w)}prop(b,new T.BoxGeometry(.2,.04,.26),wm,0,.28,-.36);
+/* body, breast, neck and tail are one skin; the neck bends down to peck */
+const{ball,limb}=clay,slate=0x8a94a8,shape=[ball([0,.28,-.03],[.2,.19,.28],slate),ball([0,.32,.11],[.17,.17,.17],slate,{k:.08}),limb([0,.37,.15],[0,.57,.24],.115,.082,0x5a9a80,{k:.06}),limb([0,.3,-.2],[0,.31,-.45],.095,.04,0x6a7488,{k:.06})];
+const patchC=new T.Color(0xf4f2ec),birdGeo=clay.mesh(shape,{cell:.016,paint:(c,x,y,z)=>c.lerp(patchC,clay.ss(1.1,.85,Math.hypot((Math.abs(x)-.09)/.04,(y-.47)/.06,(z-.19)/.07)))});
+for(let i=0;i<4;i++){const g=new T.Group(),b=new T.Group();g.add(b);const geo=birdGeo.clone(),body_=M(geo,clay.skin);b.add(body_);const neck=clay.rig(geo,{neck:{at:[0,.34,.1],w:(x,y,z)=>clay.ss(.36,.52,y)*clay.ss(.02,.1,z)}});
+const hd=new T.Group();hd.position.set(0,.6,.25);b.add(hd);prop(hd,Sph(.112,14,12),bm,0,0,0);prop(hd,new T.ConeGeometry(.035,.11,8).rotateX(Math.PI/2),L(0xe8b040),0,-.02,.14);
+const wings=[];for(const s of[-1,1]){prop(hd,Sph(.024,8,6),eyeM,s*.085,.028,.066);const leg=L(0xd86a6a);prop(b,new T.CylinderGeometry(.018,.018,.16,5),leg,s*.08,.08,0);prop(b,new T.BoxGeometry(.06,.022,.1),leg,s*.08,.012,.025);
+const w=new T.Group();w.position.set(s*.175,.34,0);const m=prop(w,Sph(.14,14,10),wm,s*.02,-.02,-.06);m.scale.set(.25,.6,1.35);b.add(w);wings.push(w)}
 const hic=word('hic!','#e8c8ff');hic.position.y=1.15;g.add(hic);g.scale.setScalar(1.35);b.traverse(m=>{if(m.isMesh)m.castShadow=true});flock.add(g);
-const col={x:0,z:0,r:.15,off:true};cols.push(col);birds.push({g,b,hd,wings,hic,col,o:i*2.4,x:0,z:0,y:0,ang:0,st:'walk',t:0,to:null,vx:0,vz:0})}
+const col={x:0,z:0,r:.15,off:true};cols.push(col);birds.push({g,b,hd,neck,wings,hic,col,o:i*2.4,x:0,z:0,y:0,ang:0,st:'walk',t:0,to:null,vx:0,vz:0})}
 const settle=q=>{Object.assign(q,near(),{y:0,st:'walk',t:rand(1,4),to:near()});q.g.visible=true};
 onSeason.push(()=>{birds.forEach(settle);berries.visible=drunk()});
 
@@ -122,7 +127,7 @@ else if(q.st==='fly'){q.t-=dt;q.x+=q.vx*dt;q.z+=q.vz*dt;q.y+=(1.5+(2.6-q.t)*2)*d
 else if(q.st==='away'){q.t-=dt;if(q.t<=0&&Math.hypot(pl.x-P.x,pl.z-P.z)>6){q.st='back';q.t=2.2;q.from={x:P.x+rand(-9,9),z:P.z+rand(-9,9)};q.to=near();q.g.visible=true}}
 else{q.t-=dt;const k=clamp(1-q.t/2.2,0,1),x=lerp(q.from.x,q.to.x,k),z=lerp(q.from.z,q.to.z,k);q.ang=Math.atan2(q.to.x-q.from.x,q.to.z-q.from.z);q.x=x;q.z=z;q.y=6*(1-k)*(1-k);flap=k<.95?.7:0;if(k>=1){q.st='walk';q.y=0;q.t=rand(1,3)}}
 const down=peck?Math.max(0,Math.sin(now*7+q.o)):0;q.g.position.set(q.x,groundAt(q.x,q.z,0)+q.y,q.z);q.g.rotation.y=q.ang;q.b.rotation.z=flop?1.35:roll;q.b.position.y=flop?.12:0;
-q.hd.rotation.x=down*1.1;q.hd.rotation.z=boozy&&!peck?Math.sin(now*3+q.o)*.45:0;q.hd.position.y=.6-down*.3;
+const nod=down*1.25;q.neck({neck:[nod,0,0]});q.hd.rotation.x=down*1.1;q.hd.rotation.z=boozy&&!peck?Math.sin(now*3+q.o)*.45:0;q.hd.position.set(0,.34+.26*Math.cos(nod)-.15*Math.sin(nod),.1+.26*Math.sin(nod)+.15*Math.cos(nod));
 q.wings.forEach((w,j)=>{const s=j?1:-1;w.rotation.z=flap?s*(1.1+Math.sin(now*28)*.9*flap):flop?s*(.6+Math.sin(now*6)*.3):0;w.scale.x=flap?2.4:1});
 q.hic.visible=boozy&&!peck&&(now*1.3+q.o)%2<.7;q.hic.position.y=1.1+((now*1.3+q.o)%2)*.25;
 q.col.x=q.x;q.col.z=q.z;q.col.off=!(boozy&&q.st==='walk'&&area==='top');if(q.st==='walk')closest=Math.min(closest,pd)});
@@ -253,9 +258,9 @@ const carpet=(cx,cz,n,far)=>{for(let i=0;i<n;i++){const a=rnd()*6.3,d=.25+Math.p
 broad.forEach(t=>carpet(t.x,t.z,Math.round(165*t.s),2.5*t.s));carpet(OAK.x,OAK.z,800,6.4);
 /* and a light scatter further out */
 for(let k=0;k<28;k++){const a=rnd()*6.3,d=Math.sqrt(rnd())*19;carpet(Math.cos(a)*d,Math.sin(a)*d,28,1.3)}
-leaves(litter,autG,FALLEN,1,.3);
+leaves(litter,autG,FALLEN,1,.3).userData.litter=true;
 /* one or two floating on the pond */
-leaves(Array.from({length:15},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*(POND.r-.35);return[POND.x+Math.cos(a)*d,.07,POND.z+Math.sin(a)*d]}),autG,FALLEN,.9,0);
+leaves(Array.from({length:15},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*(POND.r-.35);return[POND.x+Math.cos(a)*d,.07,POND.z+Math.sin(a)*d]}),autG,FALLEN,.9,0).userData.litter=true;
 
 /* a few brown toadstools tucked among the roots */
 const stalk=new T.CylinderGeometry(.05,.075,.24,8),dome=new T.SphereGeometry(.17,12,8,0,Math.PI*2,0,Math.PI*.55),pale=L(0xd8c8a8),capM=L(0x8c6438);
@@ -269,6 +274,7 @@ onLand.push(()=>{if(!autumn()||area!=='top')return;const p=PILES.find(p=>Math.hy
 
 /* gusts send leaves skittering past */
 const N=40,gust=leaves(Array.from({length:N},()=>[0,-5,0]),autG),G=Array.from({length:N},()=>({x:rand(-14,14),z:rand(-14,14),o:rand(0,9)}));
+gust.userData.litter=true;
 /* low mist in the early morning, clearing as the sun gets up */
 const mistM=new T.SpriteMaterial({map:glowT,color:0xf4ece0,transparent:true,depthWrite:false,opacity:0}),mist=[[8,9],[11,5],[-9,13],[-8,18],[-14,2],[15,8],[-15,-6],[6,15],[17,-3],[-4,16],[13,-13],[-12,-11]].map(([x,z],i)=>{const s=new T.Sprite(mistM);s.scale.set(9,2.4,1);s.position.set(x,.6,z);autG.add(s);return{s,x,i}});
 

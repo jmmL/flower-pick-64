@@ -33,7 +33,7 @@ m=M(new T.CylinderGeometry(.03,.11,d.length(),6),trunkM.clone());m.userData.src=
 
 /* --- a few leaves coming down; each shrinks away as it lands, so none pile up over the flowers --- */
 const N=70,shape=new T.BufferGeometry();shape.setAttribute('position',new T.Float32BufferAttribute([0,0,-.1,.06,0,0,0,0,.1,0,0,-.1,0,0,.1,-.06,0,0],3));shape.computeVertexNormals();
-const fall=new T.InstancedMesh(shape,L(0xffffff,{side:T.DoubleSide}),N);fall.frustumCulled=false;fall.visible=false;scene.add(fall);
+const fall=new T.InstancedMesh(shape,L(0xffffff,{side:T.DoubleSide}),N);fall.frustumCulled=false;fall.visible=false;fall.userData.litter=true;scene.add(fall);
 const o=new T.Object3D(),sources=broad.map(t=>({x:t.x,z:t.z,r:1.7*t.s,lo:1.9*t.s,hi:3.6*t.s,w:1})).concat({x:OAK.x,z:OAK.z,r:5.4,lo:4.5,hi:9,w:4});
 const leaves=Array.from({length:N},(_,i)=>({y:-1,size:0,o:i*2.4}));
 leaves.forEach((l,i)=>fall.setColorAt(i,PAL[1+i%6]));
@@ -46,7 +46,7 @@ crowns.forEach(c=>{const m=c.m,a=m.material;m.geometry=au?c.brown:c.green;a.side
 boughs.forEach(m=>m.visible=au);fall.visible=au;if(au)leaves.forEach(l=>drop(l,true))});
 perFrame.push(dt=>{fall.visible=season==='autumn'&&area==='top';if(!fall.visible)return;
 /* a faded crown shows only its nearest leaves, or hundreds of them stack up into a smudge */
-crowns.forEach(c=>{const a=c.m.material;if(a.transparent)a.depthWrite=true});
+crowns.forEach(c=>{const a=c.m.material;if(a.transparent&&a.colorWrite)a.depthWrite=true});
 leaves.forEach((l,i)=>{const ground=l.y<0?-9:groundAt(l.x,l.z,0)+.07;
 const air=l.y>ground+.01;
 if(air){l.y=Math.max(ground,l.y-l.v*dt);l.x+=(Math.sin(now*1.7+l.o)*.6+.25)*dt;l.z+=Math.cos(now*1.3+l.o*2)*.5*dt}else if((l.size-=dt*1.4)<=0)drop(l);
