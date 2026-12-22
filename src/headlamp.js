@@ -44,8 +44,8 @@ const lampFwd=new T.Vector3(),lampAt=new T.Vector3(),lampHue=new T.Color();
    cone, which also means only what is in the beam gets drawn into it. */
 const sunEye=dl.shadow.camera,lampEye=new T.PerspectiveCamera(80,1,.5,14),sunBias=dl.shadow.bias;
 sunEye.updateProjectionMatrix();/* three.js only does this when it first makes the map, which may now be underground */
-function lendShadow(cave){if(cave){dl.shadow.camera=lampEye;dl.shadow.bias=-.002;dl.position.copy(lampAt);dl.target.position.copy(lampAt).add(lampFwd);dl.target.updateMatrixWorld()}
-else if(dl.shadow.camera===lampEye){dl.shadow.camera=sunEye;dl.shadow.bias=sunBias;dl.target.position.set(0,0,0);dl.target.updateMatrixWorld()}}
+function lendShadow(cave){if(cave){dl.shadow.camera=lampEye;dl.shadow.bias=-.002;dl.shadow.radius=1;dl.position.copy(lampAt);dl.target.position.copy(lampAt).add(lampFwd);dl.target.updateMatrixWorld()}
+else if(dl.shadow.camera===lampEye){dl.shadow.camera=sunEye;dl.shadow.bias=sunBias;dl.shadow.radius=2;dl.target.position.set(0,0,0);dl.target.updateMatrixWorld()}}
 perFrame.push(()=>{const gus=HERO===GUS,head=gus?GUS.head:ERI.g.children[0].children.find(o=>o.position.y===1.62);
 const cave=area==='cave',on=(cave||nf>.02)&&mode!=='title'&&HERO.g.visible&&!!head;lamp.visible=on;lampP[3]=0;lampD[3]=cave?1:0;
 glowP.fill(0);if(cave){let n=0;for(const f of flowers){if(n===8)break;if(f.st==='held'||!f.sp.glow||!inCaveXZ(f.x,f.z))continue;
