@@ -1,4 +1,4 @@
-/* ===== Barnaby: a Flemish Giant, one skin from nose to tail ===== */
+/* ===== The golf rabbit: a Flemish Giant, one skin from nose to tail ===== */
 /* Long and heavy, dark steel grey, broad in the head, with big upright ears. He sits on all fours, as a
    rabbit does. The line from chin to chest is one smooth sweep. Nothing on but his fur.
    mkRabbit() faces +z. turn(a) turns his head; ears and nose are for twitching. */
