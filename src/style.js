@@ -19,9 +19,9 @@ const STYLE={
  cel:{shade:.5,edge:[.02,.07],hemi:.82,sun:.6,fill:.4,saturation:1.12,flowerLift:.12},
  talk:{portrait:{dist:8.6,side:.9,height:3.3,aim:.25},wide:{dist:6,side:.4,height:2.7,aim:.8}},
  grass:{height:.55,/* a little light of its own by day, so the blades are not black spikes */
-  lift:{spring:0x1c2a10,summer:0x26360f,autumn:0x241804,winter:0},},
- /* flat ground: base colour, darker tuft, lighter tuft. Winter keeps its snow */
- ground:{spring:['#8ccc55','#70b042','#ace070'],summer:['#84c23c','#68a62e','#a6da52'],autumn:['#aaa86e','#96945c','#bcba80']},
+  lift:{spring:0x2c4418,summer:0x385014,autumn:0x342608,winter:0},},
+ /* the ground (ground.js): base, darker patch, lighter patch, dark clump, light clump. Winter keeps its snow */
+ ground:{spring:['#8ccc55','#7fc04b','#9bd660','#69aa40','#b2e474'],summer:['#84c23c','#76b535','#93cc43','#5f9e2b','#abdc58'],autumn:['#aaa86e','#a29c63','#b4b276','#8c8a54','#c6c48a']},
  /* colour wash over the whole picture: saturation, a lift towards white, and a tint */
  grade:{sat:1,lift:0,tint:[1,1,1]},
  light:{glare:.93,bloom:.12,nightBloom:.38,warm:.04,vignette:.2,nightDim:.8,sun:0xfff0d8,sky:0xf2f0ff,soften:.5,
