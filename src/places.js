@@ -2,10 +2,18 @@
 {const rough=new T.DodecahedronGeometry(1,0),grey=[0x8f8b80,0xa29d8e,0x7b776e].map(c=>L(c));
 /* the moor: open ground turned brown and mauve, with low clumps and a few boulders. Soft colours: flowers stay brightest */
 {const soft=ctex(128,128,g=>{const h=n=>{const v=Math.sin(n*91.7)*43758.5;return v-Math.floor(v)};for(let i=0;i<150;i++){const a=h(i)*6.3,d=Math.sqrt(h(i+.3))*50,x=64+Math.cos(a)*d,y=64+Math.sin(a)*d,r=4+h(i+.6)*9,c=['150,116,96','138,100,124','122,128,84'][i%3],gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${c},.55)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}});
-const patch=su(M(new T.PlaneGeometry(22,22,12,12).rotateX(-Math.PI/2),L(0xffffff,{map:soft,transparent:true,depthWrite:false})));patch.position.set(MOOR.x,.015,MOOR.z);patch.receiveShadow=true;scene.add(patch);
-const tufts=new T.Group(),mats=[0x8c6478,0x7d5a6e,0x8a7358,0x66703f].map(c=>L(c)),cone=new T.ConeGeometry(.07,.34,4).translate(0,.17,0);
-for(let i=0;i<110;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*MOOR.r,x=MOOR.x+Math.cos(a)*d,z=MOOR.z+Math.sin(a)*d;if(shoreD(x,z)>-1||Math.hypot(x-ROCK.x,z-ROCK.z)<2.5)continue;const m=mats[rnd()*4|0];for(let k=0;k<4;k++){const c=prop(tufts,cone,m,x+(rnd()-.5)*.5,0,z+(rnd()-.5)*.5);c.rotation.set((rnd()-.5)*.8,0,(rnd()-.5)*.8-.2);c.scale.setScalar(.6+rnd()*.7)}}
-scene.add(tufts);weld(tufts);
+const patch=su(M(new T.PlaneGeometry(22,22,12,12).rotateX(-Math.PI/2),L(0xffffff,{map:soft,transparent:true,depthWrite:false})));patch.position.set(MOOR.x,.04,MOOR.z);patch.material.polygonOffset=true;patch.material.polygonOffsetFactor=-2;patch.renderOrder=1;patch.receiveShadow=true;scene.add(patch);
+/* heather bushes: low rounded mounds sitting on the ground, covered in little bells of bloom */
+const bushes=new T.Group(),leaf=[0x748054,0x86687c,0x687a50].map(c=>L(c,{vertexColors:true})),bloom=[0xb884b0,0xa678ac,0xc894b4].map(c=>L(c)),
+mound=crown([[0,0,0,.62],[.44,-.08,.14,.4],[-.4,-.1,.18,.42],[-.04,-.08,-.44,.4]]),sprig=Sph(.062,5,4).scale(1,1.7,1);
+const off=(x,z,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-ax-dx*t,z-az-dz*t)},placed=[];
+for(let i=0;i<600&&placed.length<26;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*MOOR.r,x=MOOR.x+Math.cos(a)*d,z=MOOR.z+Math.sin(a)*d,s=.75+rnd()*.55;
+/* clear of the path, the burrow, Far Rock, the heather you can pick, and each other */
+if(shoreD(x,z)>-1.8||Math.hypot(x-ROCK.x,z-ROCK.z)<3.2||off(x,z,20,22,29,23)<1.7||off(x,z,29,23,36,25)<1.7||Math.hypot(x-33,z-22)<2||Math.hypot(x-MOOR.x,z-MOOR.z-1)<2||HAB.some(h=>h.sp.id==='heather'&&Math.hypot(h.x-x,h.z-z)<1.6)||placed.some(p=>Math.hypot(p.x-x,p.z-z)<(p.s+s)*.95+.3))continue;
+placed.push({x,z,s});const g=new T.Group(),b=prop(g,mound,leaf[rnd()*3|0],0,.3,0),m=bloom[rnd()*3|0];b.scale.set(1.08,.72,1.08);
+for(let k=0;k<54;k++){const u=k*2.4+rnd()*.5,v=Math.sqrt((k+.5)/54)*.82,c=prop(g,sprig,m,Math.cos(u)*v,.3+Math.sqrt(Math.max(0,.67*.67-v*v*.62))*.66-.02,Math.sin(u)*v);c.rotation.set(Math.sin(u)*v*.5,0,-Math.cos(u)*v*.5);c.scale.y=.7+rnd()*.6}
+g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);bushes.add(g);cols.push({x,z,r:.55*s})}
+scene.add(bushes);weld(bushes);
 [[-4,-5,.9],[5,-3,.6],[-6,4,.7],[1,6,1.1]].forEach(([dx,dz,s])=>{const x=MOOR.x+dx,z=MOOR.z+dz,m=prop(scene,rough,grey[rnd()*3|0],x,s*.35,z);m.scale.set(s,s*.65,s*.85);m.rotation.set(rnd(),rnd()*6,rnd()*.4);shad(m,true);ao(scene,x,z,s*1.4,s*1.3,.4);cols.push({x,z,r:s*.8})})}
 /* rock pools along the shore beyond Oak Wood: splash in them, and sea thrift grows between */
 {const rocks=new T.Group(),water=Ph(0x5fb8bc,{shininess:120,specular:0xbbddee,transparent:true,opacity:.85}),deep=L(0x3f7f8c);
