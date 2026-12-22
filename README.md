@@ -34,4 +34,4 @@ npm test
 
 `npm test` also plays the game in Chrome as a Pixel 7 with real touches, and checks sound, dark mode and Add to Home screen. For just the Android phones and that check, run `npm run test:android`. Samsung Internet, Firefox for Android and real hardware are not covered.
 
-`npm run test:gpu` covers Arm Mali phones such as the Pixel 8a. It draws the same moments twice, once as usual and once with texture reads rounded to half precision, as those phones do them, and fails if the picture changes. It does not run on the real chip, so driver bugs and speed still need the phone.
+`npm run test:gpu` covers Arm Mali phones such as the Pixel 8a. It draws every season, day and night, the weathers, the cave and the reef twice, once as usual and once with texture reads rounded to half precision, as those phones do them, and fails if the picture changes. It does not run on the real chip, so driver bugs and speed still need the phone.

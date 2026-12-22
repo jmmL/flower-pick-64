@@ -11,12 +11,27 @@ const three = require.resolve('three/build/three.min.js');
 
 // Pixel 8a, upright and sideways, with Chrome's bars showing.
 const PHONES = { 'pixel-8a': [412, 765], 'pixel-8a-sideways': [846, 340] };
-const at = (season, day, wx, time, x, z) => `applySeason('${season}');S.day=${day};S.wx='${wx}';setupWeather();tday=${time};pl.x=${x};pl.z=${z};updHud();snapCam()`;
-const SCENES = {
-  'full-moon-garden': at('summer', 4, 'fullmoon', .8, -21, -4),
-  'summer-day-hill': at('summer', 5, 'clear', .3, 14, 8),
-  'winter-dusk': at('winter', 5, 'clear', .62, -21, -4),
-};
+const at = (season, wx, time, x, z, day = 5) => `if(season!=='${season}')applySeason('${season}');area='top';S.day=${day};S.wx='${wx}';setupWeather();WX.rain=${+(wx === 'rain')};WX.fog=${+(wx === 'fog')};WX.heavy=${+(wx === 'snow')};tday=${time};pl.x=${x};pl.z=${z};pl.y=groundAt(${x},${z},9)`;
+const SCENES = {};
+for (const season of ['spring', 'summer', 'autumn', 'winter']) {
+  SCENES[`${season}-day`] = at(season, 'clear', .3, -21, -4);
+  SCENES[`${season}-dusk`] = at(season, 'clear', .62, 14, 8);
+  SCENES[`${season}-night`] = at(season, 'stars', .8, 29, -12);
+}
+Object.assign(SCENES, {
+  'full-moon-garden': at('summer', 'fullmoon', .8, -21, -4, 4),
+  'full-moon-hill': at('summer', 'fullmoon', .8, 19, 2, 4),
+  'summer-rain': at('summer', 'rain', .3, 18, 8),
+  'autumn-fog': at('autumn', 'fog', .2, -21, -4),
+  'winter-snow': at('winter', 'snow', .3, 29, -12),
+  'far-rock': at('summer', 'clear', .45, 37, 22),
+  cave: `area='cave';tday=.3;pl.x=CAVE.x;pl.z=CAVE.z;pl.y=0`,
+  reef: `if(season!=='summer')applySeason('summer');tday=.35;S.q.dived=1;area='reef';{const q=rAt(0,8);pl.x=q.x;pl.z=q.z;pl.y=0}`,
+  // Ten hours in: anything that moves by the clock is working with a big number.
+  'long-play': `now+=36000;` + at('summer', 'clear', .3, 29, -12),
+});
+// Sideways only needs a sample: the shaders are the same.
+const SIDEWAYS = ['full-moon-garden', 'summer-day', 'winter-dusk', 'cave', 'reef'];
 // How far apart two pixels must be to count (0-255), and how much of the picture may differ.
 const APART = 24, ALLOWED = .002;
 
@@ -35,9 +50,10 @@ function harness(weak) {
   const round = 'vec4 weakRead(vec4 v){vec4 e=exp2(floor(log2(max(abs(v),vec4(6e-5))))-10.);return floor(v/e+.5)*e;}';
   gl.shaderSource = function (shader, src) {
     if (!/precision\s+highp\s+sampler2D/.test(src)) {
-      const names = [...src.matchAll(/uniform\s+(?:(?:lowp|mediump)\s+)?sampler2D\s+([^;[]+);/g)].flatMap(m => m[1].split(',').map(n => n.trim()));
+      // Uniforms, arrays of them, and the samplers handed to functions such as getShadow.
+      const names = new Set([...src.matchAll(/(?<!highp )\bsampler2D\s+(\w+(?:\s*,\s*\w+(?![\w\s]))*)/g)].flatMap(m => m[1].split(',').map(n => n.trim())));
       let hits = 0;
-      for (const n of names) src = src.replace(new RegExp(`\\btexture(?:2D)?\\(\\s*${n}\\s*,((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*)\\)`, 'g'), (_, uv) => (hits++, `weakRead(texture(${n},${uv}))`));
+      for (const n of names) src = src.replace(new RegExp(`\\btexture(?:2D)?\\(\\s*${n}\\b(\\s*\\[[^\\]]*\\])?\\s*,((?:[^()]|\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\))*)\\)`, 'g'), (_, i, uv) => (hits++, `weakRead(texture(${n}${i || ''},${uv}))`));
       if (hits) { src = src.replace(/precision highp int;/, m => `${m}\n${round}`); window.__gpu.rounded += hits; }
     }
     return source.call(this, shader, src);
@@ -51,27 +67,34 @@ function harness(weak) {
 (async () => {
   fs.mkdirSync(shots, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const draw = async (width, height, setup, weak) => {
+  // Every scene in turn on one page, so the island is only built once.
+  const draw = async (width, height, names, weak) => {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     await context.route('**/three.min.js', r => r.fulfill({ path: three, contentType: 'application/javascript' }));
     await context.route('http://game/', r => r.fulfill({ body: html, contentType: 'text/html' }));
-    const page = await context.newPage(), errors = [];
+    const page = await context.newPage(), errors = [], pictures = {};
     page.setDefaultTimeout(300000);
     page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(harness, weak);
     await page.goto('http://game/');
     await page.waitForFunction(() => window.__t, null, { polling: 200 });
     await page.evaluate(() => document.fonts.ready);
-    await page.evaluate(c => {
+    await page.evaluate(() => {
       __t('window.__draw=render;render=()=>{}');
-      __t(`begin(false);timers.length=0;endTalk();cine(false);mode='play';area='top';${c}`);
-      __step(40);
-      __t(`hint('',0);$('banner')?.remove();$('loading')?.remove();render=window.__draw;snapCam()`);
-      __step(1);
-    }, setup);
-    const picture = await page.screenshot({ scale: 'css' }), gpu = await page.evaluate(() => __gpu);
+      __t(`begin(false);timers.length=0;endTalk();cine(false);mode='play'`);
+    });
+    for (const name of names) {
+      await page.evaluate(c => {
+        __t(`render=()=>{};timers.length=0;${c};updHud();snapCam()`);
+        __step(30);
+        __t(`hint('',0);$('banner')?.remove();$('loading')?.remove();render=window.__draw;snapCam()`);
+        __step(1);
+      }, SCENES[name]);
+      pictures[name] = await page.screenshot({ scale: 'css' });
+    }
+    const gpu = await page.evaluate(() => __gpu);
     await context.close();
-    return { picture, errors: errors.concat(gpu.errors), rounded: gpu.rounded };
+    return { pictures, errors: errors.concat(gpu.errors), rounded: gpu.rounded };
   };
   const compare = await (await browser.newContext()).newPage();
   const differs = (a, b) => compare.evaluate(async ([a, b, apart]) => {
@@ -89,16 +112,19 @@ function harness(weak) {
   let failed = 0;
   const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failed++; };
   const only = process.env.ONLY?.split(',');
-  for (const [phone, [w, h]] of Object.entries(PHONES)) for (const [scene, setup] of Object.entries(SCENES)) {
+  for (const [phone, [w, h]] of Object.entries(PHONES)) {
     if (only && !only.includes(phone)) continue;
-    const full = await draw(w, h, setup, false), weak = await draw(w, h, setup, true);
-    fs.writeFileSync(path.join(shots, `gpu-${phone}-${scene}.png`), full.picture);
-    fs.writeFileSync(path.join(shots, `gpu-${phone}-${scene}-weak.png`), weak.picture);
+    const names = w > h ? SIDEWAYS : Object.keys(SCENES);
+    const full = await draw(w, h, names, false), weak = await draw(w, h, names, true);
     const errors = [...full.errors, ...weak.errors];
-    check(!errors.length, `${phone} ${scene}: no script or shader errors ${errors.join('; ')}`);
-    check(weak.rounded > 0, `${phone} ${scene}: the rounding reached the shaders`);
-    const share = await differs(full.picture, weak.picture);
-    check(share <= ALLOWED, `${phone} ${scene}: looks the same at phone precision (${(share * 100).toFixed(2)}% of pixels differ)`);
+    check(!errors.length, `${phone}: no script or shader errors ${errors.join('; ')}`);
+    check(weak.rounded > 0, `${phone}: the rounding reached the shaders`);
+    for (const name of names) {
+      fs.writeFileSync(path.join(shots, `gpu-${phone}-${name}.png`), full.pictures[name]);
+      fs.writeFileSync(path.join(shots, `gpu-${phone}-${name}-weak.png`), weak.pictures[name]);
+      const share = await differs(full.pictures[name], weak.pictures[name]);
+      check(share <= ALLOWED, `${phone} ${name}: looks the same at phone precision (${(share * 100).toFixed(2)}% of pixels differ)`);
+    }
   }
   await browser.close();
   console.log(failed ? `${failed} problem(s)` : 'Phone GPU check passed');
