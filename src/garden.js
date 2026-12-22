@@ -49,3 +49,22 @@ if(on)bulbs.forEach((b,i)=>b.scale.setScalar(1+.18*Math.sin(now*2+i*1.7)))});
 /* coming across a burrow on foot opens it for travel */
 perFrame.push(()=>{if(mode!=='play'||area!=='top')return;const t=TUN.find(t=>!holeKnown(t)&&Math.hypot(t.x-pl.x,t.z-pl.z)<3.2);if(!t)return;
 (S.q.holes||(S.q.holes={}))[t.id]=1;save();sfx.pop();hint(`Found a burrow: ${t.n}. You can travel here from any other hole now.`,4)});
+
+/* ===== the stone well near the cottage: a wooden lid on top, with a half-round table built out from it ===== */
+{const q=cot(-4.2,3.9),g=new T.Group(),stone=[0x9b978a,0x858076,0xaaa492].map(c=>L(c)),mortar=L(0x5e594f),wood=[0xb98552,0xa9774a,0xc4925e].map(c=>L(c)),dark=L(0x6e4a2e),iron=L(0x3b302c),snow=L(0xfbf8f2);
+/* three courses of rounded blocks, each course turned half a stone on the one below */
+const R=.78,N=11,H=.27,block=new T.DodecahedronGeometry(1,1);
+prop(g,new T.CylinderGeometry(R-.04,R,H*3,20),mortar,0,H*1.5,0);
+for(let row=0;row<3;row++)for(let i=0;i<N;i++){const a=(i+row*.5)/N*Math.PI*2,m=prop(g,block,stone[(i*2+row)%3],Math.sin(a)*R,H*(row+.5),Math.cos(a)*R);m.scale.set(.225+((i+row)%3)*.012,.152,.15);m.rotation.y=a}
+/* the top is one run of planks: round over the well, then stepping out into the half-round table on the south side */
+const Y=H*3,TH=.11,A=.9,B_=1.36,cuts=[-A,-.6,-.3,0,.34,.68,1.02,B_];
+for(let i=0;i<cuts.length-1;i++){const z0=cuts[i],z1=cuts[i+1]-.022,r=z0<0?A:B_,w=z=>Math.sqrt(Math.max(.004,r*r-z*z)),zs=Array.from({length:7},(_,k)=>lerp(z0,z1,k/6));
+const s=new T.Shape(zs.map(z=>new T.Vector2(w(z),-z)).concat(zs.slice().reverse().map(z=>new T.Vector2(-w(z),-z))));
+const geo=new T.ExtrudeGeometry(s,{depth:TH,bevelEnabled:false}).rotateX(-Math.PI/2);
+prop(g,geo,wood[i%3],0,Y,0);const sn=wi(prop(g,geo,snow,0,Y+TH,0));sn.scale.set(.93,.4,.97)}
+/* a ring to lift the lid by, and two splayed legs under the outside of the table */
+prop(g,new T.TorusGeometry(.12,.025,6,16).rotateX(Math.PI/2),iron,0,Y+TH+.02,-.34);
+for(const s of[-1,1]){const l=prop(g,new T.CylinderGeometry(.065,.08,Y+.03,8),dark,s*.82,Y/2,.86);l.rotation.set(-.08,0,s*.08);
+const b=prop(g,new T.BoxGeometry(.09,.09,.62),dark,s*.57,Y-.04,.6);b.rotation.y=s*.7}
+solid(g,q.x,q.z,1.35,scene);weld(g);
+for(const[x,z,r]of[[0,0,.9],[0,.85,.6],[-.85,.55,.5],[.85,.55,.5]])cols.push({x:q.x+x,z:q.z+z,r})}
