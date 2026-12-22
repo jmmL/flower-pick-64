@@ -8,7 +8,7 @@ function sureEnd(yes){/* a double tap must not answer before the question has be
 const sureAct=()=>sureEnd(sureSel);
 $('sureNo').addEventListener('click',()=>sureEnd(false));$('sureYes').addEventListener('click',()=>sureEnd(true));
 
-function toggleSound(){muted=!muted;if(master)master.gain.value=muted?0:.8;try{localStorage.setItem('fp64mute',muted?'1':'0')}catch(e){}}
+function toggleSound(){muted=!muted;audioSession();if(master)master.gain.value=muted?0:.8;try{localStorage.setItem('fp64mute',muted?'1':'0')}catch(e){}}
 
 function renderSettings(grid,det){const w=document.createElement('div');w.className='sets';
 const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',f);w.appendChild(b)};

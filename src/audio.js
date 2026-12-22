@@ -2,10 +2,13 @@
 let AC=null,master,revOut,revIn,musBus,sfxBus,noiseB,muted=false;try{muted=localStorage.getItem('fp64mute')==='1'}catch(e){}
 function impulse(sec,decay){const n=AC.sampleRate*sec|0,b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay)*(i<AC.sampleRate*.01?i/(AC.sampleRate*.01):1)}return b}
 /* iOS can leave the context suspended or interrupted (first touch, calls, screen lock). Restart it from a gesture,
-   playing one silent sample to unlock it. The phone's silent mode is deliberately left in charge. */
+   playing one silent sample to unlock it. */
+/* The game plays even when an iPhone is on silent (a deliberate choice); the Sound setting is what turns it off.
+   With sound off the session is 'ambient', so other apps' audio carries on. Safari 16.4+. */
+function audioSession(){try{if(navigator.audioSession)navigator.audioSession.type=muted?'ambient':'playback'}catch(e){}}
 function wakeAudio(){if(!AC||AC.state==='running'||document.hidden)return;try{const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0)}catch(e){}AC.resume().catch(()=>{})}
 ['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,wakeAudio,true));
-function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();
+function initAudio(){if(AC)return;audioSession();try{AC=new(window.AudioContext||window.webkitAudioContext)();
 const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.2;
 master=AC.createGain();master.gain.value=muted?0:.8;master.connect(comp);comp.connect(AC.destination);
 const rev=AC.createConvolver();rev.buffer=impulse(2.6,2.4);revIn=AC.createGain();revIn.connect(rev);revOut=AC.createGain();revOut.gain.value=.32;rev.connect(revOut);revOut.connect(master);
