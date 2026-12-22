@@ -54,7 +54,7 @@ limb(root,V(-.1,2.3,0),.34,.2,trunkM);limb(fork,elbow,.17,.12,trunkM);limb(elbow
 for(const[a,b]of[[fork,elbow],[elbow,tip]]){const s=wi(limb(a,b,.09,.07,snowM));s.position.y+=.09}
 tree.add(leafy(M(crown([[0,3,0,1.15],[.7,2.6,.5,.8],[.5,2.8,-.8,.8],[-.3,3.6,.1,.75]]),leafM[1])));
 const nest=new T.Group();prop(nest,new T.TorusGeometry(.26,.11,8,16).rotateX(Math.PI/2),L(0x9a7a4a),0,0,0);prop(nest,new T.CircleGeometry(.26,14).rotateX(-Math.PI/2),L(0x7a5a3a),0,-.02,0);
-const eggM=Ph(0x9ad0e8),clutch=[[-.08,0],[.09,.05],[0,-.09]].map(([x,z])=>{const e=prop(nest,Sph(.07,10,8),eggM,x,.05,z);e.scale.y=1.3;return e});nest.position.set(elbow.x,elbow.y+.17,elbow.z);tree.add(nest);
+const eggM=Ph(0x9ad0e8),clutch=[[-.08,0],[.09,.05],[0,-.09]].map(([x,z])=>{const e=prop(nest,Sph(.07,10,8),eggM,x,.05,z);e.scale.y=1.3;e.visible=season==='spring';return e});nest.position.set(elbow.x,elbow.y+.17,elbow.z);tree.add(nest);
 tree.position.set(TX,0,TZ);shad(tree);ao(tree,0,0,1.3,1.3,.45);occ(tree,TX,TZ,1.5);scene.add(tree);cols.push({x:TX,z:TZ,r:.65});
 
 const PERCH=V(TX+tip.x+.12,tip.y+.34,TZ+tip.z+.1),bird=robin.clone();bird.visible=true;bird.scale.setScalar(2.2);bird.rotation.order='YXZ';bird.position.copy(PERCH);scene.add(bird);
@@ -109,7 +109,7 @@ const sing=()=>{song=2.4;[[0,2600,3400,.16],[.2,3500,2900,.12],[.36,2400,3900,.2
 const unlook=()=>{if(close){if(camOv===close.v)camOv=null;close=null}};
 const lookAt=v=>{tgt=null;pl.vx=pl.vz=0;close={x:pl.x,z:pl.z,v};camOv=v};
 onSeason.push(s=>{song=0;unlook();
-clutch.forEach(e=>e.visible=s!=='winter');/* no eggs in winter */
+clutch.forEach(e=>e.visible=s==='spring');/* eggs are only for spring */
 /* the first spring anyone sees is a rainy one, so the flood gets met */
 if(s==='spring'&&mode!=='title'&&!q4().firstRain){q4().firstRain=1;S.wx='rain'}
 level=inFlood()?1:0;silt=level;shape()});
