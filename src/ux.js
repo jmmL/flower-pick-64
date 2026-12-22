@@ -12,10 +12,13 @@ function toggleSound(){muted=!muted;audioSession();if(master)master.gain.value=m
 
 function renderSettings(grid,det){const w=document.createElement('div');w.className='sets';
 const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',f);w.appendChild(b)};
+const note=document.createElement('p');note.className='mapnote';note.textContent='Your journal saves itself as you play.';det.hidden=true;
+add('Save game',()=>{note.textContent=saveNow()?'Saved! Your journal is safe on this device.':'This browser will not let the game save. Write down a save code instead.'});
+add('Get a save code',showCode);
 add('Sound: '+(muted?'Off':'On'),()=>{toggleSound();sfx.ok();renderJournal()});
 {const next=nextSeason();add('Season: '+SNAME[season],()=>askSure(`Change to ${SNAME[next].toLowerCase()}?`,'The whole island changes, and so do its flowers. Your journal is kept.',`Stay in ${SNAME[season].toLowerCase()}`,'Change',()=>{applySeason(next);renderJournal()}))}
-add('Back to title screen',()=>{S.tday=tday;save();if(!hasSave()){det.textContent='This browser will not let the game save, so leaving now would lose your journal.';return}location.reload()});
-grid.appendChild(w);det.textContent='Your journal saves itself as you play.'}
+add('Back to title screen',()=>{S.tday=tday;save();if(!hasSave()){note.textContent='This browser will not let the game save, so leaving now would lose your journal.';return}location.reload()});
+w.appendChild(note);grid.appendChild(w)}
 
 /* --- the map: a page that draws itself in as you walk about --- */
 /* S.q.map is one character for each square of ground, '1' once you have been near it */
@@ -82,8 +85,8 @@ document.head.appendChild(document.createElement('style')).textContent=`
 .more-up.more-down{-webkit-mask-image:linear-gradient(transparent,#000 30px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 30px,#000 calc(100% - 26px),transparent)}
 .jtabs{flex-wrap:nowrap;gap:5px}.jtabs button{flex:1 1 auto;padding-left:4px;padding-right:4px;white-space:nowrap}
 #jSet[aria-pressed=true]{background:var(--l-accent);color:#fff}
-.sets{grid-column:1/-1;display:flex;flex-direction:column;gap:12px;padding:4px 2px;font-family:var(--l-font)}
-.sets button{min-height:48px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
+.sets{grid-column:1/-1;display:flex;flex-direction:column;gap:9px;padding:4px 2px;font-family:var(--l-font)}
+.sets button{min-height:44px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
 #jmap{grid-column:1/-1;justify-self:center;width:min(100%,56vh);height:auto;aspect-ratio:1;background:var(--l-card);border-radius:4px;box-shadow:0 1px 1px rgba(58,36,26,.3),0 3px 7px rgba(58,36,26,.14)}
 .mapnote{grid-column:1/-1;margin:0;text-align:center;color:var(--l-ink);font:700 18px/1.1 ${STYLE.journal.hand},cursive}
 /* two rows of three flowers at a time on a phone */
@@ -92,7 +95,7 @@ document.head.appendChild(document.createElement('style')).textContent=`
 .jc{min-height:112px;padding:4px 2px;font-size:16px}.jc canvas{width:54px;height:54px}.jc .st{font-size:11px}.jc .ss{font-size:13px}}
 @media(max-width:600px) and (orientation:portrait){#jdet{height:auto;max-height:none;min-height:56px;flex:0 1 150px}#jdet .art{width:64px;height:64px}}
 @media(max-height:600px) and (orientation:portrait){#jgrid{min-height:232px}.jc{min-height:94px}.jc canvas{width:42px;height:42px}.jp.box{gap:5px}.jh h2{font-size:26px}.jtabs button,.jf button{min-height:36px;padding-top:3px;padding-bottom:3px}}
-@media(orientation:landscape) and (max-height:500px){#jgrid{min-height:0;gap:10px 8px}.jc{min-height:96px}.jc canvas{width:44px;height:44px}#jgrid[data-tab=ma]{grid-area:3/1/4/3}#jmap{width:min(100%,58vh)}.mapnote{font-size:16px}.jtabs button,.jf button{min-height:36px}}
+@media(orientation:landscape) and (max-height:500px){#jgrid{min-height:0;gap:10px 8px}.jc{min-height:96px}.jc canvas{width:44px;height:44px}#jgrid[data-tab=ma],#jgrid[data-tab=se]{grid-area:3/1/4/3}.jp:has(#jgrid[data-tab=ma]) .jf,.jp:has(#jgrid[data-tab=se]) .jf{grid-column:1/-1}.jf{flex-wrap:nowrap}.jf button{white-space:nowrap;padding-left:10px;padding-right:10px}.sets{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px}.sets .mapnote{grid-column:1/-1}#jmap{width:min(100%,58vh)}.mapnote{font-size:16px}.jtabs button,.jf button{min-height:36px}}
 #sure{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:14px;background:rgba(30,18,12,.55)}
 #sure .box{width:min(360px,100%);padding:18px 20px;background:var(--l-paper);color:var(--l-ink);text-align:center}
 #sure h3{margin:0 0 8px;font-weight:800;font-size:21px;color:var(--l-heading)}
