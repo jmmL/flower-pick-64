@@ -1,6 +1,8 @@
 /* ===== actors ===== */
 const furM=L(0xb67d4e),furL=L(0xc8925e),creamM=L(0xf4dfc0),eyeM=Ph(0x2a1c16,{shininess:100,specular:0xffffff});
 const HAT_LIST=[{id:'party',n:'Party Hat',p:25,d:'For celebrating. Who else likes a party?'},{id:'beret',n:'Beret',p:40,d:'Very artistic. When did you last look at a view?'},{id:'pith',n:'Explorer Helmet',p:60,d:'Great-Uncle Digby swore it used to hum.'},{id:'prop',n:'Propeller Cap',p:80,d:'It spins when you run. Only when you run?'},{id:'top',n:'Top Hat',p:120,d:'For serious negotiations.'},{id:'wizard',n:'Wizard Hat',p:150,d:'Pointy. It has opinions about tomorrow.'},{id:'crown',n:'Bargain Crown',p:300,d:'For the king of haggling.'},{id:'bee',n:"Beekeeper's Hat",p:100,d:'Someone small and stripy might approve.'}];
+/* what each hat does to his ears: how far round they are pushed, and whether they are flattened under it */
+const EARS={straw:[.5],pith:[.5],top:[.5],wizard:[.5],captain:[.5],beret:[.45],bee:[.45],crown:[.2],party:[0],beanie:[0,1],prop:[0,1]};
 function mkGus(){const A={kind:'gus',name:'Gus'},g=new T.Group(),b=new T.Group();g.add(b);A.g=g;A.b=b;
 /* body, head, cheeks, ears and tail are one skin, so nothing sits on top of anything else */
 const{ball,limb}=clay,fur=0xb67d4e,cream=0xf4dfc0,P=[ball([0,.72,0],[.62,.635,.59],fur),ball([0,1.38,0],[.5,.5,.5],fur,{k:.1}),
@@ -8,26 +10,37 @@ const{ball,limb}=clay,fur=0xb67d4e,cream=0xf4dfc0,P=[ball([0,.72,0],[.62,.635,.5
 for(const s of[-1,1])P.push(ball([s*.27,1.25,.27],[.2,.19,.19],0xc8925e,{k:.04}),ball([s*.35,1.73,0],[.125,.125,.075],fur,{k:.05}));
 const creamC=new T.Color(cream),geo=clay.mesh(P,{cell:.032,paint:(c,x,y,z)=>{if(z>.2&&y<1.05)c.lerp(creamC,clay.ss(1.12,.95,Math.hypot(x/.37,(y-.63)/.39)))}});
 b.add(M(geo,clay.skin));const bend=clay.rig(geo,{head:{at:[0,1.38,0],w:(x,y)=>clay.ss(1.0,1.2,y)},tail:{at:[0,.36,-.44],w:(x,y,z)=>clay.ss(-.5,-.6,z)*clay.ss(.62,.46,y)}});
-const head=new T.Group();head.position.y=1.38;b.add(head);A.head=head;A.bend=(wag=0)=>bend({head:[head.rotation.x,head.rotation.y,0],tail:[0,wag,0]});
+const head=new T.Group();head.position.y=1.38;b.add(head);A.head=head;
+/* His ears make way for whatever he has on. Under a brim they are pushed round and down his head so they stick out
+   below it; under a close cap they lie flat inside it. Both the skin and the pink insides move together. */
+const pinks=[],ears={now:''},EAR=[.35,.35];
+const fitEars=()=>{const id=Object.keys(A.hats).find(k=>A.hats[k].visible)||'',[tilt,flat]=EARS[id]||[0,0];if(id===ears.now)return;ears.now=id;
+pinks.forEach((o,i)=>{o.rotation.z=(i?-1:1)*tilt;o.visible=!flat});
+bend.reshape((p,n)=>{for(let i=0;i<p.length;i+=3){const x=p[i],y=p[i+1]-1.38,z=p[i+2],s=x<0?-1:1,w=clay.ss(.24,.15,Math.hypot(x-s*EAR[0],y-EAR[1],z));if(!w)continue;
+ const a=-s*tilt*w,c=Math.cos(a),q=Math.sin(a),turn=(v,j,vx,vy)=>{v[j]=vx*c-vy*q;v[j+1]=vx*q+vy*c};
+ turn(p,i,x,y);turn(n,i,n[i],n[i+1]);
+ const r=Math.hypot(p[i],p[i+1],p[i+2]),k=flat&&r>.49?1-w*(1-.49/r):1;p[i]*=k;p[i+1]=p[i+1]*k+1.38;p[i+2]*=k;
+ if(flat){const l=Math.hypot(p[i],p[i+1]-1.38,p[i+2]);n[i]+=(p[i]/l-n[i])*w;n[i+1]+=((p[i+1]-1.38)/l-n[i+1])*w;n[i+2]+=(p[i+2]/l-n[i+2])*w}}})};
+A.bend=(wag=0)=>{fitEars();bend({head:[head.rotation.x,head.rotation.y,0],tail:[0,wag,0]})};
 const eyes=new T.Group();eyes.position.y=.1;head.add(eyes);A.eyes=eyes;
 for(const s of[-1,1]){const e=M(Sph(.075,12,10),eyeM);e.scale.set(1,1.25,.6);e.position.set(s*.18,0,.43);eyes.add(e);const gl=M(Sph(.025,6,4),B(0xffffff));gl.position.set(s*.18+.025,.04,.48);eyes.add(gl);
-const ei=M(Sph(.06,8,6),L(0xe9a49a));ei.scale.z=.4;ei.position.set(s*.35,.35,.072);head.add(ei);
+const pink=new T.Group(),ei=M(Sph(.06,8,6),L(0xe9a49a));ei.scale.z=.4;ei.position.set(s*.35,.35,.072);pink.add(ei);head.add(pink);pinks.push(pink);
 const ck=M(Sph(.07,8,6),L(0xec9c8c,{transparent:true,opacity:.75}));ck.scale.z=.35;ck.position.set(s*.36,-.06,.36);head.add(ck);
 const wh=M(new T.CylinderGeometry(.006,.006,.3,3),B(0x5a4030));wh.rotation.z=Math.PI/2+s*.15;wh.position.set(s*.42,-.12,.44);head.add(wh)}
 const nose=M(Sph(.075,12,8),Ph(0x6b3b2e,{shininess:60}));nose.position.set(0,-.02,.6);head.add(nose);
 A.toothM=Ph(0xfffbf2,{shininess:40});const tooth=M(new T.BoxGeometry(.13,.12,.03),A.toothM);tooth.position.set(0,-.28,.56);head.add(tooth);
 const tl=M(new T.BoxGeometry(.012,.12,.035),B(0x4a3226));tl.position.set(0,-.28,.57);head.add(tl);
 A.hats={};const hatAdd=(id,o)=>{o.visible=false;head.add(o);A.hats[id]=o};
-{const h=new T.Group();h.position.set(0,.36,-.02);h.rotation.z=.12;h.add(M(new T.CylinderGeometry(.74,.74,.07,24),L(0xecd08a)));const cr=M(new T.CylinderGeometry(.36,.42,.36,18),L(0xecd08a));cr.position.y=.19;h.add(cr);const bd=M(new T.CylinderGeometry(.43,.43,.1,18),L(0xc9675e));bd.position.y=.07;h.add(bd);const hf=M(Sph(.11,10,8),L(0xe9a0bd));hf.position.set(.38,.14,.18);h.add(hf);hatAdd('straw',h)}
+{const h=new T.Group();h.position.set(0,.34,-.02);h.rotation.z=.1;h.add(M(new T.CylinderGeometry(.68,.68,.07,24),L(0xecd08a)));const cr=M(new T.CylinderGeometry(.39,.44,.36,18),L(0xecd08a));cr.position.y=.19;h.add(cr);const bd=M(new T.CylinderGeometry(.445,.45,.1,18),L(0xc9675e));bd.position.y=.07;h.add(bd);const hf=M(Sph(.11,10,8),L(0xe9a0bd));hf.position.set(.4,.14,.19);h.add(hf);hatAdd('straw',h)}
 {const h=new T.Group();h.position.y=.18;h.add(M(new T.SphereGeometry(.47,20,12,0,Math.PI*2,0,Math.PI*.5),L(0xcf5148)));const bb=M(new T.CylinderGeometry(.48,.48,.14,20),L(0xfbf8f2));bb.position.y=.02;h.add(bb);const pp=M(Sph(.14,12,8),L(0xfbf8f2));pp.position.y=.5;h.add(pp);hatAdd('beanie',h)}
-{const h=new T.Group(),bl=L(0x2a2430);h.position.y=.4;h.add(M(new T.CylinderGeometry(.55,.55,.05,24),bl));const c=M(new T.CylinderGeometry(.33,.33,.6,20),bl);c.position.y=.3;h.add(c);const bd=M(new T.CylinderGeometry(.335,.335,.1,20),L(0xc4523f));bd.position.y=.08;h.add(bd);h.rotation.z=-.1;hatAdd('top',h)}
-{const h=new T.Group(),k=L(0xd8c89a);h.position.y=.22;const d=M(new T.SphereGeometry(.5,20,12,0,Math.PI*2,0,Math.PI*.5),k);h.add(d);const br=M(new T.CylinderGeometry(.72,.72,.04,24),k);br.position.y=.02;h.add(br);const bd=M(new T.CylinderGeometry(.505,.505,.08,20),L(0x8a6a44));bd.position.y=.06;h.add(bd);hatAdd('pith',h)}
-{const h=new T.Group();h.position.set(.05,.36,0);h.rotation.z=-.3;const d=M(Sph(.48,20,12),L(0x8a4a6a));d.scale.y=.28;h.add(d);const st=M(new T.CylinderGeometry(.03,.03,.1,6),L(0x8a4a6a));st.position.y=.14;h.add(st);hatAdd('beret',h)}
+{const h=new T.Group(),bl=L(0x2a2430);h.position.y=.36;h.add(M(new T.CylinderGeometry(.52,.52,.05,24),bl));const c=M(new T.CylinderGeometry(.36,.36,.6,20),bl);c.position.y=.3;h.add(c);const bd=M(new T.CylinderGeometry(.365,.365,.1,20),L(0xc4523f));bd.position.y=.08;h.add(bd);h.rotation.z=-.08;hatAdd('top',h)}
+{const h=new T.Group(),k=L(0xd8c89a);h.position.y=.31;const d=M(new T.SphereGeometry(.46,20,12,0,Math.PI*2,0,Math.PI*.5),k);d.scale.y=.88;h.add(d);const br=M(new T.CylinderGeometry(.68,.68,.04,24),k);br.position.y=.02;h.add(br);const bd=M(new T.CylinderGeometry(.462,.465,.08,20),L(0x8a6a44));bd.position.y=.06;h.add(bd);hatAdd('pith',h)}
+{const h=new T.Group();h.position.set(.04,.41,0);h.rotation.z=-.22;const d=M(Sph(.47,20,12),L(0x8a4a6a));d.scale.y=.32;h.add(d);const st=M(new T.CylinderGeometry(.03,.03,.1,6),L(0x8a4a6a));st.position.y=.17;h.add(st);hatAdd('beret',h)}
 {const h=new T.Group();h.position.y=.2;const sT=ctex(64,16,c=>{['#e05050','#f2c25c','#4a78d4','#3f9a5c'].forEach((col,i)=>{c.fillStyle=col;c.fillRect(i*16,0,16,16)})});h.add(M(new T.SphereGeometry(.48,20,12,0,Math.PI*2,0,Math.PI*.5),L(0xffffff,{map:sT})));const vis=M(new T.CylinderGeometry(.3,.3,.03,16,1,false,0,Math.PI),L(0x4a78d4));vis.position.set(0,.02,.32);vis.rotation.y=-Math.PI/2;h.add(vis);
 const pr=new T.Group();pr.position.y=.56;const bl=M(new T.BoxGeometry(.7,.02,.1),L(0xf2c25c));pr.add(bl);const bl2=bl.clone();bl2.rotation.y=Math.PI/2;pr.add(bl2);const ax=M(new T.CylinderGeometry(.025,.025,.12,6),L(0x888888));ax.position.y=-.06;pr.add(ax);h.add(pr);A.prop=pr;hatAdd('prop',h)}
-{const h=new T.Group(),bl=L(0x4a5ab0);h.position.y=.32;h.add(M(new T.CylinderGeometry(.66,.66,.04,24),bl));const c=M(new T.ConeGeometry(.42,1.1,20),bl);c.position.y=.55;c.rotation.z=-.15;h.add(c);for(let i=0;i<6;i++){const s=M(new T.OctahedronGeometry(.05,0),B(0xffe080));s.position.set(Math.cos(i*1.1)*.3*(1-i/8),.25+i*.12,Math.sin(i*1.1)*.3*(1-i/8));h.add(s)}hatAdd('wizard',h)}
-{const h=new T.Group();h.position.set(-.08,.32,0);h.rotation.z=.2;const t=stripeT(['#f2c25c','#e8845f','#6f94d6']);const c=M(new T.ConeGeometry(.28,.7,20),L(0xffffff,{map:t}));c.position.y=.35;h.add(c);const pp=M(Sph(.08,10,8),L(0xfff6e6));pp.position.y=.72;h.add(pp);hatAdd('party',h)}
-{const h=new T.Group(),gold=Ph(0xf2c25c,{shininess:120,specular:0xffffff,emissive:0x664400,emissiveIntensity:.3});h.position.y=.38;const c=M(new T.CylinderGeometry(.42,.4,.24,20,1,true),gold);c.material.side=T.DoubleSide;h.add(c);for(let i=0;i<6;i++){const a=i/6*Math.PI*2,p=M(new T.ConeGeometry(.08,.2,6),gold);p.position.set(Math.cos(a)*.41,.2,Math.sin(a)*.41);h.add(p);const gm=M(Sph(.045,8,6),Ph([0xe04050,0x4a78d4,0x3f9a5c][i%3],{shininess:120,specular:0xffffff}));gm.position.set(Math.cos(a)*.42,0,Math.sin(a)*.42);h.add(gm)}hatAdd('crown',h)}
+{const h=new T.Group(),bl=L(0x4a5ab0);h.position.y=.32;h.add(M(new T.CylinderGeometry(.64,.64,.04,24),bl));const c=M(new T.ConeGeometry(.45,1.14,20),bl);c.position.y=.57;h.add(c);for(let i=0;i<6;i++){const s=M(new T.OctahedronGeometry(.05,0),B(0xffe080));const y=.2+i*.12,r=.45*(1-y/1.14)+.008;s.position.set(Math.cos(i*1.1)*r,y,Math.sin(i*1.1)*r);h.add(s)}h.rotation.z=-.1;hatAdd('wizard',h)}
+{const h=new T.Group();h.position.set(-.02,.455,0);h.rotation.z=.16;const t=stripeT(['#f2c25c','#e8845f','#6f94d6']);const c=M(new T.ConeGeometry(.21,.62,20),L(0xffffff,{map:t}));c.position.y=.31;h.add(c);const pp=M(Sph(.08,10,8),L(0xfff6e6));pp.position.y=.64;h.add(pp);hatAdd('party',h)}
+{const h=new T.Group(),gold=Ph(0xf2c25c,{shininess:120,specular:0xffffff,emissive:0x664400,emissiveIntensity:.3});h.position.y=.54;const c=M(new T.CylinderGeometry(.3,.275,.22,20,1,true),gold);c.material.side=T.DoubleSide;h.add(c);for(let i=0;i<6;i++){const a=i/6*Math.PI*2,p=M(new T.ConeGeometry(.07,.18,6),gold);p.position.set(Math.cos(a)*.29,.19,Math.sin(a)*.29);h.add(p);const gm=M(Sph(.045,8,6),Ph([0xe04050,0x4a78d4,0x3f9a5c][i%3],{shininess:120,specular:0xffffff}));gm.position.set(Math.cos(a)*.295,0,Math.sin(a)*.295);h.add(gm)}hatAdd('crown',h)}
 const scarf=wi(M(new T.TorusGeometry(.44,.11,10,24),L(0x4f8a62)));scarf.rotation.x=Math.PI/2;scarf.position.y=1.05;b.add(scarf);
 const stail=wi(M(new T.BoxGeometry(.18,.45,.08),L(0x4f8a62)));stail.position.set(.22,.82,.42);stail.rotation.z=.2;b.add(stail);A.stail=stail;
 A.arms=[];A.feet=[];
@@ -53,7 +66,7 @@ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32Buffer
 A.badge=new T.Group();A.badgeM=Ph(0x86a85a,{shininess:90,specular:0xffffff});const bd=M(new T.CylinderGeometry(.11,.11,.04,16),A.badgeM);bd.rotation.x=Math.PI/2;A.badge.add(bd);const bs=M(new T.OctahedronGeometry(.06,0),B(0xfff6e6));bs.scale.z=.3;bs.position.z=.03;A.badge.add(bs);A.badge.position.set(-.26,.98,.52);A.badge.rotation.x=-.25;b.add(A.badge);
 A.held=new T.Group();A.held.position.set(0,2.45,0);b.add(A.held);
 A.shadow=blob(.75);shad(g);g.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});
-recolours(A.toothM,A.badgeM);weld(eyes);weld(head,[eyes,...Object.values(A.hats)]);Object.values(A.hats).forEach(h=>weld(h,A.prop?[A.prop]:[]));
+recolours(A.toothM,A.badgeM);weld(eyes);weld(head,[eyes,...pinks,...Object.values(A.hats)]);Object.values(A.hats).forEach(h=>weld(h,A.prop?[A.prop]:[]));
 scene.add(g);return A}
 const GUS=mkGus();
 

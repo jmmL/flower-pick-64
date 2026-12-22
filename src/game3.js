@@ -102,7 +102,7 @@ if(k.st==='back'&&Math.hypot(k.bx-k.x,k.bz-k.z)<.15)k.st='base';
 const dx=tx-k.x,dz=tz-k.z,d=Math.hypot(dx,dz),mv=Math.min(d,spd*dt);if(d>.05){k.x+=dx/d*mv;k.z+=dz/d*mv}
 const moving=d>.1;k.ph+=moving?dt*spd*2.6:0;k.mv=moving?.5:0;k.y=0;
 const face=moving?Math.atan2(dx,dz):talkCam&&mode!=="play"?turn(Math.atan2(pl.x-k.x,pl.z-k.z),CYAW,.45):Math.atan2(pl.x-k.x,pl.z-k.z);k.ang=turn(k.ang,face,Math.min(1,dt*6))})}
-const HAT_TOP={top:2.43,wizard:2.79,party:2.5,captain:2.43,bee:2.45};
+const HAT_TOP={top:2.37,wizard:2.79,party:2.58,captain:2.43,bee:2.45};
 /* A waddle: one foot swings through while the other stands, the body rolls onto the standing one, the paws swing
    against the feet and everything gives a little as each foot lands. Standing still he breathes, blinks and looks
    about. It is all for show: how fast he goes and turns is decided in updPlayer and is untouched by any of it. */
@@ -115,8 +115,8 @@ if(mode==='title'&&A===HERO){by=Math.abs(Math.sin(now*4))*.1}
 const yaw=-cs*.09*walk,give=Math.pow(1-Math.abs(sn),3)*walk,sy=1+Math.sin(now*2.4)*.014*(1-ra)-.08*give+.03*Math.abs(sn)*walk-.14*thud+(A.air&&!busy?.07:0),sx=1+(1-sy)*.6;
 b.position.y=by;b.scale.set(sx,sy,sx);b.rotation.x=rx;b.rotation.y=(A.walkAway>0?Math.min(1,(1.5-A.walkAway)*3)*Math.PI*.8:0)+yaw;b.rotation.z=-sn*.085*walk-A.lean;
 A.feet.forEach((f,i)=>{const s=i?-1:1,up=Math.max(0,s*sn)*walk;f.position.set(i?.27:-.27,.11+up*.17+(A.air?.1:0),.05-s*cs*.27*ra);f.rotation.x=-up*.45+(A.air?.35:0);if(pose==='picnic'){f.position.set(i?.27:-.27,.36,.52);f.rotation.x=-.5}});
-A.arms.forEach((a,i)=>{const sx=i?1:-1,s=i?-1:1;if(pose==='show')a.position.set(sx*.8,1.8,.08);else if(pose==='dig')a.position.set(sx*.4,.5+Math.abs(Math.sin(now*18+i*1.5))*.25,.45);
-else if(pose==='dance'||pose==='cheer')a.position.set(sx*.72,1.5+Math.sin(now*9+i*Math.PI)*.2,.15);else a.position.set(sx*(.58+(A.air?.14:0)),.95+(A.air?.35:0)+Math.abs(cs)*.09*ra+Math.sin(now*2.4)*.012*(1-ra),.18+s*cs*.3*ra)});
+A.arms.forEach((a,i)=>{const sx=i?1:-1,s=i?-1:1;if(pose==='show')a.position.set(sx*.98,1.68,.08);else if(pose==='dig')a.position.set(sx*.4,.5+Math.abs(Math.sin(now*18+i*1.5))*.25,.45);
+else if(pose==='dance'||pose==='cheer')a.position.set(sx*.9,1.36+Math.sin(now*9+i*Math.PI)*.18,.2);else a.position.set(sx*(.58+(A.air?.14:0)),.95+(A.air?.35:0)+Math.abs(cs)*.09*ra+Math.sin(now*2.4)*.012*(1-ra),.18+s*cs*.3*ra)});
 if(mode==='title'&&A===HERO)A.arms[1].position.y=1.3+Math.sin(now*8)*.2;
 /* left alone for a few seconds, he has a look round */
 A.still=ra<.03&&!busy&&!A.air&&!A.talk&&mode==='play'&&!pose?(A.still||0)+dt:0;const t=(A.still-3)%8;ease('glance',A.still<3?0:t<1.8?.5:t>3.4&&t<5?-.5:0,6);
