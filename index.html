@@ -2626,7 +2626,7 @@ if(!hum){if(!vol)return;const t=AC.currentTime,g=gn(0,t),lp=AC.createBiquadFilte
 hum.gain.setTargetAtTime(vol,AC.currentTime,.25)})}
 
 /* ===== the feel of autumn: faded ground, leaf fall underfoot, toadstools, gusts and morning mist ===== */
-{const LEAVES=[0x6b4226,0x8a5428,0xa86a2c,0xc08a34,0x7a3a22,0x9c4a24,0xb89a52,0x5a3a24,0x8c6a34];
+{const LEAVES=[0x8a5a2b,0x6e4423,0xa97438,0x5a3a22,0xb89253,0x7d4a26,0x9c4a24,0xc08a34];
 Object.assign(SEAS.autumn,{ground:groundTex('#8e8a54',['rgba(112,82,46,.55)','rgba(150,124,70,.45)','rgba(104,112,62,.45)','rgba(166,146,88,.35)'],['#6b4226','#8a5428','#b08038','#7a3a22'],70,2.4,1.4),side:sideTex('#8e8a54'),cap:0x8a8448,stem:0x6a6c3a});
 const outline=new T.Shape();[[0,-.17],[.05,-.07],[.12,-.04],[.07,.02],[.1,.09],[.03,.07],[0,.17],[-.03,.07],[-.1,.09],[-.07,.02],[-.12,-.04],[-.05,-.07]].forEach(([x,y],i)=>i?outline.lineTo(x,y):outline.moveTo(x,y));
 const leafGeo=new T.ShapeGeometry(outline).rotateX(-Math.PI/2),leafMat=L(0xffffff,{side:T.DoubleSide}),o=new T.Object3D(),col=new T.Color();
@@ -2664,7 +2664,7 @@ const N=70,gust=leaves(Array.from({length:N},()=>[0,-5,0]),autG),G=Array.from({l
 /* low mist in the early morning, clearing as the sun gets up */
 const mistM=new T.SpriteMaterial({map:glowT,color:0xf4ece0,transparent:true,depthWrite:false,opacity:0}),mist=[[8,9],[11,5],[-9,13],[-8,18],[-14,2],[15,8],[-15,-6],[6,15],[17,-3],[-4,16],[13,-13],[-12,-11]].map(([x,z],i)=>{const s=new T.Sprite(mistM);s.scale.set(9,2.4,1);s.position.set(x,.6,z);autG.add(s);return{s,x,i}});
 
-onSeason.push(s=>{if(s!=='autumn')return;grassM.color.setHex(0xd6b48c);driftM.forEach((m,i)=>m.color.setHex([0xa86a2c,0x7a4a24,0xc08a34][i]))});
+onSeason.push(s=>{if(s!=='autumn')return;grassM.color.setHex(0xd6b48c);driftM.forEach((m,i)=>m.color.setHex([0x8a5a2b,0x6e4423,0xa97438][i]))});
 let crunch=0;
 perFrame.push(dt=>{if(!autumn())return;pollen.visible=false;flies.forEach(f=>f.g.visible=false);
 PILES.forEach(p=>{if(p.flat>0){p.flat=Math.max(0,p.flat-dt/14);p.g.scale.set(1+p.flat*.3,1-p.flat*.75,1+p.flat*.3)}});
