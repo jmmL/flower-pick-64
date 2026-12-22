@@ -1,6 +1,6 @@
 /* ===== Dad's well: a stone well under a wooden roof, with a round table just above the stones and curved
    benches round it. Lit up in winter, and where Magnús and Erika have their picnics. ===== */
-const WELL=cot(-4.2,3.9),WELL_TURN=2.5,wellFood=new T.Group(),wellBulbs=[],wellHaloM=[];
+const WELL=WELLAT,WELL_TURN=2.5,wellFood=new T.Group(),wellBulbs=[],wellHaloM=[];
 {const g=new T.Group(),lit=new T.Group(),stone=[0x9b978a,0x858076,0xaaa492].map(c=>L(c)),mortar=L(0x5e594f),wood=[0xb98552,0xa9774a,0xc4925e].map(c=>L(c)),dark=L(0x6e4a2e),shingle=[0x8a5a38,0x7c4f33,0x96653f].map(c=>L(c)),snow=L(0xfbf8f2);
 const box=(w,h,d,m,x,y,z,p=g)=>prop(p,new T.BoxGeometry(w,h,d),m,x,y,z);
 /* three courses of rounded blocks, each turned half a stone on the one below */
@@ -65,4 +65,4 @@ if(food==='apples')useFruit('apples','picked',1);else useFruit('berries','berrie
 const line={spring:[SE,'The blossom keeps landing in my lemonade.'],summer:[SE,'This is the best table in the whole world.'],autumn:[SM,'A leaf landed on my plate. I am counting it as salad.'],winter:[SE,'The lights make it taste better.']}[season];
 sfx.munch();await say([[SM,food==='apples'?'One apple, cut three ways. I measured.':'Blackberries! One, two, three... Gus, you can have the squashed one.'],line,[SG,'No charge. This once.'],[SM,pickOne(['Write that down, Erika. Gus gave something away.','Mum is never going to believe this.'])]]);sfx.munch();endTalk();
 heroCut=false;await cutEnd();wellFood.visible=false;wellFood.remove(bits);GUS.pose='';MAG.pose='';PART.pose='';
-{const q=cot(-1.6,5.6);pl.x=q.x;pl.z=q.z;pl.y=groundAt(q.x,q.z,0);snapCam()}return'exit'}
+pl.x=WELL.x-2.6;pl.z=WELL.z+3;pl.y=groundAt(pl.x,pl.z,0);snapCam();return'exit'}
