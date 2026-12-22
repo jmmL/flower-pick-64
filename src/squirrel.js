@@ -120,6 +120,14 @@ sleeve(.016,RED,0,1,18);sleeve(.024,BLACK,.86,1.06,4)}
 const paw=new T.Group();arm.add(paw);grow(paw,null);paw.userData.at=k=>paw.position.copy(pts(k)[3]);
 add(blobby(.036,.033,.042,()=>tip),furMat,0,0,0,paw);for(let i=0;i<3;i++){const f=add(Sph(.0125,8,6),L(P.tip),-s*.028,.024-i*.024,.022,paw);f.scale.x=1.7}}
 
+/* --- forelegs to run on: the paws that hold the acorn are put away while it is down on all fours --- */
+const LEG=.34,legs=[];for(const s of[-1,1]){const l=new T.Group();l.visible=false;b.add(l);legs.push(l);
+const path=[V(0,0,0),V(s*.012,-LEG*.5,.012),V(0,-LEG,0)];
+grow(l,null);l.userData.at=k=>l.position.set(s*(section(.45,k).w*.66),.45,section(.45,k).f*.55);
+add(limb(path,t=>lerp(.082,.036,t),t=>mixed(fur,tip,ss(.7,1,t))),furMat,0,0,0,l);
+add(blobby(.045,.028,.066,()=>tip),furMat,0,-LEG,.025,l);
+if(jacket){add(limb(path,t=>lerp(.098,.056,t),()=>RED,0,.72,10),linen,0,0,0,l);add(limb(path,t=>lerp(.104,.06,t),()=>BLACK,.66,.78,3),linen,0,0,0,l)}}
+
 /* --- a ceremonial scarlet tunic in matte linen: stand collar, black frogging, epaulettes and belt --- */
 if(jacket){
 const top=k=>.6-.085*over(k),hem=k=>.11-.035*loose(k)+.085*over(k);
@@ -164,15 +172,30 @@ for(let i=0;i<7;i++)add(new T.CylinderGeometry(.0085,.0085,.055,5),black,s*.064,
 
 /* between changes of figure, each moving part is drawn as one piece */
 let at=-1,apart=[];
-const joinUp=()=>{shad(g);apart=[weld(b,[skinMesh,neck,tail,nut,...arms,...b.children.filter(c=>c.userData.keep)],true),weld(head,[...eyes,...ears],true),
- ...[...eyes,...ears,...arms,nut].map(p=>weld(p,[],true))]};
+const joinUp=()=>{shad(g);apart=[weld(b,[skinMesh,neck,tail,nut,...legs,...arms,...b.children.filter(c=>c.userData.keep)],true),weld(head,[...eyes,...ears],true),
+ ...[...eyes,...ears,...arms,...legs,nut].map(p=>weld(p,[],true))]};
 const set=k=>{k=Math.round(clamp(k,-1,1)*20)/20;if(k===at)return;at=k;apart.forEach(f=>f());g.updateMatrixWorld(true);
 for(const[m,fn]of fat){if(fn){m.geometry.dispose();m.geometry=fn(k)}else m.userData.at(k)}
-const bush=1+Math.min(k,0)*.3;tail.scale.set(bush,1,bush);joinUp()};
+const bush=1+Math.min(k,0)*.3;tail.scale.set(bush,1,bush);joinUp();
+/* a sample of the figure, to find how high it must stand when it tips forward */
+const P=skinMesh.geometry.attributes.position;outline=[];for(let i=0;i<P.count;i+=5)outline.push(P.getY(i),P.getZ(i))};
+let outline=[];
 set(0);
 /* breathing life into it: tail swish, ear flicks, blinks; digging pats the paws down */
 const live=(t,o,digging)=>{tail.rotation.x=Math.sin(t*2.1+o)*.05;tail.rotation.z=Math.sin(t*1.4+o*2)*.07;const nod=digging?.28:Math.sin(t*1.7+o)*.04,cock=digging?0:Math.sin(t*.9+o*3)*.09;neck.rotation.set(nod,0,cock);bend({head:[nod,0,cock]});
 ears[0].rotation.x=Math.max(0,Math.sin(t*2.3+o*5)-.93)*4;const shut=(t+o*1.9)%4.1<.12;eyes.forEach(e=>e.scale.y=shut?.12:1);
 arms.forEach((a,i)=>{a.position.y=digging?-.16+Math.sin(t*22+i*Math.PI)*.04:0;a.position.z=digging?.04:0})};
-return{g,b,nut,set,live}}
+/* down on all fours and bounding: r is how far down (0 sits up), ph where it is in the stride. y=0 stays
+   the surface under its paws, whether that is the grass or the bark of the oak */
+const pose=(r,ph,grip=0)=>{const run=r>.5;arms.forEach(a=>a.visible=!run);legs.forEach(l=>l.visible=run);
+if(!r){b.position.set(0,0,0);b.rotation.x=0;return}
+const gather=Math.sin(ph),th=r*(1.12+.2*gather),c=Math.cos(th),sn=Math.sin(th);
+let low=0,back=0,front=0;for(let i=0;i<outline.length;i+=2){const y=outline[i],z=outline[i+1],h=y*c-z*sn,f=y*sn+z*c;if(h<low)low=h;if(f<back)back=f;if(f>front)front=f}
+const lift=(.05-low)*r,hop=Math.max(0,Math.cos(ph))*.11*r;
+b.rotation.x=th;b.position.set(0,lift+hop,-(back+front)/2*r);
+const nod=-th*.78;neck.rotation.set(nod,0,0);bend({head:[nod,0,0]});
+tail.rotation.x=lerp(tail.rotation.x,-th-.75+.3*Math.sin(ph-1.2),r);
+/* on the bark the forepaws reach out wide to hang on, far enough to show round a plump middle */
+legs.forEach((l,i)=>{const h=l.position.y*c-l.position.z*sn+lift,out=(i?1:-1)*grip*(.62+.08*Math.sin(ph+i*Math.PI));l.scale.y=clamp(h/LEG/Math.cos(out),.35,1.45);l.rotation.set(-th+.75*Math.sin(ph+.7+i*(.35+grip*2.4))*r,0,out)})};
+return{g,b,nut,set,live,pose}}
 return make})();
