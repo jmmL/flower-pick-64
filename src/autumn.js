@@ -221,13 +221,15 @@ if(!told&&mode==='play'&&area==='top'&&Math.hypot(pl.x-X,pl.z-Z)<4.5){told=true;
 spot({x:X,z:Z,r:2.3,label:'Pick apple',on:()=>ripe()&&area==='top'&&left>0,act:()=>{left--;hang();if(!left)back=90;const q=q4();q.picked=(q.picked||0)+1;save();sfx.pop();burst(X,2.2,Z,0x6f9a4c,10,{k:'petal',spd:1.5,up:2,life:1});
 const n=stock().apples;hint(n<2?'One apple put by. A crumble needs two.':`${n} apples put by for the autumn crumble.`,3.5)}})}
 
-/* ===== the outside freezer: fruit not used by the end of a season is kept here, for next season or next year ===== */
-{const q=cot(-3.6,2.8),X=q.x,Z=q.z,g=new T.Group(),white=Ph(0xeef2f4,{shininess:60}),grey=L(0x9aa4ac);
-prop(g,new T.BoxGeometry(1.5,.82,.85),white,0,.5,0);prop(g,new T.BoxGeometry(1.58,.14,.93),white,0,.98,0);prop(g,new T.BoxGeometry(.5,.06,.06),grey,0,.93,.49);prop(g,new T.BoxGeometry(1.52,.12,.87),grey,0,.06,0);
-prop(g,Sph(.045,8,6),B(0x58e868),.58,.74,.43);for(let i=0;i<5;i++)prop(g,new T.BoxGeometry(.06,.3,.02),grey,-.62+i*.11,.36,.43);
-/* a snowflake on the front, so it is plain what it is */
-for(let i=0;i<3;i++)prop(g,new T.BoxGeometry(.34,.045,.02),L(0x4a8ac8),.18,.48,.44).rotation.z=i*Math.PI/3;
-g.rotation.y=CYAW;solid(g,X,Z,1,scene);cols.push({x:X,z:Z,r:.65});
+/* ===== the upright freezer behind the cottage: fruit not used by the end of a season is kept here, for next season or next year ===== */
+{const q=cot(-3.2,-2.3),X=q.x,Z=q.z,g=new T.Group(),white=Ph(0xeef2f4,{shininess:60}),grey=L(0x9aa4ac),blue=L(0x4a8ac8),dark=L(0x4a4e56);
+/* upright, its back to the extension's back wall and its doors facing out */
+prop(g,new T.BoxGeometry(.98,1.7,.8),white,0,.95,0);prop(g,new T.BoxGeometry(.9,.1,.72),grey,0,.05,0);prop(g,new T.BoxGeometry(.94,.035,.02),grey,0,1.18,-.41);
+for(const[y,l]of[[1.45,.36],[.82,.5]])prop(g,new T.BoxGeometry(.06,l,.08),grey,.34,y,-.44);prop(g,Sph(.045,8,6),B(0x58e868),-.3,1.68,-.41);
+/* a snowflake on the door and both sides, and coils on the back */
+for(let i=0;i<3;i++){prop(g,new T.BoxGeometry(.36,.045,.02),blue,-.08,1.48,-.41).rotation.z=i*Math.PI/3;for(const sx of[-.5,.5])prop(g,new T.BoxGeometry(.02,.045,.36),blue,sx,1.3,0).rotation.x=i*Math.PI/3}
+for(let i=0;i<6;i++)prop(g,new T.BoxGeometry(.7,.035,.03),dark,0,.45+i*.2,.41);
+g.rotation.y=CYAW;solid(g,X,Z,.8,scene);cols.push({x:X,z:Z,r:.55});
 function look(){const f=larder();const draw=()=>{const c=mgx;c.clearRect(0,0,600,600);c.fillStyle='#dcebf2';c.strokeStyle='#3a241a';c.lineWidth=10;c.fillRect(30,30,540,540);c.strokeRect(30,30,540,540);c.fillStyle='#b8d4e2';c.fillRect(30,292,540,16);
 const shelf=(n,y,name,fruit)=>{label(c,`${name}: ${n}`,300,y,40);for(let i=0;i<Math.min(n,10);i++)fruit(90+(i%5)*105,y+55+Math.floor(i/5)*88);if(!n)label(c,'none yet',300,y+110,30)};
 shelf(f.apples,88,'Apples',(x,y)=>{auDisc(c,x,y,36,'#d8302a');c.fillStyle='#6a4a20';c.fillRect(x-3,y-52,7,18)});
@@ -236,7 +238,7 @@ openMg({title:'The freezer',note:'Fruit you have not used by the end of a season
 spot({x:X,z:Z,r:2,label:'Freezer',on:()=>area==='top',act:look});
 /* moving the fruit in happens when the season has turned, including between one visit and the next */
 let hum=null;
-perFrame.push(()=>{const s=q4();if(mode==='play'&&s.kept!==season){const f=larder(),n=(s.picked||0)+(s.berries||0);if(s.kept&&n){f.apples+=s.picked||0;f.berries+=s.berries||0;s.picked=0;s.berries=0;hint('Your leftover fruit is safe in the freezer outside the cottage.',5)}s.kept=season;save()}
+perFrame.push(()=>{const s=q4();if(mode==='play'&&s.kept!==season){const f=larder(),n=(s.picked||0)+(s.berries||0);if(s.kept&&n){f.apples+=s.picked||0;f.berries+=s.berries||0;s.picked=0;s.berries=0;hint('Your leftover fruit is safe in the freezer behind the cottage.',5)}s.kept=season;save()}
 /* a low hum, only when you are right beside it; it runs through the sound effects, so Sound Off and silent mode apply */
 if(!AC)return;const d=Math.hypot(pl.x-X,pl.z-Z),vol=area==='top'&&mode!=='title'?.05*clamp((2.2-d)/.8,0,1):0;
 if(!hum){if(!vol)return;const t=AC.currentTime,g=gn(0,t),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;g.connect(lp);lp.connect(sfxBus);for(const[type,hz,v]of[['sine',100,1],['triangle',150,.5],['sine',201,.35]]){const o=osc(type,hz,t),og=gn(v,t);o.connect(og);og.connect(g);o.start(t)}hum=g}
