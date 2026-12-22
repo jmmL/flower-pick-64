@@ -3,7 +3,7 @@
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:3,
+ VERSION:4,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -12,6 +12,8 @@ const CODE={
  hats:'party beret pith prop top wizard crown captain bee'.split(' '),
  holes:'meadow hill pond wood orchard far beach'.split(' '),
  /* weather the Wizard Hat has ordered for tomorrow */
+ /* who has been to see the garden (visitors.js), from version 3 */
+ guests:'butterflies bees moths frog robin bunny squirrel hedgehog'.split(' '),
  spells:['clear','rain','fog','stars','fullmoon','snow'],
  fish:['Admiral Bubbles','Marmalade','Sir Splash'],
  cat:['Liquorice','Midnight','Soot'],
@@ -53,7 +55,8 @@ function makeCode(s,seasonNow){let bits='';
   if(group(sue.ask)){put(sue.eye?1:0,1);put(sue.fluff||0,3);put(sue.thread?1:0,1);put(sue.done?1:0,1)}put(spell,3)}
  if(group(s.stats.sold||s.stats.best)){num(s.stats.sold);num(Math.round((s.stats.best||0)*20))}
  if(group(s.garden.length))for(let bed=0;bed<9;bed++){const e=s.garden.find(g=>g.i===bed),k=e?CODE.flowers.indexOf(e.id):-1;if(group(k>=0)){put(k,6);put(e.g==='S'?1:0,1)}}
- /* from version 3: wishes granted, and the flowers in Erika's jam jars */
+ list(CODE.guests.map(id=>q.guests&&q.guests[id]),4);
+ /* from version 4: wishes granted, and the flowers in Erika's jam jars */
  if(group(q.wishes)){const jars=(q.jars||[]).map(id=>CODE.flowers.indexOf(id)).filter(k=>k>=0);num(q.wishes);put(jars.length,3);jars.forEach(k=>put(k,6))}
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
@@ -96,7 +99,8 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(old)spell();
   if(group()){s.stats.sold=num();s.stats.best=num()/20}
   if(get(1))for(let bed=0;bed<9;bed++)if(get(1)){const id=CODE.flowers[get(old?7:6)],g=get(1)?'S':'B';if(SPI[id])s.garden.push({i:bed,id,g,cm:SPI[id].cm,day:s.day})}
-  if(version>=3&&get(1)){q.wishes=num();q.jars=[];for(let i=0,k=get(3);i<k;i++){const id=CODE.flowers[get(6)];if(SPI[id])q.jars.push(id)}}
+  if(version>=3)list(4).forEach(i=>{if(CODE.guests[i])(q.guests||(q.guests={}))[CODE.guests[i]]=1});
+  if(version>=4&&get(1)){q.wishes=num();q.jars=[];for(let i=0,k=get(3);i<k;i++){const id=CODE.flowers[get(6)];if(SPI[id])q.jars.push(id)}}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
