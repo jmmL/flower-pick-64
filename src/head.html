@@ -146,7 +146,7 @@ body.cine #hud .tl,body.cine #hud .tr{opacity:0}
 #tmenu button.sel::before{content:'';position:absolute;left:10px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:10px solid var(--honey);border-right:0}
 .foot{flex:none;font-size:12px;line-height:1.35;text-align:center;text-wrap:balance;max-width:100%;color:#fff;text-shadow:var(--ols)}
 #tmenu:not([hidden])~.foot{display:none}
-@media(orientation:portrait) and (max-height:600px){#title:has(#tmenu:not([hidden])) #logo{width:36vh;margin-top:0}#tmenu button{min-height:40px;font-size:19px;padding-top:6px;padding-bottom:6px}}
+@media(orientation:portrait) and (max-height:600px){#title:has(#tmenu:not([hidden])) #logo{width:36vh;margin-top:0}}
 /* credits */
 #credits{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:none;background:linear-gradient(rgba(18,10,6,.55),rgba(18,10,6,.2) 30%,rgba(18,10,6,.2) 70%,rgba(18,10,6,.55))}
 #croll{position:absolute;left:0;right:0;top:100%;text-align:center;font-size:20px;line-height:1.5;text-shadow:var(--ols);animation:roll 46s linear forwards}
@@ -181,6 +181,13 @@ body.cine #hud .tl,body.cine #hud .tr{opacity:0}
 #dopts button:has(canvas) canvas{grid-row:span 2}
 #dopts button:has(canvas) small{grid-column:2;margin:0}}
 @media(orientation:portrait){#banner{top:max(26%,176px)}}
+/* wide windows: logo and buttons stack in a column on the left, leaving the right for the three friends */
+@media(orientation:landscape) and (min-height:501px){
+#title{right:auto;width:min(46vw,540px);justify-content:safe center;gap:24px}
+#logo{width:min(100%,480px,70vh);margin-top:0}
+#press,#tmenu{margin-top:0}
+.foot{position:fixed;bottom:12px;left:0;right:0}}
+@media(orientation:portrait) and (max-height:700px){#tmenu{display:grid;grid-template-columns:auto auto;column-gap:6px;min-width:0;padding:6px}#tmenu button{font-size:17px;min-height:40px;padding:6px 8px 6px 26px;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){#logo *,#press,#dmore{animation:none!important}}
 /* first load: covers the game while the island is built; the flower keeps turning even while the page is busy */
 #loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fbefd6;color:#3a241a;font-size:22px;transition:opacity .6s;animation:lgiveup 0s 40s forwards}
