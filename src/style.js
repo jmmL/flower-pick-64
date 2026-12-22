@@ -24,6 +24,8 @@ const STYLE={
  ground:{spring:['#8ccc55','#7fc04b','#9bd660','#69aa40','#b2e474'],summer:['#84c23c','#76b535','#93cc43','#5f9e2b','#abdc58'],autumn:['#aaa86e','#a29c63','#b4b276','#8c8a54','#c6c48a']},
  /* colour wash over the whole picture: saturation, a lift towards white, and a tint */
  grade:{sat:1,lift:0,tint:[1,1,1]},
+ /* sun shadows: how fast the edge softens with distance, and the softest it gets (share of the shadow map) */
+ shadow:{grow:.1,widest:.003},
  light:{glare:.93,bloom:.12,nightBloom:.38,warm:.04,vignette:.2,nightDim:.8,sun:0xfff0d8,sky:0xf2f0ff,soften:.5,
   /* under cloud: how much sun becomes soft light, how much darker the shadows under things get, and extra light on snow */
   cloudSoften:.45,cloudContact:.7,snowLift:.08,snowSky:0xf0f4ff,snowBounce:0xb4bcd4}};
