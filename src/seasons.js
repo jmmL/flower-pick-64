@@ -47,9 +47,6 @@ const sprT=groundTex('#8fbc52',['rgba(120,170,58,.5)','rgba(196,226,116,.35)','r
  autT=groundTex('#b59c4c',['rgba(150,118,50,.45)','rgba(202,166,80,.4)','rgba(122,126,60,.4)'],['#c4562c','#d98b2b','#a8402a','#e0a93a'],130,2.6,1.5);
 SEAS.spring=Object.assign({},SEAS.summer,{ground:sprT,side:sideTex('#8fbc52'),leaf:[0xf2a8c2,0xf8c8d8,0x9ccc62],ced:0x589458,stem:0x559a3a,cap:0x86bc56});
 SEAS.autumn=Object.assign({},SEAS.summer,{ground:autT,side:sideTex('#b59c4c'),leaf:[0xd4602a,0xe09428,0xac3c2a],ced:0x54724a,bun:0xb88a62,roof:0xa85a3c,stem:0x767038,cap:0xac8a44});
-const skyset=(day,dusk)=>({day:Object.assign({},PAL.summer.day,day),dusk:Object.assign({},PAL.summer.dusk,dusk),night:PAL.summer.night});
-PAL.spring=skyset({top:C(0x80c0ea),hor:C(0xfce8ee),fog:C(0xf0e6ea),hs:C(0xfff0f0),hg:C(0x6c8450),hi:.6,dc:C(0xffeccc),di:.72},{top:C(0x9a94cc),hor:C(0xf8bcc0),fog:C(0xe8bcc0)});
-PAL.autumn=skyset({top:C(0x7e9ac0),hor:C(0xf8ce98),fog:C(0xeac6a0),hs:C(0xffdcb0),hg:C(0x76603a),hi:.66,dc:C(0xffb466),di:.88},{top:C(0x7c78a8),hor:C(0xf2985c),fog:C(0xdc9c78)});
 SONGS.spring=Object.assign({},SONGS.day,{bpm:112,lead:'fl'});SONGS.autumn=Object.assign({},SONGS.day,{bpm:88,lead:'mar',sw:.16});
 
 /* --- drifting petals and leaves, plus scenery that belongs to one season --- */
