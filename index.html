@@ -2379,8 +2379,7 @@ mgChips(CARVE,(c,it)=>facePath(c,CARVE.indexOf(it),48,48,.4),(it,i)=>{sel=i;draw
 spot({x:8.4,z:-9.2,r:1.8,label:'Carve',on:here('autumn'),act:carve})}
 
 /* ===== boot ===== */
-const month=new Date().getMonth();
-let s0=month>=2&&month<=4?'spring':month>=5&&month<=7?'summer':month>=8&&month<=10?'autumn':'winter';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
+let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
 setRoles();applySeason(s0);applyTime(.3);snapCam();updSky();
 requestAnimationFrame(frame);
 
