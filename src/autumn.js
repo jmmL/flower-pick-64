@@ -41,7 +41,8 @@ A.forEach(a=>{a.x+=135*dt;if(a.x>640)a.x-=680});for(let i=splash.length;i--;){co
 spot({x:P.x,z:P.z+1.2,r:1.9,label:'Bob',on:here('autumn'),act:bob})}
 
 /* --- squirrels bury acorns and grow very round. One has a smart red jacket. --- */
-{const SQ=[],sqG=new T.Group();scene.add(sqG);
+const SQUIRRELS=[];
+{const SQ=SQUIRRELS,sqG=new T.Group();scene.add(sqG);
 /* one shy, skinny squirrel in spring, two in summer, four plump ones in autumn, none in winter */
 const sqOut=()=>({spring:1,summer:2,autumn:4}[season]||0),sqK=(f)=>season==='spring'?-1:season==='summer'?-.5:(f-1.1)/.9;
 onSeason.push(()=>SQ.forEach((s,i)=>{s.g.visible=i<sqOut();if(s.c){s.x=OAK.x-2.6;s.z=OAK.z+1;leave(s);s.tx=s.x;s.tz=s.z}s.sq.pose(0,0);s.st='go';s.t=3;s.nut.visible=true;s.b.rotation.set(0,0,0);s.b.position.y=0}));
@@ -98,6 +99,10 @@ onSeason.push(n=>{if(n!=='autumn')q4().autumnFrom=q4().acorns});
 const fat=()=>1.1+.9*clamp((q4().acorns-(q4().autumnFrom||0))/240,0,1);
 perFrame.push(dt=>{const out=sqOut();SQ.forEach((s,i)=>{if(i>=out)return;s.t-=dt;const f=autumn()?fat()+(s.jacket?0:(i-2)*.06):1;s.sq.set(sqK(f));s.sq.live(now,i*1.7,s.st==='bury');
 if(s.st==='tree'){climb(s,dt,2.3/Math.max(1,f),i);return}
+const pt=partyTarget(s);
+if(pt){if(s.st==='bury'){s.st='go';s.nut.visible=true;s.b.rotation.set(0,0,0);s.b.position.y=0}const dx=pt.x-s.x,dz=pt.z-s.z,moving=pt.d>.3;s.low=clamp(s.low+(moving?dt:-dt)*6,0,1);s.tx=s.x;s.tz=s.z;s.t=1;
+if(moving){const mv=Math.min(pt.d,pt.sp/Math.max(1,f*.9)*dt);s.x+=dx/pt.d*mv;s.z+=dz/pt.d*mv;s.d+=mv;s.sq.pose(s.low,s.d*7);s.g.rotation.y=Math.atan2(dx,dz);pushOut(s)}else{s.sq.pose(s.low,s.d*7);s.g.rotation.y=Math.atan2(pl.x-s.x,pl.z-s.z)+(pt.dance?Math.sin(now*3+i)*1.1:0);if(pt.dance)s.b.position.y+=Math.abs(Math.sin(now*8+i*1.3))*.22}
+s.g.position.set(s.x,groundAt(s.x,s.z,0),s.z);return}
 if(s.st==='bury'){s.low+=(.45-s.low)*Math.min(1,dt*9);s.sq.pose(0,0);s.b.rotation.set(s.low,0,0);s.b.position.y=Math.abs(Math.sin(now*16))*.06;if(Math.random()<dt*6)burst(s.x,.15,s.z,0x8a6040,1,{k:'dirt',spd:1,up:2,life:.4,sz:.6});
 if(s.t<=0){const m=mounds[mi++%12];m.position.set(s.x+Math.sin(s.g.rotation.y)*.5,groundAt(s.x,s.z,0),s.z+Math.cos(s.g.rotation.y)*.5);m.visible=true;if(mode==='play'){q4().acorns++;save()}s.st='go';s.t=6;s.low=0;s.nut.visible=true;if(!(Math.random()<.6&&startClimb(s)))[s.tx,s.tz]=oakSpot(s.jacket)}}
 else{const dx=s.tx-s.x,dz=s.tz-s.z,d=Math.hypot(dx,dz),near=Math.hypot(pl.x-s.x,pl.z-s.z)<(s.jacket?2.6:1.5);const moving=!near&&d>.2&&s.t>0;

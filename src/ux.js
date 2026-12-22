@@ -13,7 +13,6 @@ function toggleSound(){muted=!muted;audioSession();if(master)master.gain.value=m
 function renderSettings(grid,det){const w=document.createElement('div');w.className='sets';
 const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',f);w.appendChild(b)};
 const note=document.createElement('p');note.className='mapnote';note.textContent='Your journal saves itself as you play.';det.hidden=true;
-add('Save game',()=>{note.textContent=saveNow()?'Saved! Your journal is safe on this device.':'This browser will not let the game save. Write down a save code instead.'});
 add('Get a save code',showCode);
 add('Sound: '+(muted?'Off':'On'),()=>{toggleSound();sfx.ok();renderJournal()});
 {const next=nextSeason();add('Season: '+SNAME[season],()=>askSure(`Change to ${SNAME[next].toLowerCase()}?`,'The whole island changes, and so do its flowers. Your journal is kept.',`Stay in ${SNAME[season].toLowerCase()}`,'Change',()=>{applySeason(next);renderJournal()}))}

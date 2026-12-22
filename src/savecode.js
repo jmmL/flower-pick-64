@@ -81,28 +81,26 @@ const codeOpen=()=>!$('code').hidden;
 function closeCode(){$('codeIn').blur();$('code').hidden=true}
 function openCodeBox(entry){$('codeT').textContent=entry?'Enter a save code':'Your save code';
  $('codeP').textContent=entry?'Type the letters from your note. Spaces do not matter.':'Write it down exactly. To use it, choose "Enter code" on the title screen.';
- $('codeOut').hidden=entry;$('codeIn').hidden=!entry;$('codeMsg').textContent=entry?'':'It keeps your flowers, coins, hats, garden and story. Not your satchel, carried fruit or drawn map.';
+ $('codeOut').hidden=entry;$('codeIn').hidden=!entry;$('codeMsg').textContent=entry?'':'It keeps your flowers, coins, hats, garden and story. Not your paintings, satchel, carried fruit or drawn map.';
  /* a quiet word, only here: a home screen copy is what Safari does not clear out */
  $('codeHome').hidden=entry||!MOBILE||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
  $('codeGo').textContent=entry?'Load':'Copy';$('codeX').textContent=entry?'Cancel':'Done';$('code').hidden=false;$('code').firstElementChild.scrollTop=0}
-function showCode(){S.tday=tday;openCodeBox(false);$('codeOut').textContent=codeGroups(makeCode(S,season))}
+function showCode(){S.tday=tday;save();
+/* ask the browser to keep the save even when short of space; it is free to say no */
+try{navigator.storage.persist().catch(()=>{})}catch(e){}
+openCodeBox(false);$('codeOut').textContent=codeGroups(makeCode(S,season))}
 function enterCode(){openCodeBox(true);$('codeIn').value='';$('codeIn').focus()}
 function loadCode(){const r=readCode($('codeIn').value);if(typeof r==='string'){$('codeMsg').textContent=r;sfx.hmph();return}
  const go=()=>{try{localStorage.setItem('fp64save',JSON.stringify(r.save));localStorage.setItem('fp64as','gus')}catch(e){$('codeMsg').textContent='This browser will not let the game save, so the code cannot be loaded.';$('code').hidden=false;return}
   playAs='gus';applySeason(r.season);begin(false);hint('Your journal is back!',4)};
  closeCode();
- if(hasSave())askSure('Replace your journal?','The journal on this device will be erased and the one from your code put in its place.','Keep this one','Replace it',go);else go()}
+ if(hasSave())askSure('Replace your journal?','The journal on this device, paintings and all, will be erased and the one from your code put in its place.','Keep this one','Replace it',go);else go()}
 async function copyCode(){const t=$('codeOut').textContent;let ok=false;
  try{await navigator.clipboard.writeText(t);ok=true}catch(e){const r=document.createRange();r.selectNodeContents($('codeOut'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);try{ok=document.execCommand('copy')}catch(_){}}
  $('codeMsg').textContent=ok?'Copied!':'Could not copy. Press and hold the code instead.'}
 $('codeGo').addEventListener('click',()=>$('codeIn').hidden?copyCode():loadCode());
 $('codeX').addEventListener('click',()=>{sfx.close();closeCode()});
 $('codeIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();loadCode()}else if(e.key==='Escape')closeCode()});
-
-/* the Save button: the game saves by itself, and this says for certain that it has */
-function saveNow(){S.tday=tday;save(true);
-/* ask the browser to keep it even when short of space; it is free to say no */
-try{navigator.storage.persist().catch(()=>{})}catch(e){}let ok=false;try{ok=localStorage.getItem('fp64save')===JSON.stringify(S)}catch(e){}sfx[ok?'ok':'hmph']();return ok}
 
 document.head.appendChild(document.createElement('style')).textContent=`
 #code{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-start;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px 12px;background:rgba(30,18,12,.6);touch-action:pan-y}

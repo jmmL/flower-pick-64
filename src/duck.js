@@ -110,6 +110,7 @@ if(duck.st==='eat'){duck.eat-=dt;/* if the talk about it was lost, carry on */if
  const fx=duck.x+Math.sin(duck.ang)*1.05,fz=duck.z+Math.cos(duck.ang)*1.05;if(duck.food){duck.food.position.set(fx,.05,fz);const k=clamp(duck.eat/1.2,0,1);duck.food.scale.setScalar((duck.food.userData.s||(duck.food.userData.s=duck.food.scale.x))*k)
   if(duck.eat<=0){scene.remove(duck.food);duck.food=null}else if(Math.random()<dt*14)burst(fx,.25,fz,duck.col,1,{spd:1.2,up:2,life:.5})}
  if(duck.eat<=0)dip=0}
+else if(partyTarget(duck)){const pt=partyTarget(duck);duck.weed=null;duck.st='swim';duck.tx=pt.x;duck.tz=pt.z;speed=Math.max(1,pt.sp);duck.t=0;duck.dance=pt.dance}
 else if(company){duck.weed=null;/* paddles over to the bank nearest you, hoping */
  const r=clamp(pd-1.4,ice?1.3:0,POND.r-.8),a=Math.atan2(pz,px),/* a little to one side, so you are not standing in the way of it */
   side=k=>Math.abs((POND.x+Math.cos(a+k)*r-pl.x)*CYc-(POND.z+Math.sin(a+k)*r-pl.z)*CYs);if(!duck.side||side(.6*duck.side)+.5<side(-.6*duck.side))duck.side=side(.6)>side(-.6)?1:-1;
@@ -124,8 +125,10 @@ if(duck.st!=='eat'){const dx=duck.tx-duck.x,dz=duck.tz-duck.z,d=Math.hypot(dx,dz
  else if(duck.weed&&duck.st==='swim'){duck.st='nibble';duck.t=rand(2.5,4)}
  else if(company)duck.ang=turn(duck.ang,turn(Math.atan2(pl.x-duck.x,pl.z-duck.z),CYAW,.55),Math.min(1,dt*3))
  if(company&&duck.st==='nibble')duck.st='swim'}
-duckG.visible=area==='top';duckFeet.visible=ice;
-duckG.position.set(duck.x,ice?.22+(moving?Math.abs(Math.sin(now*9))*.05:0):.04+Math.sin(now*2.2)*.012,duck.z);duckG.rotation.y=duck.ang;
+/* out of the pond it walks, and if it was left a long way off it finds its own way home */
+const out=Math.hypot(duck.x-POND.x,duck.z-POND.z),ashore=out>POND.r-.3,follow=party.on.includes(duck);if(!follow){duck.dance=false;if(out>16){duck.x=POND.x;duck.z=POND.z+1;duck.tx=duck.x;duck.tz=duck.z}}
+duckG.visible=area==='top';duckFeet.visible=ice||ashore;
+duckG.position.set(duck.x,ice||ashore?Math.max(0,groundAt(duck.x,duck.z,0))+.22+(duck.dance?Math.abs(Math.sin(now*8))*.3:moving?Math.abs(Math.sin(now*9))*.05:0):.04+Math.sin(now*2.2)*.012,duck.z);duckG.rotation.y=duck.ang+(duck.dance?Math.sin(now*3)*1.2:0);
 duckB.rotation.z=moving?Math.sin(now*(ice?9:5))*(ice?.14:.04):0;duckB.rotation.x+=(dip*.2-duckB.rotation.x)*Math.min(1,dt*9);
 const a=duckNeck.rotation.x+(dip+(moving?Math.sin(now*6)*.08:0)-duckNeck.rotation.x)*Math.min(1,dt*9);duckNeck.rotation.x=a;duckBend({head:[a,0,0]});
 duckJaw.rotation.x=duck.open>0?Math.sin(duck.open/.18*Math.PI)*.55:duck.st!=='swim'?Math.abs(Math.sin(now*14))*.3:0;
