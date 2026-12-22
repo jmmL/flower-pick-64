@@ -1968,6 +1968,7 @@ for(;;){const o=[['Sell a sample',sellFlow]];if(S.q.stall)o.push(["Erika's Hat S
 if(S.q.crownAsk&&!S.q.crownDone)o.push(['Give Erika the crown flowers',giveCrown]);
 if(S.q.fairAsk&&!S.q.fairDone)o.push(['Give Magnús a perfect specimen',giveFair]);
 if(S.q.crownDone)o.push(['Maypole dance!',()=>maypoleDance(false)]);
+if(picnicFood())o.push(['Picnic at the well',picnic]);
 o.push(['Buy a hint (10 coins)',buyHint],["What's Erika wishing for?",askWish],['See you later!',null]);
 const i=await ask(SM,first?'What can we do for you?':'Anything else?',o.map(x=>x[0]));first=false;
 if(!o[i][1]){await say([[SE,pickOne(['Bye bye!','See you, Gus!','Bring pretty ones!','Bye Gussy!'])]]);endTalk();return}
@@ -2372,11 +2373,11 @@ function animGus(A,dt){const b=A.b,pose=A.pose||'',ra=area==='reef'?0:A.mv||0,wa
 if(A.was&&!A.air)A.thud=.22;A.was=A.air;A.thud=Math.max(0,(A.thud||0)-dt);const thud=A.thud>0?Math.sin(A.thud/.22*Math.PI):0;
 let swing=A.ang-(A.ang0??A.ang);swing=Math.atan2(Math.sin(swing),Math.cos(swing));A.ang0=A.ang;ease('lean',clamp(dt>0?swing/dt*.02*ra:0,-.13,.13),8);
 let by=Math.abs(sn)*.12*ra,rx=ra*.14+(A.air?-.15:0),busy=false;
-if(pose==='dig'){by=Math.abs(Math.sin(now*18))*.08;rx=.5;busy=true}else if(pose==='dance'){by=Math.abs(Math.sin(now*9))*.3;rx=.05;busy=true}else if(pose==='cheer'||A.hop>0){by=Math.max(by,Math.abs(Math.sin(now*11))*.35);busy=true}else if(pose==='dive'){rx=1.3;busy=true}
+if(pose==='dig'){by=Math.abs(Math.sin(now*18))*.08;rx=.5;busy=true}else if(pose==='dance'){by=Math.abs(Math.sin(now*9))*.3;rx=.05;busy=true}else if(pose==='cheer'||A.hop>0){by=Math.max(by,Math.abs(Math.sin(now*11))*.35);busy=true}else if(pose==='dive'){rx=1.3;busy=true}else if(pose==='picnic'){by=.4;rx=0;busy=true}
 if(mode==='title'&&A===HERO){by=Math.abs(Math.sin(now*4))*.1}
 const yaw=-cs*.09*walk,give=Math.pow(1-Math.abs(sn),3)*walk,sy=1+Math.sin(now*2.4)*.014*(1-ra)-.08*give+.03*Math.abs(sn)*walk-.14*thud+(A.air&&!busy?.07:0),sx=1+(1-sy)*.6;
 b.position.y=by;b.scale.set(sx,sy,sx);b.rotation.x=rx;b.rotation.y=(A.walkAway>0?Math.min(1,(1.5-A.walkAway)*3)*Math.PI*.8:0)+yaw;b.rotation.z=-sn*.085*walk-A.lean;
-A.feet.forEach((f,i)=>{const s=i?-1:1,up=Math.max(0,s*sn)*walk;f.position.set(i?.27:-.27,.11+up*.17+(A.air?.1:0),.05-s*cs*.27*ra);f.rotation.x=-up*.45+(A.air?.35:0)});
+A.feet.forEach((f,i)=>{const s=i?-1:1,up=Math.max(0,s*sn)*walk;f.position.set(i?.27:-.27,.11+up*.17+(A.air?.1:0),.05-s*cs*.27*ra);f.rotation.x=-up*.45+(A.air?.35:0);if(pose==='picnic'){f.position.set(i?.27:-.27,.36,.52);f.rotation.x=-.5}});
 A.arms.forEach((a,i)=>{const sx=i?1:-1,s=i?-1:1;if(pose==='show')a.position.set(sx*.8,1.8,.08);else if(pose==='dig')a.position.set(sx*.4,.5+Math.abs(Math.sin(now*18+i*1.5))*.25,.45);
 else if(pose==='dance'||pose==='cheer')a.position.set(sx*.72,1.5+Math.sin(now*9+i*Math.PI)*.2,.15);else a.position.set(sx*(.58+(A.air?.14:0)),.95+(A.air?.35:0)+Math.abs(cs)*.09*ra+Math.sin(now*2.4)*.012*(1-ra),.18+s*cs*.3*ra)});
 if(mode==='title'&&A===HERO)A.arms[1].position.y=1.3+Math.sin(now*8)*.2;
@@ -2398,7 +2399,7 @@ const t=(k.still+off)%9,ease=(key,to,r)=>k[key]=(k[key]||0)+(to-(k[key]||0))*Mat
 const habit=ease('habit',idle&&k.still>2&&t>4&&t<6.8?1:0,7),glance=ease('glance',idle&&k.still>1?(t<1.6?.55:t>2.2&&t<3.6?-.55:0):0,6);
 const bounce=cheer?Math.abs(Math.sin(now*12)):0;
 k.legs.forEach((leg,i)=>{const sg=i?-1:1;let hip=sg*s*.62*ra,knee=Math.max(0,-c*sg)*1.15*walk+.04;
-if(air){hip=i?.2:-.55;knee=i?.7:1.1}else if(dig){hip=-.75;knee=1.4}else if(dance){const up=Math.max(0,Math.sin(now*9+i*Math.PI));hip=-up*.6;knee=up}else if(cheer||thud){const low=Math.max(1-bounce*(cheer?1:0),0)*(cheer?.45:0)+thud*.7;hip=-low*.6;knee=low*1.2}
+if(pose==='picnic'){hip=-1.45;knee=1.45}else if(air){hip=i?.2:-.55;knee=i?.7:1.1}else if(dig){hip=-.75;knee=1.4}else if(dance){const up=Math.max(0,Math.sin(now*9+i*Math.PI));hip=-up*.6;knee=up}else if(cheer||thud){const low=Math.max(1-bounce*(cheer?1:0),0)*(cheer?.45:0)+thud*.7;hip=-low*.6;knee=low*1.2}
 leg.rotation.x=hip;k.knees[i].rotation.x=knee;k.shoes[i].rotation.x=-(hip+knee)*.6});
 k.arms.forEach((a,j)=>{const sx=j?1:-1,out=girl?.42:.15,el=k.elbows[j];let x=sx*s*.65*ra,z=sx*(out+Math.sin(now*2.4+j)*.03*(1-ra)),ex=-.14-.45*ra-Math.max(0,-sx*s)*.35*ra,ez=0;
 if(pose==='show'){x=-2.8;z=sx*.8;ex=-.25}else if(dance){x=-2.4+Math.sin(now*9+j*Math.PI)*.3;z=sx*.4;ex=-.5+Math.sin(now*9+j*Math.PI)*.4}
@@ -2408,7 +2409,7 @@ else if(k.talk>0&&!walk&&j===(girl?0:1)){x=-.55+Math.sin(now*5)*.2;z=sx*.45;ex=-
 else if(habit>.001){if(girl){x=lerp(x,.5,habit);z=lerp(z,sx*.12,habit);ez=lerp(ez,-sx*.45,habit)}else if(j){x=lerp(x,-.25,habit);z=lerp(z,1.95,habit);ex=lerp(ex,0,habit);ez=lerp(ez,1.85+Math.sin(now*17)*.14,habit)}}
 a.rotation.x=x;a.rotation.z=z;el.rotation.x=ex;el.rotation.z=ez;
 if(mode==='title'&&j===1&&k===ERI){a.rotation.x=0;a.rotation.z=2.2+Math.sin(now*3.5)*.08;el.rotation.x=0;el.rotation.z=.55+Math.sin(now*7)*.45}});
-k.b.position.y=cheer?bounce*.35:dance?Math.abs(Math.sin(now*9))*.3:Math.abs(c)*.07*walk-(dig?.14:0)-thud*.08;
+k.b.position.y=cheer?bounce*.35:dance?Math.abs(Math.sin(now*9))*.3:Math.abs(c)*.07*walk-(dig?.14:0)-thud*.08+(pose==='picnic'?(girl?.05:-.08):0);
 k.b.rotation.x=.09*walk+(girl?Math.sin(now*3.2)*.055*habit:0);k.b.rotation.y=s*.1*walk;k.b.rotation.z=s*.035*walk+(!girl?-.05*habit:0);
 k.b.scale.y=1+Math.sin(now*2.4+off)*.012*(1-ra)-thud*.06;
 k.hd.rotation.y=k.pout>0?Math.sin(now*14)*.35:glance-s*.1*walk;k.hd.rotation.x=k.pout>0?.25:k.talk>0?Math.sin(now*9)*.07:Math.abs(s)*.04*walk;k.hd.rotation.z=girl?Math.sin(now*3.2)*.1*habit:.16*habit;
@@ -3859,25 +3860,6 @@ if(on)bulbs.forEach((b,i)=>b.scale.setScalar(1+.18*Math.sin(now*2+i*1.7)))});
 perFrame.push(()=>{if(mode!=='play'||area!=='top')return;const t=TUN.find(t=>!holeKnown(t)&&Math.hypot(t.x-pl.x,t.z-pl.z)<3.2);if(!t)return;
 (S.q.holes||(S.q.holes={}))[t.id]=1;save();sfx.pop();hint(`Found a burrow: ${t.n}. You can travel here from any other hole now.`,4)});
 
-/* ===== the stone well near the cottage: a wooden lid on top, with a half-round table built out from it ===== */
-{const q=cot(-4.2,3.9),g=new T.Group(),stone=[0x9b978a,0x858076,0xaaa492].map(c=>L(c)),mortar=L(0x5e594f),wood=[0xb98552,0xa9774a,0xc4925e].map(c=>L(c)),dark=L(0x6e4a2e),iron=L(0x3b302c),snow=L(0xfbf8f2);
-/* three courses of rounded blocks, each course turned half a stone on the one below */
-const R=.78,N=11,H=.27,block=new T.DodecahedronGeometry(1,1);
-prop(g,new T.CylinderGeometry(R-.04,R,H*3,20),mortar,0,H*1.5,0);
-for(let row=0;row<3;row++)for(let i=0;i<N;i++){const a=(i+row*.5)/N*Math.PI*2,m=prop(g,block,stone[(i*2+row)%3],Math.sin(a)*R,H*(row+.5),Math.cos(a)*R);m.scale.set(.225+((i+row)%3)*.012,.152,.15);m.rotation.y=a}
-/* the top is one run of planks: round over the well, then stepping out into the half-round table on the south side */
-const Y=H*3,TH=.11,A=.9,B_=1.36,cuts=[-A,-.6,-.3,0,.34,.68,1.02,B_];
-for(let i=0;i<cuts.length-1;i++){const z0=cuts[i],z1=cuts[i+1]-.022,r=z0<0?A:B_,w=z=>Math.sqrt(Math.max(.004,r*r-z*z)),zs=Array.from({length:7},(_,k)=>lerp(z0,z1,k/6));
-const s=new T.Shape(zs.map(z=>new T.Vector2(w(z),-z)).concat(zs.slice().reverse().map(z=>new T.Vector2(-w(z),-z))));
-const geo=new T.ExtrudeGeometry(s,{depth:TH,bevelEnabled:false}).rotateX(-Math.PI/2);
-prop(g,geo,wood[i%3],0,Y,0);const sn=wi(prop(g,geo,snow,0,Y+TH,0));sn.scale.set(.93,.4,.97)}
-/* a ring to lift the lid by, and two splayed legs under the outside of the table */
-prop(g,new T.TorusGeometry(.12,.025,6,16).rotateX(Math.PI/2),iron,0,Y+TH+.02,-.34);
-for(const s of[-1,1]){const l=prop(g,new T.CylinderGeometry(.065,.08,Y+.03,8),dark,s*.82,Y/2,.86);l.rotation.set(-.08,0,s*.08);
-const b=prop(g,new T.BoxGeometry(.09,.09,.62),dark,s*.57,Y-.04,.6);b.rotation.y=s*.7}
-solid(g,q.x,q.z,1.35,scene);weld(g);
-for(const[x,z,r]of[[0,0,.9],[0,.85,.6],[-.85,.55,.5],[.85,.55,.5]])cols.push({x:q.x+x,z:q.z+z,r})}
-
 /* ===== Erika's jam jars: each wish Gus grants is kept, in a jar on a shelf at the corner of the cottage.
    S.q.wishes counts them all; S.q.jars holds the newest few, oldest first, which are the ones on show.
    Nothing is there until the first wish, so the shelf arrives with its first jar. ===== */
@@ -4544,9 +4526,9 @@ after(1,()=>{const all=pigeonry.birds.filter(b=>b.st==='walk'&&b.g.visible&&Math
 perFrame.push(dt=>{cooSpot.x=pl.x+6.5;cooSpot.z=pl.z;
 if(cooing){cooing.t-=dt;cooing.list.forEach((b,i)=>{if(b.st!=='walk')return;b.to={x:b.x,z:b.z};b.t=1;b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);b.g.rotation.y=b.ang;b.g.position.y+=Math.abs(Math.sin(now*9+i))*.16});if(cooing.t<=0)cooing=null}});
 
-/* --- the well: call down it, between the boards --- */
+/* --- the well: call down it, from under the table --- */
 {const q=cot(-4.2,3.9);
-spot({x:q.x,z:q.z,r:2.4,label:'Call',on:()=>area==='top'&&quiet(),act:()=>{const n=again('well');answerAt=now+3;callOut(q.x,q.z);
+spot({x:q.x,z:q.z,r:2.9,label:'Call',on:()=>area==='top'&&quiet(),act:()=>{const n=again('well');answerAt=now+3;callOut(q.x,q.z);
 tweet(0,330,500,.3,.1,'triangle');sayAt('Hello?',pl.x,pl.y+2.9,pl.z);
 if(n>=3){/* someone down there has had enough */asked.well.n=0;after(1.3,()=>{tweet(0,150,110,.35,.12,'sawtooth');sayAt('SHHH!',q.x,2.2,q.z,'#ffb0a0');burst(q.x,1.1,q.z,0x9ad8ff,22,{spd:1.6,up:4,life:1})});return}
 ['Hello?','...ello?','...lo?'].forEach((t,i)=>{tweet(1+i*.55,300,450,.26,.055/(i+1));sayAt(t,q.x,2.7+i*.35,q.z,'#bfe6ff',1+i*.55)})}})}
@@ -4588,6 +4570,75 @@ if(S.q.fish&&beside(FP.x,FP.z,3.2)){hopUp(fishA,.25,.75,.7);after(.95,()=>{sfx.s
 
 /* Erika wonders aloud now and then, which is as much of a clue as anyone gives */
 {const before=greet;greet=()=>{const r=before();if(Math.random()<.2)r[1]=[SE,pickOne(['Gus, do owls ever talk back?','I said hello to the well. Guess what!','If I jump, will the duck jump?','Is anybody home inside the big oak?'])];return r}}
+
+/* ===== Dad's well: a stone well under a wooden roof, with a round table just above the stones and curved
+   benches round it. Lit up in winter, and where Magnús and Erika have their picnics. ===== */
+const WELL=cot(-4.2,3.9),WELL_TURN=2.5,wellFood=new T.Group(),wellBulbs=[],wellHaloM=[];
+{const g=new T.Group(),lit=new T.Group(),stone=[0x9b978a,0x858076,0xaaa492].map(c=>L(c)),mortar=L(0x5e594f),wood=[0xb98552,0xa9774a,0xc4925e].map(c=>L(c)),dark=L(0x6e4a2e),shingle=[0x8a5a38,0x7c4f33,0x96653f].map(c=>L(c)),snow=L(0xfbf8f2);
+const box=(w,h,d,m,x,y,z,p=g)=>prop(p,new T.BoxGeometry(w,h,d),m,x,y,z);
+/* three courses of rounded blocks, each turned half a stone on the one below */
+const R=.74,N=11,H=.24,block=new T.DodecahedronGeometry(1,1);
+prop(g,new T.CylinderGeometry(R-.04,R,H*3,20),mortar,0,H*1.5,0);
+for(let row=0;row<3;row++)for(let i=0;i<N;i++){const a=(i+row*.5)/N*Math.PI*2,m=prop(g,block,stone[(i*2+row)%3],Math.sin(a)*R,H*(row+.5),Math.cos(a)*R);m.scale.set(.23,.135,.15);m.rotation.y=a}
+/* the round table, sitting on short blocks just above the stones */
+const Y=.9,TR=1.4,TH=.1;
+for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;box(.18,.14,.18,dark,Math.sin(a)*.68,.79,Math.cos(a)*.68)}
+for(let z0=-TR,i=0;z0<TR-.01;z0+=TR*2/9,i++){const z1=z0+TR*2/9-.02,w=z=>Math.sqrt(Math.max(.004,TR*TR-z*z)),zs=Array.from({length:7},(_,k)=>lerp(z0,z1,k/6));
+const geo=new T.ExtrudeGeometry(new T.Shape(zs.map(z=>new T.Vector2(w(z),-z)).concat(zs.slice().reverse().map(z=>new T.Vector2(-w(z),-z)))),{depth:TH,bevelEnabled:false}).rotateX(-Math.PI/2);
+prop(g,geo,wood[i%3],0,Y,0);const sn=wi(prop(g,geo,snow,0,Y+TH,0));sn.scale.set(.95,.35,.985)}
+/* two posts up through the table carry a pitched roof */
+for(const s of[-1,1]){box(.14,2.5,.14,dark,s*.82,1.25,0);box(.09,.55,.09,dark,s*.64,2.28,0).rotation.z=s*.75}
+box(1.95,.12,.12,dark,0,2.48,0);
+const run=1.05,rise=.6,len=Math.hypot(run,rise),tilt=Math.atan2(rise,run);
+for(const s of[-1,1])for(let k=0;k<4;k++){const t=(k+.5)/4,y=3.14-rise*(1-t),z=s*run*(1-t);box(2.3,.07,len/4+.05,shingle[k%3],0,y,z).rotation.x=s*(tilt-.06);
+if(k)wi(box(2.24,.05,len/4+.03,snow,0,y+.07,z)).rotation.x=s*(tilt-.06)}
+box(2.36,.1,.14,dark,0,3.18,0);wi(box(2.3,.07,.18,snow,0,3.25,0));
+for(const x of[-.99,.99])prop(g,new T.ExtrudeGeometry(new T.Shape([new T.Vector2(-.95,0),new T.Vector2(.95,0),new T.Vector2(0,.55)]),{depth:.05,bevelEnabled:false}).rotateY(Math.PI/2),wood[0],x-.025,2.5,0);
+/* four curved benches, joined to the well by a beam each */
+for(let k=0;k<4;k++){const a0=k*Math.PI/2+.22+Math.PI/4,a1=a0+Math.PI/2-.44,arc=(r0,r1)=>{const p=[];for(let j=0;j<=8;j++){const a=lerp(a0,a1,j/8);p.push(new T.Vector2(Math.cos(a)*r1,Math.sin(a)*r1))}for(let j=8;j>=0;j--){const a=lerp(a0,a1,j/8);p.push(new T.Vector2(Math.cos(a)*r0,Math.sin(a)*r0))}return new T.Shape(p)};
+prop(g,new T.ExtrudeGeometry(arc(1.66,2.08),{depth:.09,bevelEnabled:false}).rotateX(-Math.PI/2),wood[k%3],0,.42,0);
+wi(prop(g,new T.ExtrudeGeometry(arc(1.9,2.06),{depth:.03,bevelEnabled:false}).rotateX(-Math.PI/2),snow,0,.51,0));
+const am=(a0+a1)/2;box(1.2,.09,.11,dark,Math.cos(am)*1.28,.3,-Math.sin(am)*1.28).rotation.y=am;
+for(const a of[a0+.12,a1-.12])prop(g,new T.CylinderGeometry(.06,.06,.42,8),dark,Math.cos(a)*1.87,.21,-Math.sin(a)*1.87)}
+/* winter lights: along both eaves, up the gables and round the table */
+const BC=[0xff6b5a,0xffd36a,0x7fd38a,0x8ab8ff],bg=Sph(.06,8,6),halos=BC.map(c=>new T.SpriteMaterial({map:glowT,color:c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.3}));wellHaloM.push(...halos);
+let n=0;const bulb=(x,y,z)=>{const i=n++%4,b=M(bg,B(BC[i]));b.position.set(x,y,z);b.userData.c=BC[i];lit.add(b);wellBulbs.push(b);const h=new T.Sprite(halos[i]);h.scale.setScalar(.4);h.position.set(x,y,z);lit.add(h)};
+for(const s of[-1,1])for(let i=0;i<=8;i++)bulb(lerp(-1.14,1.14,i/8),2.48-Math.sin(i/8*Math.PI*4)**2*.06,s*1.07);
+for(const x of[-1.17,1.17])for(const s of[-1,1])for(const t of[.35,.68,1])bulb(x,2.52+rise*t,s*run*(1-t));
+for(let i=0;i<20;i++){const a=i/20*Math.PI*2;bulb(Math.cos(a)*(TR+.04),Y+.02,Math.sin(a)*(TR+.04))}
+/* the picnic, only laid while they are sitting at it */
+const plate=L(0xfbf6ea);for(const[x,z]of[[-1,.05],[0,1],[1,.05]])prop(wellFood,new T.CylinderGeometry(.2,.2,.03,18),plate,x,Y+TH+.02,z);
+prop(wellFood,new T.CylinderGeometry(.12,.14,.3,12),L(0x6f9ac8),.25,Y+TH+.16,.45);wellFood.visible=false;
+g.add(wi(lit),wellFood);solid(g,WELL.x,WELL.z,2.3,scene);g.rotation.y=WELL_TURN;weld(g,[lit,wellFood]);
+cols.push({x:WELL.x,z:WELL.z,r:1.45});for(let k=0;k<4;k++)for(const d of[-.4,0,.4]){const a=k*Math.PI/2+d+WELL_TURN;cols.push({x:WELL.x+Math.cos(a)*1.87,z:WELL.z-Math.sin(a)*1.87,r:.22})}}
+perFrame.push(()=>{if(!winter()||area!=='top')return;const tw=Math.floor(now*2);wellBulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%5?b.userData.c:0xfff6e6));wellHaloM.forEach((m,i)=>m.opacity=.18+nf*(.4+.1*Math.sin(now*2.4+i*1.6)))});
+
+/* --- picnics: while Gus has fruit about him, the children ask him to share it at the well --- */
+const picnicFood=()=>{if(HERO!==GUS)return null;const{apples:a,berries:b}=stock();return a||b?(a>=b?'apples':'berries'):null};
+let picnicMenu=false;
+{const before=kidsMenu;kidsMenu=async first=>{const food=picnicFood();if(first&&food&&q4().picnicAsked!==S.day){q4().picnicAsked=S.day;save();
+const i=await ask(SE,food==='apples'?'Gus! You have got an APPLE. Picnic at the well? Please please please?':'Gus! Your paws are all purple. Blackberries! Picnic at the well?',['Yes, picnic!','Not now']);
+if(i===0)return picnic();await say([[SM,'Later, then. We will be listening for munching.']])}
+return before(first)}}
+perFrame.push(()=>{if(mode!=='play'||area!=='top'||!S.intro||q4().picnicHint===S.day||!kidsHere()||!picnicFood()||Math.hypot(pl.x-MAG.x,pl.z-MAG.z)>7)return;q4().picnicHint=S.day;save();hint('Erika: "Is that something to eat? Gus! Come and talk to us!"',4.5)});
+async function picnic(){const food=picnicFood();if(!food){endTalk();return'exit'}endTalk();await cutStart();want='day';area='top';
+flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-WELL.x,f.z-WELL.z)<6.5){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
+/* a place on the bench at angle `a` round the well, facing the table */
+const seat=a=>({x:WELL.x+Math.cos(a+WELL_TURN)*1.86,z:WELL.z-Math.sin(a+WELL_TURN)*1.86,ang:Math.atan2(-Math.cos(a+WELL_TURN),Math.sin(a+WELL_TURN))});
+heroCut=true;{const s=seat(0);pl.x=s.x;pl.z=s.z;pl.ang=s.ang;pl.y=groundAt(s.x,s.z,0);GUS.pose='picnic'}
+[[MAG,-Math.PI/2],[PART,Math.PI]].forEach(([k,a])=>{const s=seat(a);k.st='cut';k.x=s.x;k.z=s.z;k.ang=s.ang;k.y=0;k.pose='picnic';k.mv=0});
+/* what is being eaten, on each plate */
+const bits=new T.Group(),red=Ph(0xd8302a,{shininess:80}),purple=Ph(0x2a1038,{shininess:110});
+for(const[x,z]of[[-1,.05],[0,1],[1,.05]])if(food==='apples')prop(bits,Sph(.1,10,8),red,x,1.11,z);else for(const[dx,dz]of[[0,0],[.09,.03],[-.07,.06],[.01,-.08]])prop(bits,Sph(.052,8,6),purple,x+dx,1.07,z+dz);
+wellFood.add(bits);wellFood.visible=true;
+/* seen from the meadow side, clear of the cottage */
+camOv={p:new T.Vector3(WELL.x-3.5,3,WELL.z+4.7),l:new T.Vector3(WELL.x+.15,1.3,WELL.z-.2)};
+snapCam();await fadeIn();banner('Picnic at the well',winter()?'Wrapped up warm':'');
+if(food==='apples')useFruit('apples','picked',1);else useFruit('berries','berries',1);save(true);
+const line={spring:[SE,'The blossom keeps landing in my lemonade.'],summer:[SE,'This is the best table in the whole world.'],autumn:[SM,'A leaf landed on my plate. I am counting it as salad.'],winter:[SE,'The lights make it taste better.']}[season];
+sfx.munch();await say([[SM,food==='apples'?'One apple, cut three ways. I measured.':'Blackberries! One, two, three... Gus, you can have the squashed one.'],line,[SG,'No charge. This once.'],[SM,pickOne(['Write that down, Erika. Gus gave something away.','Mum is never going to believe this.'])]]);sfx.munch();endTalk();
+heroCut=false;await cutEnd();wellFood.visible=false;wellFood.remove(bits);GUS.pose='';MAG.pose='';PART.pose='';
+{const q=cot(-1.6,5.6);pl.x=q.x;pl.z=q.z;pl.y=groundAt(q.x,q.z,0);snapCam()}return'exit'}
 
 /* ===== the look: "tidy the toy box", cel shaded =====
    Every choice of colour, lettering, button, line, camera, shading and light lives in STYLE, so it is easy to adjust.

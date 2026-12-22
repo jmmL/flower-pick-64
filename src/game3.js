@@ -108,11 +108,11 @@ function animGus(A,dt){const b=A.b,pose=A.pose||'',ra=area==='reef'?0:A.mv||0,wa
 if(A.was&&!A.air)A.thud=.22;A.was=A.air;A.thud=Math.max(0,(A.thud||0)-dt);const thud=A.thud>0?Math.sin(A.thud/.22*Math.PI):0;
 let swing=A.ang-(A.ang0??A.ang);swing=Math.atan2(Math.sin(swing),Math.cos(swing));A.ang0=A.ang;ease('lean',clamp(dt>0?swing/dt*.02*ra:0,-.13,.13),8);
 let by=Math.abs(sn)*.12*ra,rx=ra*.14+(A.air?-.15:0),busy=false;
-if(pose==='dig'){by=Math.abs(Math.sin(now*18))*.08;rx=.5;busy=true}else if(pose==='dance'){by=Math.abs(Math.sin(now*9))*.3;rx=.05;busy=true}else if(pose==='cheer'||A.hop>0){by=Math.max(by,Math.abs(Math.sin(now*11))*.35);busy=true}else if(pose==='dive'){rx=1.3;busy=true}
+if(pose==='dig'){by=Math.abs(Math.sin(now*18))*.08;rx=.5;busy=true}else if(pose==='dance'){by=Math.abs(Math.sin(now*9))*.3;rx=.05;busy=true}else if(pose==='cheer'||A.hop>0){by=Math.max(by,Math.abs(Math.sin(now*11))*.35);busy=true}else if(pose==='dive'){rx=1.3;busy=true}else if(pose==='picnic'){by=.4;rx=0;busy=true}
 if(mode==='title'&&A===HERO){by=Math.abs(Math.sin(now*4))*.1}
 const yaw=-cs*.09*walk,give=Math.pow(1-Math.abs(sn),3)*walk,sy=1+Math.sin(now*2.4)*.014*(1-ra)-.08*give+.03*Math.abs(sn)*walk-.14*thud+(A.air&&!busy?.07:0),sx=1+(1-sy)*.6;
 b.position.y=by;b.scale.set(sx,sy,sx);b.rotation.x=rx;b.rotation.y=(A.walkAway>0?Math.min(1,(1.5-A.walkAway)*3)*Math.PI*.8:0)+yaw;b.rotation.z=-sn*.085*walk-A.lean;
-A.feet.forEach((f,i)=>{const s=i?-1:1,up=Math.max(0,s*sn)*walk;f.position.set(i?.27:-.27,.11+up*.17+(A.air?.1:0),.05-s*cs*.27*ra);f.rotation.x=-up*.45+(A.air?.35:0)});
+A.feet.forEach((f,i)=>{const s=i?-1:1,up=Math.max(0,s*sn)*walk;f.position.set(i?.27:-.27,.11+up*.17+(A.air?.1:0),.05-s*cs*.27*ra);f.rotation.x=-up*.45+(A.air?.35:0);if(pose==='picnic'){f.position.set(i?.27:-.27,.36,.52);f.rotation.x=-.5}});
 A.arms.forEach((a,i)=>{const sx=i?1:-1,s=i?-1:1;if(pose==='show')a.position.set(sx*.8,1.8,.08);else if(pose==='dig')a.position.set(sx*.4,.5+Math.abs(Math.sin(now*18+i*1.5))*.25,.45);
 else if(pose==='dance'||pose==='cheer')a.position.set(sx*.72,1.5+Math.sin(now*9+i*Math.PI)*.2,.15);else a.position.set(sx*(.58+(A.air?.14:0)),.95+(A.air?.35:0)+Math.abs(cs)*.09*ra+Math.sin(now*2.4)*.012*(1-ra),.18+s*cs*.3*ra)});
 if(mode==='title'&&A===HERO)A.arms[1].position.y=1.3+Math.sin(now*8)*.2;
@@ -134,7 +134,7 @@ const t=(k.still+off)%9,ease=(key,to,r)=>k[key]=(k[key]||0)+(to-(k[key]||0))*Mat
 const habit=ease('habit',idle&&k.still>2&&t>4&&t<6.8?1:0,7),glance=ease('glance',idle&&k.still>1?(t<1.6?.55:t>2.2&&t<3.6?-.55:0):0,6);
 const bounce=cheer?Math.abs(Math.sin(now*12)):0;
 k.legs.forEach((leg,i)=>{const sg=i?-1:1;let hip=sg*s*.62*ra,knee=Math.max(0,-c*sg)*1.15*walk+.04;
-if(air){hip=i?.2:-.55;knee=i?.7:1.1}else if(dig){hip=-.75;knee=1.4}else if(dance){const up=Math.max(0,Math.sin(now*9+i*Math.PI));hip=-up*.6;knee=up}else if(cheer||thud){const low=Math.max(1-bounce*(cheer?1:0),0)*(cheer?.45:0)+thud*.7;hip=-low*.6;knee=low*1.2}
+if(pose==='picnic'){hip=-1.45;knee=1.45}else if(air){hip=i?.2:-.55;knee=i?.7:1.1}else if(dig){hip=-.75;knee=1.4}else if(dance){const up=Math.max(0,Math.sin(now*9+i*Math.PI));hip=-up*.6;knee=up}else if(cheer||thud){const low=Math.max(1-bounce*(cheer?1:0),0)*(cheer?.45:0)+thud*.7;hip=-low*.6;knee=low*1.2}
 leg.rotation.x=hip;k.knees[i].rotation.x=knee;k.shoes[i].rotation.x=-(hip+knee)*.6});
 k.arms.forEach((a,j)=>{const sx=j?1:-1,out=girl?.42:.15,el=k.elbows[j];let x=sx*s*.65*ra,z=sx*(out+Math.sin(now*2.4+j)*.03*(1-ra)),ex=-.14-.45*ra-Math.max(0,-sx*s)*.35*ra,ez=0;
 if(pose==='show'){x=-2.8;z=sx*.8;ex=-.25}else if(dance){x=-2.4+Math.sin(now*9+j*Math.PI)*.3;z=sx*.4;ex=-.5+Math.sin(now*9+j*Math.PI)*.4}
@@ -144,7 +144,7 @@ else if(k.talk>0&&!walk&&j===(girl?0:1)){x=-.55+Math.sin(now*5)*.2;z=sx*.45;ex=-
 else if(habit>.001){if(girl){x=lerp(x,.5,habit);z=lerp(z,sx*.12,habit);ez=lerp(ez,-sx*.45,habit)}else if(j){x=lerp(x,-.25,habit);z=lerp(z,1.95,habit);ex=lerp(ex,0,habit);ez=lerp(ez,1.85+Math.sin(now*17)*.14,habit)}}
 a.rotation.x=x;a.rotation.z=z;el.rotation.x=ex;el.rotation.z=ez;
 if(mode==='title'&&j===1&&k===ERI){a.rotation.x=0;a.rotation.z=2.2+Math.sin(now*3.5)*.08;el.rotation.x=0;el.rotation.z=.55+Math.sin(now*7)*.45}});
-k.b.position.y=cheer?bounce*.35:dance?Math.abs(Math.sin(now*9))*.3:Math.abs(c)*.07*walk-(dig?.14:0)-thud*.08;
+k.b.position.y=cheer?bounce*.35:dance?Math.abs(Math.sin(now*9))*.3:Math.abs(c)*.07*walk-(dig?.14:0)-thud*.08+(pose==='picnic'?(girl?.05:-.08):0);
 k.b.rotation.x=.09*walk+(girl?Math.sin(now*3.2)*.055*habit:0);k.b.rotation.y=s*.1*walk;k.b.rotation.z=s*.035*walk+(!girl?-.05*habit:0);
 k.b.scale.y=1+Math.sin(now*2.4+off)*.012*(1-ra)-thud*.06;
 k.hd.rotation.y=k.pout>0?Math.sin(now*14)*.35:glance-s*.1*walk;k.hd.rotation.x=k.pout>0?.25:k.talk>0?Math.sin(now*9)*.07:Math.abs(s)*.04*walk;k.hd.rotation.z=girl?Math.sin(now*3.2)*.1*habit:.16*habit;
