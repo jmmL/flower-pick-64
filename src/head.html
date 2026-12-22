@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Flower Pick 64</title>
-<meta name="claude:search" content="Flower Pick 64 is a relaxed 3D exploration game styled after early-2000s home consoles, with soft real-time shadows, bloom and a reverb-soaked synth soundtrack. You play Gus the gopher, a naturalist and a famously ruthless haggler, hunting 27 rare flowers across a meadow island through days, nights, rain, rainbows, fog, shooting stars and full moons. Burrow through tunnels to a crystal cave, follow bees, feed bunnies clover, plant a garden, buy hats, earn club ranks from Magnús and Erika, make Erika a flower crown for a maypole dance and help Magnús win the science fair. Includes a snowy Christmas winter mode and plays with one finger on a phone.">
+<meta name="claude:search" content="Flower Pick 64 is a relaxed 3D exploration game styled after early-2000s home consoles, with soft real-time shadows, bloom and a reverb-soaked synth soundtrack. You play Gus the gopher, a naturalist and a famously ruthless haggler, hunting 41 rare flowers across a meadow island through days, nights, rain, rainbows, fog, shooting stars and full moons. Burrow through tunnels to a crystal cave, follow bees, feed bunnies clover, plant a garden, buy hats, earn club ranks from Magnús and Erika, make Erika a flower crown for a maypole dance and help Magnús win the science fair. Includes four seasons with their own flowers and games and plays with one finger on a phone.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +52,8 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 #la{right:0;bottom:86px;width:78px;text-align:center}
 #lb{right:88px;bottom:110px;width:60px;text-align:center}
 #hint{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 122px);transform:translateX(-50%);font-size:17px;padding:6px 14px;max-width:calc(100% - 24px);text-align:center;transition:opacity .5s}
-body:not(.mplay) #hint,body:has(#banner) #hint{opacity:0}
+body:not(.mplay) #hint{opacity:0}
+body:has(#banner) #hint{opacity:0;transition:none}
 #banner{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:8;animation:bann 3.4s ease-in-out forwards;white-space:nowrap}
 #banner b{display:block;font-weight:400;font-size:clamp(32px,9vw,58px);color:#fff7e0;text-shadow:var(--ol),0 8px 18px rgba(0,0,0,.3);line-height:1.05}
 #banner small{display:inline-block;margin-top:6px;font-size:clamp(15px,4vw,20px);background:var(--coral);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 16px;text-shadow:0 1px 0 var(--ink)}
@@ -105,7 +106,7 @@ body.cine #hud .tl,body.cine #hud .tr{opacity:0}
 .jtabs button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
 #jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;overflow-y:auto;padding:2px;flex:1 1 0;min-height:120px;grid-auto-rows:max-content;align-content:start}
 .jc{background:rgba(251,239,214,.08);border:2px solid rgba(251,239,214,.35);border-radius:10px;padding:6px;text-align:center;font-size:13px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:112px}
-.jc canvas{width:52px;height:52px}
+.jc canvas{width:68px;height:68px}
 .jc .st{color:var(--honey);font-size:12px;letter-spacing:1px}
 .jc.sel{border-color:var(--honey);background:rgba(242,194,92,.16)}
 .jc .ss{font-size:11px;color:#e8d4b0}
@@ -116,9 +117,24 @@ body.cine #hud .tl,body.cine #hud .tr{opacity:0}
 .bd i{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);flex:none}
 .bd.no{opacity:.4}
 #jdet{font-size:15px;line-height:1.35;min-height:3.2em;max-height:28vh;overflow-y:auto;border-top:2px solid rgba(251,239,214,.25);padding-top:8px}
+#jdet .art{float:left;width:92px;height:92px;margin:0 10px 2px 0}
 #jdet b{font-weight:400;color:var(--honey);font-size:18px}
 #jdet i{font-family:Georgia,serif;color:#e8d4b0}
 .jf{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+/* mini games */
+#mg{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(20,12,8,.35)}
+.mgp{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 14px;width:min(420px,100%);max-height:100%;overflow-y:auto}
+#mg h3{margin:0;font-weight:400;font-size:22px;color:var(--honey);text-align:center}
+#mgs{font-size:15px;text-align:center}
+#mgc{width:min(100%,46vh);height:auto;aspect-ratio:1;flex:none;touch-action:none}
+#mgo{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-height:112px;overflow-y:auto;flex:none;width:100%}
+#mgo button{width:48px;height:48px;border-radius:10px;border:2px solid var(--cream);background:rgba(251,239,214,.12);padding:2px;font-size:12px;flex:none}
+#mgo button.sel{border-color:var(--honey);box-shadow:0 0 0 3px var(--honey)}
+#mgo canvas{width:100%;height:100%}
+.mgf{display:flex;gap:12px;width:100%;justify-content:space-between}
+.mgf button{min-height:44px;min-width:110px;border-radius:12px;border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);color:#fff;font-size:18px}
+.mgf button[hidden]{display:none}#mgB{background:#8a6a55}#mgX{background:#6a5a4a;min-width:0;flex:1;white-space:nowrap;font-size:16px}.mgf:has(#mgX:not([hidden])){gap:8px}.mgf:has(#mgX:not([hidden])) button:not(#mgX){min-width:96px}#mgA{background:#3f6cc8}
+@media(orientation:landscape) and (max-height:500px){.mgp{display:grid;width:min(640px,100%);grid-template-columns:auto minmax(0,1fr);align-content:center}#mgc{grid-column:1;grid-row:1/5;width:min(74vh,46vw)}#mg h3,#mgs,#mgo,.mgf{grid-column:2}}
 /* title */
 #title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:min(14px,2vh);padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:linear-gradient(rgba(58,36,26,0) 40%,rgba(58,36,26,.55));overflow-y:auto}
 #logo{width:min(94vw,580px,72vh);height:auto;overflow:visible;flex:none;filter:drop-shadow(0 10px 14px rgba(58,36,26,.35))}
@@ -175,7 +191,7 @@ body:not(.winter) #logo .wi,body.winter #logo .su{display:none}
 <div id="barT" class="bar"></div><div id="barB" class="bar"></div>
 
 <div id="hud" hidden>
-  <div class="tl o"><div class="ctr"><i class="coin"></i><span id="sc">0</span></div><div class="ctr"><i class="fic"></i><span id="spc">0/27</span></div><div class="ctr" id="clvw" hidden><i class="clv"></i><span id="clvn">0</span></div></div>
+  <div class="tl o"><div class="ctr"><i class="coin"></i><span id="sc">0</span></div><div class="ctr"><i class="fic"></i><span id="spc">0/41</span></div><div class="ctr" id="clvw" hidden><i class="clv"></i><span id="clvn">0</span></div></div>
   <div class="tr"><div id="clock"><i id="hand"></i></div><div id="dayl" class="o">Day 1</div><button id="bS" aria-label="Start: open journal">START</button><span id="ls" class="o"></span></div>
   <div id="saved" class="o">Journal saved</div>
   <div id="hint" class="box" hidden></div>
@@ -207,6 +223,13 @@ body:not(.winter) #logo .wi,body.winter #logo .su{display:none}
   <div id="jgrid"></div>
   <div id="jdet"></div>
   <div class="jf"><button id="jSeason">Season: Summer</button><button id="jClose">Resume</button></div>
+</div></div>
+
+<div id="mg" hidden><div class="mgp box">
+  <h3 id="mgt"></h3><div id="mgs"></div>
+  <canvas id="mgc" width="600" height="600"></canvas>
+  <div id="mgo"></div>
+  <div class="mgf"><button id="mgB">Back</button><button id="mgX" hidden>Not now</button><button id="mgA">OK</button></div>
 </div></div>
 
 <div id="credits" hidden><div id="croll"></div></div>
@@ -271,5 +294,5 @@ body:not(.winter) #logo .wi,body.winter #logo .su{display:none}
   </svg>
   <button id="press" class="o">Press Start</button>
   <div id="tmenu" class="box" hidden></div>
-  <div class="foot">Touch &amp; hold to walk&nbsp;&middot; A to act&nbsp;&middot; B to jump&nbsp;&middot; Start for journal</div>
+  <div class="foot">Touch &amp; hold to walk&nbsp;&middot; A to act&nbsp;&middot; B to jump&nbsp;&middot; Book for journal</div>
 </div>

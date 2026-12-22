@@ -1,0 +1,298 @@
+/* ===== autumn: apples, squirrels, Sue, pigeons, blackberries, crumble, pumpkins ===== */
+const fallen=(x,z,n,r,col)=>{for(let i=0;i<n;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*r;prop(autG,Sph(.07,8,6),Ph(col,{shininess:60}),x+Math.cos(a)*d,.08,z+Math.sin(a)*d)}};
+const tell=t=>narrate(t);
+/* fruit for the kitchen: what Gus is carrying, plus what is in the freezer */
+const larder=()=>q4().freezer||(q4().freezer={apples:0,berries:0});
+const stock=()=>({apples:(q4().picked||0)+larder().apples,berries:(q4().berries||0)+larder().berries});
+/* use the frozen fruit first, then what is in the satchel */
+const useFruit=(kind,carried,n)=>{const f=larder(),k=Math.min(n,f[kind]);f[kind]-=k;q4()[carried]=(q4()[carried]||0)-(n-k)};
+
+const winter=()=>season==='winter';
+/* a little word that floats over someone's head */
+const word=(txt,col)=>{const sp=new T.Sprite(new T.SpriteMaterial({map:ctex(128,64,g=>{g.font='40px "Lilita One",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=9;g.lineJoin='round';g.strokeStyle='#3a241a';g.strokeText(txt,64,34);g.fillStyle=col;g.fillText(txt,64,34)}),transparent:true,depthWrite:false}));sp.scale.set(1.1,.55,1);return sp};
+/* shared 2D drawing for the games */
+const auDisc=(c,x,y,r,fill,line=6)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=fill;c.fill();if(line){c.lineWidth=line;c.strokeStyle='#3a241a';c.stroke()}};
+const label=(c,t,x,y,size=32)=>{c.font=`${size}px "Lilita One",sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=8;c.strokeStyle='#3a241a';c.strokeText(t,x,y);c.fillStyle='#fbefd6';c.fillText(t,x,y)};
+
+/* --- apple bobbing: dunk when an apple is underneath; some have worms --- */
+{const P={x:-8.8,z:-4.4},g=new T.Group();prop(g,new T.CylinderGeometry(.85,.7,.9,18,1,true),L(0x9a6c44,{side:T.DoubleSide}),0,.45,0);for(const y of[.2,.75])prop(g,new T.TorusGeometry(y<.5?.74:.83,.05,6,24).rotateX(Math.PI/2),L(0x55463a),0,y,0);
+prop(g,new T.CircleGeometry(.82,24).rotateX(-Math.PI/2),Ph(0x6aa0c0,{shininess:120}),0,.78,0);const ap=[0,1,2,3,4].map(i=>prop(g,Sph(.19,12,10),Ph(i%2?0xd83a30:0x9ac840,{shininess:80}),0,.83,0));g.scale.setScalar(1.2);solid(g,P.x,P.z,1.2,autG);weld(g,ap);
+perFrame.push(()=>{if(autumn())ap.forEach((a,i)=>{const t=now*.5+i*1.26;a.position.set(Math.cos(t)*.52,.83+Math.sin(now*3+i)*.05,Math.sin(t)*.52)})});
+function head(c,y){if(HERO===ERI){auDisc(c,300,y,66,'#f2cf5a');auDisc(c,300,y+14,48,'#f6cfa8');for(const s of[-1,1])auDisc(c,300+s*18,y+6,7,'#3a241a',0);auDisc(c,300,y+38,9,'#b8584a',0)}
+else{for(const s of[-1,1])auDisc(c,300+s*48,y-44,22,'#b67d4e');auDisc(c,300,y,64,'#b67d4e');c.beginPath();c.ellipse(300,y+22,38,28,0,0,7);c.fillStyle='#f4dfc0';c.fill();for(const s of[-1,1])auDisc(c,300+s*24,y-14,9,'#3a241a',0);auDisc(c,300,y+10,10,'#8a4a3a',0);c.fillStyle='#fffbf2';c.fillRect(287,y+34,26,24);c.lineWidth=4;c.strokeRect(287,y+34,26,24);c.beginPath();c.moveTo(300,y+34);c.lineTo(300,y+58);c.stroke()}}
+function bob(){let t=0,got=0,tries=5,msg='Ready...',dunk=0,bitten=true,held=null,over=false;const splash=[];
+const worms=[1,0,Math.random()<.5,0,0].map(Boolean).sort(()=>Math.random()-.5),A=worms.map((worm,i)=>({x:i*136,worm,red:i%2===0,gone:false}));
+const worm=(c,x,y,big)=>{const w=Math.sin(t*9)*8*big;c.lineCap='round';for(const[lw,col]of[[20*big,'#3a241a'],[12*big,'#f2a0b0']]){c.lineWidth=lw;c.strokeStyle=col;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+22*big+w,y-14*big,x+10*big,y-40*big);c.stroke()}for(const s of[-1,1])auDisc(c,x+10*big+s*5*big,y-42*big,3*big,'#3a241a',0)};
+const apple=(c,a,x,y,r)=>{auDisc(c,x,y,r,a.red?'#d83a30':'#9ac840');c.beginPath();c.ellipse(x-r*.35,y-r*.35,r*.2,r*.32,-.6,0,7);c.fillStyle='rgba(255,255,255,.45)';c.fill();c.lineWidth=6;c.strokeStyle='#5a3a1a';c.beginPath();c.moveTo(x,y-r*.92);c.lineTo(x+8,y-r*1.4);c.stroke();if(a.worm)auDisc(c,x+r*.4,y+r*.1,r*.15,'#4a2a16',0)};
+const draw=()=>{const c=mgx;c.clearRect(0,0,600,600);c.fillStyle='#8a5b3a';c.strokeStyle='#3a241a';c.lineWidth=7;c.beginPath();c.moveTo(6,230);c.lineTo(594,230);c.lineTo(550,590);c.lineTo(50,590);c.closePath();c.fill();c.stroke();c.lineWidth=16;c.strokeStyle='#55463a';for(const y of[470,560]){c.beginPath();c.moveTo(30,y);c.lineTo(570,y);c.stroke()}
+c.fillStyle='#6aa8c8';c.fillRect(18,238,564,180);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=4;for(let i=0;i<9;i++){const x=40+i*62,y=262+(i%3)*62+Math.sin(t*2+i)*6;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+20,y-10,x+40,y);c.stroke()}
+const hy=92+Math.sin(dunk*Math.PI)*182;head(c,hy);if(held){apple(c,held,300,hy+84,38);if(held.worm)worm(c,314,hy+90,1.3)}
+A.forEach((a,i)=>{if(a.gone)return;const y=336+Math.sin(t*4+i*1.7)*12;apple(c,a,a.x,y,48);if(a.worm&&Math.sin(t*2.6+i*2)>.2)worm(c,a.x+20,y+5,1)});
+splash.forEach(d=>auDisc(c,d.x,d.y,d.r,'#d8f0fa',0));label(c,msg,300,460,34);label(c,`Bites ${'●'.repeat(tries)}${'○'.repeat(5-tries)}`,300,524,30)};
+const finish=()=>{over=true;msg=got?`${got} good apple${got===1?'':'s'}!`:'Not one! Try again?';MG.al='Again';MG.bl='Done';$('mgA').textContent='Again';$('mgB').textContent='Done';mgNote('Munch! Crumble apples are a different thing: pick those from the tree in summer.');if(got>2)sfx.fanfare()};
+const resolve=()=>{bitten=true;const a=A.find(a=>!a.gone&&Math.abs(a.x-300)<62);for(let i=0;i<14;i++)splash.push({x:300+rand(-60,60),y:300,vx:rand(-130,130),vy:rand(-330,-90),r:rand(4,10)});
+if(!a){msg='Splash! Only water.';sfx.hmph();return}a.gone=true;held=a;sfx.pop();if(a.worm){msg='Eww! A worm waved at you!';sfx.hmph()}else{got++;q4().apples++;msg='Crunch! A good one.';sfx.munch();save()}};
+const bite=()=>{if(over||dunk>0||!tries)return;tries--;dunk=.001;bitten=false;held=null;msg='';sfx.jump()};
+openMg({title:'Apple bobbing',note:'Tap to dunk when an apple is underneath. A dark hole means a worm!',al:'Dunk!',bl:'Stop',a:()=>over?bob():bite(),tap:bite,tick:dt=>{t+=dt;if(dunk>0){dunk+=dt*1.7;if(!bitten&&dunk>=.5)resolve();if(dunk>=1){dunk=0;held=null;if(!tries)finish()}}
+A.forEach(a=>{a.x+=135*dt;if(a.x>640)a.x-=680});for(let i=splash.length;i--;){const d=splash[i];d.vy+=800*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.y>330)splash.splice(i,1)}draw()}});draw()}
+spot({x:P.x,z:P.z+1.2,r:1.9,label:'Bob',on:here('autumn'),act:bob})}
+
+/* --- squirrels bury acorns and grow very round. One has a smart red jacket. --- */
+{const SQ=[],sqG=new T.Group();scene.add(sqG);
+/* one shy, skinny squirrel in spring, two in summer, four plump ones in autumn, none in winter */
+const sqOut=()=>({spring:1,summer:2,autumn:4}[season]||0),sqK=(f)=>season==='spring'?-1:season==='summer'?-.5:(f-1.1)/.9;
+onSeason.push(()=>SQ.forEach((s,i)=>{s.g.visible=i<sqOut();s.st='go';s.t=3;s.nut.visible=true;s.b.rotation.set(0,0,0);s.b.position.y=0}));
+const mounds=Array.from({length:12},()=>{const m=prop(autG,Sph(.22,10,6),L(0x8a6040),0,0,0);m.scale.y=.3;m.visible=false;return m});let mi=0;
+const mk=(x,z,coat,jacket)=>{const sq=mkSquirrel(coat,jacket),{g,b,nut}=sq;
+g.scale.setScalar(1.55);shad(g);sqG.add(g);SQ.push({sq,g,b,nut,x,z,tx:x,tz:z,t:rand(0,3),st:'go',jacket})};
+/* their home is the big oak; the jacket stays on the camera side (-x), where it can be seen */
+const oakSpot=(jacket,near=2.6,far=5.2)=>{const a=jacket?rand(1.75,4.53):rand(0,6.3),d=rand(near,far);return[OAK.x+Math.cos(a)*d,OAK.z+Math.sin(a)*d]};
+mk(OAK.x-3,OAK.z-1,'chestnut',true);mk(OAK.x-1,OAK.z-3.6,'russet');mk(OAK.x+3.4,OAK.z-1,'grey');mk(OAK.x+1.5,OAK.z+3.4,'russet');
+const acorns=new T.Group();autG.add(acorns);
+for(let i=0;i<12;i++){const a=rnd()*6.3,d=2.4+rnd()*3;prop(acorns,Sph(.08,8,6),Ph(0xa87838,{shininess:60}),OAK.x+Math.cos(a)*d,.09,OAK.z+Math.sin(a)*d)}
+weld(acorns);
+/* each autumn starts them trim again: only the acorns buried this autumn fatten them */
+onSeason.push(n=>{if(n!=='autumn')q4().autumnFrom=q4().acorns});
+const fat=()=>1.1+.9*clamp((q4().acorns-(q4().autumnFrom||0))/240,0,1);
+perFrame.push(dt=>{const out=sqOut();SQ.forEach((s,i)=>{if(i>=out)return;s.t-=dt;const f=autumn()?fat()+(s.jacket?0:(i-2)*.06):1;s.sq.set(sqK(f));s.sq.live(now,i*1.7,s.st==='bury');
+if(s.st==='bury'){s.b.rotation.set(.45,0,0);s.b.position.y=Math.abs(Math.sin(now*16))*.06;if(Math.random()<dt*6)burst(s.x,.15,s.z,0x8a6040,1,{k:'dirt',spd:1,up:2,life:.4,sz:.6});
+if(s.t<=0){const m=mounds[mi++%12];m.position.set(s.x+Math.sin(s.g.rotation.y)*.5,groundAt(s.x,s.z,0),s.z+Math.cos(s.g.rotation.y)*.5);m.visible=true;if(mode==='play'){q4().acorns++;save()}s.st='go';s.t=6;[s.tx,s.tz]=oakSpot(s.jacket);s.nut.visible=true}}
+else{const dx=s.tx-s.x,dz=s.tz-s.z,d=Math.hypot(dx,dz),near=Math.hypot(pl.x-s.x,pl.z-s.z)<(s.jacket?2.6:1.5);s.b.rotation.set(0,0,0);
+if(near){s.b.position.y=0;s.g.rotation.y=Math.atan2(pl.x-s.x,pl.z-s.z);s.t=Math.max(s.t,1)}
+else if(d>.2&&s.t>0){const sp=(3.4/(f*f))*dt;s.x+=dx/d*sp;s.z+=dz/d*sp;s.b.position.y=Math.abs(Math.sin(now*(12-f*3)+i))*.25/(f*f);s.b.rotation.z=Math.sin(now*7+i)*(f-1)*.22;s.g.rotation.y=Math.atan2(dx,dz);pushOut(s)}
+else if(autumn()){s.st='bury';s.t=2.2;s.nut.visible=false}
+else{s.b.position.y=0;s.b.rotation.z=0;if(s.t<-3){s.t=6;[s.tx,s.tz]=oakSpot(s.jacket)}}}
+s.g.position.set(s.x,groundAt(s.x,s.z,0),s.z)})});
+const R=SQ[0],talk=spot({x:R.x,z:R.z,r:2,label:'Chat',on:()=>!!sqOut()&&area==='top',act:()=>tell(pickOne(season==='spring'?['"Good day! You have spotted me. Hardly anyone does, this early in the year."','"A long winter. Look how much room there is in my tunic."']:season==='summer'?['"Good day! You are admiring the tunic. Everyone does. It is my parade tunic."','"I am keeping trim for the summer. Mostly."']:['"Good day! You are admiring the tunic. Everyone does. It is my burying tunic."',`"I have buried ${q4().acorns+12} acorns this autumn. I remember where nearly three of them are."`,fat()>1.5?'"I am not fat. I am ready for winter. The buttons disagree."':'"Must eat. Must bury. Mostly eat."']))});
+perFrame.push(()=>{talk.x=R.x;talk.z=R.z});
+}
+
+/* --- Sue, a much-loved panda with hardly any fur left --- */
+{const g=new T.Group(),w=L(0xe6dccb),k=L(0x4a4440),patch=L(0xbfa880),thread=L(0x8a7a62);
+prop(g,Sph(.34,16,12),w,0,.38,0).scale.y=1.05;const hd=new T.Group();hd.position.y=.93;g.add(hd);prop(hd,Sph(.3,16,12),w,0,0,0);
+for(const s of[-1,1]){prop(hd,Sph(.11,10,8),k,s*.23,.25,0);prop(hd,Sph(.095,10,8),k,s*.11,.03,.24).scale.z=.55;prop(g,Sph(.13,10,8),k,s*.34,.46,.08).scale.set(.7,1.4,.7);prop(g,Sph(.14,10,8),k,s*.2,.1,.24).scale.z=1.4}
+const eyeL=prop(hd,Sph(.04,8,6),eyeM,-.11,.04,.31),eyeR=prop(hd,Sph(.06,10,8),Ph(0x4a78d4,{shininess:100}),.11,.04,.3);prop(hd,Sph(.04,8,6),k,0,-.08,.3);
+/* bald patches, crossed stitches and loose threads: all go once she is mended */
+const worn=[prop(g,Sph(.13,8,6),patch,.14,.48,.25),prop(hd,Sph(.1,8,6),patch,-.12,.16,.22),prop(g,Sph(.09,8,6),patch,-.17,.28,.27),prop(hd,Sph(.07,8,6),patch,.19,-.1,.21)];worn.forEach(m=>m.scale.z=.35);
+for(const[x,y,z]of[[-.04,.34,.35],[.06,.26,.34]])for(const r of[.8,-.8]){const m=prop(g,new T.BoxGeometry(.14,.022,.022),thread,x,y,z);m.rotation.z=r;worn.push(m)}
+for(let i=0;i<14;i++){const a=i*2.4,on=i<8?g:hd,r=i<8?.35:.31,y=i<8?.2+(i%4)*.13:(i%3)*.11-.05,m=prop(on,new T.CylinderGeometry(.008,.008,.13,4),thread,Math.cos(a)*r,y+(i<8?.05:0),Math.sin(a)*r*.8);m.rotation.set(Math.sin(a)*1.2,0,-Math.cos(a)*1.2);worn.push(m)}
+const scarf=prop(g,new T.TorusGeometry(.25,.055,8,24).rotateX(Math.PI/2),L(0xc8242c),0,.68,0);
+g.rotation.y=CYAW;const P={x:2.6,z:-11.6};solid(g,P.x,P.z,.65,autG);
+/* the patches and loose threads are gathered up, so they can still all vanish together when she is mended */
+const wornB=new T.Group(),wornH=new T.Group();g.add(wornB);hd.add(wornH);worn.forEach(m=>(m.parent===hd?wornH:wornB).add(m));[wornB,wornH].forEach(w=>weld(w));weld(hd,[eyeL,eyeR,wornH]);weld(g,[hd,wornB,scarf]);
+const st=()=>q4().sue||(q4().sue={ask:0,eye:0,fluff:0,thread:0,done:0});
+const F=[[-14,4],[7,13],[16,-9]],fluff=F.map(([x,z])=>{const f=new T.Group();for(let i=0;i<18;i++)prop(f,Sph(.11,6,4),B(0xffffff),rand(-.27,.27),.55+rand(-.18,.18),rand(-.27,.27));prop(f,paint(new T.CylinderGeometry(.03,.03,.5,4),[1,1,1]),stemM,0,.25,0);f.position.set(x,0,z);autG.add(f);return f});
+fluff.forEach(f=>weld(f));
+const E={x:-4.4,z:9.4},eye=new T.Group();prop(eye,Sph(.17,14,10),Ph(0x1a1210,{shininess:120,specular:0xffffff}),0,.15,0).scale.y=.6;prop(eye,Sph(.045,8,6),B(0xffffff),.06,.27,.05);eye.position.set(E.x,0,E.z);autG.add(eye);
+const show=()=>{const s=st();eyeL.visible=!!(s.eye||s.done);wornB.visible=wornH.visible=!s.done;scarf.visible=!!s.done;g.scale.setScalar(s.done?1.6:1.45);eye.visible=!!s.ask&&!s.eye;fluff.forEach((f,i)=>f.visible=!!s.ask&&!(s.fluff&(1<<i)))};
+onSeason.push(show);
+let glint=0;perFrame.push(dt=>{if(!autumn())return;const done=st().done;hd.rotation.z=done?Math.sin(now*4)*.08:.2+Math.sin(now*1.3)*.1;g.position.y=done?Math.abs(Math.sin(now*4))*.14:0;glint-=dt;if(glint<0){glint=.7;if(eye.visible)burst(E.x,.5,E.z,0xfff6d0,2,{spd:.3,up:1,life:.8,sz:.7})}});
+const count=n=>[1,2,4].filter(b=>n&b).length,giver=()=>HERO===ERI?SM:SE;
+spot({x:P.x,z:P.z+1.1,r:1.8,label:'Sue',on:here('autumn'),act:async()=>{const s=st();
+if(s.done){await tell(pickOne(['"Look at me! Hardly a draught anywhere," says Sue.','Sue gives you a very soft, very careful hug.','"Being loved is hard on the fur," says Sue. "Worth it."']));return}
+if(!s.ask){s.ask=1;show();save();await say([['Sue','Oh, hello. Don\'t mind me. I\'m Sue. I\'ve been cuddled nearly bald.'],['Sue','I\'ve lost an eye, my stuffing is thin, and I\'m coming apart at the neck.'],['Sue',`My eye rolled off near the mushroom ring. Three puffs of thistledown would make lovely stuffing. And ${giver()} has red thread.`]]);endTalk();return}
+if(s.eye&&s.fluff===7&&s.thread){s.done=1;S.coins+=30;updHud();show();save(true);sfx.magic();confetti(P.x,2,P.z,30);burst(P.x,1.4,P.z,[0xfff6d0,0xffc0d0],36,{spd:2,up:4});await say([['',`Stitch, stuff, stitch. ${HERO===ERI?'Small fingers':'Gopher paws'} are very good with a needle.`],['Sue','I feel plump! I feel splendid! Here, I was sitting on these. Thirty coins.']]);endTalk();return}
+await say([['Sue',`Still looking for: ${[s.eye?'':'my eye (mushroom ring)',s.fluff===7?'':`${3-count(s.fluff)} more thistledown`,s.thread?'':`red thread from ${giver()}`].filter(Boolean).join(', ')}.`]]);endTalk()}});
+spot({x:E.x,z:E.z,r:1.3,label:'Pick up',on:()=>autumn()&&area==='top'&&!!st().ask&&!st().eye,act:()=>{st().eye=1;show();save();sfx.magic();hint("Sue's eye!",3)}});
+F.forEach(([x,z],i)=>spot({x,z,r:1.4,label:'Gather',on:()=>autumn()&&area==='top'&&!!st().ask&&!(st().fluff&(1<<i)),act:()=>{st().fluff|=1<<i;show();save();sfx.ok();burst(x,.7,z,0xffffff,16,{k:'petal',spd:1,up:2,life:1.5});hint(`Thistledown ${count(st().fluff)} of 3`,3)}}));
+spot({x:-3.9,z:-8.6,r:1.5,label:'Thread?',on:()=>autumn()&&!!st().ask&&!st().thread&&kidsHere(),act:async()=>{st().thread=1;save();await say([[giver(),'Red thread? For SUE? Take the whole reel. Be gentle with her!']]);endTalk()}})}
+
+/* --- wood pigeons, all year round. Autumn and winter berries ferment, so then they are too tiddly to fly: they
+   only waddle, very slowly, and will not get out of anyone's way. In spring and summer they clatter off. --- */
+{const P={x:7.5,z:1.5},flock=new T.Group(),berries=new T.Group(),bm=L(0x8a94a8),wm=L(0x6a7488),nm=Ph(0x5a9a80,{shininess:90}),white=L(0xf4f2ec),birds=[],berry=Ph(0xc81830,{shininess:90}),bg=Sph(.085,8,6);scene.add(flock);flock.add(berries);
+for(let i=0;i<20;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*1.9;prop(berries,bg,berry,P.x+Math.cos(a)*d,.09,P.z+Math.sin(a)*d)}
+weld(berries);
+const drunk=()=>autumn()||winter(),near=()=>{const a=rand(0,6.3),d=rand(.3,2.1);return{x:P.x+Math.cos(a)*d,z:P.z+Math.sin(a)*d}};
+/* body, breast, neck and tail are one skin; the neck bends down to peck */
+const{ball,limb}=clay,slate=0x8a94a8,shape=[ball([0,.28,-.03],[.2,.19,.28],slate),ball([0,.32,.11],[.17,.17,.17],slate,{k:.08}),limb([0,.37,.15],[0,.57,.24],.115,.082,0x5a9a80,{k:.06}),limb([0,.3,-.2],[0,.31,-.45],.095,.04,0x6a7488,{k:.06})];
+const patchC=new T.Color(0xf4f2ec),birdGeo=clay.mesh(shape,{cell:.016,paint:(c,x,y,z)=>c.lerp(patchC,clay.ss(1.1,.85,Math.hypot((Math.abs(x)-.09)/.04,(y-.47)/.06,(z-.19)/.07)))});
+for(let i=0;i<4;i++){const g=new T.Group(),b=new T.Group();g.add(b);const geo=birdGeo.clone(),body_=M(geo,clay.skin);b.add(body_);const neck=clay.rig(geo,{neck:{at:[0,.34,.1],w:(x,y,z)=>clay.ss(.36,.52,y)*clay.ss(.02,.1,z)}});
+const hd=new T.Group();hd.position.set(0,.6,.25);b.add(hd);prop(hd,Sph(.112,14,12),bm,0,0,0);prop(hd,new T.ConeGeometry(.035,.11,8).rotateX(Math.PI/2),L(0xe8b040),0,-.02,.14);
+const wings=[];for(const s of[-1,1]){prop(hd,Sph(.024,8,6),eyeM,s*.085,.028,.066);const leg=L(0xd86a6a);prop(b,new T.CylinderGeometry(.018,.018,.16,5),leg,s*.08,.08,0);prop(b,new T.BoxGeometry(.06,.022,.1),leg,s*.08,.012,.025);
+const w=new T.Group();w.position.set(s*.175,.34,0);const m=prop(w,Sph(.14,14,10),wm,s*.02,-.02,-.06);m.scale.set(.25,.6,1.35);b.add(w);wings.push(w)}
+const hic=word('hic!','#e8c8ff');hic.position.y=1.15;g.add(hic);g.scale.setScalar(1.35);b.traverse(m=>{if(m.isMesh)m.castShadow=true});flock.add(g);weld(hd);weld(b,[body_,hd,...wings]);
+const col={x:0,z:0,r:.15,off:true};cols.push(col);birds.push({g,b,hd,neck,wings,hic,col,o:i*2.4,x:0,z:0,y:0,ang:0,st:'walk',t:0,to:null,vx:0,vz:0})}
+const settle=q=>{Object.assign(q,near(),{y:0,st:'walk',t:rand(1,4),to:near()});q.g.visible=true};
+onSeason.push(()=>{birds.forEach(settle);berries.visible=drunk()});
+
+/* the wood pigeon's song: hoo HOOO hoo, hoo-hoo. Slurred when it has been at the berries. It goes through the
+   game's sound effects, so the Sound setting and the phone's silent switch apply to it as to everything else. */
+function coo(vol,slur){if(!AC)return;const k=slur?1.45:1;let d=0;for(let n=0;n<2;n++)for(const[len,f,v,gap]of[[.22,430,.55,.07],[.48,500,1,.12],[.3,450,.7,.22],[.18,440,.55,.08],[.22,425,.5,.45]]){const t=at(d),L2=len*k,o=osc('sine',f*.93,t),h=osc('triangle',f*.93,t),g=gn(.0001,t),hg=gn(.18,t),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
+for(const x of[o,h]){x.frequency.linearRampToValueAtTime(f*(slur?rand(.94,1.1):1.02),t+L2*.35);x.frequency.linearRampToValueAtTime(f*(slur?rand(.8,.95):.93),t+L2)}
+g.gain.linearRampToValueAtTime(vol*v,t+L2*.25);g.gain.linearRampToValueAtTime(vol*v*.7,t+L2*.75);g.gain.linearRampToValueAtTime(.0001,t+L2);o.connect(g);h.connect(hg);hg.connect(g);g.connect(lp);lp.connect(sfxBus);o.start(t);h.start(t);o.stop(t+L2+.05);h.stop(t+L2+.05);
+nz(t,L2,vol*v*.12,'bandpass',f*2,3,sfxBus,0);d+=L2+gap*k}}
+const clatter=()=>{if(!AC)return;for(let i=0;i<9;i++)nz(at(i*.075+Math.random()*.02),.045,.13*(1-i/12),'bandpass',1500+Math.random()*900,1.2,sfxBus,0)};
+let cooT=4;
+perFrame.push(dt=>{const boozy=drunk(),slow=winter()?.17:.28;let closest=99;
+birds.forEach((q,i)=>{const pd=Math.hypot(pl.x-q.x,pl.z-q.z),phase=(now+q.o)%9;let flop=false,peck=false,flap=0,roll=0;
+if(!boozy&&q.st==='walk'&&area==='top'&&mode!=='title'&&pd<3.2){const dx=q.x-pl.x,dz=q.z-pl.z,l=Math.hypot(dx,dz)||1,a=Math.atan2(dz/l,dx/l)+rand(-.5,.5);q.st='fly';q.t=2.6;q.vx=Math.cos(a)*6;q.vz=Math.sin(a)*6;clatter()}
+if(q.st==='walk'){flop=boozy&&phase>(winter()?6.8:7.8);peck=phase<3.5&&!flop;const dx=q.to.x-q.x,dz=q.to.z-q.z,d=Math.hypot(dx,dz);
+if(d<.12){q.t-=dt;if(q.t<=0){q.to=near();q.t=rand(.5,boozy?4:2)}}else if(!flop&&!(boozy&&pd<.75)){const sp=(boozy?slow:.9)*dt;q.x+=dx/d*sp;q.z+=dz/d*sp;q.ang=turn(q.ang,Math.atan2(dx,dz),Math.min(1,dt*(boozy?2:8)));peck=false;roll=Math.sin(now*(boozy?5:11)+q.o)*(boozy?.45:.1)}
+if(boozy&&!roll)roll=Math.sin(now*2.2+q.o)*.2}
+else if(q.st==='fly'){q.t-=dt;q.x+=q.vx*dt;q.z+=q.vz*dt;q.y+=(1.5+(2.6-q.t)*2)*dt;q.ang=Math.atan2(q.vx,q.vz);flap=1;if(q.t<=0){q.st='away';q.t=rand(9,18);q.g.visible=false}}
+else if(q.st==='away'){q.t-=dt;if(q.t<=0&&Math.hypot(pl.x-P.x,pl.z-P.z)>6){q.st='back';q.t=2.2;q.from={x:P.x+rand(-9,9),z:P.z+rand(-9,9)};q.to=near();q.g.visible=true}}
+else{q.t-=dt;const k=clamp(1-q.t/2.2,0,1),x=lerp(q.from.x,q.to.x,k),z=lerp(q.from.z,q.to.z,k);q.ang=Math.atan2(q.to.x-q.from.x,q.to.z-q.from.z);q.x=x;q.z=z;q.y=6*(1-k)*(1-k);flap=k<.95?.7:0;if(k>=1){q.st='walk';q.y=0;q.t=rand(1,3)}}
+const down=peck?Math.max(0,Math.sin(now*7+q.o)):0;q.g.position.set(q.x,groundAt(q.x,q.z,0)+q.y,q.z);q.g.rotation.y=q.ang;q.b.rotation.z=flop?1.35:roll;q.b.position.y=flop?.12:0;
+const nod=down*1.25;q.neck({neck:[nod,0,0]});q.hd.rotation.x=down*1.1;q.hd.rotation.z=boozy&&!peck?Math.sin(now*3+q.o)*.45:0;q.hd.position.set(0,.34+.26*Math.cos(nod)-.15*Math.sin(nod),.1+.26*Math.sin(nod)+.15*Math.cos(nod));
+q.wings.forEach((w,j)=>{const s=j?1:-1;w.rotation.z=flap?s*(1.1+Math.sin(now*28)*.9*flap):flop?s*(.6+Math.sin(now*6)*.3):0;w.scale.x=flap?2.4:1});
+q.hic.visible=boozy&&!peck&&(now*1.3+q.o)%2<.7;q.hic.position.y=1.1+((now*1.3+q.o)%2)*.25;
+q.col.x=q.x;q.col.z=q.z;q.col.off=!(boozy&&q.st==='walk'&&area==='top');if(q.st==='walk')closest=Math.min(closest,pd)});
+cooT-=dt;if(cooT<=0){cooT=rand(11,22);if(closest<14&&area==='top'&&mode==='play'&&!isNight())coo(.2*clamp(1.25-closest/14,.2,1),boozy)}});
+spot({x:P.x,z:P.z,r:2,label:'Look',on:()=>drunk()&&area==='top',act:()=>{coo(.2,true);return tell(pickOne(winter()?['These berries have been in the cold for weeks. One sniff and your whiskers go fizzy.','"Hoo HOOO hoo," says a pigeon, to a snowball. It thinks you are two gophers.','A pigeon tries to take off, thinks better of it, and sits on your foot. It is staying there.']:['The berries are just starting to turn fizzy. One pigeon hiccups and sits down.','A pigeon eats one more berry. "Just the one," it says. It has said that all morning.','You ask the pigeon to budge. The pigeon considers this very slowly, and does not.']))}})}
+
+/* --- blackberries: a handful at a time --- */
+{const leaf=L(0x4a7236),cane=L(0x6a3040),ripe=Ph(0x2a1038,{shininess:110,specular:0x8888aa}),red=Ph(0xa01c40,{shininess:100}),dg=Sph(.075,8,6);
+[[-13,0],[-12.5,-6.5],[13,-10.5]].forEach(([x,z])=>{const g=new T.Group();for(let k=0;k<3;k++)prop(g,bushG,leaf,(k-1)*.55,.4,(k%2)*.3-.15).scale.setScalar(.65);
+for(let k=0;k<4;k++){const c=prop(g,new T.TorusGeometry(.55,.028,5,16,Math.PI),cane,(k-1.5)*.4,.35,(k%2?.3:-.25));c.rotation.y=k*1.3}
+const bunches=[0,1,2].map(n=>{const bunch=new T.Group();for(let k=0;k<6;k++){const b=new T.Group();for(const[dx,dy,dz]of[[0,0,0],[.07,.02,0],[-.06,.03,.03],[.01,.09,0],[0,.02,.07],[.03,-.06,.03]])prop(b,dg,k%5?ripe:red,dx,dy,dz);
+const a=(n*6+k)*2.39,e=(k%3)/3+.15;b.position.set(Math.cos(a)*(1-e*.35),.3+e*.75,Math.sin(a)*(.7-e*.25));bunch.add(b)}g.add(bunch);return bunch});
+solid(g,x,z,1.3,autG);bunches.forEach(b=>weld(b));weld(g,bunches);let left=3,back=0;
+perFrame.push(dt=>{if(back>0){back-=dt;if(back<=0){left=3;bunches.forEach(b=>b.visible=true)}}});
+spot({x,z,r:2,label:'Pick',on:()=>autumn()&&area==='top'&&left>0,act:()=>{left--;bunches[left].visible=false;if(!left)back=60;q4().berries++;save();sfx.ok();burst(x,.9,z,0x6a2050,10,{spd:1.5,up:2,life:.7});hint(`Blackberries: ${q4().berries}.${left?'':' Ouch, prickly!'}`,3)}})})}
+
+/* --- crumble for Professor Hoot: fill the dish, rub the topping, bake it golden --- */
+{const need={b:3,a:2},D=cot(0,3.2),H0={x:8.6,z:-4};
+function bake(){let step=0,fruit=0,rub=0,t=0,q=0,wait=0;const crumbs=[],bits=[...Array(need.b).fill(0),...Array(need.a).fill(1)].sort(()=>Math.random()-.5);
+const at=i=>({x:170+(i*97)%270,y:392+(i*37)%60});
+const draw=()=>{const c=mgx;c.clearRect(0,0,600,600);c.fillStyle=step===2?'#5a2a18':'#c9a27e';c.fillRect(0,0,600,600);if(step===2){c.fillStyle=`rgba(255,140,40,${.25+Math.sin(t*7)*.08})`;c.fillRect(30,120,540,450)}
+c.beginPath();c.moveTo(80,330);c.lineTo(520,330);c.lineTo(470,500);c.lineTo(130,500);c.closePath();c.fillStyle='#4f7aa8';c.fill();c.lineWidth=8;c.strokeStyle='#3a241a';c.stroke();
+bits.slice(0,fruit).forEach((apple,i)=>{const p=at(i);if(apple){auDisc(c,p.x,p.y,34,'#f4e2a8',5);c.fillStyle='#9ac840';c.fillRect(p.x-30,p.y+14,60,8)}else for(const[dx,dy]of[[0,0],[18,4],[-17,6],[2,-17],[10,19],[-8,20]])auDisc(c,p.x+dx,p.y+dy,13,'#3a1848',3)});
+const k=clamp(t/6,0,1),col=step<2?'#efd9a0':k<.55?'#efd9a0':k<.8?'#dc9c40':'#5a3418';if(step===2){c.beginPath();c.ellipse(300,345,215,62,0,Math.PI,0);c.lineTo(515,345);c.fillStyle=col;c.fill();c.stroke()}
+crumbs.forEach(p=>auDisc(c,p.x,p.y,p.r,col,3));
+if(step===2){c.fillStyle='#3a241a';c.fillRect(56,66,488,44);c.fillStyle='#f4ecd4';c.fillRect(62,72,476,32);c.fillStyle='#7ab848';c.fillRect(62+476*.55,72,476*.25,32);c.fillStyle='#5a3418';c.fillRect(62+476*.8,72,476*.2,32);c.fillStyle='#e8484a';c.fillRect(56+476*k,58,12,60);label(c,k<.55?'Still pale...':k<.8?'GOLDEN!':'Smoky!',300,170,40)}
+else label(c,step?`Rub and sprinkle ${rub} of 8`:`Fruit ${fruit} of ${bits.length}`,300,90,38);
+if(step===3)label(c,['','A bit pale, but warm.','Perfectly golden!','Crispy round the edges.'][q],300,560,36)};
+const set=(al,n)=>{MG.al=al;$('mgA').textContent=al;mgNote(n)};
+const done=()=>{const s=q4();const k=t/6;q=k<.55?1:k<.8?2:3;step=3;useFruit('berries','berries',need.b);useFruit('apples','picked',need.a);s.crumble=q;save(true);sfx.magic();set('Lovely!','Take it to Professor Hoot, on the stump past the garden.');MG.bl='Done';$('mgB').textContent='Done';draw()};
+const go=()=>{if(wait>0)return;if(step===0){fruit++;sfx.pop();if(fruit===bits.length){step=1;wait=.4;set('Rub!','Tap, tap, tap: flour and butter into crumbs.')}}
+else if(step===1){rub++;for(let i=0;i<14;i++){const x=rand(110,490);crumbs.push({x,y:rand(318,372)+Math.abs(x-300)*.04,r:rand(8,17)})}sfx.step();if(rub===8){step=2;wait=.8;set('Take it out!','Take it out while the needle is in the green.')}}
+else if(step===2)done();else closeMg();draw()};
+openMg({title:'Blackberry & apple crumble',note:'Tap to drop the fruit into the dish.',al:'Add fruit',bl:'Stop',a:go,tap:()=>{if(step<3)go()},tick:dt=>{wait-=dt;if(step===2){t+=dt;if(t>6.5){t=6.5;done()}}draw()}});draw()}
+spot({x:D.x,z:D.z,r:1.8,label:'Bake',on:here('autumn'),act:async()=>{const q=q4();if(q.crumble){await tell('The crumble is made. Professor Hoot is waiting on his stump, past the garden.');return}
+const{apples:a,berries:b}=stock();if(a<need.a){await tell(`A crumble needs ${need.a} apples picked in summer and put by. You have ${a}. The apple tree stands near the bobbing barrel.`);return}
+if(b<need.b){await tell(`Your ${a} summer apples are ready. Now you need ${need.b} blackberries from the brambles. You have ${b}.`);return}bake()}});
+const stump=new T.Group();prop(stump,new T.CylinderGeometry(.42,.5,.6,12),trunkM,0,.3,0);const hoot=OWL.clone();hoot.visible=true;hoot.position.set(0,.6,0);hoot.rotation.y=CYAW;stump.add(hoot);solid(stump,H0.x,H0.z,.7,autG);
+spot({x:H0.x,z:H0.z+1.1,r:1.7,label:'Hoot',on:here('autumn'),act:async()=>{const q=q4();sfx.hoot();if(!q.crumble){await say(stock().apples<need.a?[[SPH,'Hoo. It is crumble weather, and yet I see no apples about you.'],[SPH,'A proper crumble wants summer apples, picked from the tree by the barrel and put by. Bobbed ones go to mush.'],[SPH,'Come summer, gather two. You may turn the season from your journal. I can wait. Not happily.']]:[[SPH,'Hoo. You put summer apples by! Sensible. Now blackberries from the brambles, and the oven at the cottage door. Hoo.']]);endTalk();return}
+const how=q.crumble;q.crumble=0;q.crumbles++;const pay=(q.crumbles===1?40:15)+(how===2?10:0);S.coins+=pay;updHud();save(true);sfx.fanfare();confetti(H0.x,2,H0.z,30);
+await say([[SPH,'Is that... blackberry AND apple? With the crunchy bits?'],[SPH,how===2?'Hoo-HOO! Golden! First class. Highest marks. No worms that I can detect.':how===1?'Hoo. A touch pale. I shall eat every bit regardless.':'Hoo. Somewhat... smoky. I shall call it caramelised.'],[SPH,`Take ${pay} coins for your trouble.`]]);endTalk()}})}
+
+/* --- pumpkins to carve with your finger --- */
+const CARVE=[
+ {name:'Grin',d:c=>{carveTri(c,-55,-35,28);carveTri(c,55,-35,28);c.moveTo(-90,35);c.quadraticCurveTo(0,130,90,35);c.quadraticCurveTo(0,70,-90,35)}},
+ {name:'Spooky',d:c=>{c.moveTo(-85,-55);c.lineTo(-30,-30);c.lineTo(-75,-10);c.closePath();c.moveTo(85,-55);c.lineTo(30,-30);c.lineTo(75,-10);c.closePath();c.moveTo(-85,50);[-55,-30,0,30,55,85].forEach((x,i)=>c.lineTo(x,i%2?50:85));c.lineTo(40,100);c.lineTo(-40,100);c.closePath()}},
+ {name:'Flower',d:c=>{for(let i=0;i<6;i++){const a=i*1.047;c.moveTo(Math.cos(a)*70+30,Math.sin(a)*70);c.arc(Math.cos(a)*70,Math.sin(a)*70,30,0,7)}c.moveTo(28,0);c.arc(0,0,28,0,7)}},
+ {name:'Owl',d:c=>{for(const s of[-1,1]){c.moveTo(s*45+34,-25);c.arc(s*45,-25,34,0,7)}c.moveTo(-18,15);c.lineTo(18,15);c.lineTo(0,55);c.closePath();c.moveTo(-95,-95);c.lineTo(-40,-75);c.lineTo(-80,-55);c.closePath();c.moveTo(95,-95);c.lineTo(40,-75);c.lineTo(80,-55);c.closePath()}},
+ {name:'Gopher',d:c=>{for(const s of[-1,1]){c.moveTo(s*45+16,-30);c.arc(s*45,-30,16,0,7)}c.moveTo(22,8);c.ellipse(0,8,22,15,0,0,7);c.rect(-32,45,28,45);c.rect(4,45,28,45)}}];
+function carveTri(c,x,y,r){c.moveTo(x,y-r);c.lineTo(x+r,y+r*.7);c.lineTo(x-r,y+r*.7);c.closePath()}
+function facePath(c,i,x,y,k){c.save();c.translate(x,y);c.scale(k,k);c.beginPath();CARVE[i].d(c);c.fillStyle='#ffe27a';c.strokeStyle='#8a3a0a';c.lineWidth=7;c.stroke();c.fill();c.restore()}
+{const pmat=L(0xe8782a),pg=lumpy(.55,2),stalk=new T.CylinderGeometry(.06,.1,.3,6);
+const pk=(x,z,s)=>{const g=new T.Group();prop(g,pg,pmat,0,.42,0).scale.y=.78;prop(g,stalk,L(0x6a6a2a),0,.92,0);g.scale.setScalar(s);g.position.set(x,0,z);shad(g);ao(g,0,0,.7,.7,.4);autG.add(g);weld(g);return g};
+[[9.6,-9.2,.9],[7.2,-9.4,.7],[9.3,-11.4,1.15],[6.8,-11.7,.65]].forEach(a=>pk(...a));
+/* your three newest sit on the cottage doorstep, faces curved round the pumpkin */
+const faceG=new T.PlaneGeometry(.82,.76,14,14);{const q=faceG.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i)/.82;q.setZ(i,Math.sqrt(Math.max(0,.36-x*x-y*y))+.045)}}
+const lit=[[-1.15,3],[1.15,3],[-2.2,3.1]].map(([x,z])=>{const q=cot(x,z),g=pk(q.x,q.z,1),cv=document.createElement('canvas');cv.width=cv.height=256;const tx=new T.CanvasTexture(cv),face=M(faceG,new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));face.position.y=.47;face.castShadow=false;g.add(face);g.rotation.y=CYAW;return{g,cv,tx,face}});
+const show=()=>{const list=q4().pumpkins||[];lit.forEach((p,i)=>{p.g.visible=i<list.length;if(i<list.length){const c=p.cv.getContext('2d');c.clearRect(0,0,256,256);facePath(c,list[i],128,112,.88);p.tx.needsUpdate=true}})};
+onSeason.push(show);
+perFrame.push(()=>{if(autumn())lit.forEach((p,i)=>p.face.material.color.setScalar(nf>.3?1:.75+Math.sin(now*7+i)*.05))});
+let scrape=null;mg.addEventListener('pointermove',e=>{if(mode!=='mg'||MG.tap!==scrape||!e.buttons)return;const r=mg.getBoundingClientRect();scrape((e.clientX-r.left)/r.width*600,(e.clientY-r.top)/r.height*600)});
+const FX=300,FY=350,FK=1.5,BR=40,probe=document.createElement('canvas').getContext('2d');
+/* points inside a design, used to tell how much of it has been cut */
+const inside=i=>{probe.save();probe.translate(FX,FY);probe.scale(FK,FK);probe.beginPath();CARVE[i].d(probe);probe.restore();const out=[];for(let y=150;y<=540;y+=14)for(let x=110;x<=490;x+=14)if(probe.isPointInPath(x,y))out.push({x,y});return out};
+function carve(){let sel=0,left,cuts,done;
+const reset=i=>{sel=i;left=inside(i);left.total=left.length;cuts=[];done=false;MG.al='Cut for me';$('mgA').textContent=MG.al;mgNote('Rub your finger over the dotted lines to cut out the face.');draw()};
+const draw=()=>{const c=mgx;c.clearRect(0,0,600,600);c.fillStyle='#e8782a';c.strokeStyle='#3a241a';c.lineWidth=8;for(const[x,rx]of[[170,130],[430,130],[240,150],[360,150],[300,140]]){c.beginPath();c.ellipse(x,340,rx,210,0,0,7);c.fill();c.stroke()}c.fillStyle='#6a6a2a';c.beginPath();c.rect(275,75,50,70);c.fill();c.stroke();
+if(done){facePath(c,sel,FX,FY,FK);label(c,`A fine ${CARVE[sel].name.toLowerCase()}!`,300,585,36);return}
+c.save();c.translate(FX,FY);c.scale(FK,FK);c.beginPath();CARVE[sel].d(c);c.setLineDash([9,8]);c.lineWidth=4;c.strokeStyle='#fff6e6';c.stroke();c.restore();
+if(cuts.length){c.save();c.beginPath();cuts.forEach(p=>{c.moveTo(p.x+BR,p.y);c.arc(p.x,p.y,BR,0,7)});c.clip();facePath(c,sel,FX,FY,FK);c.restore()}
+label(c,`${Math.round(100*(1-left.length/left.total))}%`,70,70,36)};
+const cut=(x,y)=>{if(done)return;const n=left.length;for(let i=left.length;i--;)if(Math.hypot(left[i].x-x,left[i].y-y)<BR)left.splice(i,1);const last=cuts[cuts.length-1];if(left.length===n&&(last&&Math.hypot(last.x-x,last.y-y)<12))return;cuts.push({x,y});
+if(left.length<n){sfx.step();if(left.length<=left.total*.1){done=true;sfx.magic();MG.al='Put it out';$('mgA').textContent=MG.al;mgNote('Lift it onto the doorstep, where it will glow.')}}draw()};
+scrape=cut;
+openMg({title:'Carve a pumpkin',al:'Cut for me',bl:'Back',tap:cut,a:()=>{if(done){const l=q4().pumpkins||(q4().pumpkins=[]);l.push(sel);if(l.length>3)l.shift();show();save(true);closeMg();sfx.fanfare();hint(`Your ${CARVE[sel].name.toLowerCase()} pumpkin is on the cottage doorstep.`,4);return}const p=left[0];if(p)cut(p.x,p.y)}});
+mgChips(CARVE,(c,it)=>facePath(c,CARVE.indexOf(it),48,48,.4),(it,i)=>reset(i));reset(0)}
+spot({x:8.4,z:-9.2,r:1.9,label:'Carve',on:here('autumn'),act:carve})}
+
+/* ===== the apple tree: pick in summer, put by for the autumn crumble ===== */
+{const X=-6,Z=-1.2,S0=1.05,g=new T.Group(),mat=L(0x6f9a4c,{vertexColors:true});g.add(leafy(M(trunkG,trunkM)));
+const top=leafy(M(crown([[0,2.55,0,1.25],[.95,2.35,.2,.85],[-.9,2.45,-.25,.82],[.1,2.3,.95,.75],[-.15,2.35,-.95,.75],[.2,3.35,0,.8]]),mat));g.add(top);
+/* apples hang round the outside of the crown, where they can be seen */
+const red=Ph(0xd8302a,{shininess:90,specular:0x886666}),gold=Ph(0xe8a830,{shininess:90}),ag=Sph(.14,12,10),stem=new T.CylinderGeometry(.012,.012,.1,4);
+const fruit=Array.from({length:12},(_,i)=>{const f=new T.Group(),a=i*2.39,y=1.75+(i%4)*.34,r=1.45+(i%3)*.14;prop(f,ag,i%5?red:gold,0,0,0).scale.y=.92;prop(f,stem,trunkM,0,.16,0);f.position.set(Math.cos(a)*r,y,Math.sin(a)*r);g.add(f);return f});
+g.position.set(X,0,Z);g.scale.setScalar(S0);shad(g);
+/* apples ripen and are picked two at a time, so each pair is drawn as one */
+const pairs=Array.from({length:6},(_,i)=>{const p=new T.Group();g.add(p);p.add(fruit[i*2],fruit[i*2+1]);weld(p);return p});ao(g,0,0,1.55,1.55,.5);occ(g,X,Z,1.7*S0);scene.add(g);cols.push({x:X,z:Z,r:.6});TREES.push({x:X,z:Z,g,s:S0});
+let left=6,back=0,told=false;const ripe=()=>season==='summer',hang=()=>pairs.forEach((p,i)=>p.visible=ripe()&&i<left);
+const TINT={spring:0xf6d2dc,summer:0x6f9a4c,autumn:0xb8702c,winter:0x6f9a4c};
+onSeason.push(s=>{left=6;back=0;told=false;top.visible=s!=='winter';top.material.color.setHex(TINT[s]);hang()});
+perFrame.push(dt=>{if(!ripe())return;if(back>0){back-=dt;if(back<=0){left=6;hang()}}
+if(!told&&mode==='play'&&area==='top'&&Math.hypot(pl.x-X,pl.z-Z)<4.5){told=true;hint('Ripe apples! Pick a few now: an autumn crumble will want them.',5)}});
+spot({x:X,z:Z,r:2.3,label:'Pick apple',on:()=>ripe()&&area==='top'&&left>0,act:()=>{left--;hang();if(!left)back=90;const q=q4();q.picked=(q.picked||0)+1;save();sfx.pop();burst(X,2.2,Z,0x6f9a4c,10,{k:'petal',spd:1.5,up:2,life:1});
+const n=stock().apples;hint(n<2?'One apple put by. A crumble needs two.':`${n} apples put by for the autumn crumble.`,3.5)}})}
+
+/* ===== the upright freezer behind the cottage: fruit not used by the end of a season is kept here, for next season or next year ===== */
+{const q=cot(-3.2,-2.3),X=q.x,Z=q.z,g=new T.Group(),white=Ph(0xeef2f4,{shininess:60}),grey=L(0x9aa4ac),blue=L(0x4a8ac8),dark=L(0x4a4e56);
+/* upright, its back to the extension's back wall and its doors facing out */
+prop(g,new T.BoxGeometry(.98,1.7,.8),white,0,.95,0);prop(g,new T.BoxGeometry(.9,.1,.72),grey,0,.05,0);prop(g,new T.BoxGeometry(.94,.035,.02),grey,0,1.18,-.41);
+for(const[y,l]of[[1.45,.36],[.82,.5]])prop(g,new T.BoxGeometry(.06,l,.08),grey,.34,y,-.44);prop(g,Sph(.045,8,6),B(0x58e868),-.3,1.68,-.41);
+/* a snowflake on the door and both sides, and coils on the back */
+for(let i=0;i<3;i++){prop(g,new T.BoxGeometry(.36,.045,.02),blue,-.08,1.48,-.41).rotation.z=i*Math.PI/3;for(const sx of[-.5,.5])prop(g,new T.BoxGeometry(.02,.045,.36),blue,sx,1.3,0).rotation.x=i*Math.PI/3}
+for(let i=0;i<6;i++)prop(g,new T.BoxGeometry(.7,.035,.03),dark,0,.45+i*.2,.41);
+g.rotation.y=CYAW;solid(g,X,Z,.8,scene);cols.push({x:X,z:Z,r:.55});weld(g);
+function look(){const f=larder();const draw=()=>{const c=mgx;c.clearRect(0,0,600,600);c.fillStyle='#dcebf2';c.strokeStyle='#3a241a';c.lineWidth=10;c.fillRect(30,30,540,540);c.strokeRect(30,30,540,540);c.fillStyle='#b8d4e2';c.fillRect(30,292,540,16);
+const shelf=(n,y,name,fruit)=>{label(c,`${name}: ${n}`,300,y,40);for(let i=0;i<Math.min(n,10);i++)fruit(90+(i%5)*105,y+55+Math.floor(i/5)*88);if(!n)label(c,'none yet',300,y+110,30)};
+shelf(f.apples,88,'Apples',(x,y)=>{auDisc(c,x,y,36,'#d8302a');c.fillStyle='#6a4a20';c.fillRect(x-3,y-52,7,18)});
+shelf(f.berries,352,'Blackberries',(x,y)=>{for(const[dx,dy]of[[0,0],[19,4],[-19,4],[10,-17],[-10,-17],[9,20],[-9,20]])auDisc(c,x+dx,y+dy,14,'#3a1848',3)})};
+openMg({title:'The freezer',note:'Fruit you have not used by the end of a season waits here, as long as you like.',al:'Close',bl:'Back',a:closeMg});draw()}
+spot({x:X,z:Z,r:2,label:'Freezer',on:()=>area==='top',act:look});
+/* moving the fruit in happens when the season has turned, including between one visit and the next */
+let hum=null;
+perFrame.push(()=>{const s=q4();if(mode==='play'&&s.kept!==season){const f=larder(),n=(s.picked||0)+(s.berries||0);if(s.kept&&n){f.apples+=s.picked||0;f.berries+=s.berries||0;s.picked=0;s.berries=0;hint('Your leftover fruit is safe in the freezer behind the cottage.',5)}s.kept=season;save()}
+/* a low hum, only when you are right beside it; it runs through the sound effects, so Sound Off and silent mode apply */
+if(!AC)return;const d=Math.hypot(pl.x-X,pl.z-Z),vol=area==='top'&&mode!=='title'?.05*clamp((2.2-d)/.8,0,1):0;
+if(!hum){if(!vol)return;const t=AC.currentTime,g=gn(0,t),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;g.connect(lp);lp.connect(sfxBus);for(const[type,hz,v]of[['sine',100,1],['triangle',150,.5],['sine',201,.35]]){const o=osc(type,hz,t),og=gn(v,t);o.connect(og);og.connect(g);o.start(t)}hum=g}
+hum.gain.setTargetAtTime(vol,AC.currentTime,.25)})}
+
+/* ===== the feel of autumn: faded ground, leaf fall underfoot, toadstools, gusts and morning mist ===== */
+{const LEAVES=[0x8a5a2b,0x6e4423,0xa97438,0x5a3a22,0xb89253,0x7d4a26,0x9c4a24,0xc08a34];
+/* leaves lying on the ground stay close to its colour, so that flowers are what catch the eye */
+const FALLEN=[0x8c5e2c,0x764a24,0x9e7434,0x664422,0xac8440,0x825a2c];
+Object.assign(SEAS.autumn,{ground:groundTex('#8e8a54',['rgba(126,108,66,.35)','rgba(150,132,78,.3)','rgba(112,116,66,.3)','rgba(160,146,90,.22)'],['#704a28','#9c7c3c','#7a3c24'],55,2.4,1.4),side:sideTex('#8e8a54'),cap:0x8a8448,stem:0x6a6c3a});
+const outline=new T.Shape();[[0,-.17],[.05,-.07],[.12,-.04],[.07,.02],[.1,.09],[.03,.07],[0,.17],[-.03,.07],[-.1,.09],[-.07,.02],[-.12,-.04],[-.05,-.07]].forEach(([x,y],i)=>i?outline.lineTo(x,y):outline.moveTo(x,y));
+const leafGeo=new T.ShapeGeometry(outline).rotateX(-Math.PI/2),leafMat=L(0xffffff,{side:T.DoubleSide}),o=new T.Object3D(),col=new T.Color();
+const put=(mesh,i,x,y,z,s,rx,ry,rz)=>{o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.setScalar(s);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)};
+const leaves=(list,parent,cols=LEAVES,size=1,tilt=.5)=>{const m=new T.InstancedMesh(leafGeo,leafMat,list.length);list.forEach(([x,y,z],i)=>{put(m,i,x,y,z,(.8+rnd()*.8)*size,(rnd()-.5)*tilt,rnd()*6.3,(rnd()-.5)*tilt);m.setColorAt(i,col.setHex(cols[rnd()*cols.length|0]))});m.frustumCulled=false;m.receiveShadow=true;parent.add(m);return m};
+const bare=(x,z)=>Math.hypot(x,z)>21.3||Math.hypot(x-POND.x,z-POND.z)<POND.r+.3||Math.hypot(x-GARDEN.x,z-GARDEN.z)<2.2||Math.hypot(x-COT.x,z-COT.z)<3||streamDist(x,z)<.9;
+/* a thin, flat drift held close under each broad-leaved tree, and the oak */
+const broad=TREES.filter(t=>!t.g.children.some(c=>c.material===cedM)),litter=[];
+const carpet=(cx,cz,n,far)=>{for(let i=0;i<n;i++){const a=rnd()*6.3,d=.25+Math.pow(rnd(),1.2)*far,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(!bare(x,z))litter.push([x,groundAt(x,z,0)+.035+rnd()*.01,z])}};
+broad.forEach(t=>carpet(t.x,t.z,Math.round(165*t.s),2.5*t.s));carpet(OAK.x,OAK.z,800,6.4);
+/* and a light scatter further out */
+for(let k=0;k<28;k++){const a=rnd()*6.3,d=Math.sqrt(rnd())*19;carpet(Math.cos(a)*d,Math.sin(a)*d,28,1.3)}
+leaves(litter,autG,FALLEN,1,.3).userData.litter=true;
+/* one or two floating on the pond */
+leaves(Array.from({length:15},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*(POND.r-.35);return[POND.x+Math.cos(a)*d,.07,POND.z+Math.sin(a)*d]}),autG,FALLEN,.9,0).userData.litter=true;
+
+/* a few brown toadstools tucked among the roots */
+const stalk=new T.CylinderGeometry(.05,.075,.24,8),dome=new T.SphereGeometry(.17,12,8,0,Math.PI*2,0,Math.PI*.55),pale=L(0xd8c8a8),capM=L(0x8c6438);
+[{x:OAK.x,z:OAK.z,s:2.1},broad[1],broad[4]].forEach(t=>{if(!t)return;const a=rnd()*6.3,r=1.1*t.s;for(let i=0;i<2;i++){const x=t.x+Math.cos(a+i*.35)*r,z=t.z+Math.sin(a+i*.35)*r;if(bare(x,z))continue;const g=new T.Group();prop(g,stalk,pale,0,.12,0);prop(g,dome,capM,0,.2,0).scale.y=.8;g.position.set(x,groundAt(x,z,0),z);g.scale.setScalar(i?.75:1.1);shad(g);autG.add(g)}});
+
+/* heaps of swept leaves: jump in! */
+const heapG=new T.SphereGeometry(1.05,18,8,0,Math.PI*2,0,Math.PI/2),heapM=L(0x7a6038),HEAP=[0x8a5a2b,0x7d4a26,0x8c7a46,0x928250];
+const PILES=[[4.5,4],[-5.5,-6],[-6,1]].map(([x,z])=>{const list=Array.from({length:150},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*1.05;return[Math.cos(a)*d,.06+.68*Math.sqrt(Math.max(0,1-d*d/1.21))-rnd()*.08,Math.sin(a)*d]}),g=new T.Group();prop(g,heapG,heapM,0,0,0).scale.set(1,.62,1);shad(g);leaves(list,g,HEAP);g.position.set(x,0,z);ao(g,0,0,1.15,1.15,.35);autG.add(g);return{g,x,z,flat:0}});
+const flurry=(x,y,z,n,spd,up)=>{for(let i=0;i<5;i++)burst(x,y,z,LEAVES[Math.random()*LEAVES.length|0],Math.ceil(n/5),{k:'petal',spd,up,life:1.4,spread:.5,sz:1.3})};
+onLand.push(()=>{if(!autumn()||area!=='top')return;const p=PILES.find(p=>Math.hypot(p.x-pl.x,p.z-pl.z)<1.5);if(p){p.flat=1;flurry(p.x,.5,p.z,60,3.2,5);sfx.pop()}});
+
+/* gusts send leaves skittering past */
+const N=40,gust=leaves(Array.from({length:N},()=>[0,-5,0]),autG),G=Array.from({length:N},()=>({x:rand(-14,14),z:rand(-14,14),o:rand(0,9)}));
+gust.userData.litter=true;
+/* low mist in the early morning, clearing as the sun gets up */
+const mistM=new T.SpriteMaterial({map:glowT,color:0xf4ece0,transparent:true,depthWrite:false,opacity:0}),mist=[[8,9],[11,5],[-9,13],[-8,18],[-14,2],[15,8],[-15,-6],[6,15],[17,-3],[-4,16],[13,-13],[-12,-11]].map(([x,z],i)=>{const s=new T.Sprite(mistM);s.scale.set(9,2.4,1);s.position.set(x,.6,z);autG.add(s);return{s,x,i}});
+
+onSeason.push(s=>{if(s!=='autumn')return;grassM.color.setHex(0xf0d8a4);driftM.forEach((m,i)=>m.color.setHex([0x8a5a2b,0x6e4423,0xa97438][i]))});
+let crunch=0;
+perFrame.push(dt=>{if(!autumn())return;pollen.visible=false;flies.forEach(f=>f.g.visible=false);
+PILES.forEach(p=>{if(p.flat>0){p.flat=Math.max(0,p.flat-dt/14);p.g.scale.set(1+p.flat*.3,1-p.flat*.75,1+p.flat*.3)}});
+crunch-=dt;const sp=Math.hypot(pl.vx,pl.vz);if(area==='top'&&pl.gr&&sp>2.5&&crunch<=0){crunch=.22;if(PILES.some(p=>Math.hypot(p.x-pl.x,p.z-pl.z)<1.3))flurry(pl.x,.15,pl.z,20,1.4,3)}
+const blow=Math.pow(Math.max(0,Math.sin(now*.45)),3),show=area==='top';gust.visible=show;if(show){G.forEach((l,i)=>{const v=.25+blow*(4+l.o%2);l.x+=v*dt;l.z+=v*.35*dt+Math.sin(now*2+l.o)*dt*blow;if(l.x>14)l.x-=28;if(l.z>14)l.z-=28;const x=pl.x+l.x,z=pl.z+l.z,hop=Math.abs(Math.sin(now*3+l.o*2))*blow*(l.o%3)*.45,spin=now*(1+blow*5)+l.o;
+put(gust,i,x,Math.hypot(x,z)<22?groundAt(x,z,0)+.1+hop:-9,z,1.1,hop*3*Math.sin(spin),spin,hop*3*Math.cos(spin))});gust.instanceMatrix.needsUpdate=true}
+mistM.opacity=.3*clamp((.34-tday)/.14,0,1)*(area==='top'&&mode!=='title'?1:0);mist.forEach(m=>m.s.position.x=m.x+Math.sin(now*.12+m.i)*1.6)})}

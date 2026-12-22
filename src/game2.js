@@ -31,7 +31,7 @@ after(.95,()=>{d.g.visible=false;d.t=rand(25,45);pl.pose='';
 if(Math.random()<.4){const f=mkFlower(SPI.truffle,d.x,d.z,{bloom:rand(.6,1)});f.st='idle';f.g.scale.setScalar(f.sc);takeSample(f)}
 else{const k=3+(Math.random()*10|0);S.coins+=k;sfx.coin();updHud();save();mode='play';narrate(pickOne([`You dug up ${k} old coins!`,`Something shiny! ${k} coins.`,`Just roots... and ${k} coins!`]))}})}
 let pansyCD=0;
-function ringCheck(){if(season!=='summer'||pansyCD>0||area!=='top')return;if(Math.hypot(pl.x-RING.x,pl.z-RING.z)>RING.r-.3)return;if(flowers.some(f=>f.sp.id==='pansy'))return;
+function ringCheck(){if(season==='winter'||pansyCD>0||area!=='top')return;if(Math.hypot(pl.x-RING.x,pl.z-RING.z)>RING.r-.3)return;if(flowers.some(f=>f.sp.id==='pansy'))return;
 pansyCD=60;sfx.magic();burst(RING.x,.6,RING.z,[0xf6d36a,0xd8b8ff,0xffffff],40,{spd:3,up:6,life:1.4});const f=mkFlower(SPI.pansy,RING.x+.6,RING.z+.5,{delay:.8,bloom:rand(.7,1)});f.perfect=Math.random()<.5}
 
 /* ===== tunnels ===== */
@@ -80,12 +80,12 @@ if(b.st==='leave'){tx=b.x+10;ty=b.y+6;tz=b.z-10;b.t-=dt;if(b.t<=0){b.st='off';b.
 const dx=tx-b.x,dy=ty-b.y,dz=tz-b.z,d=Math.hypot(dx,dy,dz)||1,mv=Math.min(d,sp*dt);b.x+=dx/d*mv;b.y+=dy/d*mv;b.z+=dz/d*mv;
 b.g.position.set(b.x+Math.sin(now*7)*.15,b.y+Math.sin(now*5)*.2,b.z);b.g.rotation.y=Math.atan2(dx,dz);b.wing.forEach((w,i)=>w.rotation.z=(i?1:-1)*Math.sin(now*60)*.6);
 buzz(Math.max(0,1-Math.hypot(b.x-pl.x,b.z-pl.z)/12))}
-const VISF={summer:'corn',winter:'snowdrop'};
+const VISF={spring:'primrose',summer:'corn',autumn:'michaelmas',winter:'snowdrop'};
 function updVis(dt){const V=season==='winter'?robin:opal;(season==='winter'?opal:robin).visible=false;
 if(vis.st==='off'){V.visible=false;vis.t-=dt;if(vis.t>0||area!=='top'||isNight()||mode==='title')return;const c=flowers.filter(f=>f.st==='idle'&&f.sp.id===VISF[season]&&!f.garden);if(!c.length){vis.t=8;return}
 vis.f=pickOne(c);vis.st='in';vis.x=vis.f.x+14;vis.y=7;vis.z=vis.f.z-8;V.visible=true;return}
 const f=vis.f;let tx,ty,tz;
-if(vis.st==='in'||vis.st==='sit'){if(!f||f.st!=='idle'){vis.st='out';vis.t=0}else{const wp=new T.Vector3();f.hd.getWorldPosition(wp);tx=wp.x;ty=wp.y+(season==='winter'?.1:.2);tz=wp.z}}
+if(vis.st==='in'||vis.st==='sit'){if(!f||f.st!=='idle'){vis.st='out';vis.t=0}else{const wp=new T.Vector3();f.hd.getWorldPosition(wp);tx=wp.x;ty=wp.y+(season==='winter'?.24:.2);tz=wp.z}}
 if(vis.st==='in'){if(Math.hypot(tx-vis.x,ty-vis.y,tz-vis.z)<.15){vis.st='sit';vis.t=32;if(!S.seen['v'+season]&&Math.hypot(pl.x-f.x,pl.z-f.z)<12){S.seen['v'+season]=1;hint(season==='winter'?'A robin! Take a sample while it perches...':'An Opal Butterfly! Take a sample while it rests...',5)}}}
 else if(vis.st==='sit'){vis.t-=dt;if(vis.t<=0){vis.st='out';vis.t=0}}
 if(vis.st==='out'){tx=vis.x+8;ty=vis.y+5;tz=vis.z-8;vis.t+=dt;if(vis.t>3){vis.st='off';vis.t=rand(30,60);V.visible=false;return}}
@@ -97,9 +97,9 @@ if(V===opal){const w=fly?Math.sin(now*16)*1.1:Math.sin(now*2)*.5+.6;opal.userDat
 const WX={type:'clear',rain:0,fog:0,bow:0,heavy:0,shoot:0,landed:false};
 let rainWas=0,bowWas=0,fogWas=0;
 function pickW(list){let t=list.reduce((a,b)=>a+b[1],0)*Math.random();for(const [k,w] of list){if((t-=w)<=0)return k}return list[0][0]}
-function rollWeather(){let w;if(season==='winter')w=!S.firstSnow?'snow':pickW([['clear',45],['snow',20],['fog',15],['stars',10],['fullmoon',10]]);else w=pickW([['clear',42],['rain',24],['fog',14],['stars',10],['fullmoon',10]]);
+function rollWeather(){let w;if(season==='winter')w=!S.firstSnow?'snow':pickW([['clear',45],['snow',20],['fog',15],['stars',10],['fullmoon',10]]);else w=pickW({spring:[['clear',34],['rain',36],['fog',10],['stars',10],['fullmoon',10]],summer:[['clear',42],['rain',24],['fog',14],['stars',10],['fullmoon',10]],autumn:[['clear',36],['rain',18],['fog',26],['stars',10],['fullmoon',10]]}[season]);
 if(w==='snow'&&!S.firstSnow){S.firstSnow=true;WX.first=true}else WX.first=false;S.wx=w;setupWeather()}
-function setupWeather(){if(season==='winter'&&S.wx==='rain')S.wx='snow';if(season==='summer'&&S.wx==='snow')S.wx='rain';WX.type=S.wx;WX.landed=false;
+function setupWeather(){if(season==='winter'&&S.wx==='rain')S.wx='snow';if(season!=='winter'&&S.wx==='snow')S.wx='rain';WX.type=S.wx;WX.landed=false;
 clearDyn(['puddle','rainbow','mist','stardrop','snowstar']);puddles.forEach(p=>{p.on=false});
 if(WX.type==='snow')for(let i=0;i<3;i++){const s=meadowSpot(3);if(s)hab('snowstar',s[0],s[1],()=>WX.type==='snow'&&season==='winter'&&(tday<.66||tday>=.93),1,{dyn:1})}
 updHud()}
@@ -116,7 +116,7 @@ rainWas=WX.rain;bowWas=WX.bow;fogWas=WX.fog;
 rain.material.opacity=WX.rain*.55*(area==='top'?1:0);if(WX.rain>.01&&area==='top'){const p=rainGeo.attributes.position.array;for(let i=0;i<RN;i++){const o=i*6;let y=p[o+1]-dt*24;if(y<0){y=18;p[o]=pl.x+rand(-22,22);p[o+2]=pl.z+rand(-22,18)}p[o+1]=y;p[o+4]=y+.7;p[o+3]=p[o]+.05;p[o+5]=p[o+2]}rainGeo.attributes.position.needsUpdate=true}
 rainbow.children.forEach(m=>m.material.opacity=WX.bow*.38);if(WX.bow<.01)rainbow.visible=false;
 const wet=Math.max(WX.rain,ty==='rain'&&t<.6&&t>.1?.6:0);puddles.forEach(p=>{const s=p.on?clamp(wet*1.3,.001,1):Math.max(.001,p.g.scale.x-dt);p.g.scale.setScalar(s);p.g.visible=s>.01;p.rp.forEach((r,i)=>{const k=(now*.8+i*.5+p.x)%1;r.scale.setScalar(.5+k*3);r.material.opacity=(1-k)*.6*WX.rain})});
-snails.forEach(s=>{s.g.visible=wet>.2&&area==='top'&&season==='summer';if(s.g.visible){s.a+=Math.sin(now*.3+s.x)*dt*.3;s.x+=Math.sin(s.a)*dt*.12;s.z+=Math.cos(s.a)*dt*.12;s.g.position.set(s.x,groundAt(s.x,s.z,0),s.z);s.g.rotation.y=s.a;s.g.children[0].scale.z=2.2+Math.sin(now*3)*.2}});
+snails.forEach(s=>{s.g.visible=wet>.2&&area==='top'&&season!=='winter';if(s.g.visible){s.a+=Math.sin(now*.3+s.x)*dt*.3;s.x+=Math.sin(s.a)*dt*.12;s.z+=Math.cos(s.a)*dt*.12;s.g.position.set(s.x,groundAt(s.x,s.z,0),s.z);s.g.rotation.y=s.a;s.g.children[0].scale.z=2.2+Math.sin(now*3)*.2}});
 // shooting stars (drawn by the sky shader)
 if(ty==='stars'&&nf>.8&&area==='top'){WX.shoot-=dt;if(WX.shoot<=0){WX.shoot=rand(3,7);shootStar(!WX.landed&&tday>.78)}}
 if(meteor.t<1)meteor.t+=dt/1.1;

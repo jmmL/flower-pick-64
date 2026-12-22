@@ -27,7 +27,7 @@ function problems(insets) {
   const apart = (a, b) => { if (hit(box(a), box(b))) out.push(`${a} overlaps ${b}`); };
   const onScreen = s => { const r = box(s); if (r && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) out.push(`${s} is off screen`); };
   const [t, r, b, l] = insets;
-  for (const s of ['#bS', '#bA', '#bB', '#dlg', '#card', '#hint', '#tmenu', '.jp', '#sc']) {
+  for (const s of ['#bS', '#bA', '#bB', '#dlg', '#card', '#hint', '#tmenu', '.jp', '#sc', '.mgp']) {
     const e = box(s);
     if (e && (e.top < t - 1 || e.left < l - 1 || e.right > innerWidth - r + 1 || e.bottom > innerHeight - b + 1)) out.push(`${s} is under the notch or home bar`);
   }
@@ -45,6 +45,10 @@ function problems(insets) {
       if (seen(b) && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1)) out.push(`option "${b.textContent}" is clipped`);
     }
     apart('#banner small', '#hint');
+  }
+  if (box('.mgp')) {
+    ['.mgp', '#mgc', '#mgA', '#mgB', '#mgt'].forEach(onScreen);
+    apart('#mgc', '.mgf'); apart('#mgc', '#mgo'); apart('#mgo', '.mgf');
   }
   return out;
 }
@@ -71,13 +75,31 @@ const SCREENS = [
   ['credits', `timers.length=0;dancers=[];dancing=false;heroCut=false;inCut=false;endTalk();$('fade').classList.remove('on');rollCredits()`, 'credits'],
 ];
 
+// Each season's mini-game panels, opened the way a player would reach them.
+const AWAY = `closeMg();endTalk();mode='play';area='top'`;
+const GAMES = {
+  spring: [
+    ['egg-paint', `${AWAY};paintEgg()`],
+    ['egg-wrap', `MG.a()`],
+  ],
+  autumn: [
+    ['apple-bob', `${AWAY};SPOTS.find(s=>s.label==='Bob').act()`],
+    ['pumpkin', `${AWAY};SPOTS.find(s=>s.label==='Carve').act()`],
+    ['crumble', `${AWAY};q4().berries=3;q4().picked=2;q4().crumble=0;SPOTS.find(s=>s.label==='Bake').act()`],
+  ],
+};
+const screensFor = season => {
+  const at = SCREENS.findIndex(([name]) => name === 'cave'), games = GAMES[season] || [];
+  return [...SCREENS.slice(0, at), ...games, ['after-games', AWAY], ...SCREENS.slice(at)];
+};
+
 (async () => {
   fs.mkdirSync(shots, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   let failed = 0;
   // ONLY=iphone,small-sideways limits the run while working on a fix.
   const phones = Object.entries(PHONES).filter(([name]) => !process.env.ONLY || process.env.ONLY.split(',').includes(name));
-  for (const season of ['summer', 'winter']) for (const [phone, [width, height, insets = [0, 0, 0, 0]]] of phones) {
+  for (const season of (process.env.SEASON || 'spring,summer,autumn,winter').split(',')) for (const [phone, [width, height, insets = [0, 0, 0, 0]]] of phones) {
     const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     await context.route('**/three.min.js', r => r.fulfill({ path: three, contentType: 'application/javascript' }));
     await context.route('http://game/', r => r.fulfill({ body: html.replace(/env\(safe-area-inset-(top|right|bottom|left)\)/g, (_, side) => insets[['top', 'right', 'bottom', 'left'].indexOf(side)] + 'px'), contentType: 'text/html' }));
@@ -86,7 +108,7 @@ const SCREENS = [
     await page.addInitScript(s => localStorage.setItem('fp64season', s), season);
     await page.goto('http://game/');
     await page.evaluate(() => document.fonts.ready);
-    for (const [name, setup, until] of SCREENS) {
+    for (const [name, setup, until] of screensFor(season)) {
       await page.evaluate(c => { __t(c); }, setup);
       // Cutscenes fade in on game time, so wait for what they show rather than for the clock.
       if (until) await page.waitForSelector(`#${until}`, { state: 'visible', timeout: 60000 }).catch(() => errors.push(`${name} never appeared`));
