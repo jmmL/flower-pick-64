@@ -932,8 +932,18 @@ const arm=M(armG,furM);b.add(arm);sleeves.push({arm,a,at:new T.Vector3(s*.44,1.0
 const f=M(Sph(.17,12,8),L(0x8e5c3a));f.scale.set(1,.6,1.4);f.position.set(s*.27,.11,.05);b.add(f);A.feet.push(f)}
 const up=new T.Vector3(0,1,0),dir=new T.Vector3();
 A.reachArms=()=>sleeves.forEach(({arm,a,at})=>{dir.subVectors(a.position,at);const n=dir.length()||1;arm.position.copy(at).addScaledVector(dir,.5);arm.scale.y=n;arm.quaternion.setFromUnitVectors(up,dir.divideScalar(n))});A.reachArms();
-const satch=M(new T.BoxGeometry(.32,.3,.18),L(0x9a6c44));satch.position.set(.62,.62,-.05);satch.rotation.z=.15;b.add(satch);A.satch=satch;
-const strap=M(new T.TorusGeometry(.5,.035,6,24),L(0x7a5236));strap.rotation.set(0,Math.PI/2,.7);strap.position.set(.05,.95,0);b.add(strap);
+/* His satchel: a soft leather bag with a flap and a brass button, on a strap that crosses from the other shoulder.
+   The strap lies on the outside of his fur all the way round, so the bag can be seen to hang from something. */
+const leather=L(0x8a5a36),flapM=L(0x6e4428);
+const soft=(w,h,d,r)=>{const geo=new T.BoxGeometry(w,h,d,8,8,8),P=geo.attributes.position,N=geo.attributes.normal,c=new T.Vector3(),n=new T.Vector3(),half=new T.Vector3(w/2-r,h/2-r,d/2-r),low=half.clone().negate();
+for(let k=0;k<P.count;k++){n.fromBufferAttribute(P,k);c.copy(n).clamp(low,half);n.sub(c).normalize();N.setXYZ(k,n.x,n.y,n.z);c.addScaledVector(n,r);P.setXYZ(k,c.x,c.y,c.z)}return geo};
+const satch=new T.Group();satch.position.set(.64,.6,-.04);satch.rotation.z=.12;b.add(satch);A.satch=satch;
+satch.add(M(soft(.2,.3,.36,.08),leather));const flap=M(soft(.22,.16,.38,.055),flapM);flap.position.set(.008,.085,0);satch.add(flap);
+const stud=M(Sph(.03,8,6),Ph(0xf2c25c,{shininess:120,specular:0xffffff}));stud.position.set(.12,.02,0);satch.add(stud);weld(satch);
+{const F=clay.field(P),N=72,W=.042,pos=[],idx=[],y=a=>.86-.2*Math.sin(a);
+for(let k=0;k<=N;k++){const a=k/N*Math.PI*2;for(const e of[-1,1]){const h=y(a)+e*W,r=clay.reach(F,0,h,0,a)+.014;pos.push(Math.sin(a)*r,h,Math.cos(a)*r)}
+if(k){const q=k*2;idx.push(q-2,q,q-1,q,q+1,q-1)}}
+const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();b.add(M(geo,flapM))}
 A.badge=new T.Group();A.badgeM=Ph(0x86a85a,{shininess:90,specular:0xffffff});const bd=M(new T.CylinderGeometry(.11,.11,.04,16),A.badgeM);bd.rotation.x=Math.PI/2;A.badge.add(bd);const bs=M(new T.OctahedronGeometry(.06,0),B(0xfff6e6));bs.scale.z=.3;bs.position.z=.03;A.badge.add(bs);A.badge.position.set(-.26,.98,.52);A.badge.rotation.x=-.25;b.add(A.badge);
 A.held=new T.Group();A.held.position.set(0,2.45,0);b.add(A.held);
 A.shadow=blob(.75);shad(g);g.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});
