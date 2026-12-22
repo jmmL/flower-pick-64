@@ -901,9 +901,10 @@ const{ball,limb}=clay,fur=0xb67d4e,cream=0xf4dfc0,P=[ball([0,.72,0],[.62,.635,.5
  ball([0,1.28,.37],[.325,.22,.21],cream,{k:.035}),ball([0,.36,-.56],[.14,.14,.14],fur,{k:.07})];
 for(const s of[-1,1])P.push(ball([s*.27,1.25,.27],[.2,.19,.19],0xc8925e,{k:.04}),ball([s*.35,1.73,0],[.125,.125,.075],fur,{k:.05}));
 const creamC=new T.Color(cream),geo=clay.mesh(P,{cell:.032,paint:(c,x,y,z)=>{if(z>.2&&y<1.05)c.lerp(creamC,clay.ss(1.12,.95,Math.hypot(x/.37,(y-.63)/.39)))}});
-b.add(M(geo,clay.skin));const bend=clay.rig(geo,{head:{at:[0,1.38,0],w:(x,y)=>clay.ss(1.0,1.2,y)}});
-const head=new T.Group();head.position.y=1.38;b.add(head);A.head=head;A.bend=()=>bend({head:[head.rotation.x,head.rotation.y,0]});
-for(const s of[-1,1]){const e=M(Sph(.075,12,10),eyeM);e.scale.set(1,1.25,.6);e.position.set(s*.18,.1,.43);head.add(e);const gl=M(Sph(.025,6,4),B(0xffffff));gl.position.set(s*.18+.025,.14,.48);head.add(gl);
+b.add(M(geo,clay.skin));const bend=clay.rig(geo,{head:{at:[0,1.38,0],w:(x,y)=>clay.ss(1.0,1.2,y)},tail:{at:[0,.36,-.44],w:(x,y,z)=>clay.ss(-.5,-.6,z)*clay.ss(.62,.46,y)}});
+const head=new T.Group();head.position.y=1.38;b.add(head);A.head=head;A.bend=(wag=0)=>bend({head:[head.rotation.x,head.rotation.y,0],tail:[0,wag,0]});
+const eyes=new T.Group();eyes.position.y=.1;head.add(eyes);A.eyes=eyes;
+for(const s of[-1,1]){const e=M(Sph(.075,12,10),eyeM);e.scale.set(1,1.25,.6);e.position.set(s*.18,0,.43);eyes.add(e);const gl=M(Sph(.025,6,4),B(0xffffff));gl.position.set(s*.18+.025,.04,.48);eyes.add(gl);
 const ei=M(Sph(.06,8,6),L(0xe9a49a));ei.scale.z=.4;ei.position.set(s*.35,.35,.072);head.add(ei);
 const ck=M(Sph(.07,8,6),L(0xec9c8c,{transparent:true,opacity:.75}));ck.scale.z=.35;ck.position.set(s*.36,-.06,.36);head.add(ck);
 const wh=M(new T.CylinderGeometry(.006,.006,.3,3),B(0x5a4030));wh.rotation.z=Math.PI/2+s*.15;wh.position.set(s*.42,-.12,.44);head.add(wh)}
@@ -922,7 +923,7 @@ const pr=new T.Group();pr.position.y=.56;const bl=M(new T.BoxGeometry(.7,.02,.1)
 {const h=new T.Group();h.position.set(-.08,.32,0);h.rotation.z=.2;const t=stripeT(['#f2c25c','#e8845f','#6f94d6']);const c=M(new T.ConeGeometry(.28,.7,20),L(0xffffff,{map:t}));c.position.y=.35;h.add(c);const pp=M(Sph(.08,10,8),L(0xfff6e6));pp.position.y=.72;h.add(pp);hatAdd('party',h)}
 {const h=new T.Group(),gold=Ph(0xf2c25c,{shininess:120,specular:0xffffff,emissive:0x664400,emissiveIntensity:.3});h.position.y=.38;const c=M(new T.CylinderGeometry(.42,.4,.24,20,1,true),gold);c.material.side=T.DoubleSide;h.add(c);for(let i=0;i<6;i++){const a=i/6*Math.PI*2,p=M(new T.ConeGeometry(.08,.2,6),gold);p.position.set(Math.cos(a)*.41,.2,Math.sin(a)*.41);h.add(p);const gm=M(Sph(.045,8,6),Ph([0xe04050,0x4a78d4,0x3f9a5c][i%3],{shininess:120,specular:0xffffff}));gm.position.set(Math.cos(a)*.42,0,Math.sin(a)*.42);h.add(gm)}hatAdd('crown',h)}
 const scarf=wi(M(new T.TorusGeometry(.44,.11,10,24),L(0x4f8a62)));scarf.rotation.x=Math.PI/2;scarf.position.y=1.05;b.add(scarf);
-const stail=wi(M(new T.BoxGeometry(.18,.45,.08),L(0x4f8a62)));stail.position.set(.22,.82,.42);stail.rotation.z=.2;b.add(stail);
+const stail=wi(M(new T.BoxGeometry(.18,.45,.08),L(0x4f8a62)));stail.position.set(.22,.82,.42);stail.rotation.z=.2;b.add(stail);A.stail=stail;
 A.arms=[];A.feet=[];
 const armG=new T.CylinderGeometry(.12,.15,1,12),sleeves=[];
 for(const s of[-1,1]){/* a paw, and an arm that always reaches from the shoulder to wherever the paw is */
@@ -931,12 +932,12 @@ const arm=M(armG,furM);b.add(arm);sleeves.push({arm,a,at:new T.Vector3(s*.44,1.0
 const f=M(Sph(.17,12,8),L(0x8e5c3a));f.scale.set(1,.6,1.4);f.position.set(s*.27,.11,.05);b.add(f);A.feet.push(f)}
 const up=new T.Vector3(0,1,0),dir=new T.Vector3();
 A.reachArms=()=>sleeves.forEach(({arm,a,at})=>{dir.subVectors(a.position,at);const n=dir.length()||1;arm.position.copy(at).addScaledVector(dir,.5);arm.scale.y=n;arm.quaternion.setFromUnitVectors(up,dir.divideScalar(n))});A.reachArms();
-const satch=M(new T.BoxGeometry(.32,.3,.18),L(0x9a6c44));satch.position.set(.62,.62,-.05);satch.rotation.z=.15;b.add(satch);
+const satch=M(new T.BoxGeometry(.32,.3,.18),L(0x9a6c44));satch.position.set(.62,.62,-.05);satch.rotation.z=.15;b.add(satch);A.satch=satch;
 const strap=M(new T.TorusGeometry(.5,.035,6,24),L(0x7a5236));strap.rotation.set(0,Math.PI/2,.7);strap.position.set(.05,.95,0);b.add(strap);
 A.badge=new T.Group();A.badgeM=Ph(0x86a85a,{shininess:90,specular:0xffffff});const bd=M(new T.CylinderGeometry(.11,.11,.04,16),A.badgeM);bd.rotation.x=Math.PI/2;A.badge.add(bd);const bs=M(new T.OctahedronGeometry(.06,0),B(0xfff6e6));bs.scale.z=.3;bs.position.z=.03;A.badge.add(bs);A.badge.position.set(-.26,.98,.52);A.badge.rotation.x=-.25;b.add(A.badge);
 A.held=new T.Group();A.held.position.set(0,2.45,0);b.add(A.held);
 A.shadow=blob(.75);shad(g);g.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});
-recolours(A.toothM,A.badgeM);weld(head,Object.values(A.hats));Object.values(A.hats).forEach(h=>weld(h,A.prop?[A.prop]:[]));
+recolours(A.toothM,A.badgeM);weld(eyes);weld(head,[eyes,...Object.values(A.hats)]);Object.values(A.hats).forEach(h=>weld(h,A.prop?[A.prop]:[]));
 scene.add(g);return A}
 const GUS=mkGus();
 
@@ -978,11 +979,16 @@ for(const s of[-1,1])P.push(limb([s*.1,.88,.27],[s*.17,1.3,.19],.085,.068,fur,{k
  limb([s*.25,.075,-.18],[s*.27,.065,.19],.09,.072,0xf6efe4,{k:.05}),limb([s*.12,.38,.3],[s*.14,.07,.43],.095,.07,fur,{k:.06}));return P})();
 const bunF=clay.field(bunP),bunPink=new T.Color(0xf0b8b8),bunGeo=clay.mesh(bunP,{cell:.026,paint:(c,x,y,z,nx,ny,nz)=>{if(y>.98&&nz>.3)c.lerp(bunPink,clay.ss(.3,.7,nz))}});
 for(let n=0;n<2;n++){const g=new T.Group(),b=new T.Group();g.add(b);
-b.add(M(bunGeo,bunM));
+const geo=bunGeo.clone();b.add(M(geo,bunM));
+/* ears and feet bend out of the one skin (see motion.js) */
+const ear=s=>({at:[s*.1,.9,.27],w:(x,y)=>x*s>0?clay.ss(.9,1.08,y):0});
+const bend=clay.rig(geo,{earL:ear(-1),earR:ear(1),
+ hind:{at:[0,.27,-.18],w:(x,y,z)=>clay.ss(.15,.21,Math.abs(x))*clay.ss(.27,.13,y)*clay.ss(.27,.17,z)},
+ fore:{at:[0,.36,.32],w:(x,y,z)=>clay.ss(.26,.21,Math.abs(x))*clay.ss(.34,.14,y)*clay.ss(.27,.35,z)}});
 for(const s of[-1,1]){const x=clay.reach(bunF,0,.75,.42,s*Math.PI/2);const e=M(Sph(.038,10,8),eyeM);e.position.set(s*(x-.012),.75,.42);b.add(e);const gl=M(Sph(.011,6,4),B(0xffffff));gl.position.set(s*(x+.022),.766,.435);b.add(gl)}
 const nz=M(Sph(.042,10,8),B(0xe99aa0));nz.scale.set(1.2,.85,.7);nz.position.set(0,.67,clay.reach(bunF,0,.67,0,0));b.add(nz);
 const rib=new T.Group();b.add(rib);
-blob(.45,0,0,g);shad(g);scene.add(g);weld(b,[rib]);buns.push({g,b,x:n?12:-16,z:n?20:6,tx:0,tz:0,t:0,ph:0,run:0,st:'wander',ang:0})}
+blob(.45,0,0,g);shad(g);scene.add(g);weld(b,[rib,nz]);buns.push({g,b,bend,nose:nz,u:0,go:0,amp:0,still:0,sit:0,x:n?12:-16,z:n?20:6,tx:0,tz:0,t:0,ph:0,run:0,st:'wander',ang:0})}
 
 /* bee */
 const bee={g:new T.Group(),on:false,x:0,y:2,z:0,tgt:null,t:30,st:'off',wing:[]};
@@ -1898,13 +1904,14 @@ function feedBunny(b){clover--;updHud();b.st='munch';b.t=1.8;b.ang=Math.atan2(pl
 const n=pickNook(b);b.nook=n;if(!S.seen.bun){S.seen.bun=1;after(.5,()=>hint('The bunny wants you to follow it!',4))}}
 function updBuns(dt){buns.forEach(b=>{if(b.st==='cut')return;b.t-=dt;const dp=Math.hypot(b.x-pl.x,b.z-pl.z);let sp=0,tx=b.x,tz=b.z;
 if(area!=='top'){b.g.visible=true}
-if(b.st==='munch'){b.b.rotation.x=Math.sin(now*14)*.08;if(b.t<=0){b.st=b.nook?'lead':'wander';b.t=0}}
+if(b.st==='munch'){if(b.t<=0){b.st=b.nook?'lead':'wander';b.t=0}}
 else if(b.st==='lead'){[tx,tz]=b.nook;sp=dp>6?0:3.4;if(Math.hypot(tx-b.x,tz-b.z)<.6){b.st='wait'}}
 else if(b.st==='wait'){b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);b.b.position.y=Math.abs(Math.sin(now*5))*.15;if(dp<2.8){const[nx,nz]=b.nook;const h=hab('harebell',nx+.6,nz+.3,()=>true,1,{dyn:1,t:0});h.t=0;sfx.magic();burst(nx+.6,.6,nz+.3,[0xa8a0e8,0xffffff],26,{spd:2,up:5,life:1.2});b.st='wander';b.t=1.5;if(!S.seen.bun2){S.seen.bun2=1;after(.6,()=>hint('The bunny found you a secret flower!',4))}}}
 else if(clover>0&&dp<7&&mode==='play'){b.st='wander';if(dp>1.3){tx=pl.x;tz=pl.z;sp=1.8}else b.ang=Math.atan2(pl.x-b.x,pl.z-b.z)}
 else if(dp<3.2&&mode==='play'&&Math.hypot(pl.vx,pl.vz)>2){const a=Math.atan2(b.x-pl.x,b.z-pl.z);b.tx=b.x+Math.sin(a)*5;b.tz=b.z+Math.cos(a)*5;tx=b.tx;tz=b.tz;sp=5}
 else{if(b.t<=0){b.t=rand(2,5);const s=meadowSpot(0);if(s){b.tx=s[0];b.tz=s[1]}}tx=b.tx;tz=b.tz;sp=1.8}
-const dx=tx-b.x,dz=tz-b.z,d=Math.hypot(dx,dz);if(sp>0&&d>.25){b.x+=dx/d*sp*dt;b.z+=dz/d*sp*dt;b.ph+=dt*(sp>3?14:9);b.b.position.y=Math.abs(Math.sin(b.ph))*.4;b.ang=Math.atan2(dx,dz)}else if(b.st!=='wait'){b.b.position.y=0}
+const dx=tx-b.x,dz=tz-b.z,d=Math.hypot(dx,dz);/* a bunny covers its ground in the air and barely any while its feet are down: the same speed, taken as hops */
+b.go=0;if(sp>0&&d>.25){b.ph+=dt*(sp>3?14:9);const k=.35+1.02*Math.abs(Math.sin(b.ph));b.x+=dx/d*sp*k*dt;b.z+=dz/d*sp*k*dt;b.go=1;b.ang=Math.atan2(dx,dz)}else if(b.st==='wait'){b.ph=now*5;b.go=.45}
 pushOut(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10))})}
 function updBee(dt){const b=bee;if(b.st==='off'){b.g.visible=false;buzz(0);b.t-=dt;if(b.t>0||mode!=='play'||area!=='top'||isNight())return;
 const c=flowers.filter(f=>f.st==='idle'&&f.sp.r>=3&&!f.garden&&!inCaveXZ(f.x,f.z)&&Math.hypot(f.x-pl.x,f.z-pl.z)>6);if(!c.length){b.t=12;return}
@@ -1970,7 +1977,7 @@ dancers=[{a:GUS,dir:1,th:0},{a:MAG,dir:-1,th:Math.PI/2},{a:ERI,dir:1,th:Math.PI}
 dancers.forEach(d=>{if(!d.bun){d.a.st='cut';d.a.pose=''}else d.a.st='cut'});GUS.g.visible=true;MAG.g.visible=true;ERI.g.visible=true;heroCut=true;
 placeDancers(0);camOv={orbit:MP,r:9,h:5.5,ly:2.2,sp:.25};snapCam();ribbons.forEach(r=>r.visible=true);
 /* everyone else sits well back: stray bunnies out of the ring, and Erika's cat to watch */
-buns.slice(1).forEach(b=>{const dx=b.x-MP.x,dz=b.z-MP.z,d=Math.hypot(dx,dz)||1;if(d>=6)return;b.st='cut';b.x=MP.x+dx/d*6;b.z=MP.z+dz/d*6;b.ang=Math.atan2(-dx,-dz);b.b.position.y=0;b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=b.ang});
+buns.slice(1).forEach(b=>{const dx=b.x-MP.x,dz=b.z-MP.z,d=Math.hypot(dx,dz)||1;if(d>=6)return;b.st='cut';b.go=0;b.x=MP.x+dx/d*6;b.z=MP.z+dz/d*6;b.ang=Math.atan2(-dx,-dz);b.b.position.y=0;b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=b.ang});
 if(S.q.cat){const q=rvA(MP.x,MP.z,-4.6,-1.6);cat.scene={x:q.x,z:q.z,ang:Math.atan2(MP.x-q.x,MP.z-q.z)}}
 await fadeIn();banner('Maypole Dance!',season==='winter'?'Winter Festival':'Midsummer Festival');
 await say([[SE,first?'Everybody hold a ribbon! Ready? One, two, three!':'Again! Again! Everybody grab a ribbon!']]);endTalk();
@@ -1983,7 +1990,7 @@ let heroCut=false;
    wide and the other ducks in. Over one dance everyone travels five and a half half-turns, ending a quarter apart. */
 function placeDancers(dt){dancers.forEach((d,i)=>{d.th+=d.dir*(dancing?5.5*Math.PI/17:0)*dt;const r=2.7+.9*d.dir*Math.sin(d.th*2),x=MP.x+Math.cos(d.th)*r,z=MP.z+Math.sin(d.th)*r;
 const A=d.a;A.x=x;A.z=z;A.ang=Math.atan2(-Math.sin(d.th)*d.dir,Math.cos(d.th)*d.dir);
-if(d.bun){A.g.position.set(x,0,z);A.g.rotation.y=A.ang;A.b.position.y=dancing?Math.abs(Math.sin(now*9+i))*.45:0}
+if(d.bun){A.g.position.set(x,0,z);A.g.rotation.y=A.ang;A.go=dancing?1.15:0;if(dancing)A.ph=now*9+i}
 else{A.mv=dancing?.6:0;A.ph+=dt*(dancing?9:0);A.pose=dancing?'dance':A.pose;if(A===HERO){pl.x=x;pl.z=z;pl.ang=A.ang}}});
 if(dancing){danceT+=dt;mpWrap.scale.y=Math.min(1,danceT/16);if(Math.random()<dt*3)burst(MP.x+rand(-3,3),4,MP.z+rand(-3,3),[0xe8845f,0xf2c25c,0xeea0b8,0xffffff],2,{k:'petal',spd:.5,up:0,life:3})}}
 /* each ribbon runs to the paw or hand on the pole's side, so it never has to pass through its holder.
@@ -2103,15 +2110,25 @@ const dx=tx-k.x,dz=tz-k.z,d=Math.hypot(dx,dz),mv=Math.min(d,spd*dt);if(d>.05){k.
 const moving=d>.1;k.ph+=moving?dt*spd*2.6:0;k.mv=moving?.5:0;k.y=0;
 const face=moving?Math.atan2(dx,dz):talkCam&&mode!=="play"?turn(Math.atan2(pl.x-k.x,pl.z-k.z),CYAW,.45):Math.atan2(pl.x-k.x,pl.z-k.z);k.ang=turn(k.ang,face,Math.min(1,dt*6))})}
 const HAT_TOP={top:2.43,wizard:2.79,party:2.5,captain:2.43};
-function animGus(A,dt){const b=A.b,ra=A.mv||0,pose=A.pose||'';let by=Math.abs(Math.sin(A.ph))*.14*ra,rx=ra*.14+(A.air?-.15:0);
-if(pose==='dig'){by=Math.abs(Math.sin(now*18))*.08;rx=.5}else if(pose==='dance'){by=Math.abs(Math.sin(now*9))*.3;rx=.05}else if(pose==='cheer'||A.hop>0)by=Math.max(by,Math.abs(Math.sin(now*11))*.35);else if(pose==='dive')rx=1.3;
+/* A waddle: one foot swings through while the other stands, the body rolls onto the standing one, the paws swing
+   against the feet and everything gives a little as each foot lands. Standing still he breathes, blinks and looks
+   about. It is all for show: how fast he goes and turns is decided in updPlayer and is untouched by any of it. */
+function animGus(A,dt){const b=A.b,pose=A.pose||'',ra=area==='reef'?0:A.mv||0,walk=A.air?0:ra,sn=Math.sin(A.ph),cs=Math.cos(A.ph),ease=(k,to,r)=>A[k]=(A[k]||0)+(to-(A[k]||0))*Math.min(1,dt*r);
+if(A.was&&!A.air)A.thud=.22;A.was=A.air;A.thud=Math.max(0,(A.thud||0)-dt);const thud=A.thud>0?Math.sin(A.thud/.22*Math.PI):0;
+let swing=A.ang-(A.ang0??A.ang);swing=Math.atan2(Math.sin(swing),Math.cos(swing));A.ang0=A.ang;ease('lean',clamp(dt>0?swing/dt*.02*ra:0,-.13,.13),8);
+let by=Math.abs(sn)*.12*ra,rx=ra*.14+(A.air?-.15:0),busy=false;
+if(pose==='dig'){by=Math.abs(Math.sin(now*18))*.08;rx=.5;busy=true}else if(pose==='dance'){by=Math.abs(Math.sin(now*9))*.3;rx=.05;busy=true}else if(pose==='cheer'||A.hop>0){by=Math.max(by,Math.abs(Math.sin(now*11))*.35);busy=true}else if(pose==='dive'){rx=1.3;busy=true}
 if(mode==='title'&&A===HERO){by=Math.abs(Math.sin(now*4))*.1}
-b.position.y=by;b.rotation.x=rx;b.rotation.y=(A.walkAway>0?Math.min(1,(1.5-A.walkAway)*3)*Math.PI*.8:0);
-A.feet[0].position.z=.05+Math.sin(A.ph)*.26*ra;A.feet[1].position.z=.05-Math.sin(A.ph)*.26*ra;
-A.arms.forEach((a,i)=>{const sx=i?1:-1;if(pose==='show')a.position.set(sx*.8,1.8,.08);else if(pose==='dig')a.position.set(sx*.4,.5+Math.abs(Math.sin(now*18+i*1.5))*.25,.45);
-else if(pose==='dance'||pose==='cheer')a.position.set(sx*.72,1.5+Math.sin(now*9+i*Math.PI)*.2,.15);else a.position.set(sx*.58,.95+(A.air?.3:0)+Math.sin(A.ph+i*Math.PI)*.06*ra,.18)});
+const yaw=-cs*.09*walk,give=Math.pow(1-Math.abs(sn),3)*walk,sy=1+Math.sin(now*2.4)*.014*(1-ra)-.08*give+.03*Math.abs(sn)*walk-.14*thud+(A.air&&!busy?.07:0),sx=1+(1-sy)*.6;
+b.position.y=by;b.scale.set(sx,sy,sx);b.rotation.x=rx;b.rotation.y=(A.walkAway>0?Math.min(1,(1.5-A.walkAway)*3)*Math.PI*.8:0)+yaw;b.rotation.z=-sn*.085*walk-A.lean;
+A.feet.forEach((f,i)=>{const s=i?-1:1,up=Math.max(0,s*sn)*walk;f.position.set(i?.27:-.27,.11+up*.17+(A.air?.1:0),.05-s*cs*.27*ra);f.rotation.x=-up*.45+(A.air?.35:0)});
+A.arms.forEach((a,i)=>{const sx=i?1:-1,s=i?-1:1;if(pose==='show')a.position.set(sx*.8,1.8,.08);else if(pose==='dig')a.position.set(sx*.4,.5+Math.abs(Math.sin(now*18+i*1.5))*.25,.45);
+else if(pose==='dance'||pose==='cheer')a.position.set(sx*.72,1.5+Math.sin(now*9+i*Math.PI)*.2,.15);else a.position.set(sx*(.58+(A.air?.14:0)),.95+(A.air?.35:0)+Math.abs(cs)*.09*ra+Math.sin(now*2.4)*.012*(1-ra),.18+s*cs*.3*ra)});
 if(mode==='title'&&A===HERO)A.arms[1].position.y=1.3+Math.sin(now*8)*.2;
-A.reachArms();A.head.rotation.x=A.talk>0?Math.sin(now*16)*.07:0;A.head.rotation.y=A.pout>0?Math.sin(now*14)*.3:0;A.bend();A.held.visible=pose==='show';
+/* left alone for a few seconds, he has a look round */
+A.still=ra<.03&&!busy&&!A.air&&!A.talk&&mode==='play'&&!pose?(A.still||0)+dt:0;const t=(A.still-3)%8;ease('glance',A.still<3?0:t<1.8?.5:t>3.4&&t<5?-.5:0,6);
+A.reachArms();A.head.rotation.x=A.talk>0?Math.sin(now*16)*.07:Math.sin(A.ph*2)*.045*walk+thud*.12;A.head.rotation.y=A.pout>0?Math.sin(now*14)*.3:A.glance-yaw*.7;A.bend(Math.sin(now*11)*.45*walk+(now%5<.5?Math.sin(now*25)*.3:0));
+A.eyes.scale.y=now%3.7<.11?.12:1;A.stail.rotation.x=-(.25+Math.sin(A.ph*2)*.12)*ra;A.satch.rotation.z=.15+sn*.14*ra;A.held.visible=pose==='show';
 /* held things sit on top of whichever hat is on, not through it */
 if(pose==='show')A.held.position.y=Math.max(2.3,(HAT_TOP[Object.keys(A.hats).find(k=>A.hats[k].visible)]||2.2)+.12);
 if(A.prop)A.prop.rotation.y+=(ra*28+1.5)*dt;
@@ -3040,6 +3057,25 @@ ears[0].rotation.x=Math.max(0,Math.sin(t*2.3+o*5)-.93)*4;const shut=(t+o*1.9)%4.
 arms.forEach((a,i)=>{a.position.y=digging?-.16+Math.sin(t*22+i*Math.PI)*.04:0;a.position.z=digging?.04:0})};
 return{g,b,nut,set,live}}
 return make})();
+
+/* ===== motion: how the bunnies carry themselves ===== */
+/* Where a bunny is and how fast it goes is decided in updBuns; this is only its body. Each hop is a crouch, a
+   push off the hind feet, a stretch through the air with the ears streaming back, and a landing on the forepaws.
+   b.go is how big the hop is (0 for none) and b.ph says how far through it is, one hop to each half turn. */
+perFrame.push(dt=>{buns.forEach((b,i)=>{const ease=(k,to,r)=>b[k]+=(to-b[k])*Math.min(1,dt*r);
+/* a hop that has started is always finished, so stopping never drops a bunny out of the air */
+if(b.go>0){b.u=((b.ph/Math.PI)%1+1)%1;b.amp=b.go}else if(b.u>0){b.u+=dt*3.5;if(b.u>=1)b.u=0}
+const hop=b.go>0||b.u>0,amp=hop?b.amp:0,u=b.u,air=Math.sin(Math.PI*u)*amp,lag=Math.sin(Math.PI*Math.max(0,u-.18)/.82)*amp,down=hop?Math.max(0,1-3*Math.sin(Math.PI*u))*amp:0;
+/* at rest: breathing, the odd flick of an ear, and now and then up on its haunches for a look */
+const munch=b.st==='munch',idle=!hop&&!munch&&b.st!=='cut';b.still=idle?b.still+dt:0;
+ease('sit',b.still>1&&(now+i*3.7)%7<2.4?1:0,7);const sit=b.sit,breathe=hop?0:Math.sin(now*3.2+i*2)*.02,nod=munch?.1+Math.sin(now*14+i)*.07:0;
+/* sitting up turns about the haunches, not the middle, so they stay on the ground */
+const rear=-.42*sit;b.b.rotation.x=rear+nod-.24*amp*Math.sin(2*Math.PI*u);
+b.b.position.set(0,.4*air-.3*Math.sin(rear),-.3*(1-Math.cos(rear)));
+b.b.scale.set(1+.07*down-.03*air,1-.15*down+.09*air+breathe,1+.1*air-.03*down);
+const flick=s=>s*Math.max(0,Math.sin(now*2.1+i*4+s*1.7)-.93)*6,back=-.85*lag+(munch?Math.sin(now*14)*.1:0)+.14*sit;
+b.bend({earL:[back,0,hop?0:flick(1)],earR:[back,0,hop?0:-flick(-1)],hind:[.85*air-rear*.9,0,0],fore:[-.7*air+.25*sit,0,0]});
+b.nose.scale.set(1.2,.85,.7).multiplyScalar(1+(hop?0:Math.max(0,Math.sin(now*11+i))*.35*(Math.sin(now*.8+i*2)>-.3?1:0)))})});
 
 /* ===== autumn: apples, squirrels, Sue, pigeons, blackberries, crumble, pumpkins ===== */
 const fallen=(x,z,n,r,col)=>{for(let i=0;i<n;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*r;prop(autG,Sph(.07,8,6),Ph(col,{shininess:60}),x+Math.cos(a)*d,.08,z+Math.sin(a)*d)}};
