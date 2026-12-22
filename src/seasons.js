@@ -11,21 +11,21 @@ for(const id in WHEN)SPI[id].s=WHEN[id];
 const seasonLabel=s=>s.s==='b'||s.s==='psa'?'Any season':s.s==='r'?'Rare':SNAME[SORDER.find(k=>SKEY[k]===s.s)];
 const seasonNote=s=>s.s==='r'?'Rare: it needs a special sky.':s.s.length===1&&s.s!=='b'?`Only in ${seasonLabel(s).toLowerCase()}.`:'';
 [
-{id:'primrose',name:'Primrose',lat:'Primula vernalis',r:1,s:'p',type:'round',n:5,col:0xfaec9a,cen:0xf2a022,cm:6,common:1,where:'Open meadow in spring',desc:'Pale as butter, and the first to say hello.'},
-{id:'tulip',name:'Wild Tulip',lat:'Tulipa silvestris',r:1,s:'p',type:'cup',n:6,col:0xe8485a,cen:0xf2d060,cm:11,common:1,where:'Open meadow in spring',desc:'A bright red goblet held up very straight.'},
-{id:'bluebell',name:'Bluebell',lat:'Hyacinthoides nemoralis',r:2,s:'p',type:'bell',col:0x5a66d8,cen:0xe8e8ff,cm:14,where:'Under the trees in spring',desc:'Nodding blue bells that like company.'},
-{id:'blossom',name:'Cherry Blossom',lat:'Prunus jucunda',r:3,s:'p',type:'round',n:5,col:0xfbc4d8,cen:0xd8608a,cm:5,where:'Shaken loose by jumping beside a tree in spring',desc:'A sprig that floated down when somebody hopped.'},
-{id:'dandelion',name:'Dandelion Clock',lat:'Taraxacum horologium',r:3,s:'p',type:'pompom',col:0xf4f4ee,cen:0xf4f4ee,cm:8,where:'Here and there in the spring meadow',desc:'Tells the time, if you blow hard enough.'},
-{id:'magnolia',name:'Dawn Magnolia',lat:'Magnolia aurorae',r:4,s:'p',type:'lily',col:0xfce4f0,cen:0xc86090,cm:15,glow:.3,where:'On the hill at first light in spring',desc:'Opens with the sunrise and closes before breakfast.'},
-{id:'michaelmas',name:'Michaelmas Daisy',lat:'Aster autumnalis',r:1,s:'a',type:'narrow',n:18,col:0x9a68d0,cen:0xf2b830,cm:8,common:1,where:'Open meadow in autumn',desc:'A shaggy purple star for the end of September.'},
-{id:'saffron',name:'Meadow Saffron',lat:'Colchicum pratense',r:1,s:'a',type:'cup',n:6,col:0xd8a0e0,cen:0xf08a20,cm:9,common:1,where:'Open meadow in autumn',desc:'Comes up bare, without any leaves to hide behind.'},
-{id:'heather',name:'Heather',lat:'Calluna collina',r:2,s:'a',type:'spike',col:0xb04898,cen:0xe8a0d0,cm:25,where:'On the slopes of the little hill in autumn',desc:'Springy purple sprigs. The whole hill smells of honey.'},
-{id:'lantern',name:'Chinese Lantern',lat:'Alkekengi lucerna',r:3,s:'a',type:'pompom',col:0xf2701c,cen:0xf2701c,cm:9,glow:.5,where:'Among the pumpkins in autumn',desc:'A papery orange lamp that glows at dusk.'},
-{id:'toadlily',name:'Toad Lily',lat:'Tricyrtis bufonis',r:3,s:'a',type:'star',n:6,col:0xe8d8f0,cen:0x7a2a7a,cm:7,where:'Beside the pond in autumn',desc:'Freckled all over, like the toad it is named for.'},
-{id:'ghost',name:'Ghost Orchid',lat:'Dendrophylax umbrae',r:4,s:'a',type:'pansy',col:0xe4fff2,cen:0xa0e8c8,cm:9,glow:1,where:'Behind the cottage, in autumn fog or after dark',desc:'Pale and shy. Some say it floats.'},
-{id:'lavender',name:'Lavender',lat:'Lavandula aestiva',r:1,s:'s',type:'spike',col:0x8a78d8,cen:0xb8a8f0,cm:30,common:1,where:'Open meadow in summer',desc:'Rub a leaf and your paws smell lovely all day.'},
-{id:'sunflower',name:'Sunflower',lat:'Helianthus gopheri',r:3,s:'s',type:'narrow',n:16,col:0xfcc21c,cen:0x5a3418,cm:35,where:'Beside the garden in summer',desc:'Taller than a gopher, and very pleased about it.'}
-].forEach(s=>{SP.push(s);SPI[s.id]=s;headGeo(s)});
+{id:'primrose',name:'Primrose',lat:'Primula vernalis',r:1,s:'p',col:0xfff088,cen:0xf8a010,cm:6,common:1,where:'Open meadow in spring',desc:'Pale as butter, and the first to say hello.'},
+{id:'tulip',name:'Wild Tulip',lat:'Tulipa silvestris',r:1,s:'p',col:0xe81848,cen:0xffe060,cm:11,common:1,where:'Open meadow in spring',desc:'A bright red goblet held up very straight.'},
+{id:'bluebell',name:'Bluebell',lat:'Hyacinthoides nemoralis',r:2,s:'p',col:0x3840d0,cen:0x7078f0,cm:14,where:'Under the trees in spring',desc:'Nodding blue bells that like company.'},
+{id:'blossom',name:'Cherry Blossom',lat:'Prunus jucunda',r:3,s:'p',col:0xffcce0,cen:0xc82860,cm:5,where:'Shaken loose by jumping beside a tree in spring',desc:'A sprig that floated down when somebody hopped.'},
+{id:'dandelion',name:'Dandelion Clock',lat:'Taraxacum horologium',r:3,s:'p',col:0xf8f8f0,cen:0x9a7a48,cm:8,where:'Here and there in the spring meadow',desc:'Tells the time, if you blow hard enough.'},
+{id:'magnolia',name:'Dawn Magnolia',lat:'Magnolia aurorae',r:4,s:'p',col:0xf890c0,cen:0xd8c050,cm:15,glow:.3,where:'On the hill at first light in spring',desc:'Opens with the sunrise and closes before breakfast.'},
+{id:'michaelmas',name:'Michaelmas Daisy',lat:'Aster autumnalis',r:1,s:'a',col:0x9038d8,cen:0xffc020,cm:8,common:1,where:'Open meadow in autumn',desc:'A shaggy purple star for the end of September.'},
+{id:'saffron',name:'Meadow Saffron',lat:'Colchicum pratense',r:1,s:'a',col:0xf090d0,cen:0xf89010,cm:9,common:1,where:'Open meadow in autumn',desc:'Comes up bare, without any leaves to hide behind.'},
+{id:'heather',name:'Heather',lat:'Calluna collina',r:2,s:'a',col:0xb83498,cen:0xe890d0,cm:25,where:'On the slopes of the little hill in autumn',desc:'Springy purple sprigs. The whole hill smells of honey.'},
+{id:'lantern',name:'Chinese Lantern',lat:'Alkekengi lucerna',r:3,s:'a',col:0xff7a08,cen:0xe84000,cm:9,glow:.5,where:'Among the pumpkins in autumn',desc:'A papery orange lamp that glows at dusk.'},
+{id:'toadlily',name:'Toad Lily',lat:'Tricyrtis bufonis',r:3,s:'a',col:0xecdcf8,cen:0x78108a,cm:7,where:'Beside the pond in autumn',desc:'Freckled all over, like the toad it is named for.'},
+{id:'ghost',name:'Ghost Orchid',lat:'Dendrophylax umbrae',r:4,s:'a',col:0xd0ffe8,cen:0xf8ffc0,cm:9,glow:1,where:'Behind the cottage, in autumn fog or after dark',desc:'Pale and shy. Some say it floats.'},
+{id:'lavender',name:'Lavender',lat:'Lavandula aestiva',r:1,s:'s',col:0x7a64e4,cen:0xb8a8ff,cm:30,common:1,where:'Open meadow in summer',desc:'Rub a leaf and your paws smell lovely all day.'},
+{id:'sunflower',name:'Sunflower',lat:'Helianthus gopheri',r:3,s:'s',col:0xffc810,cen:0x4a2408,cm:35,where:'Beside the garden in summer',desc:'Taller than a gopher, and very pleased about it.'}
+].forEach(s=>{SP.push(s);SPI[s.id]=s;buildFlora(s)});
 Object.assign(HINTS,{primrose:'Primroses are all over the spring meadow. Pale yellow!',tulip:'Red tulips, standing up straight. You cannot miss them.',bluebell:'Look under the trees for blue bells.',blossom:'Stand by a tree and jump. Then jump again! Something might fall down.',dandelion:'The fluffy white balls pop up all over in spring.',magnolia:'Be on top of the little hill as the sun comes up.',michaelmas:'Purple shaggy daisies, everywhere in autumn.',saffron:'Pink goblets with no leaves. All over the meadow.',heather:'The hill goes purple in autumn. Go and see!',lantern:'Something orange hides by the pumpkins, and it is not a pumpkin.',toadlily:'Spotty flowers by the pond. Toads not included.',ghost:'Behind the cottage, when it is foggy or dark. Do not be scared.',lavender:'Purple spikes in the summer meadow. Follow your nose.',sunflower:'It is next to the garden. It is BIG.'});
 
 /* --- where the special ones grow --- */

@@ -47,7 +47,7 @@ const bald=[prop(g,Sph(.12,8,6),patch,.14,.48,.25),prop(hd,Sph(.09,8,6),patch,-.
 const stitch=prop(g,new T.TorusGeometry(.3,.03,6,24).rotateX(Math.PI/2),L(0xc8242c),0,.66,0);
 g.rotation.y=CYAW;const P={x:2.6,z:-11.6};g.scale.setScalar(1.15);solid(g,P.x,P.z,.55,autG);
 const st=()=>q4().sue||(q4().sue={ask:0,eye:0,fluff:0,thread:0,done:0});
-const F=[[-14,4],[7,13],[16,-9]],fluff=F.map(([x,z])=>{const f=new T.Group();for(let i=0;i<14;i++)prop(f,Sph(.09,6,4),B(0xffffff),rand(-.22,.22),.45+rand(-.15,.15),rand(-.22,.22));prop(f,new T.CylinderGeometry(.02,.02,.4,4),stemM,0,.2,0);f.position.set(x,0,z);autG.add(f);return f});
+const F=[[-14,4],[7,13],[16,-9]],fluff=F.map(([x,z])=>{const f=new T.Group();for(let i=0;i<14;i++)prop(f,Sph(.09,6,4),B(0xffffff),rand(-.22,.22),.45+rand(-.15,.15),rand(-.22,.22));prop(f,paint(new T.CylinderGeometry(.02,.02,.4,4),[1,1,1]),stemM,0,.2,0);f.position.set(x,0,z);autG.add(f);return f});
 const eye=prop(autG,new T.CylinderGeometry(.14,.14,.06,14),Ph(0x222222,{shininess:120,specular:0xffffff}),-4.4,.12,9.4);
 const show=()=>{const s=st();eyeR.visible=true;eyeL.visible=!!(s.eye||s.done);if(!s.done){eyeR.visible=true}bald.forEach(m=>m.visible=!s.done);stitch.visible=!!s.done;eye.visible=s.ask&&!s.eye;fluff.forEach((f,i)=>f.visible=s.ask&&!(s.fluff&(1<<i)))};
 onSeason.push(show);
