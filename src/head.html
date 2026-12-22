@@ -23,6 +23,12 @@ body.winter{--coral:#cf5148;--leaf:#4f8a62;--box:rgba(34,36,60,.9)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#f3e2c2;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;font:16px/1.3 'Lilita One',system-ui,sans-serif;color:var(--cream)}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* a faint ring where a drag began, and a dot under the finger */
+#stick{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none}
+#stick::before,#stick i{content:'';position:absolute;border-radius:50%}
+#stick::before{inset:-60px;width:116px;height:116px;border:2px solid rgba(255,250,235,.34)}
+#stick i{left:-18px;top:-18px;width:36px;height:36px;background:rgba(255,250,235,.3)}
+#stick[hidden]{display:none}
 .o{text-shadow:var(--ol)}
 #dayl.o,#ls.o,#saved.o,.lab.o{text-shadow:var(--ols)}
 button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
@@ -204,6 +210,7 @@ body.cine .pad{bottom:max(calc(max(16px,env(safe-area-inset-bottom)) + var(--lif
 <body>
 <div id="loading" role="status"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g fill="#f7b08e" stroke="#3a241a" stroke-width="4"><ellipse cy="-27" rx="14" ry="19"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(60)"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(120)"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(180)"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(240)"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(300)"/><circle r="15" fill="#f2c25c"/></g></svg><p>Picking flowers…</p></div>
 <canvas id="c"></canvas>
+<div id="stick" hidden><i></i></div>
 <div id="barT" class="bar"></div><div id="barB" class="bar"></div>
 
 <div id="hud" hidden>
@@ -259,5 +266,5 @@ body.cine .pad{bottom:max(calc(max(16px,env(safe-area-inset-bottom)) + var(--lif
   <svg id="logo" viewBox="-10 0 420 300" role="img" aria-label="Flower Pick 64"></svg>
   <button id="press">Press Start</button>
   <div id="tmenu" class="box" hidden></div>
-  <div class="foot">Touch &amp; hold to walk&nbsp;&middot; A to act&nbsp;&middot; B to jump&nbsp;&middot; Book for journal</div>
+  <div class="foot">Drag or tap to walk&nbsp;&middot; A to act&nbsp;&middot; B to jump&nbsp;&middot; Book for journal</div>
 </div>
