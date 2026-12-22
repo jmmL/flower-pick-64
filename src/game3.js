@@ -121,7 +121,7 @@ if(mode==='title'&&A===HERO)A.arms[1].position.y=1.3+Math.sin(now*8)*.2;
 /* left alone for a few seconds, he has a look round */
 A.still=ra<.03&&!busy&&!A.air&&!A.talk&&mode==='play'&&!pose?(A.still||0)+dt:0;const t=(A.still-3)%8;ease('glance',A.still<3?0:t<1.8?.5:t>3.4&&t<5?-.5:0,6);
 A.reachArms();A.head.rotation.x=A.talk>0?Math.sin(now*16)*.07:Math.sin(A.ph*2)*.045*walk+thud*.12;A.head.rotation.y=A.pout>0?Math.sin(now*14)*.3:A.glance-yaw*.7;A.bend(Math.sin(now*11)*.45*walk+(now%5<.5?Math.sin(now*25)*.3:0));
-A.eyes.scale.y=now%3.7<.11?.12:1;A.stail.rotation.x=-(.25+Math.sin(A.ph*2)*.12)*ra;A.satch.rotation.z=.15+sn*.14*ra;A.held.visible=pose==='show';
+A.look(pose==='cheer'||pose==='dance'||pose==='show'||A.hop>0?'happy':now%3.7<.11?'blink':'open');A.stail.rotation.x=-(.25+Math.sin(A.ph*2)*.12)*ra;A.satch.rotation.z=.15+sn*.14*ra;A.held.visible=pose==='show';
 /* held things sit on top of whichever hat is on, not through it */
 if(pose==='show')A.held.position.y=Math.max(2.3,(HAT_TOP[Object.keys(A.hats).find(k=>A.hats[k].visible)]||2.2)+.12);
 if(A.prop)A.prop.rotation.y+=(ra*28+1.5)*dt;
