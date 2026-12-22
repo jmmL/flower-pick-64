@@ -92,8 +92,12 @@ onSeason.push(()=>{if(game){stop();closeMg()}else reset()})}
 /* --- spring: the rain is flooding the robin's hollow. Dig him a drain to the sea. --- */
 {const N={x:12.6,z:2.2},g=new T.Group();prop(g,new T.CylinderGeometry(.1,.16,.8,8),trunkM,0,.4,0);prop(g,new T.TorusGeometry(.3,.13,8,16).rotateX(Math.PI/2),L(0x9a7a4a),0,.85,0);prop(g,new T.CircleGeometry(.3,14).rotateX(-Math.PI/2),L(0x7a5a3a),0,.82,0);
 [[-.08,0],[.1,.05],[0,-.1]].forEach(([x,z])=>prop(g,Sph(.08,10,8),Ph(0x9ad0e8),x,.9,z).scale.y=1.3);solid(g,N.x,N.z,.6,sprG);
-const water=prop(sprG,new T.CylinderGeometry(2.2,2.3,1,32),Ph(0x5c84a0,{transparent:true,opacity:.8,shininess:120,depthWrite:false}),N.x,0,N.z);
-const leaves=[0,1,2,3,4].map(i=>prop(sprG,new T.CircleGeometry(.13,7).rotateX(-Math.PI/2),L(i%2?0x8fb35f:0xc8a060),N.x,0,N.z));
+const ragged=(geo,flat)=>{const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),f=1+.16*Math.sin(a*3+1)+.1*Math.sin(a*7);p.setXYZ(i,x*f,p.getY(i),z*f)}return geo};
+const water=prop(sprG,ragged(new T.CylinderGeometry(2.3,2.4,1,48)),Ph(0x8a6c42,{transparent:true,opacity:.9,shininess:140,specular:0xccbbaa,depthWrite:false}),N.x,0,N.z);
+const foam=prop(sprG,ragged(new T.RingGeometry(2.22,2.48,48).rotateX(-Math.PI/2)),B(0xfff6e6,{transparent:true,opacity:.85,depthWrite:false}),N.x,0,N.z);
+const ripples=[0,1,2].map(()=>prop(sprG,new T.RingGeometry(.3,.37,24).rotateX(-Math.PI/2),B(0xfff6e6,{transparent:true,depthWrite:false}),N.x,0,N.z));
+const tufts=[[-1.5,.5],[1.2,1.2],[.4,-1.6],[-.9,-1.2],[1.7,-.4],[-.3,1.6]].map(([x,z])=>{const t=new T.Group();for(let k=-1;k<2;k++)prop(t,new T.ConeGeometry(.05,.55,4),L(0x6f9a4c),k*.1,.27,0).rotation.z=-k*.35;t.position.set(N.x+x,0,N.z+z);sprG.add(t);return t});
+const leaves=[0,1,2,3,4,5].map(i=>prop(sprG,i%3?new T.CircleGeometry(.2,7).rotateX(-Math.PI/2):new T.BoxGeometry(.6,.08,.1),L(i%3===0?0x6a4a32:i%3===1?0x8fb35f:0xe0b868),N.x,0,N.z));
 const bird=robin.clone();bird.visible=true;bird.scale.setScalar(1.8);sprG.add(bird);
 const D=[[15.3,3.4],[17.5,4],[19.7,4.4]],dug=()=>q4().drain||0,LEVEL=[.6,.42,.24,0];
 const trench=[[[14.2,2.9],D[0]],[D[0],D[1]],[D[1],D[2]]].map(([a,b],i)=>{const t=new T.Group(),len=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);
@@ -105,6 +109,8 @@ const show=()=>{const n=dug();trench.forEach((t,i)=>t.visible=i<n);marks.forEach
 onSeason.push(()=>{show();level=LEVEL[dug()]});
 perFrame.push(dt=>{if(season!=='spring')return;const n=dug(),done=n>=3,a=now*(done?.7:4.5),r=done?.3:1.1;
 level+=(LEVEL[n]-level)*Math.min(1,dt*1.5);water.visible=level>.03;water.scale.set(.6+level*.66,Math.max(.01,level),.6+level*.66);water.position.y=level/2+Math.sin(now*2)*.012;
+foam.visible=water.visible;foam.scale.set(water.scale.x*(1+Math.sin(now*2.4)*.015),1,water.scale.z*(1+Math.sin(now*2.4)*.015));foam.position.y=level+.025;tufts.forEach(t=>t.visible=water.visible);
+ripples.forEach((m,i)=>{const k=(now*.6+i/3)%1;m.visible=water.visible;m.position.set(N.x+Math.cos(i*2.3+1)*1.3,level+.03,N.z+Math.sin(i*2.3+1)*1.3);m.scale.setScalar(.4+k*1.8);m.material.opacity=(1-k)*.8});
 leaves.forEach((l,i)=>{const b=now*.25+i*1.26;l.visible=water.visible;l.position.set(N.x+Math.cos(b)*(1.1+i%2*.5),level+.03,N.z+Math.sin(b)*(1.1+i%2*.5));l.rotation.y=b*2});
 bird.position.set(N.x+Math.cos(a)*r,done?1.2+Math.abs(Math.sin(now*3))*.08:1.75+Math.sin(now*7)*.28,N.z+Math.sin(a)*r);bird.rotation.y=done?CYAW:-a;
 if(!done&&mode==='play'&&area==='top'){peep-=dt;if(peep<=0){peep=rand(2.2,3.4);if(Math.hypot(pl.x-N.x,pl.z-N.z)<10){tweet(0,3600,4300,.1);tweet(.16,3600,4300,.1);burst(bird.position.x,2.2,bird.position.z,0x9ad8ff,4,{spd:.8,up:1.5,life:.6,sz:.6})}}}});
@@ -166,7 +172,7 @@ function golfClear(){G=null;camOv=null;mode='play';course.visible=false;eggs.for
 NPCS().forEach(k=>{k.st='base';k.x=k.bx;k.z=k.bz;k.mv=0});const q=rvA(BASE.x,BASE.z,3.6,.9);pl.x=q.x;pl.z=q.z;pl.y=0;snapCam()}
 function golfEnd(w){const me=G.b[0],egg=G.egg,hits=me.hits,dmg=me.hits+me.bumps,names=G.names;golfClear();const win=w===0,first=win&&daily('golfDay'),prize=first?40:5;
 S.coins+=prize;if(win){q4().golfWins=(q4().golfWins||0)+1;sfx.fanfare();confetti(pl.x,3,pl.z,50)}else sfx.coin();updHud();save(true);
-const verdict=dmg<=3?'Barely a scratch. A beautiful egg!':dmg<=5?'A few honourable cracks.':dmg<=7?'Rather battered, but still an egg.':'Oh dear. More crack than egg.';
+const verdict=dmg<=1?'Barely a scratch!':dmg<=3?'Just a few little cracks. Still a beautiful egg!':dmg<=5?'Quite a few cracks, but holding together.':dmg<=7?'Rather battered, but still an egg.':'Oh dear. More crack than egg.';
 let k=1,opening=false,done=false;
 openMg({title:win?'You win!':`${names[w]} wins!`,note:`You hit your egg ${hits} time${hits===1?'':'s'}. Unwrap it to see how it survived.`,al:'Unwrap',bl:'Close',b:closeMg,
 a:()=>{if(done){closeMg();return}if(!opening){opening=true;crinkle()}},
