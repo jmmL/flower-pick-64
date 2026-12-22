@@ -1900,7 +1900,7 @@ if(land){WX.landed=true;const s=meadowSpot(6);if(!s)return;after(1.4,()=>{burst(
 
 /* ===== cutscenes: maypole, science fair, credits ===== */
 const ribbons=[];{const RC=[0xe8845f,0xf2c25c,0x6f94d6,0xeea0b8],N=10;for(let r=0;r<4;r++){const g=new T.BufferGeometry(),pos=new Float32Array((N+1)*2*3),idx=[];for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(idx);const m=M(g,L(RC[r],{side:T.DoubleSide}));m.frustumCulled=false;m.visible=false;scene.add(m);ribbons.push(m)}}
-function setRibbon(m,a,b,w){const p=m.geometry.attributes.position.array,N=10;for(let i=0;i<=N;i++){const t=i/N,x=lerp(a.x,b.x,t),z=lerp(a.z,b.z,t),y=lerp(a.y,b.y,t)-Math.sin(t*Math.PI)*.05;const o=i*6;p[o]=x;p[o+1]=y+w;p[o+2]=z;p[o+3]=x;p[o+4]=y-w;p[o+5]=z}m.geometry.attributes.position.needsUpdate=true;m.geometry.computeVertexNormals()}
+function setRibbon(m,a,b,w){const p=m.geometry.attributes.position.array,N=10;for(let i=0;i<=N;i++){const t=i/N,x=lerp(a.x,b.x,t),z=lerp(a.z,b.z,t),y=lerp(a.y,b.y,t);const o=i*6;p[o]=x;p[o+1]=y+w;p[o+2]=z;p[o+3]=x;p[o+4]=y-w;p[o+5]=z}m.geometry.attributes.position.needsUpdate=true;m.geometry.computeVertexNormals()}
 let dancers=[];
 async function maypoleDance(first){await cutStart();applyLook();maypole.visible=true;mpCol.off=false;mpWrap.scale.y=.001;want='maypole';area='top';flowers.forEach(f=>{if(!f.hab&&!f.garden&&f.st!=='held'&&Math.hypot(f.x-MP.x,f.z-MP.z)<4.5){f.st='fade';f.t=0}});
 dancers=[{a:GUS,dir:1,th:0},{a:MAG,dir:-1,th:Math.PI/2},{a:ERI,dir:1,th:Math.PI},{a:buns[0],dir:-1,th:Math.PI*1.5,bun:1}];
@@ -1931,7 +1931,7 @@ if(d.bun){A.b.localToWorld(handA.set(.3,.55,.3));A.b.localToWorld(handB.set(-.3,
 else if(A.kind==='gus'){A.arms[0].getWorldPosition(handA);A.arms[1].getWorldPosition(handB)}
 else{A.arms[0].localToWorld(handA.set(0,-.52,0));A.arms[1].localToWorld(handB.set(0,-.52,0))}
 return near(handA)<near(handB)?handA:handB}
-function drawRibbons(){if(!ribbons[0].visible)return;dancers.forEach((d,i)=>{setRibbon(ribbons[i],new T.Vector3(MP.x+Math.cos(d.th)*.22,4.88,MP.z+Math.sin(d.th)*.22),holding_(d),.07)})}
+function drawRibbons(){if(!ribbons[0].visible)return;dancers.forEach((d,i)=>{setRibbon(ribbons[i],new T.Vector3(MP.x+Math.cos(d.th)*.22,5.0,MP.z+Math.sin(d.th)*.22),holding_(d),.07)})}
 async function scienceFair(it){const s=SPI[it.id];await cutStart();want='day';area='top';fair.visible=true;const fm=mkFlowerModel(s);fm.position.y=0;fm.scale.setScalar(.55);fair.userData.slot.add(fm);
 const fx=fair.position.x,fz=fair.position.z;flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-fx,f.z-fz)<9){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});OWL.visible=true;{const q=rvA(fx,fz,2.4,.3);OWL.position.set(q.x,.6,q.z)}OWL.rotation.y=-.6+CYAW;owlMode='fair';
 [[MAG,-.7,-1],[PART,.4,-1]].forEach(([k,x,z])=>{const q=rvA(fx,fz,x,z);k.st='cut';k.x=q.x;k.z=q.z;k.ang=CYAW;k.pose=''});heroCut=true;{const q=rvA(fx,fz,-2.1,1.3);pl.x=q.x;pl.z=q.z}pl.ang=Math.atan2(2.1,-1.8)+CYAW;
