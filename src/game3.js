@@ -258,7 +258,7 @@ $('title').hidden=true;$('hud').hidden=false;mode='play';musicOn=true;tday=S.tda
 {const q=rvA(BASE.x,BASE.z,2.6,1.4);Object.assign(pl,{x:q.x,z:q.z,y:0,vx:0,vz:0,vy:0,ang:CYAW+Math.PI,pose:''})}NPCS().forEach(k=>{k.x=k.bx;k.z=k.bz;k.st='base';k.pose='';k.g.visible=true});
 digs.forEach(d=>{d.on=false;d.g.visible=false;d.t=rand(1,6)});clovers.forEach((c,i)=>{c.on=false;c.m.visible=false;c.t=i*.5});
 applySeason(season);WX.rain=WX.type==='rain'&&tday>.1&&tday<.42?1:0;applyTime(tday);updHud();snapCam();want=autoSong();
-if(!S.intro)after(.7,()=>{if(mode==='play')kidsTalk()});else hint(playAs==='erika'?'Playing as Erika! Gus is buying today...':'Welcome back! Press Start for your journal',4)}
+if(!S.intro)after(.7,()=>{if(mode==='play')kidsTalk()});else hint(playAs==='erika'?'Playing as Erika! Gus is buying today...':'Welcome back! The little book is your journal',4)}
 
 /* ===== main loop ===== */
 let last=performance.now(),saveT=0;const DAYLEN=300;

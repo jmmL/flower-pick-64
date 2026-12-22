@@ -85,7 +85,7 @@ if(!o[i][1]){await say([[SE,pickOne(['Bye bye!','See you, Gus!','Bring pretty on
 let res;try{res=await o[i][1]()}catch(err){console.error(err);endTalk();return}if(res==='exit')return}}
 async function introTalk(){S.intro=true;save();await say([[SM,"Hi Gus! It's me, Magnús. And this is my little sister, Erika."],[SE,"I'm five!"],
 [SM,"We started a club. The Young Naturalist's Club! You can be a member. You're a gopher, so you're good at finding things."],
-[SM,"Walk up to a flower and press A to take a sample. It goes in your Flora Journal. Press Start to read it."],
+[SM,"Walk up to a flower and press A to take a sample. It goes in your Flora Journal. Tap the little book to read it."],
 [SE,'Some flowers are super duper rare! They hide in funny places. And some only come out in rain, or fog, or at night!'],
 [SM,"Bring us your samples and we'll buy them. Mum says never haggle with a gopher, but how bad can it be?"],[SE,'Bad.'],
 [SE,"If you get stuck, we sell secrets! Ten coins! And I am making hats!"],[SM,"There's no hurry. Have fun exploring, Gus!"]]);endTalk();hint('Walk to a flower and press A to take a sample',6)}
