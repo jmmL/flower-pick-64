@@ -1284,6 +1284,151 @@ const sfx={
 let buzzO=null,buzzG=null;
 function buzz(v){if(!AC)return;if(!buzzO){buzzO=osc('sawtooth',190,AC.currentTime);const lfo=osc('sine',23,AC.currentTime),lg=gn(14,AC.currentTime);lfo.connect(lg);lg.connect(buzzO.frequency);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;buzzG=gn(0,AC.currentTime);buzzO.connect(lp);lp.connect(buzzG);buzzG.connect(sfxBus);buzzO.start();lfo.start()}buzzG.gain.setTargetAtTime(v*.05,AC.currentTime,.1)}
 
+/* ===== clay: one seamless skin from a handful of soft shapes ===== */
+/* An animal built from separate balls shows a seam, or a gap, wherever two of them meet. Here the balls
+   are only a plan: they are melted together (a smooth union of distance fields) and one skin is drawn
+   round the lot, so legs grow out of bodies and necks have no lumps.
+   Shapes: clay.ball(centre, radii, colour, o) and clay.limb(from, to, r0, r1, colour, o), where
+   o.k is how far the shape melts into its neighbours. */
+const clay=(()=>{
+const sdf=(s,x,y,z)=>{if(s.r){const dx=x-s.c[0],dy=y-s.c[1],dz=z-s.c[2],a=Math.hypot(dx/s.r[0],dy/s.r[1],dz/s.r[2]),b=Math.hypot(dx/(s.r[0]*s.r[0]),dy/(s.r[1]*s.r[1]),dz/(s.r[2]*s.r[2]));return b?a*(a-1)/b:-s.min}
+const px=x-s.a[0],py=y-s.a[1],pz=z-s.a[2],t=clamp((px*s.d[0]+py*s.d[1]+pz*s.d[2])/s.len2,0,1);return Math.hypot(px-s.d[0]*t,py-s.d[1]*t,pz-s.d[2]*t)-s.r0-(s.r1-s.r0)*t};
+const ball=(c,r,col,o={})=>{const R=typeof r==='number'?[r,r,r]:r;return{c,r:R,col,k:o.k??.08,min:Math.min(...R),mid:c,reach:Math.max(...R)}};
+const limb=(a,b,r0,r1,col,o={})=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],len2=d[0]*d[0]+d[1]*d[1]+d[2]*d[2]||1e-6;return{a,d,len2,r0,r1,col,k:o.k??.08,mid:[a[0]+d[0]/2,a[1]+d[1]/2,a[2]+d[2]/2],reach:Math.sqrt(len2)/2+Math.max(r0,r1)}};
+/* the melted distance to all the shapes at once */
+function field(parts){return(x,y,z)=>{let d=1e3;for(let i=0;i<parts.length;i++){const s=parts[i],far=Math.hypot(x-s.mid[0],y-s.mid[1],z-s.mid[2])-s.reach;if(far>d+s.k)continue;
+const e=sdf(s,x,y,z),h=clamp(.5+.5*(d-e)/s.k,0,1);d=d+(e-d)*h-s.k*h*(1-h)}return d}}
+/* how far out from (cx,y,cz), heading at angle a, the skin lies: for clothes that follow a body */
+function reach(f,cx,y,cz,a,off=0,max=1){const sx=Math.sin(a),sz=Math.cos(a);let lo=0,hi=max;for(let i=0;i<16;i++){const m=(lo+hi)/2;f(cx+sx*m,y,cz+sz*m)<off?lo=m:hi=m}return lo}
+/* skin the shapes. cell is the grid size; paint(colour,x,y,z,nx,ny,nz) may recolour each point */
+function mesh(parts,{cell=.03,paint}={}){const f=field(parts),lo=[1e3,1e3,1e3],hi=[-1e3,-1e3,-1e3];
+for(const s of parts){const ends=s.r?[[s.c,s.r]]:[[s.a,[s.r0,s.r0,s.r0]],[[s.a[0]+s.d[0],s.a[1]+s.d[1],s.a[2]+s.d[2]],[s.r1,s.r1,s.r1]]];for(const[c,r]of ends)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],c[i]-r[i]-cell*2);hi[i]=Math.max(hi[i],c[i]+r[i]+cell*2)}}
+const n=lo.map((v,i)=>Math.ceil((hi[i]-v)/cell)),NX=n[0]+1,NY=n[1]+1,V=new Float32Array(NX*NY*(n[2]+1));
+/* blocks that are nowhere near the skin are filled in one go, so only the shell is worked out finely */
+const B4=4,far=cell*B4*1.6;
+for(let c=0;c<=n[2];c+=B4)for(let b=0;b<=n[1];b+=B4)for(let a=0;a<=n[0];a+=B4){const mid=f(lo[0]+(a+1.5)*cell,lo[1]+(b+1.5)*cell,lo[2]+(c+1.5)*cell),skip=Math.abs(mid)>far;
+for(let k=c;k<Math.min(c+B4,n[2]+1);k++)for(let j=b;j<Math.min(b+B4,n[1]+1);j++)for(let i=a;i<Math.min(a+B4,n[0]+1);i++)V[i+NX*(j+NY*k)]=skip?mid:f(lo[0]+i*cell,lo[1]+j*cell,lo[2]+k*cell)}
+/* surface nets: one point in every cell the skin passes through, joined to its neighbours */
+const id=new Int32Array(V.length).fill(-1),pos=[],idx=[],step=[1,NX,NX*NY];
+const corner=[0,1,NX,NX+1,NX*NY,NX*NY+1,NX*NY+NX,NX*NY+NX+1],edges=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+for(let k=0;k<n[2];k++)for(let j=0;j<n[1];j++)for(let i=0;i<n[0];i++){const q=i+NX*(j+NY*k);let x=0,y=0,z=0,c=0;
+for(const[a,b]of edges){const va=V[q+corner[a]],vb=V[q+corner[b]];if(va<0===vb<0)continue;const t=va/(va-vb);x+=(a&1)+((b&1)-(a&1))*t;y+=(a>>1&1)+((b>>1&1)-(a>>1&1))*t;z+=(a>>2)+((b>>2)-(a>>2))*t;c++}
+if(!c)continue;id[q]=pos.length/3;pos.push(lo[0]+(i+x/c)*cell,lo[1]+(j+y/c)*cell,lo[2]+(k+z/c)*cell)}
+for(let k=0;k<n[2];k++)for(let j=0;j<n[1];j++)for(let i=0;i<n[0];i++){const q=i+NX*(j+NY*k),at=[i,j,k];
+for(let a=0;a<3;a++){const b=(a+1)%3,c=(a+2)%3;if(!at[b]||!at[c])continue;const inside=V[q]<0;if(inside===V[q+step[a]]<0)continue;
+const A=id[q-step[b]-step[c]],B_=id[q-step[c]],C=id[q],D=id[q-step[b]];if(A<0||B_<0||C<0||D<0)continue;
+inside?idx.push(A,B_,C,A,C,D):idx.push(A,C,B_,A,D,C)}}
+/* settle every point onto the true surface, take its normal from the field, and colour it */
+const nor=[],col=[],h=cell*.4,tmp=new T.Color(),cols=parts.map(s=>new T.Color(s.col));
+const grad=(x,y,z)=>{const gx=f(x+h,y,z)-f(x-h,y,z),gy=f(x,y+h,z)-f(x,y-h,z),gz=f(x,y,z+h)-f(x,y,z-h),l=Math.hypot(gx,gy,gz)||1;return[gx/l,gy/l,gz/l]};
+for(let v=0;v<pos.length;v+=3){let x=pos[v],y=pos[v+1],z=pos[v+2];let g=grad(x,y,z);const d=clamp(f(x,y,z),-cell,cell);x-=g[0]*d;y-=g[1]*d;z-=g[2]*d;pos[v]=x;pos[v+1]=y;pos[v+2]=z;nor.push(g[0],g[1],g[2]);
+let r=0,gg=0,b=0,sum=0;for(let i=0;i<parts.length;i++){const s=parts[i];if(Math.hypot(x-s.mid[0],y-s.mid[1],z-s.mid[2])-s.reach>.1)continue;const w=Math.exp(-Math.max(0,sdf(s,x,y,z))/.018);r+=cols[i].r*w;gg+=cols[i].g*w;b+=cols[i].b*w;sum+=w}
+tmp.setRGB(r/(sum||1),gg/(sum||1),b/(sum||1));if(paint)paint(tmp,x,y,z,g[0],g[1],g[2]);col.push(tmp.r,tmp.g,tmp.b)}
+const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setIndex(idx);return geo}
+/* bend parts of a finished skin without opening a seam: each bone is {at:[pivot], w:(x,y,z)=>0..1} */
+function rig(geo,bones){const P=geo.attributes.position,N=geo.attributes.normal,p0=P.array.slice(),n0=N.array.slice(),p=P.array,n=N.array;
+/* only the points a bone actually moves are ever touched again */
+const list=Object.entries(bones).map(([name,b])=>{const at=[],w=[];for(let i=0;i<p0.length;i+=3){const k=clamp(b.w(p0[i],p0[i+1],p0[i+2]),0,1);if(k>.002){at.push(i);w.push(k)}}return{name,pivot:b.at,at,w,last:''}});
+const v=new T.Vector3(),q=new T.Quaternion(),all=new T.Quaternion(),none=new T.Quaternion(),e=new T.Euler();
+/* turns is {bone:[x,y,z]} in radians; bones should not share points */
+return turns=>{for(const b of list){const t=turns[b.name]||[0,0,0],key=t.map(a=>Math.round(a*90)).join();if(key===b.last)continue;b.last=key;
+all.setFromEuler(e.set(t[0],t[1],t[2],'YXZ'));const[px,py,pz]=b.pivot;
+for(let j=0;j<b.at.length;j++){const i=b.at[j],w=b.w[j],r=w>.999?all:q.copy(none).slerp(all,w);
+v.set(p0[i]-px,p0[i+1]-py,p0[i+2]-pz).applyQuaternion(r);p[i]=v.x+px;p[i+1]=v.y+py;p[i+2]=v.z+pz;
+v.set(n0[i],n0[i+1],n0[i+2]).applyQuaternion(r);n[i]=v.x;n[i+1]=v.y;n[i+2]=v.z}
+P.needsUpdate=N.needsUpdate=true}}}
+return{ball,limb,field,reach,mesh,rig}})();
+
+/* ===== Barnaby: a Flemish Giant, one skin from nose to tail ===== */
+/* Long and heavy, dark steel grey, broad in the head, with big upright ears. He sits on all fours, as a
+   rabbit does. The line from chin to chest is one smooth sweep. Nothing on but his fur.
+   mkRabbit() faces +z. turn(a) turns his head; ears and nose are for twitching. */
+const mkRabbit=()=>{
+const V=(x,y,z)=>new T.Vector3(x,y,z),C=h=>new T.Color(h),TAU=Math.PI*2;
+const FUR=0x514b47,DARK=C(0x302b29),SOFT=C(0x827a73),PALE=C(0xbdb5ab),SKIN=C(0x93706c),fur=C(FUR);
+const mix=(a,b,t)=>a.clone().lerp(b,clamp(t,0,1));
+const {ball,limb}=clay,P=[];
+/* rump, back, ribs and chest: the big arched back and deep chest of a giant breed */
+P.push(ball([0,.74,-.7],[.66,.68,.66],FUR),ball([0,.82,-.26],[.6,.62,.6],FUR,{k:.2}),ball([0,.76,.24],[.52,.56,.5],FUR,{k:.2}));
+/* a very thick, short neck, and a clean line from under the chin down to the breast */
+P.push(limb([0,.94,.36],[0,1.4,.8],.43,.33,FUR,{k:.18}),limb([0,.68,.48],[0,1.3,1.04],.31,.19,0x625a55,{k:.14}));
+/* a big broad head and a heavy, blunt muzzle */
+P.push(ball([0,1.5,.9],[.4,.36,.37],FUR,{k:.1}),limb([0,1.46,1.04],[0,1.4,1.3],.29,.2,FUR,{k:.1}),ball([0,1.3,1.18],[.19,.13,.17],0x6d655f,{k:.09}));
+for(const s of[-1,1]){P.push(ball([s*.11,1.35,1.34],[.14,.125,.125],0x6d655f,{k:.05}),
+ /* great round haunches, long hind feet flat on the ground */
+ ball([s*.45,.55,-.6],[.31,.52,.58],FUR,{k:.045}),limb([s*.55,.14,-.72],[s*.6,.11,.14],.14,.105,0x57504b,{k:.07}),ball([s*.6,.105,.18],[.14,.1,.17],0x716a64,{k:.05}),
+ /* sturdy straight forelegs that grow out of the chest */
+ limb([s*.26,.82,.42],[s*.27,.19,.74],.25,.13,FUR,{k:.11}),ball([s*.27,.11,.8],[.15,.11,.2],0x716a64,{k:.06}))}
+P.push(ball([0,.96,-1.34],[.21,.27,.18],0x302b29,{k:.05}));
+const g=new T.Group(),skin=L(0xffffff,{vertexColors:true});
+const geo=clay.mesh(P,{cell:.032,paint:(c,x,y,z,nx,ny)=>{
+ if(ny>.45&&y>.85)c.lerp(DARK,clamp((ny-.45)*2,0,.8));
+ if(ny<-.35&&y>.3)c.lerp(PALE,clamp((-.35-ny)*1.8,0,.85));
+ if(z<-1.36&&y<.95)c.lerp(PALE,clamp((.95-y)*7,0,.85)*clamp((-1.36-z)*14,0,1))}});
+const body=M(geo,skin);g.add(body);const F=clay.field(P);
+/* everything above the shoulders turns together, so there is no join to open */
+const PIVOT=[0,1.2,.66],ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const bend=clay.rig(geo,{head:{at:PIVOT,w:(x,y,z)=>ss(.05,.62,(y-1.0)+(z-.58)*.8)}});
+const neck=new T.Group();neck.position.set(...PIVOT);g.add(neck);const head=new T.Group();head.position.set(-PIVOT[0],1.5-PIVOT[1],.9-PIVOT[2]);neck.add(head);
+/* where the skin of the face lies, out sideways or forwards from a point inside the head */
+const out=(y,z,a)=>clay.reach(F,0,1.5+y,.9+z,a);
+const add=(par,geo_,mat,x=0,y=0,z=0)=>{const m=M(geo_,mat);m.position.set(x,y,z);par.add(m);return m};
+const eyeM_=Ph(0x1a0f0a,{shininess:120,specular:0x999999});
+const ears=[],nose=new T.Group();
+/* a smooth surface from f(u,v) -> [point, colour], closed around u */
+const sheet=(nu,nv,f)=>{const pos=[],col=[],idx=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const[q,c]=f(i/nu,j/nv);pos.push(q.x,q.y,q.z);col.push(c.r,c.g,c.b)}
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,e=c+1;idx.push(a,b,c,b,e,c)}
+ const s=new T.BufferGeometry();s.setAttribute('position',new T.Float32BufferAttribute(pos,3));s.setAttribute('color',new T.Float32BufferAttribute(col,3));s.setIndex(idx);s.computeVertexNormals();
+ const n=s.attributes.normal;for(let j=0;j<=nv;j++){const a=j*(nu+1),b=a+nu,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}return s};
+const WIDE=[.13,.17,.23,.24,.2,.115,0],wide=v=>{const i=Math.min(5,v*6|0),t=v*6-i;return lerp(WIDE[i],WIDE[i+1],t)};
+for(const s of[-1,1]){const x=out(.09,.13,s*Math.PI/2);
+ const eye=add(head,Sph(.072,14,12),eyeM_,s*(x+.012),.09,.13);eye.scale.set(.6,1,1.05);
+ add(head,new T.TorusGeometry(.078,.016,8,20),L(0x8d857d),s*(x+.024),.09,.13).rotation.y=s*1.45;add(head,Sph(.013,6,5),B(0xffffff),s*(x+.058),.117,.165);
+ /* a long cupped ear: dark at the back and round the rim, warmer inside */
+ const ear=new T.Group();ear.position.set(s*.2,.27,-.08);ear.rotation.set(-.14,-s*.25,-s*.19);head.add(ear);ears.push(ear);
+ add(ear,sheet(20,24,(u,v)=>{const a=u*TAU,w=wide(v),c=Math.cos(a),front=c>0;return[V(Math.sin(a)*w,v*1.12,front?c*w*.14-.03*Math.sin(v*Math.PI):c*w*.45),front&&Math.abs(Math.sin(a))<.72&&v>.08&&v<.9?mix(SKIN,SOFT,v):v>.82||Math.abs(Math.sin(a))>.9?DARK:fur]}),skin)}
+nose.position.set(0,-.08,out(-.08,0,0)+.006);head.add(nose);const line=L(0x2a1c1a);
+for(const s of[-1,1])add(nose,new T.BoxGeometry(.085,.018,.014),line,s*.032,.012,0).rotation.z=s*.55;
+add(nose,new T.BoxGeometry(.016,.075,.014),line,0,-.05,-.004);
+let d=11;const dice=()=>(d=d*16807%2147483647)/2147483647;const wp=[];for(const s of[-1,1])for(let i=0;i<5;i++)wp.push(s*.2,-.12-i*.016,.5,s*(.6+dice()*.14),-.1-i*.07+dice()*.04,.38+dice()*.1);
+const wg=new T.BufferGeometry();wg.setAttribute('position',new T.Float32BufferAttribute(wp,3));head.add(new T.LineSegments(wg,new T.LineBasicMaterial({color:0xe8e2da,transparent:true,opacity:.7,depthWrite:false})));
+const turn=a=>{neck.rotation.y=a;bend({head:[0,a,0]})};
+return{g,body,head,ears,nose,turn}};
+
+/* ===== the beaver: low, heavy and all of a piece ===== */
+/* mkBeaver() faces +z. walk(phase, amount) swings the legs; tail is for slapping. */
+const mkBeaver=()=>{
+const {ball,limb}=clay,FUR=0x6a4631,DARK=0x33251f,MUZ=0x9a785a,WEB=0x3a2a23,P=[];
+/* a humped back, a thick neck and a blunt head, all one */
+P.push(ball([0,.45,-.3],[.44,.42,.48],FUR),ball([0,.47,-.04],[.4,.41,.42],FUR,{k:.16}),ball([0,.43,.22],[.33,.32,.33],FUR,{k:.16}),
+ limb([0,.45,.26],[0,.55,.52],.27,.21,FUR,{k:.14}),ball([0,.57,.57],[.245,.225,.25],FUR,{k:.09}),limb([0,.53,.66],[0,.49,.8],.165,.125,MUZ,{k:.05}),
+ limb([0,.34,-.62],[0,.17,-.86],.2,.09,0x55392a,{k:.12}));
+for(const s of[-1,1])P.push(ball([s*.17,.75,.5],[.065,.07,.045],DARK,{k:.035}),
+ /* short thick legs that swell into shoulder and hip */
+ limb([s*.2,.36,.24],[s*.27,.09,.44],.15,.07,FUR,{k:.1}),ball([s*.28,.055,.5],[.09,.055,.12],WEB,{k:.045}),
+ limb([s*.26,.38,-.32],[s*.39,.1,-.2],.21,.09,FUR,{k:.11}),ball([s*.42,.048,-.08],[.12,.048,.21],WEB,{k:.05}));
+const g=new T.Group(),skin=L(0xffffff,{vertexColors:true});
+const light=new T.Color(0x80583c),geo=clay.mesh(P,{cell:.024,paint:(c,x,y,z,nx,ny,nz)=>{if(z<.5&&ny<-.3&&y>.14)c.lerp(light,clamp((-.3-ny)*2,0,.8))}});
+const body=M(geo,skin);g.add(body);const F=clay.field(P);
+const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const leg=(s,z,hip)=>({at:[s*.24,hip,z],w:(x,y,pz)=>ss(.02,.12,x*s)*ss(hip,hip-.22,y)*ss(.3,.16,Math.abs(pz-(z+.1)))});
+const bend=clay.rig(geo,{fl:leg(-1,.28,.34),fr:leg(1,.28,.34),hl:leg(-1,-.24,.34),hr:leg(1,-.24,.34)});
+const add=(par,geo_,mat,x=0,y=0,z=0)=>{const m=M(geo_,mat);m.position.set(x,y,z);par.add(m);return m};
+const eyeM_=Ph(0x1a0f0a,{shininess:120,specular:0x999999}),nose=L(0x2a1c18),tooth=L(0xd98a22);
+const face=(y,z,a)=>clay.reach(F,0,y,z,a);
+for(const s of[-1,1]){const x=face(.62,.66,s*Math.PI/2);add(body,Sph(.034,12,10),eyeM_,s*x,.62,.66);add(body,Sph(.01,6,4),B(0xffffff),s*(x+.028),.635,.675);
+ add(body,new T.BoxGeometry(.045,.085,.03),tooth,s*.026,.375,.855)}
+const n=add(body,Sph(.06,12,10),nose,0,.54,face(.54,0,0)+.005);n.scale.set(1.35,.8,.6);
+/* the flat scaly paddle, rooted well inside the rump */
+const tail=new T.Group();tail.position.set(0,.16,-.78);g.add(tail);
+const T_=[limb([0,.03,.06],[0,0,-.18],.11,.075,DARK),ball([0,0,-.42],[.27,.055,.4],DARK,{k:.1})];
+add(tail,clay.mesh(T_,{cell:.018}),skin);
+const TF=clay.field(T_),top=(x,z)=>{let lo=0,hi=.2;for(let i=0;i<14;i++){const m=(lo+hi)/2;TF(x,m,z)<0?lo=m:hi=m}return lo+.004},pts=[];
+for(const dir of[-1,1])for(let c=-4;c<=4;c++){let last=null;for(let i=0;i<=24;i++){const t=i/24*2-1,x=t*.24,z=-.43+c*.105+dir*t*.2,in_=(x/.215)**2+((z+.43)/.31)**2<1,p=in_?[x,top(x,z),z]:null;if(p&&last)pts.push(...last,...p);last=p}}
+const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(pts,3));tail.add(new T.LineSegments(lg,new T.LineBasicMaterial({color:0x6e5648})));
+const walk=(ph,k)=>{const a=Math.sin(ph)*.45*k;bend({fl:[a,0,0],hr:[a,0,0],fr:[-a,0,0],hl:[-a,0,0]})};
+return{g,body,tail,walk}};
+
 /* ===== game state ===== */
 const pl={x:-3.6,z:-6.5,y:0,vy:0,vx:0,vz:0,ang:Math.PI,ph:0,gr:true,pose:''};
 let mode='title',near=null,tgt=null,holding=false,now=0,area='top',inCut=false,camOv=null,stuck=0,talkCam=false,clover=0,dancing=false,danceT=0;
@@ -2129,62 +2274,16 @@ caption(G.quit>0?'Tap Stop again to give up the game.':G.turn?`${G.names[G.turn]
 perFrame.push(dt=>{if(onGreen())golfFrame(dt);else if(G){const m=mode;golfClear();mode=m}});
 {let drag=null;cv.addEventListener('pointerdown',e=>{if(onGreen()){drag=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});cv.addEventListener('pointermove',e=>{if(drag==null)return;if(onGreen()&&!G.turn&&G.st==='aim'){G.a-=(e.clientX-drag)/SW*2.4;G.msg=''}drag=e.clientX});const end=()=>drag=null;cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 onSeason.push(()=>{if(G)golfClear()});
-/* the rabbit: a real Flemish Giant. Long and heavy, dark steel grey, broad in the head, with big
-   upright ears and a dewlap. It sits on all fours, as a rabbit does, and judges. Nothing on but its fur. */
+/* the rabbit himself is built in rabbit.js */
 const RAB={x:TEE.x-.9,z:TEE.z+2},FRONT=rvA(RAB.x,RAB.z,-.7,1.6);
-const rabbit=new T.Group(),rHead=new T.Group(),rEars=[],rNose=new T.Group(),rBody=new T.Group();
-{const TAU=Math.PI*2,V=(x,y,z)=>new T.Vector3(x,y,z),C=h=>new T.Color(h);
-const FUR=C(0x4c4744),DARK=C(0x2d2927),SOFT=C(0x827a73),PALE=C(0xb3aba2),SKIN=C(0x8a6663);
-let d=11;const dice=()=>(d=d*16807%2147483647)/2147483647;/* its own dice, so the island is laid out as before */
-const tex=ctex(128,128,g=>{g.fillStyle='#d8d8d8';g.fillRect(0,0,128,128);g.lineCap='round';for(let i=0;i<1300;i++){const x=dice()*128,y=dice()*128,l=2+dice()*5,k=dice();g.strokeStyle=k<.45?'rgba(255,255,255,.95)':k<.8?'rgba(70,62,56,.55)':'rgba(215,190,160,.8)';g.lineWidth=.8+dice();for(const dx of[-128,0,128])for(const dy of[-128,0,128]){g.beginPath();g.moveTo(x+dx,y+dy);g.lineTo(x+dx+(dice()-.5)*2,y+dy+l);g.stroke()}}},3,3);
-const coat=L(0xffffff,{vertexColors:true,map:tex});
-/* a smooth skin from f(u,v) -> [point, colour], closed around u */
-const skin=(par,nu,nv,f)=>{const pos=[],col=[],uv=[],idx=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const[q,c]=f(i/nu,j/nv),k=.93+dice()*.14;pos.push(q.x,q.y,q.z);col.push(c.r*k,c.g*k,c.b*k);uv.push(i/nu,j/nv)}
-for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,e=c+1;idx.push(a,b,c,b,e,c)}
-const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-const n=g.attributes.normal;for(let j=0;j<=nv;j++){const a=j*(nu+1),b=a+nu,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}
-return prop(par,g,coat,0,0,0)};
-/* a shape run along a spine: rows of [y, z, half width, half height] */
-const spline=(rows,t)=>{const n=rows.length-1,i=Math.min(n-1,t*n|0),f=t*n-i;return rows[i].map((_,k)=>{const a=rows[Math.max(0,i-1)][k],b=rows[i][k],c=rows[i+1][k],e=rows[Math.min(n,i+2)][k];return.5*(2*b+(c-a)*f+(2*a-5*b+4*c-e)*f*f+(3*b-a-3*c+e)*f*f*f)})};
-const loft=(par,rows,colAt)=>skin(par,28,36,(u,v)=>{const[y,z,w,h]=spline(rows,v),a=u*TAU;return[V(Math.sin(a)*Math.max(0,w),y-Math.cos(a)*Math.max(0,h),z),colAt(-Math.cos(a),v,Math.sin(a))]});
-const egg=(par,rx,ry,rz,x,y,z,colAt)=>{const m=skin(par,20,14,(u,v)=>{const a=u*TAU,e=(v-.5)*Math.PI,q=V(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));return[V(q.x*rx,q.y*ry,q.z*rz),colAt(q)]});m.position.set(x,y,z);return m};
-const mix=(a,b,t)=>a.clone().lerp(b,clamp(t,0,1));
-const back=up=>up<-.45?mix(FUR,PALE,(-.45-up)*2.2):mix(FUR,DARK,(up-.35)*1.3);
-rabbit.add(rBody);
-/* rump, the high round of the back, the shoulders and the thick neck */
-loft(rBody,[[.6,-1.32,0,0],[.68,-1.18,.42,.44],[.76,-.8,.66,.68],[.74,-.3,.62,.64],[.74,.15,.5,.55],[.92,.5,.42,.48],[1.2,.72,.3,.34],[1.36,.82,0,0]],back);
-for(const s of[-1,1]){
-/* the great haunches, the long hind feet along the ground, and straight forelegs */
-egg(rabbit,.3,.52,.62,s*.45,.56,-.62,q=>back(q.y*.8));
-egg(rabbit,.17,.12,.55,s*.56,.11,-.28,q=>mix(SOFT,FUR,q.y));
-loft(rabbit,[[.92,.34,0,0],[.82,.42,.17,.19],[.48,.55,.13,.13],[.2,.66,.11,.11],[.1,.74,0,0]],up=>mix(FUR,SOFT,-up));
-egg(rabbit,.125,.09,.2,s*.23,.09,.76,q=>mix(SOFT,PALE,q.z))}
-egg(rabbit,.21,.2,.18,0,.86,-1.3,q=>q.y<0?PALE:DARK);
-egg(rBody,.37,.27,.27,0,1.02,.83,q=>mix(FUR,SOFT,q.z-q.y*.4));/* the dewlap */
-/* a broad head, a heavy muzzle, and the eyes set out on the sides */
-rHead.position.set(0,1.48,.92);rBody.add(rHead);
-loft(rHead,[[0,-.32,0,0],[.04,-.2,.3,.29],[.05,.02,.37,.36],[.01,.22,.31,.3],[-.07,.4,.23,.23],[-.11,.52,.15,.15],[-.12,.57,0,0]],(up,v)=>mix(up<-.3?SOFT:FUR,DARK,(up-.5)*1.2));
-for(const s of[-1,1]){egg(rHead,.17,.15,.19,s*.13,-.13,.37,q=>mix(FUR,SOFT,-q.y+.2));
-const eye=prop(rHead,Sph(.072,14,12),Ph(0x1a0f0a,{shininess:120,specular:0x999999}),s*.318,.09,.13);eye.scale.set(.6,1,1.05);
-const lid=prop(rHead,new T.TorusGeometry(.078,.016,8,20),L(0x8d857d),s*.345,.09,.13);lid.rotation.y=s*1.45;prop(rHead,Sph(.012,6,5),B(0xffffff),s*.37,.115,.17);
-const ear=new T.Group();ear.position.set(s*.17,.27,-.08);ear.rotation.set(-.14,-s*.25,-s*.19);rHead.add(ear);rEars.push(ear);
-loft2(ear,s)}
-function loft2(ear){const W=t=>spline([[.1],[.15],[.2],[.21],[.17],[.09],[0]],t)[0];
-/* a long cupped blade: dark at the back and round the rim, warmer inside */
-skin(ear,20,24,(u,v)=>{const a=u*TAU,w=Math.max(0,W(v)),c=Math.cos(a),front=c>0;return[V(Math.sin(a)*w,v*1.15,front?c*w*.12-.03*Math.sin(v*Math.PI):c*w*.42),front&&Math.abs(Math.sin(a))<.72&&v>.08&&v<.9?mix(SKIN,SOFT,v):v>.82||Math.abs(Math.sin(a))>.9?DARK:FUR]})}
-/* nose and split lip */
-rNose.position.set(0,-.08,.565);rHead.add(rNose);
-for(const s of[-1,1]){const n=prop(rNose,new T.BoxGeometry(.085,.018,.02),L(0x2a1c1a),s*.032,.012,0);n.rotation.z=s*.55}
-prop(rNose,new T.BoxGeometry(.016,.09,.02),L(0x2a1c1a),0,-.055,-.008);
-const wp=[];for(const s of[-1,1])for(let i=0;i<5;i++){wp.push(s*.14,-.12-i*.018,.5,s*(.55+dice()*.14),-.1-i*.07+dice()*.04,.38+dice()*.1)}
-const wg=new T.BufferGeometry();wg.setAttribute('position',new T.Float32BufferAttribute(wp,3));rHead.add(new T.LineSegments(wg,new T.LineBasicMaterial({color:0xe8e2da,transparent:true,opacity:.7})))}
+const BARN=mkRabbit(),rabbit=BARN.g,rEars=BARN.ears,rNose=BARN.nose,rBody=BARN.body;let rTurn=0;
 rabbit.scale.setScalar(1.15);rabbit.position.set(RAB.x,groundAt(RAB.x,RAB.z,0),RAB.z);rabbit.rotation.y=CYAW-.7;shad(rabbit);ao(rabbit,0,0,1.3,1.2,.4);sprG.add(rabbit);
 cols.push({x:RAB.x,z:RAB.z,r:1,get off(){return season!=='spring'}});
 {const before=clearOf;clearOf=(x,z,pad)=>Math.hypot(x-RAB.x,z-RAB.z)>pad+2.2&&before(x,z,pad)}
 /* breathing, a twitching nose, an ear that flicks, and a head that follows whoever it is watching */
 perFrame.push(dt=>{if(season!=='spring')return;const b=1+Math.sin(now*1.7)*.012;rBody.scale.set(1,b,1);rNose.scale.setScalar(1+Math.max(0,Math.sin(now*9))*.18*(Math.sin(now*.9)>0?1:0));
 rEars[1].rotation.x=-.14+Math.max(0,Math.sin(now*.7)-.92)*5*Math.sin(now*22);rEars[0].rotation.x=-.14+Math.sin(now*1.1)*.05;
-const o=G?G.b[G.turn]:pl;let a=Math.atan2(o.x-RAB.x,o.z-RAB.z)-rabbit.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));const want=Math.hypot(o.x-RAB.x,o.z-RAB.z)<14?clamp(a,-.6,.6):0;rHead.rotation.y+=(want-rHead.rotation.y)*Math.min(1,dt*3)});
+const o=G?G.b[G.turn]:pl;let a=Math.atan2(o.x-RAB.x,o.z-RAB.z)-rabbit.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));const want=Math.hypot(o.x-RAB.x,o.z-RAB.z)<14?clamp(a,-.6,.6):0;rTurn+=(want-rTurn)*Math.min(1,dt*3);BARN.turn(rTurn)});
 {const P=rvA(RAB.x,RAB.z,1.8,.8),g=new T.Group();prop(g,new T.BoxGeometry(1.8,.1,.8),L(0xb88a5a),0,.8,0);for(const x of[-.8,.8])prop(g,new T.BoxGeometry(.1,.8,.7),L(0x8b6b4c),x,.4,0);
 EGGCOL.slice(0,4).forEach((c,i)=>prop(g,Sph(.14,12,10),Ph(new T.Color(c).getHex(),{shininess:70}),-.6+i*.4,1.03,0).scale.y=1.3);
 const signT=ctex(256,64,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,256,64);c.strokeStyle='#3a241a';c.lineWidth=5;c.strokeRect(3,3,250,58);c.fillStyle='#c4523f';c.font='36px "Lilita One",sans-serif';c.textAlign='center';c.fillText('EGG GOLF',128,45,236)});
@@ -2271,16 +2370,10 @@ shad(dam);dam.visible=false;scene.add(dam);
 const sticks=[[-.28,.36,.1,-2.5,2.3],[.3,.48,-.08,-2.2,2.5],[0,.76,.05,-2,2]].map(([dz,y,yaw,x0,x1],i)=>{const g=across(new T.Group(),dz,y,yaw);log(g,x0,x1,0,0,.19-i*.015);limb(V(.4,0,0),V(.95,.5,.2),.06,.02,barkM,g);shad(g);g.visible=false;scene.add(g);return g});
 
 /* --- the beaver: one, and very busy. It fetches sticks from its pile to the dam all spring. --- */
-const HOME={x:jp.x+ds.x*4.4,z:jp.z+ds.z*4.4},AT={x:jp.x+ds.x*2.4,z:jp.z+ds.z*2.4},beaver=new T.Group(),bBody=new T.Group(),tail=new T.Group(),bStick=new T.Group(),woodpile=new T.Group();
-{const hair=ctex(64,64,c=>{c.fillStyle='#cfcfcf';c.fillRect(0,0,64,64);for(let i=0;i<500;i++){const x=(i*37+i*i*7)%64,y=(i*53)%64;c.fillStyle=i%3?'rgba(255,255,255,.8)':'rgba(70,50,40,.6)';c.fillRect(x,y,1,3+i%4)}},3,3);
-const fur=L(0x5e4030,{map:hair}),dark=L(0x2e221c),muzzle=L(0x8a6a50,{map:hair}),tooth=L(0xb8651e),ball=(par,r,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=prop(par,Sph(r,18,14),m,x,y,z);o.scale.set(sx,sy,sz);return o};
-/* low and heavy on all fours: a humped back, a small blunt head, little ears and eyes */
-beaver.add(bBody);ball(bBody,.42,fur,0,.42,-.16,1,.98,1.35);ball(bBody,.33,fur,0,.4,.22,1,.92,1.15);
-for(const s of[-1,1]){ball(bBody,.17,fur,s*.3,.2,-.34,.8,1,1.3);ball(bBody,.09,dark,s*.34,.06,-.14,.9,.55,1.8);ball(bBody,.085,fur,s*.2,.2,.46,1,1.6,1);ball(bBody,.07,dark,s*.2,.06,.52,1,.6,1.4)}
-const head=new T.Group();head.position.set(0,.52,.55);bBody.add(head);ball(head,.23,fur,0,0,0,1.05,.92,1.1);ball(head,.15,muzzle,0,-.05,.18,1.2,.85,1);ball(head,.05,dark,0,.01,.33,1.4,.8,.7);
-for(const s of[-1,1]){ball(head,.055,dark,s*.19,.16,-.05,1,1,.6);ball(head,.03,eyeM,s*.17,.08,.14);prop(head,new T.BoxGeometry(.04,.075,.025),tooth,s*.022,-.14,.29)}
-tail.position.set(0,.16,-.68);beaver.add(tail);ball(tail,.27,dark,0,0,-.38,1,.17,1.65);for(let i=-3;i<=3;i++){prop(tail,new T.BoxGeometry(.46-Math.abs(i)*.06,.012,.018),L(0x4a382e),0,.048,-.38+i*.11)}
-log(bStick,-.65,.65,0,0,.09);bStick.position.set(0,.36,.9);beaver.add(bStick);
+const HOME={x:jp.x+ds.x*4.4,z:jp.z+ds.z*4.4},AT={x:jp.x+ds.x*2.4,z:jp.z+ds.z*2.4},beaver=new T.Group(),bBody=new T.Group(),bStick=new T.Group(),woodpile=new T.Group();
+const BV=mkBeaver();
+beaver.add(bBody);bBody.add(BV.g);const tail=BV.tail;
+{log(bStick,-.65,.65,0,0,.09);bStick.position.set(0,.36,.9);beaver.add(bStick);
 for(let i=0;i<6;i++){const g=new T.Group();log(g,-.6,.6,0,0,.09);g.position.set((i%3-1)*.2+(i>2?.1:0),.1+(i>2?.17:0),(i%3-1)*.12);g.rotation.y=(i%2?.12:-.1);woodpile.add(g)}}
 beaver.scale.setScalar(1.25);shad(beaver);ao(beaver,0,0,.8,1,.4);beaver.visible=false;scene.add(beaver);
 woodpile.position.set(HOME.x+ds.x*1.1,floor(HOME.x+ds.x*1.1,HOME.z)+0,HOME.z-.7);shad(woodpile);woodpile.visible=false;scene.add(woodpile);
@@ -2294,7 +2387,7 @@ if(slap>0){/* the dam has gone: an indignant smack of the tail */slap-=dt;beaver
 /* there and back: out with a stick, a pat to settle it, home empty-handed for another */
 trip=(trip+dt/(flood?6:9))%1;const t=trip,walking=t<.4||(t>.55&&t<.92),k=t<.4?t/.4:t<.55?1:t<.92?1-(t-.55)/.37:0,x=lerp(HOME.x,AT.x,k),z=lerp(HOME.z,AT.z,k);
 beaver.position.set(x,ground(x,z),z);beaver.rotation.y=t<.55||t>.92?toDam:toDam+Math.PI;bStick.visible=t<.47;
-bBody.position.y=walking?Math.abs(Math.sin(now*11))*.07:0;bBody.rotation.x=t>=.4&&t<.55?Math.abs(Math.sin(now*12))*.18:0;tail.rotation.x=t>.92?Math.abs(Math.sin(now*14))*.5:Math.sin(now*5)*.06}
+BV.walk(now*11,walking?1:0);bBody.position.y=walking?Math.abs(Math.sin(now*11))*.04:0;bBody.rotation.x=t>=.4&&t<.55?Math.abs(Math.sin(now*12))*.18:0;tail.rotation.x=t>.92?Math.abs(Math.sin(now*14))*.5:Math.sin(now*5)*.06}
 
 const drift=[0,1,2,3,4,5,6].map(i=>prop(scene,i%2?new T.CircleGeometry(.17,7).rotateX(-Math.PI/2):new T.BoxGeometry(.5,.08,.09),L(i%2?0x8fb35f:0x6a4a32),0,-5,0));
 const foam=Array.from({length:14},()=>prop(scene,new T.CircleGeometry(.16,9).rotateX(-Math.PI/2),B(0xfff6e6,{transparent:true,opacity:.8,depthWrite:false}),0,-5,0));
@@ -2499,11 +2592,11 @@ let fs=7;const fr=()=>(fs=fs*16807%2147483647)/2147483647; // its own dice, so t
 const furTex=ctex(128,128,g=>{g.fillStyle='#ececec';g.fillRect(0,0,128,128);g.lineWidth=1.3;g.lineCap='round';for(let i=0;i<900;i++){const x=fr()*128,y=fr()*128,l=3+fr()*5;g.strokeStyle=fr()<.5?'rgba(255,255,255,.9)':'rgba(150,140,135,.4)';for(const dx of[-128,0,128])for(const dy of[-128,0,128]){g.beginPath();g.moveTo(x+dx,y+dy);g.lineTo(x+dx+(fr()-.5),y+dy+l);g.stroke()}}},3,3);
 const linenTex=ctex(128,128,g=>{g.fillStyle='#e6e6e6';g.fillRect(0,0,128,128);for(const across of[0,1])for(let p=0;p<128;p+=3){g.fillStyle=fr()<.5?`rgba(255,255,255,${.2+fr()*.4})`:`rgba(90,60,60,${.05+fr()*.13})`;across?g.fillRect(0,p,128,1.5):g.fillRect(p,0,1.5,128)}
 for(let i=0;i<60;i++){g.fillStyle=fr()<.5?'rgba(255,255,255,.7)':'rgba(80,50,50,.3)';const x=fr()*116,y=fr()*126;fr()<.5?g.fillRect(x,y,5+fr()*9,2):g.fillRect(y,x,2,5+fr()*9)}},5,4);
-const furMat=L(0xffffff,{vertexColors:true,map:furTex});
+const furMat=L(0xffffff,{vertexColors:true,map:furTex}),skin=L(0xffffff,{vertexColors:true});
 const linen=L(0xffffff,{vertexColors:true,map:linenTex,side:T.DoubleSide}); // Lambert only: no shine at all
 const RED=C(0xbb2c28),REDD=C(0x84211f),BLACK=C(0x1b181c);
 const pink=L(0xd99186),noseM=Ph(0x6e3b36,{shininess:25}),lineM=L(0x4a2a20),black=L(0x1d1a1e),padM=L(0x7a5248),
- whiskM=new T.LineBasicMaterial({color:0xfff2dc,transparent:true,opacity:.45}),glintM=B(0xffffff),
+ whiskM=new T.LineBasicMaterial({color:0xfff2dc,transparent:true,opacity:.45,depthWrite:false}),glintM=B(0xffffff),
  eyeDark=Ph(0x1c110c,{shininess:90,specular:0x777777}),nutM=L(0xc58a42),cupM=L(0x6e4c2a);
 
 /* a smooth surface from f(u,v) -> [point, colour]; wrap joins u=0 to u=1 without a seam */
@@ -2518,13 +2611,22 @@ const blobby=(rx,ry,rz,colAt)=>surf(20,14,(u,v)=>{const a=u*TAU,e=(v-.5)*Math.PI
 const limb=(pts,r,colAt,t0=0,t1=1,nv=14)=>{const cv=new T.CatmullRomCurve3(pts);return surf(nv>20?36:14,nv,(u,v)=>{const t=lerp(t0,t1,v),p=cv.getPoint(t),tg=cv.getTangent(t),s=V(1,0,0).addScaledVector(tg,-tg.x).normalize(),f=s.clone().cross(tg),a=u*TAU,k=r(t,a);
 return[p.addScaledVector(s,Math.sin(a)*k).addScaledVector(f,Math.cos(a)*k),colAt(t,a)]},true)};
 
-/* body cross-sections from bottom to neck: height, half width, front, back */
-const PROF=[[.02,.04,.04,.04],[.07,.19,.19,.17],[.15,.265,.26,.23],[.25,.285,.285,.245],[.35,.255,.25,.225],[.45,.205,.195,.185],[.54,.16,.15,.15],[.62,.125,.115,.12],[.70,.06,.06,.06]];
-function section(y,k){let i=0;while(i<PROF.length-2&&y>PROF[i+1][0])i++;const a=PROF[Math.max(0,i-1)],b=PROF[i],c=PROF[i+1],d=PROF[Math.min(PROF.length-1,i+2)],lean=Math.min(k,0),fatK=Math.max(k,0),t=clamp((y-b[0])/(c[0]-b[0]),0,1);
-const s=n=>.5*(2*b[n]+(c[n]-a[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*t*t+(3*b[n]-a[n]-3*c[n]+d[n])*t*t*t),belly=Math.exp(-Math.pow((y-.24)/.17,2)),hips=Math.exp(-Math.pow((y-.2)/.22,2));
-return{w:s(1)*(1+lean*(.25+.17*hips))+fatK*.11*hips,f:s(2)*(1+lean*(.25+.2*belly))+fatK*.13*belly,b:s(3)*(1+lean*.3)+fatK*.05*hips}}
+/* The body is a few soft shapes melted into one skin (clay.js), given here for three figures: skinny,
+   comfortable and as round as a ball. Anything between is a blend of its two neighbours.
+   [height, forward, half width, half height, half depth] */
+const FIG={hips:[[.2,-.01,.175,.2,.18],[.25,0,.265,.245,.245],[.335,0,.385,.34,.36]],
+ chest:[[.42,.02,.125,.18,.125],[.43,.02,.18,.2,.17],[.47,.02,.27,.21,.255]],
+ head:[[.745,.05],[.73,.05],[.69,.07]],
+ neck:[[.1,.095],[.12,.11],[.17,.15]]};
+const fig=(n,k)=>{const a=FIG[n],i=k<0?0:1,t=k<0?k+1:k;return a[i].map((v,j)=>lerp(v,a[i+1][j],t))};
+/* the trunk alone, which is what the tunic is measured against */
+function trunk(k){const P=[],{ball,limb}=clay;for(const n of['hips','chest']){const[y,z,w,h,d]=fig(n,k);P.push(ball([0,y,z],[w,h,d],0,{k:.09}))}
+const[r0,r1]=fig('neck',k),[hy,hz]=fig('head',k);P.push(limb([0,.48,.025],[0,hy-.07,hz],r0,r1,0,{k:.1}));return P}
+const trunks=new Map(),trunkF=k=>{let f=trunks.get(k);if(!f)trunks.set(k,f=clay.field(trunk(k)));return f};
+/* how far the trunk reaches at height y: half width, front and back */
+function section(y,k){const f=trunkF(k);return{w:clay.reach(f,0,y,0,Math.PI/2),f:clay.reach(f,0,y,0,0),b:clay.reach(f,0,y,0,Math.PI)}}
 /* a point on the body at height y, angle a (0 is straight ahead), pushed out by o */
-const body=(y,a,k,o=0)=>{const q=section(y,k),c=Math.cos(a);return V(Math.sin(a)*(q.w+o),y,c*((c>0?q.f:q.b)+o))};
+const body=(y,a,k,o=0)=>{const r=clay.reach(trunkF(k),0,y,0,a,o);return V(Math.sin(a)*r,y,Math.cos(a)*r)};
 
 /* the tunic is one size. TAILOR is the figure it was cut for: baggy below it, straining above */
 const TAILOR=-.3,cut=k=>Math.max(k,TAILOR),loose=k=>clamp((TAILOR-k)/(TAILOR+1),0,1),over=k=>clamp((k-TAILOR)/(1-TAILOR),0,1);
@@ -2535,16 +2637,34 @@ const add=(geo,mat,x=0,y=0,z=0,par=b)=>{const m=M(geo,mat);m.position.set(x,y,z)
 const mixed=(a,c,t)=>a.clone().lerp(c,clamp(t,0,1));
 const coatAt=d=>mixed(fur,dark,ss(-.1,-.9,d.z)*.8+ss(.5,1,d.y)*.35);
 
-grow(add(new T.BufferGeometry(),furMat),k=>surf(40,28,(u,v)=>{const a=u*TAU,y=lerp(.02,.70,v),front=ss(.35,.8,Math.cos(a))*ss(.02,.1,y);return[body(y,a,k),mixed(coatAt(V(Math.sin(a),0,Math.cos(a))),cream,front)]},true));
+const fill=C(P.fur).getHex(),inkTip=C(P.tip).getHex();
+function figure(k){const{ball,limb}=clay,parts=trunk(k).map(p=>(p.col=fill,p)),[hy,hz]=fig('head',k),fk=Math.max(k,0),hips=fig('hips',k);
+parts.push(ball([0,hy,hz],[HX,HY,HZ],fill,{k:.05}),ball([0,hy-.047,hz+.14],[.085,.066,.07],fill,{k:.05}));
+for(const s of[-1,1]){parts.push(ball([s*.105,hy-.055,hz+.07],.092+.022*fk,fill,{k:.06}),
+ ball([s*(hips[2]-.07-.055*fk),.165,-.015],[.11,.14,.165].map(v=>v*(k<0?1+k*.2:1-k*.12)),fill,{k:.025+.035*fk}),
+ limb([s*(hips[2]*.55-.04*fk),.055,.03],[s*(hips[2]*.66-.08*fk),.038,hips[4]*.55+.13-.02*fk],.06,.042,fill,{k:.03}));
+ for(const x of[-.032,0,.032])parts.push(ball([s*(hips[2]*.66-.08*fk)+x,.026,hips[4]*.55+.165-.02*fk],[.022,.022,.034],inkTip,{k:.012}))}
+return parts}
+let face=null;
+const paintFur=(c,x,y,z,nx,ny,nz,k)=>{const[hy,hz]=fig('head',k),head=y>hy-.15;
+c.lerp(dark,clamp(ss(-.1,-.9,nz)*.8+ss(.5,1,ny)*.35,0,1));
+const pale=head?Math.max(ss(.6,.82,(-.5*ny+.87*nz)),ss(.3,.65,-ny)*ss(-.1,.4,nz))*ss(hz-.02,hz+.1,z):ss(.45,.8,nz)*ss(.04,.14,y)*ss(.66,.52,y);
+c.lerp(cream,clamp(pale,0,1))};
+let bend=null;
+const skinMesh=add(new T.BufferGeometry(),skin);
+grow(skinMesh,k=>{const parts=figure(k),geo=clay.mesh(parts,{cell:.019,paint:(c,x,y,z,nx,ny,nz)=>paintFur(c,x,y,z,nx,ny,nz,k)});
+face=clay.field(parts);const[hy]=fig('head',k);
+/* head and cheeks tip and turn as one with the face, and the neck stretches to follow */
+bend=clay.rig(geo,{head:{at:[0,hy-.11,.04],w:(x,y,z)=>ss(hy-.17,hy-.07,y)}});return geo});
 
-/* --- head: one soft shape, full cheeks and a short muzzle --- */
-const head=new T.Group();head.position.set(0,.73,.05);b.add(head);
-const HX=.2,HY=.172,HZ=.18,ang=(d,x,y,z,sharp)=>Math.exp((d.dot(V(x,y,z).normalize())-1)*sharp);
-const headAt=(d,k)=>{const cheek=ang(d,.75,-.45,.5,9)+ang(d,-.75,-.45,.5,9),muz=ang(d,0,-.28,1,16),r=1+cheek*(.13+.14*k)+muz*.2+ang(d,0,.5,1,6)*.03;return V(d.x*HX*r,d.y*HY*r,d.z*HZ*r)};
-grow(add(new T.BufferGeometry(),furMat,0,0,0,head),k=>surf(40,30,(u,v)=>{const a=u*TAU,e=(v-.5)*Math.PI,d=V(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));
-const pale=Math.max(ss(.62,.82,d.dot(V(0,-.5,.87).normalize())),ss(.3,.6,-d.y)*ss(-.1,.4,d.z));return[headAt(d,k),mixed(coatAt(d),cream,pale)]},true));
+/* --- head: the face things ride on the skin --- */
+const neck=new T.Group();b.add(neck);const head=new T.Group();neck.add(head);
+const HX=.2,HY=.172,HZ=.18;
+grow(neck,null);neck.userData.at=k=>{const[hy,hz]=fig('head',k);neck.position.set(0,hy-.11,.04);head.position.set(0,.11,hz-.04)};
+/* the point of the skin that lies in direction d from the middle of the head */
+const headAt=(d,k)=>{const[hy,hz]=fig('head',k);let lo=0,hi=.42;for(let i=0;i<18;i++){const m=(lo+hi)/2;face(d.x*m,hy+d.y*m,hz+d.z*m)<0?lo=m:hi=m}return d.clone().multiplyScalar(lo)};
 /* things that sit on the face are placed by direction, so they ride out with the cheeks */
-const onHead=(mesh,dx,dy,dz,out=0)=>{const d=V(dx,dy,dz).normalize();grow(mesh,null);mesh.userData.at=k=>{mesh.position.copy(headAt(d,k).addScaledVector(d,out));mesh.lookAt(head.localToWorld(mesh.position.clone().add(d)))};return mesh};
+const onHead=(mesh,dx,dy,dz,out=0)=>{const d=V(dx,dy,dz).normalize();grow(mesh,null);mesh.userData.at=k=>{mesh.position.copy(headAt(d,k).addScaledVector(d,out));mesh.quaternion.setFromUnitVectors(V(0,0,1),d)};return mesh};
 const eyes=[];for(const s of[-1,1]){const e=new T.Group();head.add(e);onHead(e,s*.5,.08,.86,-.018);
 add(new T.TorusGeometry(.043,.0065,8,24),L(P.tip),0,0,.01,e);const ball=add(Sph(.042,18,14),eyeDark,0,0,0,e);ball.scale.z=.75;
 add(Sph(.0105,10,8),glintM,.007,.015,.029,e);add(Sph(.0045,6,4),glintM,-.012,-.012,.031,e);eyes.push(e)}
@@ -2557,13 +2677,8 @@ const earG=(w,h,d,col)=>surf(16,10,(u,v)=>{const a=u*TAU,r=Math.pow(Math.cos(v*M
 add(earG(.06,.135,.032,v=>mixed(fur,dark,v)),furMat,0,0,0,e);add(earG(.035,.095,.012,()=>C(0xe0a090)),furMat,0,.012,.028,e);
 for(const[dx,h,r]of[[0,.1,0],[-.014,.07,.35],[.014,.07,-.35]]){const t=add(new T.ConeGeometry(.013,h,5),L(P.dark),dx*1.5,.12+h*.35,0,e);t.rotation.z=r}}
 
-/* --- hind legs: round haunches and long soft feet --- */
-for(const s of[-1,1]){const h=add(blobby(.115,.14,.17,d=>coatAt(d)),furMat,0,0,0);grow(h,null);h.userData.at=k=>{const q=section(.16,k);h.position.set(s*(q.w-.055),.155,-.01);h.scale.setScalar(1+k*(k<0?.26:.14))};
-const f=new T.Group();b.add(f);grow(f,null);f.userData.at=k=>{const q=section(.08,k);f.position.set(s*(q.w*.72),.038,q.f*.55);f.rotation.y=s*.22};
-add(blobby(.062,.038,.125,d=>mixed(fur,tip,ss(.2,.9,d.z)*.7)),furMat,0,0,.04,f);for(const x of[-.033,0,.033])add(Sph(.02,8,6),L(P.tip),x,-.012,.155,f).scale.z=1.4}
-
 /* --- tail: one big soft plume, up the back and curling at the tip --- */
-const tail=new T.Group();tail.position.set(0,.15,-.2);b.add(tail);
+const tail=new T.Group();b.add(tail);grow(tail,null);tail.userData.at=k=>tail.position.set(0,.15,-section(.2,k).b+.05);
 const tpts=[V(0,0,0),V(0,-.01,-.17),V(0,.15,-.31),V(0,.39,-.32),V(0,.62,-.27),V(0,.8,-.3),V(0,.9,-.44),V(0,.93,-.62)];
 const tail2=(t,a)=>{const puff=.045+.16*Math.pow(Math.sin(Math.PI*clamp(t*.9+.02,0,1)),.8),tuft=1+.07*Math.sin(a*9+t*4)*Math.sin(a*4-t*9)+.035*Math.sin(a*13+t*17);return puff*tuft*(1-Math.pow(ss(.6,1,t),1.3)*.99)};
 add(limb(tpts,tail2,(t,a)=>{const edge=Math.pow(Math.abs(Math.sin(a)),2.5);return mixed(mixed(dark,fur,ss(0,.5,t)+.12*Math.sin(a*9+t*4)),tip,edge*.8+ss(.72,1,t)*.7)},0,1,56),furMat,0,0,0,tail);
@@ -2574,7 +2689,8 @@ const nut=new T.Group();b.add(nut);
 add(new T.SphereGeometry(.066,18,8,0,TAU,0,Math.PI*.48),cupM,0,.018,0,nut);add(new T.CylinderGeometry(.008,.012,.045,6),cupM,0,.09,0,nut).rotation.z=.35;add(Sph(.01,6,4),cupM,0,-.082,0,nut)}
 grow(nut,null);nut.userData.at=k=>{nut.position.set(0,.445,section(.44,k).f+.1)};
 const arms=[];for(const s of[-1,1]){const arm=new T.Group();b.add(arm);arms.push(arm);
-const pts=k=>{const q=section(.49,k),z=section(.44,k).f;return[V(s*(q.w-.05),.53,.02),V(s*(q.w+.025),.45,.09),V(s*(q.w*.58),.405,z+.05),V(s*.072,.432,z+.09)]};
+/* the shoulder starts well inside the body; the elbow and forearm hug it */
+const pts=k=>{const z=section(.44,k).f,at=(y,a,o)=>body(y,s*a,k,o);return[at(.52,1.3,-.09),at(.45,1.05,-.025),at(.41,.6,.035),V(s*.072,.432,z+.09)]};
 const thin=k=>1+Math.min(k,0)*.16,thick=(t,k)=>lerp(.072,.033,t)*thin(k);
 grow(add(new T.BufferGeometry(),furMat,0,0,0,arm),k=>limb(pts(k),t=>thick(t,k),t=>mixed(fur,tip,ss(.75,1,t))));
 if(jacket){
@@ -2630,7 +2746,7 @@ for(const[m,fn]of fat){if(fn){m.geometry.dispose();m.geometry=fn(k)}else m.userD
 const bush=1+Math.min(k,0)*.3;tail.scale.set(bush,1,bush)};
 set(0);
 /* breathing life into it: tail swish, ear flicks, blinks; digging pats the paws down */
-const live=(t,o,digging)=>{tail.rotation.x=Math.sin(t*2.1+o)*.05;tail.rotation.z=Math.sin(t*1.4+o*2)*.07;head.rotation.x=digging?.28:Math.sin(t*1.7+o)*.04;head.rotation.z=digging?0:Math.sin(t*.9+o*3)*.09;
+const live=(t,o,digging)=>{tail.rotation.x=Math.sin(t*2.1+o)*.05;tail.rotation.z=Math.sin(t*1.4+o*2)*.07;const nod=digging?.28:Math.sin(t*1.7+o)*.04,cock=digging?0:Math.sin(t*.9+o*3)*.09;neck.rotation.set(nod,0,cock);bend({head:[nod,0,cock]});
 ears[0].rotation.x=Math.max(0,Math.sin(t*2.3+o*5)-.93)*4;const shut=(t+o*1.9)%4.1<.12;eyes.forEach(e=>e.scale.y=shut?.12:1);
 arms.forEach((a,i)=>{a.position.y=digging?-.16+Math.sin(t*22+i*Math.PI)*.04:0;a.position.z=digging?.04:0})};
 return{g,b,nut,set,live}}

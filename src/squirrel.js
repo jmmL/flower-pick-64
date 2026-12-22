@@ -12,11 +12,11 @@ let fs=7;const fr=()=>(fs=fs*16807%2147483647)/2147483647; // its own dice, so t
 const furTex=ctex(128,128,g=>{g.fillStyle='#ececec';g.fillRect(0,0,128,128);g.lineWidth=1.3;g.lineCap='round';for(let i=0;i<900;i++){const x=fr()*128,y=fr()*128,l=3+fr()*5;g.strokeStyle=fr()<.5?'rgba(255,255,255,.9)':'rgba(150,140,135,.4)';for(const dx of[-128,0,128])for(const dy of[-128,0,128]){g.beginPath();g.moveTo(x+dx,y+dy);g.lineTo(x+dx+(fr()-.5),y+dy+l);g.stroke()}}},3,3);
 const linenTex=ctex(128,128,g=>{g.fillStyle='#e6e6e6';g.fillRect(0,0,128,128);for(const across of[0,1])for(let p=0;p<128;p+=3){g.fillStyle=fr()<.5?`rgba(255,255,255,${.2+fr()*.4})`:`rgba(90,60,60,${.05+fr()*.13})`;across?g.fillRect(0,p,128,1.5):g.fillRect(p,0,1.5,128)}
 for(let i=0;i<60;i++){g.fillStyle=fr()<.5?'rgba(255,255,255,.7)':'rgba(80,50,50,.3)';const x=fr()*116,y=fr()*126;fr()<.5?g.fillRect(x,y,5+fr()*9,2):g.fillRect(y,x,2,5+fr()*9)}},5,4);
-const furMat=L(0xffffff,{vertexColors:true,map:furTex});
+const furMat=L(0xffffff,{vertexColors:true,map:furTex}),skin=L(0xffffff,{vertexColors:true});
 const linen=L(0xffffff,{vertexColors:true,map:linenTex,side:T.DoubleSide}); // Lambert only: no shine at all
 const RED=C(0xbb2c28),REDD=C(0x84211f),BLACK=C(0x1b181c);
 const pink=L(0xd99186),noseM=Ph(0x6e3b36,{shininess:25}),lineM=L(0x4a2a20),black=L(0x1d1a1e),padM=L(0x7a5248),
- whiskM=new T.LineBasicMaterial({color:0xfff2dc,transparent:true,opacity:.45}),glintM=B(0xffffff),
+ whiskM=new T.LineBasicMaterial({color:0xfff2dc,transparent:true,opacity:.45,depthWrite:false}),glintM=B(0xffffff),
  eyeDark=Ph(0x1c110c,{shininess:90,specular:0x777777}),nutM=L(0xc58a42),cupM=L(0x6e4c2a);
 
 /* a smooth surface from f(u,v) -> [point, colour]; wrap joins u=0 to u=1 without a seam */
@@ -31,13 +31,22 @@ const blobby=(rx,ry,rz,colAt)=>surf(20,14,(u,v)=>{const a=u*TAU,e=(v-.5)*Math.PI
 const limb=(pts,r,colAt,t0=0,t1=1,nv=14)=>{const cv=new T.CatmullRomCurve3(pts);return surf(nv>20?36:14,nv,(u,v)=>{const t=lerp(t0,t1,v),p=cv.getPoint(t),tg=cv.getTangent(t),s=V(1,0,0).addScaledVector(tg,-tg.x).normalize(),f=s.clone().cross(tg),a=u*TAU,k=r(t,a);
 return[p.addScaledVector(s,Math.sin(a)*k).addScaledVector(f,Math.cos(a)*k),colAt(t,a)]},true)};
 
-/* body cross-sections from bottom to neck: height, half width, front, back */
-const PROF=[[.02,.04,.04,.04],[.07,.19,.19,.17],[.15,.265,.26,.23],[.25,.285,.285,.245],[.35,.255,.25,.225],[.45,.205,.195,.185],[.54,.16,.15,.15],[.62,.125,.115,.12],[.70,.06,.06,.06]];
-function section(y,k){let i=0;while(i<PROF.length-2&&y>PROF[i+1][0])i++;const a=PROF[Math.max(0,i-1)],b=PROF[i],c=PROF[i+1],d=PROF[Math.min(PROF.length-1,i+2)],lean=Math.min(k,0),fatK=Math.max(k,0),t=clamp((y-b[0])/(c[0]-b[0]),0,1);
-const s=n=>.5*(2*b[n]+(c[n]-a[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*t*t+(3*b[n]-a[n]-3*c[n]+d[n])*t*t*t),belly=Math.exp(-Math.pow((y-.24)/.17,2)),hips=Math.exp(-Math.pow((y-.2)/.22,2));
-return{w:s(1)*(1+lean*(.25+.17*hips))+fatK*.11*hips,f:s(2)*(1+lean*(.25+.2*belly))+fatK*.13*belly,b:s(3)*(1+lean*.3)+fatK*.05*hips}}
+/* The body is a few soft shapes melted into one skin (clay.js), given here for three figures: skinny,
+   comfortable and as round as a ball. Anything between is a blend of its two neighbours.
+   [height, forward, half width, half height, half depth] */
+const FIG={hips:[[.2,-.01,.175,.2,.18],[.25,0,.265,.245,.245],[.335,0,.385,.34,.36]],
+ chest:[[.42,.02,.125,.18,.125],[.43,.02,.18,.2,.17],[.47,.02,.27,.21,.255]],
+ head:[[.745,.05],[.73,.05],[.69,.07]],
+ neck:[[.1,.095],[.12,.11],[.17,.15]]};
+const fig=(n,k)=>{const a=FIG[n],i=k<0?0:1,t=k<0?k+1:k;return a[i].map((v,j)=>lerp(v,a[i+1][j],t))};
+/* the trunk alone, which is what the tunic is measured against */
+function trunk(k){const P=[],{ball,limb}=clay;for(const n of['hips','chest']){const[y,z,w,h,d]=fig(n,k);P.push(ball([0,y,z],[w,h,d],0,{k:.09}))}
+const[r0,r1]=fig('neck',k),[hy,hz]=fig('head',k);P.push(limb([0,.48,.025],[0,hy-.07,hz],r0,r1,0,{k:.1}));return P}
+const trunks=new Map(),trunkF=k=>{let f=trunks.get(k);if(!f)trunks.set(k,f=clay.field(trunk(k)));return f};
+/* how far the trunk reaches at height y: half width, front and back */
+function section(y,k){const f=trunkF(k);return{w:clay.reach(f,0,y,0,Math.PI/2),f:clay.reach(f,0,y,0,0),b:clay.reach(f,0,y,0,Math.PI)}}
 /* a point on the body at height y, angle a (0 is straight ahead), pushed out by o */
-const body=(y,a,k,o=0)=>{const q=section(y,k),c=Math.cos(a);return V(Math.sin(a)*(q.w+o),y,c*((c>0?q.f:q.b)+o))};
+const body=(y,a,k,o=0)=>{const r=clay.reach(trunkF(k),0,y,0,a,o);return V(Math.sin(a)*r,y,Math.cos(a)*r)};
 
 /* the tunic is one size. TAILOR is the figure it was cut for: baggy below it, straining above */
 const TAILOR=-.3,cut=k=>Math.max(k,TAILOR),loose=k=>clamp((TAILOR-k)/(TAILOR+1),0,1),over=k=>clamp((k-TAILOR)/(1-TAILOR),0,1);
@@ -48,16 +57,34 @@ const add=(geo,mat,x=0,y=0,z=0,par=b)=>{const m=M(geo,mat);m.position.set(x,y,z)
 const mixed=(a,c,t)=>a.clone().lerp(c,clamp(t,0,1));
 const coatAt=d=>mixed(fur,dark,ss(-.1,-.9,d.z)*.8+ss(.5,1,d.y)*.35);
 
-grow(add(new T.BufferGeometry(),furMat),k=>surf(40,28,(u,v)=>{const a=u*TAU,y=lerp(.02,.70,v),front=ss(.35,.8,Math.cos(a))*ss(.02,.1,y);return[body(y,a,k),mixed(coatAt(V(Math.sin(a),0,Math.cos(a))),cream,front)]},true));
+const fill=C(P.fur).getHex(),inkTip=C(P.tip).getHex();
+function figure(k){const{ball,limb}=clay,parts=trunk(k).map(p=>(p.col=fill,p)),[hy,hz]=fig('head',k),fk=Math.max(k,0),hips=fig('hips',k);
+parts.push(ball([0,hy,hz],[HX,HY,HZ],fill,{k:.05}),ball([0,hy-.047,hz+.14],[.085,.066,.07],fill,{k:.05}));
+for(const s of[-1,1]){parts.push(ball([s*.105,hy-.055,hz+.07],.092+.022*fk,fill,{k:.06}),
+ ball([s*(hips[2]-.07-.055*fk),.165,-.015],[.11,.14,.165].map(v=>v*(k<0?1+k*.2:1-k*.12)),fill,{k:.025+.035*fk}),
+ limb([s*(hips[2]*.55-.04*fk),.055,.03],[s*(hips[2]*.66-.08*fk),.038,hips[4]*.55+.13-.02*fk],.06,.042,fill,{k:.03}));
+ for(const x of[-.032,0,.032])parts.push(ball([s*(hips[2]*.66-.08*fk)+x,.026,hips[4]*.55+.165-.02*fk],[.022,.022,.034],inkTip,{k:.012}))}
+return parts}
+let face=null;
+const paintFur=(c,x,y,z,nx,ny,nz,k)=>{const[hy,hz]=fig('head',k),head=y>hy-.15;
+c.lerp(dark,clamp(ss(-.1,-.9,nz)*.8+ss(.5,1,ny)*.35,0,1));
+const pale=head?Math.max(ss(.6,.82,(-.5*ny+.87*nz)),ss(.3,.65,-ny)*ss(-.1,.4,nz))*ss(hz-.02,hz+.1,z):ss(.45,.8,nz)*ss(.04,.14,y)*ss(.66,.52,y);
+c.lerp(cream,clamp(pale,0,1))};
+let bend=null;
+const skinMesh=add(new T.BufferGeometry(),skin);
+grow(skinMesh,k=>{const parts=figure(k),geo=clay.mesh(parts,{cell:.019,paint:(c,x,y,z,nx,ny,nz)=>paintFur(c,x,y,z,nx,ny,nz,k)});
+face=clay.field(parts);const[hy]=fig('head',k);
+/* head and cheeks tip and turn as one with the face, and the neck stretches to follow */
+bend=clay.rig(geo,{head:{at:[0,hy-.11,.04],w:(x,y,z)=>ss(hy-.17,hy-.07,y)}});return geo});
 
-/* --- head: one soft shape, full cheeks and a short muzzle --- */
-const head=new T.Group();head.position.set(0,.73,.05);b.add(head);
-const HX=.2,HY=.172,HZ=.18,ang=(d,x,y,z,sharp)=>Math.exp((d.dot(V(x,y,z).normalize())-1)*sharp);
-const headAt=(d,k)=>{const cheek=ang(d,.75,-.45,.5,9)+ang(d,-.75,-.45,.5,9),muz=ang(d,0,-.28,1,16),r=1+cheek*(.13+.14*k)+muz*.2+ang(d,0,.5,1,6)*.03;return V(d.x*HX*r,d.y*HY*r,d.z*HZ*r)};
-grow(add(new T.BufferGeometry(),furMat,0,0,0,head),k=>surf(40,30,(u,v)=>{const a=u*TAU,e=(v-.5)*Math.PI,d=V(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));
-const pale=Math.max(ss(.62,.82,d.dot(V(0,-.5,.87).normalize())),ss(.3,.6,-d.y)*ss(-.1,.4,d.z));return[headAt(d,k),mixed(coatAt(d),cream,pale)]},true));
+/* --- head: the face things ride on the skin --- */
+const neck=new T.Group();b.add(neck);const head=new T.Group();neck.add(head);
+const HX=.2,HY=.172,HZ=.18;
+grow(neck,null);neck.userData.at=k=>{const[hy,hz]=fig('head',k);neck.position.set(0,hy-.11,.04);head.position.set(0,.11,hz-.04)};
+/* the point of the skin that lies in direction d from the middle of the head */
+const headAt=(d,k)=>{const[hy,hz]=fig('head',k);let lo=0,hi=.42;for(let i=0;i<18;i++){const m=(lo+hi)/2;face(d.x*m,hy+d.y*m,hz+d.z*m)<0?lo=m:hi=m}return d.clone().multiplyScalar(lo)};
 /* things that sit on the face are placed by direction, so they ride out with the cheeks */
-const onHead=(mesh,dx,dy,dz,out=0)=>{const d=V(dx,dy,dz).normalize();grow(mesh,null);mesh.userData.at=k=>{mesh.position.copy(headAt(d,k).addScaledVector(d,out));mesh.lookAt(head.localToWorld(mesh.position.clone().add(d)))};return mesh};
+const onHead=(mesh,dx,dy,dz,out=0)=>{const d=V(dx,dy,dz).normalize();grow(mesh,null);mesh.userData.at=k=>{mesh.position.copy(headAt(d,k).addScaledVector(d,out));mesh.quaternion.setFromUnitVectors(V(0,0,1),d)};return mesh};
 const eyes=[];for(const s of[-1,1]){const e=new T.Group();head.add(e);onHead(e,s*.5,.08,.86,-.018);
 add(new T.TorusGeometry(.043,.0065,8,24),L(P.tip),0,0,.01,e);const ball=add(Sph(.042,18,14),eyeDark,0,0,0,e);ball.scale.z=.75;
 add(Sph(.0105,10,8),glintM,.007,.015,.029,e);add(Sph(.0045,6,4),glintM,-.012,-.012,.031,e);eyes.push(e)}
@@ -70,13 +97,8 @@ const earG=(w,h,d,col)=>surf(16,10,(u,v)=>{const a=u*TAU,r=Math.pow(Math.cos(v*M
 add(earG(.06,.135,.032,v=>mixed(fur,dark,v)),furMat,0,0,0,e);add(earG(.035,.095,.012,()=>C(0xe0a090)),furMat,0,.012,.028,e);
 for(const[dx,h,r]of[[0,.1,0],[-.014,.07,.35],[.014,.07,-.35]]){const t=add(new T.ConeGeometry(.013,h,5),L(P.dark),dx*1.5,.12+h*.35,0,e);t.rotation.z=r}}
 
-/* --- hind legs: round haunches and long soft feet --- */
-for(const s of[-1,1]){const h=add(blobby(.115,.14,.17,d=>coatAt(d)),furMat,0,0,0);grow(h,null);h.userData.at=k=>{const q=section(.16,k);h.position.set(s*(q.w-.055),.155,-.01);h.scale.setScalar(1+k*(k<0?.26:.14))};
-const f=new T.Group();b.add(f);grow(f,null);f.userData.at=k=>{const q=section(.08,k);f.position.set(s*(q.w*.72),.038,q.f*.55);f.rotation.y=s*.22};
-add(blobby(.062,.038,.125,d=>mixed(fur,tip,ss(.2,.9,d.z)*.7)),furMat,0,0,.04,f);for(const x of[-.033,0,.033])add(Sph(.02,8,6),L(P.tip),x,-.012,.155,f).scale.z=1.4}
-
 /* --- tail: one big soft plume, up the back and curling at the tip --- */
-const tail=new T.Group();tail.position.set(0,.15,-.2);b.add(tail);
+const tail=new T.Group();b.add(tail);grow(tail,null);tail.userData.at=k=>tail.position.set(0,.15,-section(.2,k).b+.05);
 const tpts=[V(0,0,0),V(0,-.01,-.17),V(0,.15,-.31),V(0,.39,-.32),V(0,.62,-.27),V(0,.8,-.3),V(0,.9,-.44),V(0,.93,-.62)];
 const tail2=(t,a)=>{const puff=.045+.16*Math.pow(Math.sin(Math.PI*clamp(t*.9+.02,0,1)),.8),tuft=1+.07*Math.sin(a*9+t*4)*Math.sin(a*4-t*9)+.035*Math.sin(a*13+t*17);return puff*tuft*(1-Math.pow(ss(.6,1,t),1.3)*.99)};
 add(limb(tpts,tail2,(t,a)=>{const edge=Math.pow(Math.abs(Math.sin(a)),2.5);return mixed(mixed(dark,fur,ss(0,.5,t)+.12*Math.sin(a*9+t*4)),tip,edge*.8+ss(.72,1,t)*.7)},0,1,56),furMat,0,0,0,tail);
@@ -87,7 +109,8 @@ const nut=new T.Group();b.add(nut);
 add(new T.SphereGeometry(.066,18,8,0,TAU,0,Math.PI*.48),cupM,0,.018,0,nut);add(new T.CylinderGeometry(.008,.012,.045,6),cupM,0,.09,0,nut).rotation.z=.35;add(Sph(.01,6,4),cupM,0,-.082,0,nut)}
 grow(nut,null);nut.userData.at=k=>{nut.position.set(0,.445,section(.44,k).f+.1)};
 const arms=[];for(const s of[-1,1]){const arm=new T.Group();b.add(arm);arms.push(arm);
-const pts=k=>{const q=section(.49,k),z=section(.44,k).f;return[V(s*(q.w-.05),.53,.02),V(s*(q.w+.025),.45,.09),V(s*(q.w*.58),.405,z+.05),V(s*.072,.432,z+.09)]};
+/* the shoulder starts well inside the body; the elbow and forearm hug it */
+const pts=k=>{const z=section(.44,k).f,at=(y,a,o)=>body(y,s*a,k,o);return[at(.52,1.3,-.09),at(.45,1.05,-.025),at(.41,.6,.035),V(s*.072,.432,z+.09)]};
 const thin=k=>1+Math.min(k,0)*.16,thick=(t,k)=>lerp(.072,.033,t)*thin(k);
 grow(add(new T.BufferGeometry(),furMat,0,0,0,arm),k=>limb(pts(k),t=>thick(t,k),t=>mixed(fur,tip,ss(.75,1,t))));
 if(jacket){
@@ -143,7 +166,7 @@ for(const[m,fn]of fat){if(fn){m.geometry.dispose();m.geometry=fn(k)}else m.userD
 const bush=1+Math.min(k,0)*.3;tail.scale.set(bush,1,bush)};
 set(0);
 /* breathing life into it: tail swish, ear flicks, blinks; digging pats the paws down */
-const live=(t,o,digging)=>{tail.rotation.x=Math.sin(t*2.1+o)*.05;tail.rotation.z=Math.sin(t*1.4+o*2)*.07;head.rotation.x=digging?.28:Math.sin(t*1.7+o)*.04;head.rotation.z=digging?0:Math.sin(t*.9+o*3)*.09;
+const live=(t,o,digging)=>{tail.rotation.x=Math.sin(t*2.1+o)*.05;tail.rotation.z=Math.sin(t*1.4+o*2)*.07;const nod=digging?.28:Math.sin(t*1.7+o)*.04,cock=digging?0:Math.sin(t*.9+o*3)*.09;neck.rotation.set(nod,0,cock);bend({head:[nod,0,cock]});
 ears[0].rotation.x=Math.max(0,Math.sin(t*2.3+o*5)-.93)*4;const shut=(t+o*1.9)%4.1<.12;eyes.forEach(e=>e.scale.y=shut?.12:1);
 arms.forEach((a,i)=>{a.position.y=digging?-.16+Math.sin(t*22+i*Math.PI)*.04:0;a.position.z=digging?.04:0})};
 return{g,b,nut,set,live}}

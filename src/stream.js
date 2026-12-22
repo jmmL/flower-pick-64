@@ -71,16 +71,10 @@ shad(dam);dam.visible=false;scene.add(dam);
 const sticks=[[-.28,.36,.1,-2.5,2.3],[.3,.48,-.08,-2.2,2.5],[0,.76,.05,-2,2]].map(([dz,y,yaw,x0,x1],i)=>{const g=across(new T.Group(),dz,y,yaw);log(g,x0,x1,0,0,.19-i*.015);limb(V(.4,0,0),V(.95,.5,.2),.06,.02,barkM,g);shad(g);g.visible=false;scene.add(g);return g});
 
 /* --- the beaver: one, and very busy. It fetches sticks from its pile to the dam all spring. --- */
-const HOME={x:jp.x+ds.x*4.4,z:jp.z+ds.z*4.4},AT={x:jp.x+ds.x*2.4,z:jp.z+ds.z*2.4},beaver=new T.Group(),bBody=new T.Group(),tail=new T.Group(),bStick=new T.Group(),woodpile=new T.Group();
-{const hair=ctex(64,64,c=>{c.fillStyle='#cfcfcf';c.fillRect(0,0,64,64);for(let i=0;i<500;i++){const x=(i*37+i*i*7)%64,y=(i*53)%64;c.fillStyle=i%3?'rgba(255,255,255,.8)':'rgba(70,50,40,.6)';c.fillRect(x,y,1,3+i%4)}},3,3);
-const fur=L(0x5e4030,{map:hair}),dark=L(0x2e221c),muzzle=L(0x8a6a50,{map:hair}),tooth=L(0xb8651e),ball=(par,r,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=prop(par,Sph(r,18,14),m,x,y,z);o.scale.set(sx,sy,sz);return o};
-/* low and heavy on all fours: a humped back, a small blunt head, little ears and eyes */
-beaver.add(bBody);ball(bBody,.42,fur,0,.42,-.16,1,.98,1.35);ball(bBody,.33,fur,0,.4,.22,1,.92,1.15);
-for(const s of[-1,1]){ball(bBody,.17,fur,s*.3,.2,-.34,.8,1,1.3);ball(bBody,.09,dark,s*.34,.06,-.14,.9,.55,1.8);ball(bBody,.085,fur,s*.2,.2,.46,1,1.6,1);ball(bBody,.07,dark,s*.2,.06,.52,1,.6,1.4)}
-const head=new T.Group();head.position.set(0,.52,.55);bBody.add(head);ball(head,.23,fur,0,0,0,1.05,.92,1.1);ball(head,.15,muzzle,0,-.05,.18,1.2,.85,1);ball(head,.05,dark,0,.01,.33,1.4,.8,.7);
-for(const s of[-1,1]){ball(head,.055,dark,s*.19,.16,-.05,1,1,.6);ball(head,.03,eyeM,s*.17,.08,.14);prop(head,new T.BoxGeometry(.04,.075,.025),tooth,s*.022,-.14,.29)}
-tail.position.set(0,.16,-.68);beaver.add(tail);ball(tail,.27,dark,0,0,-.38,1,.17,1.65);for(let i=-3;i<=3;i++){prop(tail,new T.BoxGeometry(.46-Math.abs(i)*.06,.012,.018),L(0x4a382e),0,.048,-.38+i*.11)}
-log(bStick,-.65,.65,0,0,.09);bStick.position.set(0,.36,.9);beaver.add(bStick);
+const HOME={x:jp.x+ds.x*4.4,z:jp.z+ds.z*4.4},AT={x:jp.x+ds.x*2.4,z:jp.z+ds.z*2.4},beaver=new T.Group(),bBody=new T.Group(),bStick=new T.Group(),woodpile=new T.Group();
+const BV=mkBeaver();
+beaver.add(bBody);bBody.add(BV.g);const tail=BV.tail;
+{log(bStick,-.65,.65,0,0,.09);bStick.position.set(0,.36,.9);beaver.add(bStick);
 for(let i=0;i<6;i++){const g=new T.Group();log(g,-.6,.6,0,0,.09);g.position.set((i%3-1)*.2+(i>2?.1:0),.1+(i>2?.17:0),(i%3-1)*.12);g.rotation.y=(i%2?.12:-.1);woodpile.add(g)}}
 beaver.scale.setScalar(1.25);shad(beaver);ao(beaver,0,0,.8,1,.4);beaver.visible=false;scene.add(beaver);
 woodpile.position.set(HOME.x+ds.x*1.1,floor(HOME.x+ds.x*1.1,HOME.z)+0,HOME.z-.7);shad(woodpile);woodpile.visible=false;scene.add(woodpile);
@@ -94,7 +88,7 @@ if(slap>0){/* the dam has gone: an indignant smack of the tail */slap-=dt;beaver
 /* there and back: out with a stick, a pat to settle it, home empty-handed for another */
 trip=(trip+dt/(flood?6:9))%1;const t=trip,walking=t<.4||(t>.55&&t<.92),k=t<.4?t/.4:t<.55?1:t<.92?1-(t-.55)/.37:0,x=lerp(HOME.x,AT.x,k),z=lerp(HOME.z,AT.z,k);
 beaver.position.set(x,ground(x,z),z);beaver.rotation.y=t<.55||t>.92?toDam:toDam+Math.PI;bStick.visible=t<.47;
-bBody.position.y=walking?Math.abs(Math.sin(now*11))*.07:0;bBody.rotation.x=t>=.4&&t<.55?Math.abs(Math.sin(now*12))*.18:0;tail.rotation.x=t>.92?Math.abs(Math.sin(now*14))*.5:Math.sin(now*5)*.06}
+BV.walk(now*11,walking?1:0);bBody.position.y=walking?Math.abs(Math.sin(now*11))*.04:0;bBody.rotation.x=t>=.4&&t<.55?Math.abs(Math.sin(now*12))*.18:0;tail.rotation.x=t>.92?Math.abs(Math.sin(now*14))*.5:Math.sin(now*5)*.06}
 
 const drift=[0,1,2,3,4,5,6].map(i=>prop(scene,i%2?new T.CircleGeometry(.17,7).rotateX(-Math.PI/2):new T.BoxGeometry(.5,.08,.09),L(i%2?0x8fb35f:0x6a4a32),0,-5,0));
 const foam=Array.from({length:14},()=>prop(scene,new T.CircleGeometry(.16,9).rotateX(-Math.PI/2),B(0xfff6e6,{transparent:true,opacity:.8,depthWrite:false}),0,-5,0));

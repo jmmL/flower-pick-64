@@ -158,62 +158,16 @@ caption(G.quit>0?'Tap Stop again to give up the game.':G.turn?`${G.names[G.turn]
 perFrame.push(dt=>{if(onGreen())golfFrame(dt);else if(G){const m=mode;golfClear();mode=m}});
 {let drag=null;cv.addEventListener('pointerdown',e=>{if(onGreen()){drag=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});cv.addEventListener('pointermove',e=>{if(drag==null)return;if(onGreen()&&!G.turn&&G.st==='aim'){G.a-=(e.clientX-drag)/SW*2.4;G.msg=''}drag=e.clientX});const end=()=>drag=null;cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 onSeason.push(()=>{if(G)golfClear()});
-/* the rabbit: a real Flemish Giant. Long and heavy, dark steel grey, broad in the head, with big
-   upright ears and a dewlap. It sits on all fours, as a rabbit does, and judges. Nothing on but its fur. */
+/* the rabbit himself is built in rabbit.js */
 const RAB={x:TEE.x-.9,z:TEE.z+2},FRONT=rvA(RAB.x,RAB.z,-.7,1.6);
-const rabbit=new T.Group(),rHead=new T.Group(),rEars=[],rNose=new T.Group(),rBody=new T.Group();
-{const TAU=Math.PI*2,V=(x,y,z)=>new T.Vector3(x,y,z),C=h=>new T.Color(h);
-const FUR=C(0x4c4744),DARK=C(0x2d2927),SOFT=C(0x827a73),PALE=C(0xb3aba2),SKIN=C(0x8a6663);
-let d=11;const dice=()=>(d=d*16807%2147483647)/2147483647;/* its own dice, so the island is laid out as before */
-const tex=ctex(128,128,g=>{g.fillStyle='#d8d8d8';g.fillRect(0,0,128,128);g.lineCap='round';for(let i=0;i<1300;i++){const x=dice()*128,y=dice()*128,l=2+dice()*5,k=dice();g.strokeStyle=k<.45?'rgba(255,255,255,.95)':k<.8?'rgba(70,62,56,.55)':'rgba(215,190,160,.8)';g.lineWidth=.8+dice();for(const dx of[-128,0,128])for(const dy of[-128,0,128]){g.beginPath();g.moveTo(x+dx,y+dy);g.lineTo(x+dx+(dice()-.5)*2,y+dy+l);g.stroke()}}},3,3);
-const coat=L(0xffffff,{vertexColors:true,map:tex});
-/* a smooth skin from f(u,v) -> [point, colour], closed around u */
-const skin=(par,nu,nv,f)=>{const pos=[],col=[],uv=[],idx=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const[q,c]=f(i/nu,j/nv),k=.93+dice()*.14;pos.push(q.x,q.y,q.z);col.push(c.r*k,c.g*k,c.b*k);uv.push(i/nu,j/nv)}
-for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,e=c+1;idx.push(a,b,c,b,e,c)}
-const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-const n=g.attributes.normal;for(let j=0;j<=nv;j++){const a=j*(nu+1),b=a+nu,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}
-return prop(par,g,coat,0,0,0)};
-/* a shape run along a spine: rows of [y, z, half width, half height] */
-const spline=(rows,t)=>{const n=rows.length-1,i=Math.min(n-1,t*n|0),f=t*n-i;return rows[i].map((_,k)=>{const a=rows[Math.max(0,i-1)][k],b=rows[i][k],c=rows[i+1][k],e=rows[Math.min(n,i+2)][k];return.5*(2*b+(c-a)*f+(2*a-5*b+4*c-e)*f*f+(3*b-a-3*c+e)*f*f*f)})};
-const loft=(par,rows,colAt)=>skin(par,28,36,(u,v)=>{const[y,z,w,h]=spline(rows,v),a=u*TAU;return[V(Math.sin(a)*Math.max(0,w),y-Math.cos(a)*Math.max(0,h),z),colAt(-Math.cos(a),v,Math.sin(a))]});
-const egg=(par,rx,ry,rz,x,y,z,colAt)=>{const m=skin(par,20,14,(u,v)=>{const a=u*TAU,e=(v-.5)*Math.PI,q=V(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));return[V(q.x*rx,q.y*ry,q.z*rz),colAt(q)]});m.position.set(x,y,z);return m};
-const mix=(a,b,t)=>a.clone().lerp(b,clamp(t,0,1));
-const back=up=>up<-.45?mix(FUR,PALE,(-.45-up)*2.2):mix(FUR,DARK,(up-.35)*1.3);
-rabbit.add(rBody);
-/* rump, the high round of the back, the shoulders and the thick neck */
-loft(rBody,[[.6,-1.32,0,0],[.68,-1.18,.42,.44],[.76,-.8,.66,.68],[.74,-.3,.62,.64],[.74,.15,.5,.55],[.92,.5,.42,.48],[1.2,.72,.3,.34],[1.36,.82,0,0]],back);
-for(const s of[-1,1]){
-/* the great haunches, the long hind feet along the ground, and straight forelegs */
-egg(rabbit,.3,.52,.62,s*.45,.56,-.62,q=>back(q.y*.8));
-egg(rabbit,.17,.12,.55,s*.56,.11,-.28,q=>mix(SOFT,FUR,q.y));
-loft(rabbit,[[.92,.34,0,0],[.82,.42,.17,.19],[.48,.55,.13,.13],[.2,.66,.11,.11],[.1,.74,0,0]],up=>mix(FUR,SOFT,-up));
-egg(rabbit,.125,.09,.2,s*.23,.09,.76,q=>mix(SOFT,PALE,q.z))}
-egg(rabbit,.21,.2,.18,0,.86,-1.3,q=>q.y<0?PALE:DARK);
-egg(rBody,.37,.27,.27,0,1.02,.83,q=>mix(FUR,SOFT,q.z-q.y*.4));/* the dewlap */
-/* a broad head, a heavy muzzle, and the eyes set out on the sides */
-rHead.position.set(0,1.48,.92);rBody.add(rHead);
-loft(rHead,[[0,-.32,0,0],[.04,-.2,.3,.29],[.05,.02,.37,.36],[.01,.22,.31,.3],[-.07,.4,.23,.23],[-.11,.52,.15,.15],[-.12,.57,0,0]],(up,v)=>mix(up<-.3?SOFT:FUR,DARK,(up-.5)*1.2));
-for(const s of[-1,1]){egg(rHead,.17,.15,.19,s*.13,-.13,.37,q=>mix(FUR,SOFT,-q.y+.2));
-const eye=prop(rHead,Sph(.072,14,12),Ph(0x1a0f0a,{shininess:120,specular:0x999999}),s*.318,.09,.13);eye.scale.set(.6,1,1.05);
-const lid=prop(rHead,new T.TorusGeometry(.078,.016,8,20),L(0x8d857d),s*.345,.09,.13);lid.rotation.y=s*1.45;prop(rHead,Sph(.012,6,5),B(0xffffff),s*.37,.115,.17);
-const ear=new T.Group();ear.position.set(s*.17,.27,-.08);ear.rotation.set(-.14,-s*.25,-s*.19);rHead.add(ear);rEars.push(ear);
-loft2(ear,s)}
-function loft2(ear){const W=t=>spline([[.1],[.15],[.2],[.21],[.17],[.09],[0]],t)[0];
-/* a long cupped blade: dark at the back and round the rim, warmer inside */
-skin(ear,20,24,(u,v)=>{const a=u*TAU,w=Math.max(0,W(v)),c=Math.cos(a),front=c>0;return[V(Math.sin(a)*w,v*1.15,front?c*w*.12-.03*Math.sin(v*Math.PI):c*w*.42),front&&Math.abs(Math.sin(a))<.72&&v>.08&&v<.9?mix(SKIN,SOFT,v):v>.82||Math.abs(Math.sin(a))>.9?DARK:FUR]})}
-/* nose and split lip */
-rNose.position.set(0,-.08,.565);rHead.add(rNose);
-for(const s of[-1,1]){const n=prop(rNose,new T.BoxGeometry(.085,.018,.02),L(0x2a1c1a),s*.032,.012,0);n.rotation.z=s*.55}
-prop(rNose,new T.BoxGeometry(.016,.09,.02),L(0x2a1c1a),0,-.055,-.008);
-const wp=[];for(const s of[-1,1])for(let i=0;i<5;i++){wp.push(s*.14,-.12-i*.018,.5,s*(.55+dice()*.14),-.1-i*.07+dice()*.04,.38+dice()*.1)}
-const wg=new T.BufferGeometry();wg.setAttribute('position',new T.Float32BufferAttribute(wp,3));rHead.add(new T.LineSegments(wg,new T.LineBasicMaterial({color:0xe8e2da,transparent:true,opacity:.7})))}
+const BARN=mkRabbit(),rabbit=BARN.g,rEars=BARN.ears,rNose=BARN.nose,rBody=BARN.body;let rTurn=0;
 rabbit.scale.setScalar(1.15);rabbit.position.set(RAB.x,groundAt(RAB.x,RAB.z,0),RAB.z);rabbit.rotation.y=CYAW-.7;shad(rabbit);ao(rabbit,0,0,1.3,1.2,.4);sprG.add(rabbit);
 cols.push({x:RAB.x,z:RAB.z,r:1,get off(){return season!=='spring'}});
 {const before=clearOf;clearOf=(x,z,pad)=>Math.hypot(x-RAB.x,z-RAB.z)>pad+2.2&&before(x,z,pad)}
 /* breathing, a twitching nose, an ear that flicks, and a head that follows whoever it is watching */
 perFrame.push(dt=>{if(season!=='spring')return;const b=1+Math.sin(now*1.7)*.012;rBody.scale.set(1,b,1);rNose.scale.setScalar(1+Math.max(0,Math.sin(now*9))*.18*(Math.sin(now*.9)>0?1:0));
 rEars[1].rotation.x=-.14+Math.max(0,Math.sin(now*.7)-.92)*5*Math.sin(now*22);rEars[0].rotation.x=-.14+Math.sin(now*1.1)*.05;
-const o=G?G.b[G.turn]:pl;let a=Math.atan2(o.x-RAB.x,o.z-RAB.z)-rabbit.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));const want=Math.hypot(o.x-RAB.x,o.z-RAB.z)<14?clamp(a,-.6,.6):0;rHead.rotation.y+=(want-rHead.rotation.y)*Math.min(1,dt*3)});
+const o=G?G.b[G.turn]:pl;let a=Math.atan2(o.x-RAB.x,o.z-RAB.z)-rabbit.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));const want=Math.hypot(o.x-RAB.x,o.z-RAB.z)<14?clamp(a,-.6,.6):0;rTurn+=(want-rTurn)*Math.min(1,dt*3);BARN.turn(rTurn)});
 {const P=rvA(RAB.x,RAB.z,1.8,.8),g=new T.Group();prop(g,new T.BoxGeometry(1.8,.1,.8),L(0xb88a5a),0,.8,0);for(const x of[-.8,.8])prop(g,new T.BoxGeometry(.1,.8,.7),L(0x8b6b4c),x,.4,0);
 EGGCOL.slice(0,4).forEach((c,i)=>prop(g,Sph(.14,12,10),Ph(new T.Color(c).getHex(),{shininess:70}),-.6+i*.4,1.03,0).scale.y=1.3);
 const signT=ctex(256,64,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,256,64);c.strokeStyle='#3a241a';c.lineWidth=5;c.strokeRect(3,3,250,58);c.fillStyle='#c4523f';c.font='36px "Lilita One",sans-serif';c.textAlign='center';c.fillText('EGG GOLF',128,45,236)});
