@@ -144,7 +144,7 @@ await say([[SE,first?'Everybody hold a ribbon! Ready? One, two, three!':'Again! 
 dancing=true;danceT=0;sfx.cheer();await wait(17);dancing=false;
 dancers.forEach(d=>{if(!d.bun)d.a.pose='cheer'});confetti(MP.x,5,MP.z,70);sfx.fanfare();
 await say([[SE,'Best. Day. EVER!'],[SM,first?"Erika says she's never taking the crown off. Not even in the bath.":'My legs are all wobbly.'],[playAs==='erika'?SG:SG,first?'Worth every flower.':'Same time tomorrow?']]);endTalk();
-ribbons.forEach(r=>r.visible=false);heroCut=false;await cutEnd();cat.scene=null;cat.on=false}
+ribbons.forEach(r=>r.visible=false);heroCut=false;await cutEnd()}
 let heroCut=false;
 /* Neighbours go opposite ways, so each pair only ever meets half-way between the quarter marks. There one swings
    wide and the other ducks in. Over one dance everyone travels five and a half half-turns, ending a quarter apart. */
@@ -165,6 +165,7 @@ function drawRibbons(){if(!ribbons[0].visible)return;dancers.forEach((d,i)=>{set
 async function scienceFair(it){const s=SPI[it.id];await cutStart();want='day';area='top';fair.visible=true;const fm=mkFlowerModel(s);fm.position.y=0;fm.scale.setScalar(.55);fair.userData.slot.add(fm);
 const fx=fair.position.x,fz=fair.position.z;flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-fx,f.z-fz)<9){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});OWL.visible=true;{const q=rvA(fx,fz,2.4,.3);OWL.position.set(q.x,.6,q.z)}OWL.rotation.y=-.6+CYAW;owlMode='fair';
 [[MAG,-.7,-1],[PART,.4,-1]].forEach(([k,x,z])=>{const q=rvA(fx,fz,x,z);k.st='cut';k.x=q.x;k.z=q.z;k.ang=CYAW;k.pose=''});heroCut=true;{const q=rvA(fx,fz,-2.1,1.3);pl.x=q.x;pl.z=q.z}pl.ang=Math.atan2(2.1,-1.8)+CYAW;
+if(S.q.cat){const q=rvA(fx,fz,1,1.75);cat.scene={x:q.x,z:q.z,ang:Math.atan2(fx-q.x,fz-q.z)}}
 {const a=rvA(fx,fz,.05,8),b=rvA(fx,fz,.05,-.3);camOv={p:new T.Vector3(a.x,3.4,a.z),l:new T.Vector3(b.x,1.2,b.z)}}snapCam();await fadeIn();banner('Junior Science Fair',season==='winter'?'Winter edition':'');
 const hoot=async l=>{sfx.hoot();await say([[SPH,l]])};
 await hoot('Hoo-hoo! Ahem. Welcome, welcome, to the Junior Science Fair!');
