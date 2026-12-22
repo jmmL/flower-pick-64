@@ -554,20 +554,28 @@ const skyU={glow:num(0),glowC:col(),sunP:{value:new T.Vector2()},top:col(),mid:c
  night:num(0),over:num(0),fog:num(0),wint:num(0),clouds:{value:cloudT},landT:{value:landT},met:{value:new T.Vector4(0,0,1,1)}};
 const skyMesh=M(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:skyU,depthWrite:false,
 vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=vec4(position.xy,.99999,1.);}',
-fragmentShader:`uniform vec3 top,mid,hor,cl,cs,land,haze,glowC;uniform float glow;uniform vec2 sunP;uniform float hz,th,asp,psi,time,night,over,fog,wint;uniform sampler2D clouds,landT;uniform vec4 met;varying vec2 vP;
+fragmentShader:`uniform vec3 top,mid,hor,cl,cs,land,haze,glowC;uniform float glow;uniform vec2 sunP;uniform float hz,th,asp,psi,time,night,over,fog,wint;uniform sampler2D clouds,landT,sunM,moonM,glowM;uniform vec4 met,sunD,sunG,moonD,moonG;uniform vec3 sunC,sunGC,moonC,moonGC;varying vec2 vP;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 /* value noise that repeats every per cells across, so there is no seam all the way round */
 float noise(vec2 p,float per){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.x,per),b=mod(i.x+1.,per);
 return mix(mix(hash(vec2(a,i.y)),hash(vec2(b,i.y)),f.x),mix(hash(vec2(a,i.y+1.)),hash(vec2(b,i.y+1.)),f.x),f.y);}
+/* the sun, the moon or a glow: d is centre (x, height above the horizon), size across and opacity, in screen heights */
+vec4 orb(sampler2D t,vec4 d,vec2 p){vec2 q=(p-d.xy)/d.z+.5;vec4 s=texture2D(t,q);s.a*=d.w*step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.);return s;}
 void main(){
 float u=atan(vP.x*th*asp)-psi,x=u/6.2831853,y=vP.y-hz,band=clamp(1.-hz,.3,.55),v=y/band;
 if(y<-.06){gl_FragColor=vec4(hor,1.);return;}
+vec4 l=texture2D(landT,vec2(x,y/.25));l.a*=step(y,.25);
+/* what the far hills and the lighthouse leave showing of the sun and moon */
+float open=(1.-l.a)*smoothstep(-.004,0.,y);
+vec2 p=vec2(vP.x*asp,y);vec4 su=orb(sunM,sunD,p),mo=orb(moonM,moonD,p);su.rgb*=sunC;mo.rgb*=moonC;
+/* the moon is solid: no stars through it, not even through its dark part */
+float behindMoon=step(.001,moonD.w)*smoothstep(.36,.34,length(p-moonD.xy)/moonD.z);
 vec3 c=mix(hor,mid,smoothstep(0.,.42,v));c=mix(c,top,smoothstep(.34,1.05,v));
 if(night>0.){
  float clear=night*(1.-over)*(1.-fog*.7);
  /* milky way in summer, northern lights in winter */
  float m=noise(vec2(x*60.,y*14.),60.)*.6+noise(vec2(x*170.,y*40.),170.)*.4;
- float d=(y-band*.62-.09*sin(u*3.+1.))/.13;c+=vec3(.20,.20,.34)*exp(-d*d)*smoothstep(.3,.9,m)*clear*(1.-wint);
+ float d=(y-band*.62-.09*sin(u*3.+1.))/.13;c+=vec3(.20,.20,.34)*exp(-d*d)*smoothstep(.3,.9,m)*clear*(1.-wint)*(1.-behindMoon);
  if(wint>0.)for(int i=0;i<2;i++){float k=float(i);
   float base=band*(.34+.2*k)+.07*sin(u*(7.+3.*k)+time*.23+k*2.)+.05*(noise(vec2(x*40.+time*.12,k*9.),40.)-.5);
   float h=y-base,a=smoothstep(-.015,.012,h)*exp(-max(h,0.)/.085);
@@ -578,8 +586,12 @@ if(night>0.){
   if(r>.8){vec2 o=fract(q)-.5-(vec2(hash(id+3.1),hash(id+7.7))-.5)*.6;float tw=.7+.3*sin(time*(1.+r*3.)+r*40.);
    float sz=i==0?.17:.14;float p=smoothstep(sz,0.,length(o));
    if(i==0&&r>.95)p+=max(0.,1.-abs(o.x)*26.-abs(o.y)*2.6)+max(0.,1.-abs(o.y)*26.-abs(o.x)*2.6);
-   c+=vec3(1.,.96,.86)*p*tw*clear*smoothstep(0.,.08,y)*(i==0?1.:.75);}}
+   c+=vec3(1.,.96,.86)*p*tw*clear*smoothstep(0.,.08,y)*(i==0?1.:.75)*(1.-behindMoon);}}
 }
+/* sun and moon go in before the clouds and the land, so both pass in front of them */
+vec4 g1=orb(glowM,sunG,p),g2=orb(glowM,moonG,p);
+c+=(sunGC*g1.rgb*g1.a+moonGC*g2.rgb*g2.a)*open;
+c=mix(c,su.rgb,su.a*open);c=mix(c,mo.rgb,mo.a*open);
 if(met.w<1.){vec2 p=vec2(u/th,y),dir=normalize(vec2(met.z,-.38)),head=vec2(met.x/th,met.y)+dir*met.w*.55,q=p-head;
  float along=-dot(q,dir),side=abs(q.x*dir.y-q.y*dir.x),life=sin(clamp(met.w,0.,1.)*3.14159);
  c+=vec3(1.,.95,.8)*life*(smoothstep(.007,0.,side)*step(0.,along)*max(0.,1.-along/.3)+smoothstep(.022,0.,length(q)));}
@@ -593,12 +605,15 @@ if(over>0.){float n=noise(vec2(x*40.+time*.05,y*11.),40.)*.65+noise(vec2(x*110.,
  vec4 o=texture2D(clouds,vec2(x+.43+drift*1.7,(y+.04)/.5));if(y<.46)c=mix(c,mix(cs,cl,o.r*.6),o.a*over);}
 vec4 k=texture2D(clouds,vec2(x+drift,y/.5));
 if(y>0.&&y<.5)c=mix(c,mix(cs,cl,k.r),k.a*(1.-night*.4));
-if(y<.25){vec4 l=texture2D(landT,vec2(x,y/.25));
- vec3 lc=mix(mix(hor,land,.52),land,l.r);
+/* a little of the sun and moon comes through thin cloud, so they are never lost for long */
+float veil=max(k.a*step(0.,y)*step(y,.5),h.a*.8*step(.42,y)*step(y,.96))*(1.-over);
+c=mix(c,su.rgb,su.a*veil*.45*open);c=mix(c,mo.rgb,mo.a*veil*.3*open);
+if(y<.25){vec3 lc=mix(mix(hor,land,.52),land,l.r);
  lc=mix(lc,cl,step(.4,l.g)*min(1.,l.g*1.2));
  if(l.g>.85)lc=mix(lc,vec3(1.,.9,.55),night);
  c=mix(c,lc,l.a*(1.-over*.35));}
 c=mix(c,haze,fog*mix(.96,.55,smoothstep(0.,.5,y)));
+c=mix(c,su.rgb,su.a*fog*.4*open);c=mix(c,mo.rgb,mo.a*fog*.3*open);
 c+=(hash(gl_FragCoord.xy)-.5)/255.;
 gl_FragColor=vec4(c,1.);}`}));
 skyMesh.frustumCulled=false;skyMesh.renderOrder=100;skyGrp.add(skyMesh);
@@ -612,9 +627,9 @@ g.translate(64,64);g.scale(side,1);g.fillStyle='#fbefc4';g.beginPath();g.arc(0,0
 g.ellipse(0,0,Math.max(.1,w),R,0,Math.PI/2,-Math.PI/2,lit<.5);g.fill();g.scale(side,1);
 if(lit<.2)return;const x=side*R*(1-lit)*.95;g.strokeStyle='#3a241a';g.lineWidth=4;g.lineCap='round';g.beginPath();g.arc(x,-4,7,.2,Math.PI-.2);g.stroke();g.fillStyle='#eda2a0';g.beginPath();g.ellipse(x-4,14,6,3.5,0,0,7);g.fill()}));
 const fullMoonT=ctex(128,128,g=>{g.translate(64,64);const r=g.createRadialGradient(-8,-8,4,0,0,46);r.addColorStop(0,'#fffbe6');r.addColorStop(1,'#efe2b8');g.fillStyle=r;g.beginPath();g.arc(0,0,46,0,7);g.fill();g.fillStyle='rgba(200,186,150,.5)';[[-14,-12,8],[12,10,10],[16,-16,5],[-10,18,6]].forEach(([x,y,s])=>{g.beginPath();g.arc(x,y,s,0,7);g.fill()})});
-const spr=(o)=>new T.Sprite(new T.SpriteMaterial(Object.assign({fog:false,transparent:true,depthWrite:false},o)));
-const sun=spr({map:sunT}),sunGlow=spr({map:glowT,color:0xffe0a0,blending:T.AdditiveBlending}),moon=spr({map:moonTs[3]}),moonGlow=spr({map:glowT,color:0xb8c8ff,blending:T.AdditiveBlending,opacity:0});
-skyGrp.add(sunGlow,sun,moonGlow,moon);
+for(const[n,map]of[['sun',sunT],['moon',moonTs[3]],['glow',glowT]])skyU[n+'M']={value:map};
+for(const n of['sunD','sunG','moonD','moonG'])skyU[n]={value:new T.Vector4(0,-1,.1,0)};
+for(const n of['sunC','sunGC','moonC','moonGC'])skyU[n]={value:new T.Color()};
 const meteor={t:1,u:0,y:.4,dir:1};
 let sunX=0,sunY=.3,moonX=.11,moonY=.3;
 /* Each season's colours. Each time of day lists, in order: zenith, middle, horizon, lit cloud, shaded cloud.
@@ -668,19 +683,19 @@ skyU.night.value=nf;skyU.over.value=over;skyU.fog.value=WX.fog;const K=skyOf();s
 const k=sunK(t),up=k<=1,P=pathOf();sunX=P.wide*(1-2*(up?k:k<(1+SUNDARK)/2?1:0));/* it clears the far hills soon after rising and lingers above them in the evening */
 sunY=up?-.02+P.peak*Math.pow(Math.max(0,Math.sin(Math.PI*k)),.55):-.12;
 /* the moon takes the night shift, east to west as well */
-const m=clamp((k-1)/(SUNDARK-1),0,1);moonX=up&&k<.5?.55:lerp(.55,-.55,up?1:m);moonY=.14+.18*Math.sin(Math.PI*m);
-const low=clamp(1-sunY/.2,0,1);sun.material.color.setRGB(1,1-low*.22,1-low*.4);sunGlow.material.color.setRGB(1,.86-low*.3,.6-low*.35);
+const m=clamp((k-1)/(SUNDARK-1),0,1);moonX=up?(k<.5?-.55:.55):lerp(.55,-.55,m);moonY=.14+.18*Math.sin(Math.PI*m);
+const low=clamp(1-sunY/.2,0,1);skyU.sunC.value.setRGB(1,1-low*.22,1-low*.4);skyU.sunGC.value.setRGB(1,.86-low*.3,.6-low*.35);
 /* the sky brightens round the sun, warmest when it is low, and less so over snow */
 skyU.glow.value=up?(.12+low*.3)*(season==='winter'?.5:1)*(1-nf)*clear*(1-WX.fog):0;skyU.glowC.value.setRGB(1,.85-low*.3,.6-low*.3);
 /* a full moon night is always full; an old save can be mid-night on a day the cycle calls full, so show just past it */
-const age=full?0:moonAge(S.day)||1,bright=(1+Math.cos(age/CYCLE*Math.PI*2))/2;moon.material.map=age?moonTs[age]:fullMoonT;moon.material.color.setHex(K.harvest?0xe89448:0xd8d8d8);moonGlow.material.color.setHex(K.harvest?0xff9040:0xb8c8ff);
-sun.material.opacity=(1-nf)*clear*(1-WX.fog*.5);sunGlow.material.opacity=(.1+low*.3)*(1-nf)*clear*(1-WX.fog);
-moon.material.opacity=nf*clear;moonGlow.material.opacity=nf*(full?.35:.1+.15*bright)*clear}
+const age=full?0:moonAge(S.day)||1,bright=(1+Math.cos(age/CYCLE*Math.PI*2))/2;skyU.moonM.value=age?moonTs[age]:fullMoonT;skyU.moonC.value.setHex(K.harvest?0xe89448:0xd8d8d8);skyU.moonGC.value.setHex(K.harvest?0xff9040:0xb8c8ff);
+skyU.sunD.value.w=(1-nf)*clear*(1-WX.fog*.5);skyU.sunG.value.w=(.1+low*.3)*(1-nf)*clear*(1-WX.fog);
+skyU.moonD.value.w=nf*clear;skyU.moonG.value.w=nf*(full?.35:.1+.15*bright)*clear}
 /* Fit the sky to where the camera is pointing. Call after the camera moves. */
 const skyF=new T.Vector3(),skyR=new T.Vector3(),skyUp=new T.Vector3(),PSI0=Math.atan2(-CYs,-CYc);
-function skyPlace(o,u,y,size){const a=u+skyU.psi.value;o.visible=Math.abs(a)<1.2;if(!o.visible)return;
-const h=skyU.th.value,D=200,nx=Math.tan(a)/(h*skyU.asp.value),ny=skyU.hz.value+y;
-o.position.copy(skyF).addScaledVector(skyR,nx*h*skyU.asp.value).addScaledVector(skyUp,ny*h).multiplyScalar(D);o.scale.set(size*h*D,size*h*D,1)}
+/* Put one of them u radians round from north and y above the horizon; size is in screen heights. */
+function skyPlace(d,u,y,size){const a=u+skyU.psi.value,h=skyU.th.value;
+d.x=Math.abs(a)<1.2?Math.tan(a)/h:99;d.y=y;d.z=size}
 function updSky(){cam.updateMatrixWorld();const e=cam.matrixWorld.elements;skyR.set(e[0],e[1],e[2]);skyUp.set(e[4],e[5],e[6]);skyF.set(-e[8],-e[9],-e[10]);skyGrp.position.copy(cam.position);
 const h=Math.tan(cam.fov*Math.PI/360),cp=Math.max(.3,Math.hypot(skyF.x,skyF.z)),H=Math.max(1,cam.position.y+1.15);
 skyU.th.value=h;skyU.asp.value=cam.aspect;
@@ -688,9 +703,9 @@ skyU.th.value=h;skyU.asp.value=cam.aspect;
 skyU.hz.value=(-skyF.y/cp-2*Math.sqrt(BEND*H/cp))/h;
 const d=Math.atan2(skyF.x,skyF.z)-PSI0;skyU.psi.value=Math.atan2(Math.sin(d),Math.cos(d));skyU.time.value=now%3600;
 skyU.met.value.set(meteor.u,meteor.y,meteor.dir,meteor.t);
-const sunU=Math.atan(sunX*h*cam.aspect);skyPlace(sun,sunU,sunY,.13);skyPlace(sunGlow,sunU,sunY,.36);
+const sunU=Math.atan(sunX*h*cam.aspect);skyPlace(skyU.sunD.value,sunU,sunY,.13);skyPlace(skyU.sunG.value,sunU,sunY,.36);
 skyU.sunP.value.set(Math.tan(clamp(sunU+skyU.psi.value,-1.3,1.3))/(h*cam.aspect),sunY);
-const full=WX.type==='fullmoon',hv=skyOf().harvest,y=moonY-(hv?.04:0),s=hv?1.3:1,mu=Math.atan(moonX*h*cam.aspect);skyPlace(moon,mu,y,(full?.19:.15)*s);skyPlace(moonGlow,mu,y,(full?.55:.4)*s)}
+const full=WX.type==='fullmoon',hv=skyOf().harvest,y=moonY-(hv?.04:0),s=hv?1.3:1,mu=Math.atan(moonX*h*cam.aspect);skyPlace(skyU.moonD.value,mu,y,(full?.19:.15)*s);skyPlace(skyU.moonG.value,mu,y,(full?.55:.4)*s)}
 
 /* ===== world ===== */
 const POND={x:29,z:-19,r:3.8},HILL={x:18,z:-1,r:9},ROCK={x:39,z:25,r:1.25,top:1.55},RING={x:2.5,z:-28,r:1.7},BASE={x:-26.9,z:-5.4};
