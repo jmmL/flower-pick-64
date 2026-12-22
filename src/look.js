@@ -143,14 +143,9 @@ if(O.on&&post){
  const petals=[stemM,...SP.map(s=>s.pm)],mark=v=>petals.forEach(m=>m.opacity=v),icon=iconArt;
  iconArt=s=>{mark(1);try{return icon(s)}finally{mark(.5)}};mark(.5)}
 
-/* ---------- softer, shorter grass, flat ground, and two clear tones of light ---------- */
+/* ---------- softer, shorter grass, and two clear tones of light ---------- */
 scene.children.filter(o=>o.material===grassM).forEach(m=>{m.scale.y=STYLE.grass.height;m.renderOrder=8});
 R.shadowMap.type=T.PCFShadowMap;dl.shadow.radius=1;
-/* one colour with a few clean tufts instead of speckle */
-const tufts=([base,dark,lite])=>ctex(256,256,g=>{g.fillStyle=base;g.fillRect(0,0,256,256);let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;
- for(let i=0;i<26;i++){const x=20+r()*216,y=20+r()*216,w=9+r()*9;g.strokeStyle=i%2?dark:lite;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(x-w,y-w*.55);g.lineTo(x,y+w*.25);g.lineTo(x+w*.15,y-w*.8);g.moveTo(x,y+w*.25);g.lineTo(x+w,y-w*.5);g.stroke()}},7,7);
-const flat={};for(const s in STYLE.ground)flat[s]=tufts(STYLE.ground[s]);
-onSeason.push(s=>{if(flat[s]){topM.map=flat[s];topM.color.setHex(0xffffff);topM.needsUpdate=true}});
 const G=STYLE.light,K=STYLE.cel,sunC=new T.Color(G.sun),skyC=new T.Color(G.sky),snowSkyC=new T.Color(G.snowSky),snowBounceC=new T.Color(G.snowBounce),base=applyTime;
 applyTime=t=>{base(t);const day=1-nf;grassM.emissive.setHex(area==='cave'?0:STYLE.grass.lift[season]).multiplyScalar(day);
  /* a little light of their own by day, so the shaded side of a purple flower is still purple */
