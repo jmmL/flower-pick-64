@@ -70,26 +70,37 @@ await say([[SM,`${names[i]}! That is a very serious name. He likes it.`],[SE,'He
 const fishSpot=spot({x:FP.x,z:FP.z,r:1.3,label:'Look',on:()=>!!S.q.fish&&area==='top',act:()=>{sfx.pop();narrate(pickOne([`${S.q.fish} goes round. Then, to be different, ${S.q.fish} goes round.`,`${S.q.fish} looks at you. You look at ${S.q.fish}. Neither of you haggles.`,'Blub.']))}});
 
 /* --- Erika's black cat: found in winter, at her side in every season after --- */
-const catG=new T.Group(),catB=new T.Group(),catHead=new T.Group(),catTail=[];
+const catG=new T.Group(),catB=new T.Group(),catHead=new T.Group(),catTail=[],catEyes=new T.Group();catEyes.position.y=.025;catHead.add(catEyes);
+let catBend;
 {const fur=Ph(0x2e2a36,{shininess:25,specular:0x555a70}),pink=L(0xe89aa8),{ball,limb}=clay,K=0x2e2a36;catG.add(catB);
 const P=[ball([0,.26,-.06],[.19,.19,.27],K),ball([0,.3,.15],[.16,.17,.15],K,{k:.09}),limb([0,.32,.18],[0,.45,.25],.11,.095,K,{k:.07})];
 for(const s of[-1,1])P.push(ball([s*.12,.17,-.2],[.1,.14,.14],K,{k:.035}),limb([s*.08,.28,.19],[s*.09,.055,.25],.07,.052,K,{k:.04}),ball([s*.09,.048,.27],[.065,.048,.08],K,{k:.03}),ball([s*.14,.048,-.11],[.065,.048,.11],K,{k:.03}));
-catB.add(M(clay.mesh(P,{cell:.018}),fur));
+const geo_=clay.mesh(P,{cell:.015});catB.add(M(geo_,fur));
+/* the four legs bend out of the one skin */
+const leg=(s,front)=>({at:front?[s*.085,.25,.18]:[s*.11,.19,-.19],w:(x,y,z)=>x*s>0?(front?clay.ss(.29,.13,y)*clay.ss(.08,.16,z):clay.ss(.2,.09,y)*clay.ss(.12,.02,z)):0});
+catBend=clay.rig(geo_,{fl:leg(-1,1),fr:leg(1,1),hl:leg(-1,0),hr:leg(1,0)});
 catHead.position.set(0,.47,.27);catB.add(catHead);
 const H=[ball([0,0,0],[.187,.162,.162],K),ball([0,-.045,.09],[.11,.075,.085],K,{k:.05})];for(const s of[-1,1])H.push(limb([s*.095,.095,-.005],[s*.135,.235,-.005],.072,.012,K,{k:.035}));
 catHead.add(M(clay.mesh(H,{cell:.012}),fur));
 for(const s of[-1,1]){const inn=prop(catHead,new T.ConeGeometry(.033,.08,8),pink,s*.115,.155,.038);inn.rotation.z=-s*.28;
-prop(catHead,Sph(.047,12,10),B(0xc8f040),s*.072,.025,.14).scale.z=.5;prop(catHead,Sph(.022,8,6),B(0x140c08),s*.072,.025,.166).scale.set(.55,1.5,.5);
+prop(catEyes,Sph(.047,12,10),B(0xc8f040),s*.072,0,.14).scale.z=.5;prop(catEyes,Sph(.022,8,6),B(0x140c08),s*.072,0,.166).scale.set(.55,1.5,.5);
 for(const k of[-.02,.02]){const w=prop(catHead,new T.CylinderGeometry(.0035,.0035,.16,3),B(0xd8d8e8),s*.17,-.045+k,.12);w.rotation.z=Math.PI/2+s*k*7;w.material.depthWrite=false}}
 prop(catHead,Sph(.022,8,6),pink,0,-.032,.178);
 prop(catB,new T.TorusGeometry(.128,.024,8,28),L(0xd8343c),0,.385,.228).rotation.x=Math.PI/2+.55;prop(catB,Sph(.034,8,6),Ph(0xf2c25c,{shininess:120,specular:0xffffff}),0,.31,.36);
 /* the tail is one tube, re-shaped as it swishes */
 const geo=new T.CylinderGeometry(1,1,1,10,12,true);catTail.push(M(geo,fur),prop(catB,Sph(.042,10,8),fur,0,0,0));catTail[0].frustumCulled=false;catB.add(catTail[0]);
 catG.scale.setScalar(1.25);shad(catG);catG.visible=false;scene.add(catG)}
-const cat={x:0,z:0,ang:0,walk:0,on:false,scene:null};
+const cat={x:0,z:0,ang:0,walk:0,on:false,scene:null,ph:0,amp:0,sit:1,still:0,purr:0};
 setTimeout(()=>catPose(0));/* shape the tail before anyone sees it */
-function catPose(dt){const w=cat.walk;catB.rotation.x+=((w?0:-.22)-catB.rotation.x)*Math.min(1,dt*8);catB.position.y=w?Math.abs(Math.sin(now*11))*.07:.05;
-catHead.rotation.x=w?0:.2;catHead.rotation.z=w?0:Math.sin(now*.8)*.12;
+/* She trots, diagonal feet together. Stopped, she sits, blinks, tilts her head and now and then washes a paw. */
+function catPose(dt){const w=cat.walk,ease=(k,to,r)=>cat[k]+=(to-cat[k])*Math.min(1,dt*r);ease('amp',w,9);ease('sit',w?0:1,5);cat.still=w?0:cat.still+dt;cat.purr=Math.max(0,cat.purr-dt);
+const amp=cat.amp,sit=cat.sit,a=.3*sit,step=Math.sin(cat.ph)*.9*amp,washing=!cat.purr&&cat.still>2.5&&(cat.still-2.5)%9<3,lick=cat.wash=(cat.wash||0)+((washing?1:0)-(cat.wash||0))*Math.min(1,dt*6),nuzzle=cat.purr>0?1:0;
+/* sitting tips her back about her forepaws, so her haunches come down to the ground */
+catB.rotation.x=-a;catB.position.set(0,.05-.25*Math.sin(a)+Math.abs(Math.cos(cat.ph))*.03*amp,.25*(1-Math.cos(a)));
+catB.rotation.z=Math.sin(cat.ph)*.05*amp;
+catBend({fl:[step+a,0,0],hr:[step-.7*sit,0,0],hl:[-step-.7*sit,0,0],fr:[lerp(-step+a,-1.5+Math.sin(now*9)*.12,lick),0,-.25*lick]});
+catHead.rotation.x=lerp(sit*.18+Math.sin(cat.ph*2)*.07*amp,.62+Math.sin(now*9)*.1,lick);catHead.rotation.z=nuzzle?Math.sin(now*5)*.28:Math.sin(now*.8)*.14*sit*(1-lick);catHead.rotation.y=Math.sin(now*.55)*.45*sit*(1-lick)*(1-nuzzle);
+catEyes.scale.y=nuzzle||lick>.5||now%4.6<.14?.12:1;
 const[tube,end]=catTail,pos=tube.geometry.attributes.position,pts=[0,1,2,3,4,5,6].map(i=>{const k=i/6;return new T.Vector3(Math.sin(now*(w?6:1.8)+k*3)*.09*k,.27+k*.42+(k>.7?-(k-.7)*.2:0),-.28-Math.sin(k*2.6)*.21)});
 const cv=new T.CatmullRomCurve3(pts),side=new T.Vector3(),over_=new T.Vector3();
 for(let j=0;j<=12;j++){const t=j/12,p=cv.getPoint(t),d=cv.getTangent(t);side.set(1,0,0).addScaledVector(d,-d.x).normalize();over_.crossVectors(d,side);const r=lerp(.062,.042,t);
@@ -102,7 +113,7 @@ const hero=ERI===HERO,ex=hero?pl.x:ERI.x,ez=hero?pl.z:ERI.z,moving=hero?Math.hyp
 let tx,tz;if(moving){tx=ex-Math.sin(ERI.ang)*.95;tz=ez-Math.cos(ERI.ang)*.95}else{const q=rvA(ex,ez,.82,.3);tx=q.x;tz=q.z}
 if(!cat.on||Math.hypot(tx-cat.x,tz-cat.z)>7){cat.x=tx;cat.z=tz;cat.on=true}
 const dx=tx-cat.x,dz=tz-cat.z,d=Math.hypot(dx,dz);cat.walk=d>.08?1:0;
-if(d>.08){const mv=Math.min(d,Math.max(2,d*4)*dt);cat.x+=dx/d*mv;cat.z+=dz/d*mv;cat.ang=turn(cat.ang,Math.atan2(dx,dz),Math.min(1,dt*10))}else cat.ang=turn(cat.ang,CYAW,Math.min(1,dt*3))}
+if(d>.08){const mv=Math.min(d,Math.max(2,d*4)*dt);cat.ph+=Math.min(mv*11,dt*17);cat.x+=dx/d*mv;cat.z+=dz/d*mv;cat.ang=turn(cat.ang,Math.atan2(dx,dz),Math.min(1,dt*10))}else cat.ang=turn(cat.ang,CYAW,Math.min(1,dt*3))}
 catG.visible=true;catG.position.set(cat.x,groundAt(cat.x,cat.z,99),cat.z);catG.rotation.y=cat.ang;catPose(dt)});
 const purr=()=>{for(let i=0;i<9;i++)tweet(i*.09,58,48,.07,.14,'sawtooth')},miaow=()=>{tweet(0,620,900,.16,.09,'triangle');tweet(.15,900,520,.3,.09,'triangle')};
 async function catMoment(){
@@ -114,5 +125,5 @@ await say([[SE,"It's a CAT. A little black one. Her paws are freezing!"],[SM,'Bl
 const names=['Liquorice','Midnight','Soot'],i=await ask(SE,'What shall we call her?',names);S.q.cat=names[i];
 purr();burst(q.x,.9,q.z,0xff9ab0,12,{spd:.8,up:2,life:1});ERI.hop=1.5;
 await say([[SE,`${names[i]}! Hello, ${names[i]}. You live with me now. For ever.`],['','Purrrrrrr.']]);save(true);await storyEnd();cat.scene=null;cat.on=false}
-const catSpot=spot({x:0,z:0,r:1.25,label:'Stroke',on:()=>!!S.q.cat&&catG.visible&&HERO!==ERI&&area==='top',act:()=>{purr();burst(cat.x,.9,cat.z,0xff9ab0,6,{spd:.6,up:1.8,life:1});hint(pickOne([`${S.q.cat} purrs like a tiny engine.`,`${S.q.cat} bumps your paw with her head.`,`${S.q.cat} allows it. For now.`]),3)}});
+const catSpot=spot({x:0,z:0,r:1.25,label:'Stroke',on:()=>!!S.q.cat&&catG.visible&&HERO!==ERI&&area==='top',act:()=>{purr();cat.purr=1.8;burst(cat.x,.9,cat.z,0xff9ab0,6,{spd:.6,up:1.8,life:1});hint(pickOne([`${S.q.cat} purrs like a tiny engine.`,`${S.q.cat} bumps your paw with her head.`,`${S.q.cat} allows it. For now.`]),3)}});
 perFrame.push(()=>{catSpot.x=cat.x;catSpot.z=cat.z});
