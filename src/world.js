@@ -236,11 +236,11 @@ const wall=M(new T.CylinderGeometry(CAVE.r+.6,CAVE.r+1.6,8,40,4,true),L(0xffffff
 const dome=M(new T.SphereGeometry(CAVE.r+1.6,40,12,0,Math.PI*2,0,Math.PI/2),L(0xffffff,{map:wT,side:T.BackSide}));dome.scale.y=.4;dome.position.y=8;caveGrp.add(dome);
 const tipM=L(0x5a4a6a);for(let i=0;i<22;i++){const a=rnd()*Math.PI*2,r=2+rnd()*(CAVE.r-1.5),h=.6+rnd()*1.6,c=M(new T.ConeGeometry(.18+rnd()*.25,h,8),tipM);c.rotation.x=Math.PI;c.position.set(Math.cos(a)*r,9.4-h/2-rnd()*.6,Math.sin(a)*r);caveGrp.add(c)}
 for(let i=0;i<9;i++){const a=rnd()*Math.PI*2,r=CAVE.r-.8-rnd()*1.2,h=.6+rnd()*1.2,c=M(new T.ConeGeometry(.25+rnd()*.2,h,8),tipM);c.position.set(Math.cos(a)*r,h/2,Math.sin(a)*r);shad(c);caveGrp.add(c)}
-const pool=M(new T.CircleGeometry(2.4,32),Ph(0x203a5a,{emissive:0x10305a,shininess:120,specular:0x88aaff}));pool.rotation.x=-Math.PI/2;pool.position.set(-4,.03,-4);caveGrp.add(pool);cols.push({x:CAVE.x-4,z:CAVE.z-4,r:2.1});
+const pool=M(new T.CircleGeometry(2.4,32),Ph(0x203a5a,{emissive:0x050f1e,shininess:120,specular:0x88aaff}));pool.rotation.x=-Math.PI/2;pool.position.set(-4,.03,-4);caveGrp.add(pool);cols.push({x:CAVE.x-4,z:CAVE.z-4,r:2.1});
 const ld=M(new T.CylinderGeometry(LEDGE.r,LEDGE.r+.4,LEDGE.top,10),L(0x5a4a6a));ld.position.set(LEDGE.x-CAVE.x,LEDGE.top/2,LEDGE.z-CAVE.z);shad(ld,true);caveGrp.add(ld);
-const crM=[0x9ad8ff,0xc8a0ff,0x80f0d0].map(c=>Ph(c,{emissive:c,emissiveIntensity:.55,shininess:120,specular:0xffffff,transparent:true,opacity:.9}));
+const crM=[0x9ad8ff,0xc8a0ff,0x80f0d0].map(c=>Ph(c,{emissive:c,emissiveIntensity:.14,shininess:120,specular:0xffffff,transparent:true,opacity:.9}));
 [[6.5,3],[-7,2],[3,-7.6],[-2,7.2],[7.6,-2],[-6.6,-6.2],[0,-8.6]].forEach(([x,z],i)=>{const g=new T.Group();for(let k=0;k<4;k++){const c=M(new T.OctahedronGeometry(.3,0),crM[(i+k)%3]);c.scale.set(.6,1.8+rnd(),.6);c.position.set(rand(-.3,.3),.4,rand(-.3,.3));c.rotation.set(rand(-.4,.4),rnd()*6,rand(-.4,.4));g.add(c)}g.position.set(x,0,z);caveGrp.add(g);caveCrys.push(g)});
-const shM=[0x60e0c0,0xb080ff,0x70c0ff].map(c=>L(c,{emissive:c,emissiveIntensity:.7}));
+const shM=[0x60e0c0,0xb080ff,0x70c0ff].map(c=>L(c,{emissive:c,emissiveIntensity:.2}));
 for(let i=0;i<14;i++){const a=rnd()*Math.PI*2,r=4+rnd()*5,g=new T.Group(),s=.5+rnd()*.8;g.add(M(new T.CylinderGeometry(.06,.08,.35,6).translate(0,.17,0),L(0xd8d0e0)));const c=M(new T.SphereGeometry(.22,10,6,0,Math.PI*2,0,Math.PI/2),shM[i%3]);c.position.y=.32;g.add(c);g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.scale.setScalar(s);shad(g,true);caveGrp.add(g);caveShrooms.push(g)}
 /* everything in the cave can take and throw the shadows of Gus' lamp */
 caveCrys.forEach(g=>shad(g));wall.receiveShadow=dome.receiveShadow=pool.receiveShadow=true;weld(caveGrp,[...caveCrys,...caveShrooms]);
