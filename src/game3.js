@@ -1,23 +1,30 @@
 /* ===== seasons & time ===== */
 const C=h=>new T.Color(h);
-const PAL={summer:{day:{top:C(0x8dbbd8),hor:C(0xfbe6c6),fog:C(0xf2e1c2),hs:C(0xffe8c4),hg:C(0x7a7448),hi:.66,dc:C(0xffd49a),di:.86},
- dusk:{top:C(0x8a8fc0),hor:C(0xf6b98a),fog:C(0xe6b896),hs:C(0xffc89a),hg:C(0x6a5a48),hi:.7,dc:C(0xff9a60),di:.55},
- night:{top:C(0x1c2448),hor:C(0x3c4a78),fog:C(0x2e3858),hs:C(0x8090c8),hg:C(0x34344a),hi:.6,dc:C(0x9ab0f0),di:.32}},
- winter:{day:{top:C(0x8ea6c8),hor:C(0xf2e4dc),fog:C(0xece2dc),hs:C(0xfff2e6),hg:C(0x9a9aae),hi:.72,dc:C(0xffe2c4),di:.72},
- dusk:{top:C(0x7d78b0),hor:C(0xf4c0b0),fog:C(0xe4c4bc),hs:C(0xffd0b8),hg:C(0x7a7088),hi:.72,dc:C(0xffa080),di:.48},
- night:{top:C(0x18203f),hor:C(0x3a4a72),fog:C(0x2c3656),hs:C(0x90a0d8),hg:C(0x3a3a52),hi:.64,dc:C(0xa0b4f0),di:.32}}};
-const RAINP={top:C(0x7a8898),hor:C(0xb8c0c4),fog:C(0xa8b0b4),hs:C(0xd0d8e0),hg:C(0x6a7068),hi:.8,dc:C(0xc0c8d0),di:.25};
+const PAL={summer:{day:{fog:C(0xf2e1c2),hs:C(0xffe8c4),hg:C(0x7a7448),hi:.66,dc:C(0xffd49a),di:.86},
+ dusk:{fog:C(0xe6b896),hs:C(0xffc89a),hg:C(0x6a5a48),hi:.7,dc:C(0xff9a60),di:.55},
+ night:{fog:C(0x2e3858),hs:C(0x8090c8),hg:C(0x34344a),hi:.6,dc:C(0x9ab0f0),di:.32}},
+ winter:{day:{fog:C(0xece2dc),hs:C(0xfff2e6),hg:C(0x9a9aae),hi:.72,dc:C(0xffe2c4),di:.72},
+ dusk:{fog:C(0xe4c4bc),hs:C(0xffd0b8),hg:C(0x7a7088),hi:.72,dc:C(0xffa080),di:.48},
+ night:{fog:C(0x2c3656),hs:C(0x90a0d8),hg:C(0x3a3a52),hi:.64,dc:C(0xa0b4f0),di:.32}}};
+/* lighting and fog for spring and autumn; their skies are in sky.js */
+PAL.spring={day:{fog:C(0xe4efe0),hs:C(0xfff0e4),hg:C(0x74804c),hi:.68,dc:C(0xffdcb4),di:.84},
+ dusk:{fog:C(0xf0c4bc),hs:C(0xffc4bc),hg:C(0x6a5a58),hi:.72,dc:C(0xff9c80),di:.52},
+ night:{fog:C(0x363a66),hs:C(0x9090d0),hg:C(0x343450),hi:.62,dc:C(0xaab0f4),di:.32}};
+PAL.autumn={day:{fog:C(0xeed6b4),hs:C(0xffdcb0),hg:C(0x7e6440),hi:.66,dc:C(0xffc080),di:.86},
+ dusk:{fog:C(0xdca07c),hs:C(0xffb484),hg:C(0x6a4c3c),hi:.7,dc:C(0xff8444),di:.55},
+ night:{fog:C(0x2e2c4a),hs:C(0x8886b8),hg:C(0x38303c),hi:.6,dc:C(0xa4a8e0),di:.32}};
+const RAINP={fog:C(0xa8b0b4),hs:C(0xd0d8e0),hg:C(0x6a7068),hi:.8,dc:C(0xc0c8d0),di:.25};
 const SEAS={summer:{ground:grassT,side:dirtT,shore:sandT,shoreC:0xdcc28c,water:waterT,pond:pondT,leaf:[0x6f9a4c,0x7ea957,0x8fb35f],ced:0x5c8a55,bun:0xc9a27e,roof:0xc47b5c,stem:0x4e7f3c,cap:0x7fa556,dig:0x9a7050,mTop:0x86a85a,eTop:0xec9ea0,mBot:0x5f6f92},
  winter:{ground:snowT,side:snowSideT,shore:icyT,shoreC:0xe6e8ec,water:iceT,pond:pondIceT,leaf:[0xe6ece8,0xeef2ee,0xf6f7f4],ced:0x3f7656,bun:0xf6f2ec,roof:0xa65a48,stem:0x4f7d52,cap:0xfbf8f2,dig:0xe4e0dc,mTop:0x4f7a9a,eTop:0xcf5148,mBot:0x4a5068}};
 function applySeason(s){season=s;const Q=SEAS[s];document.body.classList.toggle('winter',s==='winter');
 topM.map=Q.ground;sideM.map=Q.side;shoreM.map=Q.shore;shoreSideM.color.setHex(Q.shoreC);waterM.map=Q.water;pondM.map=Q.pond;[topM,sideM,shoreM,waterM,pondM].forEach(m=>m.needsUpdate=true);
 leafM.forEach((m,i)=>m.color.setHex(Q.leaf[i]));cedM.color.setHex(Q.ced);bunM.color.setHex(Q.bun);roofM.color.setHex(Q.roof);stemM.color.setHex(Q.stem);capM.color.setHex(Q.cap);digM.color.setHex(Q.dig);mTop.color.setHex(Q.mTop);eTop.color.setHex(Q.eTop);mBot.color.setHex(Q.mBot);
-seaU.sh.value.setHex(s==="winter"?0xc8dce8:0x5cbcb6);seaU.dp.value.setHex(s==="winter"?0x6a8cae:0x2a6898);OCC.forEach(o=>o.g.traverse(m=>{const r=m.userData.src;if(r){m.material.color.copy(r.color);m.material.map=r.map;m.material.needsUpdate=true}}));SUM.forEach(o=>o.visible=s==='summer');WIN.forEach(o=>o.visible=s==='winter');
+seaU.sh.value.setHex(s==="winter"?0xc8dce8:0x5cbcb6);seaU.dp.value.setHex(s==="winter"?0x6a8cae:0x2a6898);OCC.forEach(o=>o.g.traverse(m=>{const r=m.userData.src;if(r){m.material.color.copy(r.color);m.material.map=r.map;m.material.needsUpdate=true}}));SUM.forEach(o=>o.visible=s!=='winter');WIN.forEach(o=>o.visible=s==='winter');
 flowers.forEach(f=>{if(f.st!=='held')scene.remove(f.g)});flowers=flowers.filter(f=>f.st==='held');HAB.forEach(h=>{h.f=null;h.t=rand(0,2)});clearDyn(['harebell']);
-for(let i=0;i<16;i++)spawnCommon(true);spawnGarden();setupWeather();applyLook();
-$('jSeason').textContent='Season: '+(s==='winter'?'Winter':'Summer');skyT=-1;try{localStorage.setItem('fp64season',s)}catch(e){}updHud()}
+onSeason.forEach(f=>f(s));for(let i=0;i<16;i++)spawnCommon(true);spawnGarden();setupWeather();applyLook();
+$('jSeason').textContent='Season: '+SNAME[s];try{localStorage.setItem('fp64season',s)}catch(e){}updHud()}
 function cyc(t){if(t<.6)return['day','day',0];if(t<.68)return['day','dusk',(t-.6)/.08];if(t<.74)return['dusk','night',(t-.68)/.06];if(t<.9)return['night','night',0];if(t<.95)return['night','dusk',(t-.9)/.05];return['dusk','day',(t-.95)/.05]}
-const tc1=new T.Color(),tc2=new T.Color(),tc3=new T.Color();let skyT=-1,skyRain=-1,tday=.08;
+const tc1=new T.Color(),tc2=new T.Color(),tc3=new T.Color();let tday=.08;
 function applyTime(t){const[a,b,k]=cyc(t),P=PAL[season],A=P[a],Bp=P[b],rw=WX.rain*.8*(1-nf*.7);
 const mix=(key,out)=>{out.copy(A[key]).lerp(Bp[key],k);if(rw>0)out.lerp(RAINP[key],rw);return out},mixN=key=>lerp(lerp(A[key],Bp[key],k),RAINP[key],rw);
 nf=t<.68?0:t<.74?(t-.68)/.06:t<.9?1:t<.95?1-(t-.9)/.05:0;
@@ -25,20 +32,20 @@ mix('fog',scene.fog.color);if(WX.fog>0)scene.fog.color.lerp(tc3.set(nf>.5?0x5a64
 mix('hs',hemi.color);mix('hg',hemi.groundColor);hemi.intensity=mixN('hi');mix('dc',dl.color);dl.intensity=mixN('di');fill.intensity=.22;
 scene.fog.near=lerp(lerp(34,18,WX.rain),5,WX.fog);scene.fog.far=lerp(lerp(95,70,WX.rain),34,WX.fog);
 const sa=clamp(t/.68,0,1);{const lp=rv(lerp(-30,26,sa),22);dl.position.set(lp.x,34-Math.abs(sa-.5)*16,lp.z)}
-if(Math.abs(t-skyT)>.002||Math.abs(rw-skyRain)>.02){skyT=t;skyRain=rw;paintSky(mix('top',tc1),mix('hor',tc2))}
-const full=WX.type==='fullmoon';moon.material.map=full?fullMoonT:moonT;moon.scale.setScalar(full?30:22);
-sun.material.opacity=(1-nf)*(1-WX.rain);sunGlow.material.opacity=.55*(1-nf)*(1-WX.rain)*(1-WX.fog);moon.material.opacity=nf*(1-WX.rain);moonGlow.material.opacity=nf*(full?.9:.35)*(1-WX.rain);starsM.opacity=nf*(1-WX.rain)*(1-WX.fog*.7);ffM.opacity=nf*.9*(1-WX.rain);
-cM.emissive.setHex(0x9a8f80).multiplyScalar(1-nf*.75-WX.rain*.5);winM.emissive.setHex(0xe09040).multiplyScalar(.12+.9*Math.max(nf,WX.rain*.5));
+skyColours(a,b,k,rw);
+setSky(t);ffM.opacity=nf*.9*(1-WX.rain);
+winM.emissive.setHex(0xe09040).multiplyScalar(.12+.9*Math.max(nf,WX.rain*.5));
 SP.forEach(s=>{if(s.glow)s.pm.emissive.setHex(s.col).multiplyScalar(.08+s.glow*Math.max(nf,area==='cave'?1:0,WX.fog*.4))});
 const wn=season==="winter";brightM.uniforms.th.value=lerp(wn?.95:.88,.55,nf);compM.uniforms.k.value=lerp(wn?.25:.38,.9,nf);compM.uniforms.warm.value=season==='winter'?.2:.5;compM.uniforms.cave.value=0;
 skyGrp.visible=true;
 if(area==='cave'){scene.fog.color.setHex(0x150e22);scene.fog.near=7;scene.fog.far=34;hemi.color.setHex(0x7a6aaa);hemi.groundColor.setHex(0x201830);hemi.intensity=.6;dl.intensity=0;fill.intensity=.12;skyGrp.visible=false;brightM.uniforms.th.value=.45;compM.uniforms.k.value=1.1;compM.uniforms.cave.value=.6}
 R.setClearColor(scene.fog.color)}
-const autoSong=()=>area==='cave'?'cave':isNight()?'night':WX.rain>.3?'rain':season==='winter'?'win':'day';
+const SEASON_SONG={spring:'spring',summer:'day',autumn:'autumn',winter:'win'};
+const autoSong=()=>area==='cave'?'cave':isNight()?'night':WX.rain>.3?'rain':SEASON_SONG[season];
 
 /* ===== movement & animation ===== */
 const marker=M(new T.RingGeometry(.35,.55,24),B(0xfff6e6,{transparent:true,opacity:.8,depthWrite:false}));marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
-function pushOut(o,y=0){for(const c of cols){if(c.pass||c.off||(c.s&&c.s!==season))continue;const ox=o.x-c.x,oz=o.z-c.z,od=Math.hypot(ox,oz),r=c.r+.45;if(od<r&&od>0){o.x=c.x+ox/od*r;o.z=c.z+oz/od*r}}
+function pushOut(o,y=0){for(const c of cols){if(c.pass||c.off||(c.s&&c.s!==(season==='winter'?'winter':'summer')))continue;const ox=o.x-c.x,oz=o.z-c.z,od=Math.hypot(ox,oz),r=c.r+.45;if(od<r&&od>0){o.x=c.x+ox/od*r;o.z=c.z+oz/od*r}}
 for(const p of PLATS)if(y<p.top-.3){const ox=o.x-p.x,oz=o.z-p.z,od=Math.hypot(ox,oz),r=p.r+.5;if(od<r&&od>0){o.x=p.x+ox/od*r;o.z=p.z+oz/od*r}}
 if(inCaveXZ(o.x,o.z)){const dx=o.x-CAVE.x,dz=o.z-CAVE.z,d=Math.hypot(dx,dz),Rr=CAVE.r-.6;if(d>Rr){o.x=CAVE.x+dx/d*Rr;o.z=CAVE.z+dz/d*Rr}}
 else{const pr=Math.hypot(o.x,o.z);if(pr>REACH){o.x*=REACH/pr;o.z*=REACH/pr}}}
@@ -55,7 +62,7 @@ const ox0=pl.x,oz0=pl.z;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pushOut(pl,pl.y);
 if(tgt&&!holding&&mode==='play'&&sp>.5){stuck=Math.hypot(pl.x-ox0,pl.z-oz0)<dt*1.5?stuck+dt:0;if(stuck>.35){tgt=null;stuck=0}}
 const g=groundAt(pl.x,pl.z,pl.y);
 if(pl.pose==='dive'){pl.y-=dt*3.2;pl.vy=0}else{pl.vy-=28*dt;pl.y+=pl.vy*dt;
-if(pl.y<=g||(pl.gr&&pl.vy<=0&&pl.y-g<.45)){if(!pl.gr&&pl.y>g-.5){sfx.land();ringCheck()}pl.y=g;pl.vy=0;pl.gr=true}else pl.gr=false}
+if(pl.y<=g||(pl.gr&&pl.vy<=0&&pl.y-g<.45)){if(!pl.gr&&pl.y>g-.5){sfx.land();ringCheck();onLand.forEach(f=>f())}pl.y=g;pl.vy=0;pl.gr=true}else pl.gr=false}
 const s=Math.hypot(pl.vx,pl.vz);if(talkCam&&mode!=='play'&&s<.5)pl.ang=turn(pl.ang,turn(Math.atan2(MAG.x-pl.x,MAG.z-pl.z),CYAW,.5),Math.min(1,dt*8));else if(s>.6)pl.ang=turn(pl.ang,Math.atan2(pl.vx,pl.vz),Math.min(1,dt*14));
 pl.ph+=s*dt*2.6;const st=Math.floor(pl.ph/Math.PI);if(st!==lastStep&&pl.gr&&s>1){lastStep=st;sfx.step()}
 if(s>3&&pl.gr&&Math.random()<dt*6)burst(pl.x,pl.y+.1,pl.z,area==='cave'?0x6a5a7a:season==='winter'?0xffffff:0xd8c49a,1,{k:'dirt',spd:.6,up:1.2,life:.35,sz:.7});
@@ -117,14 +124,15 @@ for(const t of TUN)add('tunnel',Math.hypot(t.x-pl.x,t.z-pl.z),1.1,{t});
 gardenSpots.forEach((s,i)=>add(S.garden.some(g=>g.i===i)?'tend':'plant',Math.hypot(s.x-pl.x,s.z-pl.z),.55,{i}));
 for(const cl of clovers)if(cl.on)add('clover',Math.hypot(cl.x-pl.x,cl.z-pl.z),1.1,{cl});
 if(clover>0)for(const b of buns)if(b.st!=='lead'&&b.st!=='wait'&&b.st!=='munch'&&b.st!=='cut')add('feed',Math.hypot(b.x-pl.x,b.z-pl.z),1.8,{b});
+for(const sp of SPOTS)if(sp.on())add('spot',Math.hypot(sp.x-pl.x,sp.z-pl.z),sp.r,{sp});
 if(kidsHere())add('talk',Math.min(Math.hypot(MAG.x-pl.x,MAG.z-pl.z),Math.hypot(PART.x-pl.x,PART.z-pl.z)),2.4,{});
 c.sort((a,b)=>a.s-b.s);near=c[0]||null;setLabels()}
 let labA='',labB='',labS='';
 function setLabels(){let a='',b='',s='';
-if(mode==='play'){a=near?{flower:'Sample',dig:'Dig',talk:'Talk',tunnel:'Burrow',plant:'Plant',tend:'Tend',clover:'Pick',feed:'Feed'}[near.k]:'';b='Jump'}
+if(mode==='play'){a=near?{flower:'Sample',dig:'Dig',talk:'Talk',tunnel:'Burrow',plant:'Plant',tend:'Tend',clover:'Pick',feed:'Feed',spot:near.sp&&near.sp.label}[near.k]:'';b='Jump'}
 else if(mode==='dialog'){a=optOn?'Choose':'Next';b=optOn?'Back':''}
 else if(mode==='haggle'){a='Haggle';b=H&&!H.end?'Deal':'';s=H&&!H.walk&&!H.end?'Walk away':''}
-else if(mode==='card')a='OK';else if(mode==='credits')a=creditsT>4?'Skip':'';
+else if(mode==='card')a='OK';else if(mode==='golf'){a=golfLabel();b='Stop'}else if(mode==='mg'){a=MG.al;b=MG.bl}else if(mode==='credits')a=creditsT>4?'Skip':'';
 if(a!==labA){labA=a;$('la').textContent=a;$('bA').classList.toggle('dim',!a)}if(b!==labB){labB=b;$('lb').textContent=b;$('bB').classList.toggle('dim',!b)}if(s!==labS){labS=s;$('ls').textContent=s}}
 
 /* ===== haggle meter ===== */
@@ -140,7 +148,7 @@ if(talkCam&&(mode==='dialog'||mode==='haggle')){const mx=(TALK.x+BASE.x)/2,mz=(T
 const cv=area==='cave',cx=cv?CAVE.x:0,cz=cv?CAVE.z:0,off=cv?(portrait?[0,8.5,9.5,-2.5]:[0,7,9,-2.5]):portrait?[0,13,12.5,-3.5]:[0,10,11.5,-3];
 const R=rv(1,0),O=rv(0,1),rx=pl.x-cx,rz=pl.z-cz,a=rx*R.x+rz*R.z,b=rx*O.x+rz*O.z,cb=b*(cv?.85:1);
 camT.set(cx+R.x*a*.85+O.x*(cb+off[2]),off[1]+pl.y*.7,cz+R.z*a*.85+O.z*(cb+off[2]));lookT.set(cx+R.x*a*.9+O.x*(b+off[3]),1+pl.y*.7,cz+R.z*a*.9+O.z*(b+off[3]))}
-function updCam(dt){camTarget();const k=Math.min(1,dt*(mode==='title'||mode==='credits'?2:3.5));camP.lerp(camT,k);look.lerp(lookT,k);cam.position.copy(camP);cam.lookAt(look);skyGrp.position.copy(cam.position)}
+function updCam(dt){camTarget();const k=Math.min(1,dt*(mode==='title'||mode==='credits'?2:3.5));camP.lerp(camT,k);look.lerp(lookT,k);cam.position.copy(camP);cam.lookAt(look);updSky()}
 function snapCam(){camTarget();camP.copy(camT);look.copy(lookT);cam.position.copy(camP);cam.lookAt(look)}
 
 /* ===== world animation ===== */
@@ -148,15 +156,15 @@ const bubT=ctex(64,64,g=>{g.fillStyle='#fffaf0';g.strokeStyle='#3a241a';g.lineWi
 const bubble=new T.Sprite(new T.SpriteMaterial({map:bubT,transparent:true,depthTest:false}));bubble.scale.set(.8,.8,1);bubble.renderOrder=5;scene.add(bubble);
 let hootT=8;
 function updWorld(dt){windU.value=now;waterT.offset.x+=dt*.025;waterT.offset.y+=dt*.01;iceT.offset.x+=dt*.004;pondT.offset.x+=dt*.015;foam.scale.setScalar(1+Math.sin(now*1.5)*.012);foam2.scale.setScalar(1+Math.sin(now*1.5+1.4)*.015);
-sun.material.rotation=Math.sin(now*.8)*.08;clouds.forEach((c,i)=>{c.position.x+=dt*(.5+i%3*.25);if(c.position.x>140)c.position.x=-140});
+sun.material.rotation=Math.sin(now*.8)*.08;
 puffs.forEach(p=>{p.t+=dt;if(p.t>4)p.t-=4;const k=p.t/4;{const q=cot(1.2+Math.sin(k*4+p.i)*.4*k,-.4-k*1.6);p.m.position.set(q.x,5.2+k*4.5,q.z)}p.m.scale.setScalar(.7+k*2.2);p.m.material.opacity=(1-k)*.55*Math.min(1,k*6)});
 const cvx=cam.position.x-pl.x,cvz=cam.position.z-pl.z,cl=Math.hypot(cvx,cvz)||1,qx=COT.x-pl.x,qz=COT.z-pl.z,tt=(qx*cvx+qz*cvz)/cl,pp=Math.abs(qx*cvz-qz*cvx)/cl,behind=tt>-1&&tt<cl&&pp<3.4&&mode!=='title'&&area==='top';cotMs.forEach(m=>{const o=lerp(m.opacity,behind?.3:1,Math.min(1,dt*6));m.transparent=o<.99;m.opacity=o});
-if(season==='summer'){flies.forEach(f=>{const a=now*.5+f.o;f.g.position.set(f.cx+Math.sin(a)*4,1.4+Math.sin(a*3)*.5,f.cz+Math.sin(a*1.3)*3);f.g.rotation.y=a;const w=Math.sin(now*18+f.o)*1.1;f.a.rotation.y=w;f.b.rotation.y=-w;f.g.visible=nf<.5&&WX.rain<.3});
+if(season!=='winter'){flies.forEach(f=>{const a=now*.5+f.o;f.g.position.set(f.cx+Math.sin(a)*4,1.4+Math.sin(a*3)*.5,f.cz+Math.sin(a*1.3)*3);f.g.rotation.y=a;const w=Math.sin(now*18+f.o)*1.1;f.a.rotation.y=w;f.b.rotation.y=-w;f.g.visible=nf<.5&&WX.rain<.3});
 if(nf>0){const p=ffGeo.attributes.position.array;ffO.forEach((o,i)=>{p[i*3]=o.x+Math.sin(now*.4+o.o)*2;p[i*3+1]=.6+Math.sin(now*1.3+o.o*2)*.5+.4;p[i*3+2]=o.z+Math.cos(now*.33+o.o)*2});ffGeo.attributes.position.needsUpdate=true}}
 else{const p=snowGeo.attributes.position.array,sp=1+WX.heavy*1.2;for(let i=0;i<SN;i++){p[i*3+1]-=dt*(1.1+(i%5)*.18)*sp;p[i*3]+=Math.sin(now*.7+i)*dt*(.35+WX.heavy*.8);if(p[i*3+1]<0){p[i*3+1]=22;p[i*3]=pl.x+rand(-30,30);p[i*3+2]=pl.z+rand(-30,24)}}snowGeo.attributes.position.needsUpdate=true;
 const tw=Math.floor(now*2);bulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%3?b.userData.c:0xfff6e6));xstar.rotation.y+=dt}
 snow.visible=season==='winter'&&area==='top';
-pollen.visible=season==='summer'&&nf<.5&&WX.rain<.3&&area==='top';if(pollen.visible){const p=poGeo.attributes.position.array;poO.forEach((o,i)=>{p[i*3]=o.x+Math.sin(now*.2+o.o)*3;p[i*3+1]=o.y+Math.sin(now*.5+o.o)*.6;p[i*3+2]=o.z+Math.cos(now*.17+o.o)*3});poGeo.attributes.position.needsUpdate=true}
+pollen.visible=season!=='winter'&&nf<.5&&WX.rain<.3&&area==='top';if(pollen.visible){const p=poGeo.attributes.position.array;poO.forEach((o,i)=>{p[i*3]=o.x+Math.sin(now*.2+o.o)*3;p[i*3+1]=o.y+Math.sin(now*.5+o.o)*.6;p[i*3+2]=o.z+Math.cos(now*.17+o.o)*3});poGeo.attributes.position.needsUpdate=true}
 if(area==='cave'){caveCrys.forEach((c,i)=>{c.position.y=Math.sin(now*1.3+i)*.05;c.rotation.y+=dt*.1});caveShrooms.forEach((s,i)=>s.children[1].scale.y=1+Math.sin(now*2+i)*.08);caveL1.intensity=1.2+Math.sin(now*1.7)*.2;caveL2.intensity=1+Math.sin(now*1.3+1)*.2;if(AC&&Math.random()<dt*.8)INST.glock(pickOne([96,98,103,105]),at(0),.1,.02,sfxBus,rand(-.8,.8))}
 if(owlMode!=='fair'){const nt=TREES[TREES.length-4];OWL.visible=isNight()&&area==='top'&&mode!=='title';if(OWL.visible){{const q=rvA(nt.x,nt.z,.2,.6);OWL.position.set(q.x,3.75,q.z)}OWL.rotation.y=CYAW+Math.sin(now*.4)*.6;hootT-=dt;if(hootT<=0){hootT=rand(9,18);if(Math.hypot(pl.x-nt.x,pl.z-nt.z)<14)sfx.hoot()}}}
 else{owlTalk=Math.max(0,owlTalk-dt);OWL.rotation.z=owlTalk>0?Math.sin(now*12)*.08:0;OWL.scale.setScalar(1+(owlTalk>0?Math.abs(Math.sin(now*10))*.04:0))}
@@ -166,7 +174,7 @@ clovers.forEach(c=>{if(c.on)c.m.rotation.y=Math.sin(now+c.x)*.2});
 let ambT=0;
 function updAmb(dt){if(!AC)return;const top=area==='top'&&mode!=='title';ambRain.g.gain.setTargetAtTime(top?WX.rain*.11:0,AC.currentTime,.3);ambWind.g.gain.setTargetAtTime(top&&season==='winter'?.02+WX.heavy*.04:area==='cave'?.012:0,AC.currentTime,.5);ambWind.fl.frequency.value=400+Math.sin(now*.3)*150;
 revOut.gain.setTargetAtTime(area==='cave'?.6:.32,AC.currentTime,.5);
-ambT-=dt;if(ambT<=0&&top&&mode!=='credits'){ambT=rand(1.2,4);if(nf<.4&&WX.rain<.3&&season==='summer')chirp();else if(nf<.4&&season==='winter'&&Math.random()<.3)chirp();else if(nf>.6&&season==='summer'&&WX.rain<.3){cricket();if(Math.random()<.5)after(.4,cricket)}}}
+ambT-=dt;if(ambT<=0&&top&&mode!=='credits'){ambT=rand(1.2,4);if(nf<.4&&WX.rain<.3&&season!=='winter')chirp();else if(nf<.4&&season==='winter'&&Math.random()<.3)chirp();else if(nf>.6&&season!=='winter'&&WX.rain<.3){cricket();if(Math.random()<.5)after(.4,cricket)}}}
 
 /* ===== journal ===== */
 let jTab='fl',jSel=0;
@@ -180,10 +188,10 @@ if(!list.length){const e=document.createElement('div');e.className='jc';e.style.
 list.forEach((it,i)=>{const d=document.createElement('button');d.className='jc'+(i===jSel?' sel':'');const c=document.createElement('canvas');c.width=104;c.height=104;const show=jTab==='sa'||it.j;drawIcon(c,it.s,!show);d.appendChild(c);
 const nm=document.createElement('div');nm.textContent=show?it.s.name:'???';d.appendChild(nm);
 const st=document.createElement('div');st.className='st';st.textContent=jTab==='sa'?GR[it.x.g][0]+' · '+it.x.cm+'cm'+(it.x.vis?' ★':''):'★'.repeat(it.s.r);d.appendChild(st);
-const ss=document.createElement('div');ss.className='ss';ss.textContent=jTab==='sa'?'':(it.s.s==='w'?'Winter':it.s.s==='s'?'Summer':'Any season')+(it.j?' · best '+GR[it.j.best][0]:'');d.appendChild(ss);
+const ss=document.createElement('div');ss.className='ss';ss.textContent=jTab==='sa'?'':seasonLabel(it.s)+(it.j?' · best '+GR[it.j.best][0]:'');d.appendChild(ss);
 d.addEventListener('click',()=>{jSel=i;renderJournal()});grid.appendChild(d)});
 const it=list[jSel];if(!it)return;
-if(jTab==='fl'&&!it.j){const b=document.createElement('b');b.textContent='???';det.appendChild(b);det.appendChild(document.createElement('br'));det.append(`Not yet found. ${it.s.s==='w'?'Only in winter.':it.s.s==='s'?'Only in summer.':''} Magnús and Erika sell hints.`);return}
+if(jTab==='fl'&&!it.j){const b=document.createElement('b');b.textContent='???';det.appendChild(b);det.appendChild(document.createElement('br'));det.append(`Not yet found. ${seasonNote(it.s)} Magnús and Erika sell hints.`);return}
 const b=document.createElement('b');b.textContent=it.s.name+' ';det.appendChild(b);const la=document.createElement('i');la.textContent=it.s.lat;det.appendChild(la);det.appendChild(document.createElement('br'));
 det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n}. Largest: ${it.j.cm} cm.`:''))}
 function renderClub(grid,det){const w=document.createElement('div');w.className='club';const r=RANKS[S.rank],nx=RANKS[S.rank+1];
@@ -194,16 +202,18 @@ const bh=document.createElement('h3');bh.textContent='Badges';w.appendChild(bh);
 const sh=document.createElement('h3');sh.textContent='Records';w.appendChild(sh);const st=document.createElement('div');st.textContent=`Samples sold: ${S.stats.sold}. Best bargain: ${S.stats.best?S.stats.best.toFixed(2)+'× what it was worth':'none yet'}. Hats owned: ${S.hats.length} of ${HAT_LIST.length}. Garden: ${S.garden.length} of 9 beds planted.`;w.appendChild(st);
 grid.appendChild(w);det.textContent=S.q.crownAsk&&!S.q.crownDone?`Erika's crown needs: ${CROWN[season].map(id=>SPI[id].name).join(', ')}.`:S.q.fairAsk&&!S.q.fairDone?'Magnús needs a Perfect specimen of a 3★ or rarer flower for the science fair.':'Talk to Magnús and Erika at the picnic blanket.'}
 $('tFl').addEventListener('click',()=>{jTab='fl';jSel=0;renderJournal()});$('tSa').addEventListener('click',()=>{jTab='sa';jSel=0;renderJournal()});$('tCl').addEventListener('click',()=>{jTab='cl';jSel=0;renderJournal()});
-$('jClose').addEventListener('click',closeJournal);$('jSeason').addEventListener('click',()=>{applySeason(season==='summer'?'winter':'summer');renderJournal()});
+$('jClose').addEventListener('click',closeJournal);$('jSeason').addEventListener('click',()=>{applySeason(nextSeason());renderJournal()});
 
 /* ===== input ===== */
 function act(){if(mode==='play'){if(!near)return;const n=near;
 if(n.k==='flower')takeSample(n.f);else if(n.k==='dig')doDig(n.d);else if(n.k==='talk')kidsTalk();else if(n.k==='tunnel')burrow(n.t);else if(n.k==='plant')plantAt(n.i);else if(n.k==='tend')tendAt(n.i);
 else if(n.k==='clover'){if(clover>=3){hint('Your paws are full of clover!',2);return}clover++;n.cl.on=false;n.cl.m.visible=false;n.cl.t=40;sfx.ok();burst(n.cl.x,.4,n.cl.z,0x5fa04a,6,{k:'petal',spd:1,up:2,life:1});updHud();if(!S.seen.clv){S.seen.clv=1;hint('Clover! Bunnies love clover...',4)}}
-else if(n.k==='feed')feedBunny(n.b)}
+else if(n.k==='feed')feedBunny(n.b);else if(n.k==='spot')n.sp.act()}
+else if(mode==='golf')golfA();else if(mode==='mg')MG.a()
 else if(mode==='dialog'){if(optOn)pickOpt(optIdx);else advance()}
 else if(mode==='haggle')hagTap();else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='credits')skipCredits()}
 function actB(){if(mode==='play'){if(pl.gr&&pl.pose===''){pl.vy=10.6;pl.gr=false;sfx.jump()}}
+else if(mode==='golf')golfStop();else if(mode==='mg')MG.b()
 else if(mode==='dialog'){if(optOn)pickOpt(dCur.o.length-1);else advance()}
 else if(mode==='haggle'){if(H&&!H.end&&H.lock<=0)deal()}
 else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='credits')skipCredits()}
@@ -235,9 +245,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(AC)AC.s
 /* ===== title ===== */
 let tSel=0,tOpts=[];
 function renderTitle(){const m=$('tmenu');m.innerHTML='';tOpts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o.t();b.className=i===tSel?'sel':'';b.addEventListener('click',()=>{tSel=i;titleA()});b.addEventListener('pointerenter',()=>{tSel=i;[...m.children].forEach((c,j)=>c.className=j===i?'sel':'')});m.appendChild(b)})}
-function titleA(){initAudio();if(AC&&AC.state==='suspended')AC.resume();musicOn=true;want=season==='winter'?'win':'day';
+function titleA(){initAudio();if(AC&&AC.state==='suspended')AC.resume();musicOn=true;want=SEASON_SONG[season];
 if($('tmenu').hidden){$('press').hidden=true;$('tmenu').hidden=false;sfx.ok();tSel=0;tOpts=[];const sv=hasSave();let unlocked=false;try{unlocked=!!JSON.parse(localStorage.getItem('fp64save')||'{}').erika}catch(e){}
-if(sv)tOpts.push({t:()=>'Continue',f:()=>begin(false)});tOpts.push({t:()=>sv?'New journal':'Start',f:()=>begin(true)});tOpts.push({t:()=>'Season: '+(season==='winter'?'Winter':'Summer'),f:()=>{applySeason(season==='summer'?'winter':'summer');want=season==='winter'?'win':'day';renderTitle()}});
+if(sv)tOpts.push({t:()=>'Continue',f:()=>begin(false)});tOpts.push({t:()=>sv?'New journal':'Start',f:()=>begin(true)});tOpts.push({t:()=>'Season: '+SNAME[season],f:()=>{applySeason(nextSeason());want=SEASON_SONG[season];renderTitle()}});
 if(unlocked)tOpts.push({t:()=>'Play as: '+(playAs==='erika'?'Erika':'Gus'),f:()=>{playAs=playAs==='erika'?'gus':'erika';try{localStorage.setItem('fp64as',playAs)}catch(e){}renderTitle()}});
 tOpts.push({t:()=>'Sound: '+(muted?'Off':'On'),f:()=>{muted=!muted;if(master)master.gain.value=muted?0:.8;try{localStorage.setItem('fp64mute',muted?'1':'0')}catch(e){}renderTitle()}});renderTitle();return}
 sfx.sel();tOpts[tSel].f()}
@@ -259,12 +269,9 @@ if(pt<.93&&tday>=.93){S.day++;rollWeather();save();if(mode==='play'&&area==='top
 if(mode==='credits')creditsT+=dt;
 if(mode!=='title'){updWeather(dt)}
 applyTime(mode==='title'?.3:tday);updWorld(dt);
-updPlayer(dt);updNPCs(dt);if(dancers.length&&(dancing||inCut))placeDancers(dt);animActors(dt);updFlowers(dt);updBuns(dt);updBee(dt);updVis(dt);updParts(dt);updHaggle(dt);updDlg(dt);dlgWatch(dt);updNear();
+updPlayer(dt);updNPCs(dt);if(dancers.length&&(dancing||inCut))placeDancers(dt);animActors(dt);updFlowers(dt);updBuns(dt);updBee(dt);updVis(dt);updParts(dt);updHaggle(dt);updDlg(dt);dlgWatch(dt);updNear();perFrame.forEach(f=>f(dt));
 const ha=tday*360;$('hand').style.transform=`rotate(${ha+180}deg)`;
 if(hintT>0&&!$('banner')){hintT-=dt;if(hintT<=0)$('hint').hidden=true}if(savedT>0){savedT-=dt;if(savedT<=0)$('saved').classList.remove('on')}
 saveT+=dt;if(saveT>20&&mode==='play'){saveT=0;save()}
 if(!inCut&&!['haggle','title','credits'].includes(mode))want=autoSong();
 document.body.classList.toggle("mplay",mode==="play");if(mode!=="haggle"&&!$("hag").hidden)$("hag").hidden=true;music();updAmb(dt);updCam(dt);render()}
-let s0='summer';try{s0=localStorage.getItem('fp64season')||(new Date().getMonth()===11?'winter':'summer')}catch(e){}
-setRoles();skyGrp.rotation.y=CYAW;applySeason(s0);applyTime(.3);snapCam();
-requestAnimationFrame(frame);

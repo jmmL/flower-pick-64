@@ -86,22 +86,9 @@ const stripeT=(cs,w=64)=>ctex(w,w,g=>{const n=cs.length;for(let i=0;i<n*2;i++){g
 const barkT=ctex(32,64,g=>{g.fillStyle='#8b6b4c';g.fillRect(0,0,32,64);for(let i=0;i<40;i++){g.fillStyle=rnd()<.5?'rgba(110,82,58,.7)':'rgba(160,128,96,.5)';g.fillRect(rnd()*32|0,rnd()*64|0,2,6+rnd()*10)}});
 const rockT=ctex(64,64,g=>{g.fillStyle='#b5a994';g.fillRect(0,0,64,64);blots(g,30,['rgba(150,140,122,.5)','rgba(210,200,180,.5)','rgba(130,150,110,.25)'],3,10,64)},2,1);
 
-/* --- sky, sun, moon, stars (follow the camera) --- */
-const skyGrp=new T.Group();scene.add(skyGrp);
-const skyG=new T.SphereGeometry(240,32,16);skyG.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(skyG.attributes.position.count*3),3));
-const skyMesh=M(skyG,noBend(new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false,depthWrite:false})));skyMesh.renderOrder=-10;skyGrp.add(skyMesh);
-function paintSky(top,hor){const p=skyG.attributes.position,c=skyG.attributes.color,tmp=new T.Color();for(let i=0;i<p.count;i++){const y=p.getY(i)/240;tmp.copy(hor).lerp(top,clamp(Math.pow(Math.max(0,y-.02),.55)*2.4,0,1));c.setXYZ(i,tmp.r,tmp.g,tmp.b)}c.needsUpdate=true}
 const hemi=new T.HemisphereLight(0xffe8c4,0x7a7448,.82);scene.add(hemi);
 const dl=new T.DirectionalLight(0xffd49a,.7);dl.position.set(-18,34,22);dl.castShadow=true;scene.add(dl);scene.add(dl.target);
 dl.shadow.mapSize.set(QUAL.sh,QUAL.sh);Object.assign(dl.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:110});dl.shadow.bias=-.0006;dl.shadow.normalBias=.03;dl.shadow.radius=3;
 const fill=new T.DirectionalLight(0x9ab4e0,.22);fill.position.set(14,8,-20);scene.add(fill);
-const sunT=ctex(128,128,g=>{g.translate(64,64);g.fillStyle='#f2ad55';for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(-10,-40);g.lineTo(0,-62);g.lineTo(10,-40);g.fill()}g.fillStyle='#f8d77c';g.beginPath();g.arc(0,0,40,0,7);g.fill();g.fillStyle='#3a241a';g.beginPath();g.ellipse(-14,-8,4.5,7,0,0,7);g.ellipse(14,-8,4.5,7,0,0,7);g.fill();g.fillStyle='#eda2a0';g.beginPath();g.ellipse(-24,8,7,4,0,0,7);g.ellipse(24,8,7,4,0,0,7);g.fill();g.strokeStyle='#3a241a';g.lineWidth=5;g.lineCap='round';g.beginPath();g.arc(0,4,15,.35,Math.PI-.35);g.stroke()});
-const moonT=ctex(128,128,g=>{g.translate(64,64);g.fillStyle='#fbefc4';g.beginPath();g.arc(0,0,44,0,7);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(24,-16,38,0,7);g.fill();g.globalCompositeOperation='source-over';g.strokeStyle='#3a241a';g.lineWidth=4;g.lineCap='round';g.beginPath();g.arc(-22,-4,7,.2,Math.PI-.2);g.stroke();g.fillStyle='#eda2a0';g.beginPath();g.ellipse(-30,14,6,3.5,0,0,7);g.fill()});
-const fullMoonT=ctex(128,128,g=>{g.translate(64,64);const r=g.createRadialGradient(-8,-8,4,0,0,46);r.addColorStop(0,'#fffbe6');r.addColorStop(1,'#efe2b8');g.fillStyle=r;g.beginPath();g.arc(0,0,46,0,7);g.fill();g.fillStyle='rgba(200,186,150,.5)';[[-14,-12,8],[12,10,10],[16,-16,5],[-10,18,6]].forEach(([x,y,s])=>{g.beginPath();g.arc(x,y,s,0,7);g.fill()})});
-const sun=new T.Sprite(new T.SpriteMaterial({map:sunT,fog:false,transparent:true,depthWrite:false}));sun.scale.set(26,26,1);sun.position.set(-48,40,-190);skyGrp.add(sun);
-const sunGlow=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xffe0a0,fog:false,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.6}));sunGlow.scale.set(90,90,1);sunGlow.position.copy(sun.position);skyGrp.add(sunGlow);
-const moon=new T.Sprite(new T.SpriteMaterial({map:moonT,fog:false,transparent:true,depthWrite:false}));moon.scale.set(22,22,1);moon.position.set(44,46,-190);skyGrp.add(moon);
-const moonGlow=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xb8c8ff,fog:false,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0}));moonGlow.scale.set(70,70,1);moonGlow.position.copy(moon.position);skyGrp.add(moonGlow);
-const starsG=new T.BufferGeometry(),stp=[];for(let i=0;i<260;i++){const a=rnd()*Math.PI*2,e=.1+rnd()*1.25;stp.push(Math.cos(a)*Math.cos(e)*220,Math.sin(e)*220,Math.sin(a)*Math.cos(e)*220)}starsG.setAttribute('position',new T.Float32BufferAttribute(stp,3));
-const starsM=noBend(new T.PointsMaterial({size:2.6,map:glowT,transparent:true,depthWrite:false,fog:false,sizeAttenuation:true,opacity:0,blending:T.AdditiveBlending}));skyGrp.add(new T.Points(starsG,starsM));
-const streak=new T.Mesh(new T.PlaneGeometry(1,1),noBend(B(0xfff4d0,{map:ctex(64,8,g=>{const r=g.createLinearGradient(0,0,64,0);r.addColorStop(0,'rgba(255,255,255,0)');r.addColorStop(1,'rgba(255,255,255,1)');g.fillStyle=r;g.fillRect(0,2,64,4)}),transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending})));streak.visible=false;streak.scale.set(40,1.2,1);skyGrp.add(streak);
+const skyGrp=new T.Group();scene.add(skyGrp);
+for(let i=0;i<520;i++)rnd(); // the old star field used these; keeps the island laid out as before
