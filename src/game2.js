@@ -42,7 +42,7 @@ if(i>=opts.length){endTalk();return}const to=opts[i];endTalk();mode='busy';tgt=n
 sfx.tunnel();burst(from.x,.3,from.z,season==='winter'&&from.id!=='cave'?0xffffff:0x8a6040,12,{k:'dirt',spd:2,up:5});pl.x=from.x;pl.z=from.z;pl.pose='dive';await wait(.45);await fadeOut();
 pl.x=to.x;pl.z=to.z+.05;pl.y=-1.2;pl.vy=0;area=to.id==='cave'?'cave':'top';want=autoSong();snapCam();await wait(.25);
 $('fade').classList.remove('on');pl.pose='';pl.vy=9;pl.gr=false;sfx.pop();burst(to.x,.3,to.z,area==='cave'?0x6a5a7a:(season==='winter'?0xffffff:0x8a6040),14,{k:'dirt',spd:2.5,up:6});await wait(.5);mode='play';
-if(area==='cave'&&!S.seen.cave){S.seen.cave=1;banner('Crystal Cave','Deep under the island');await wait(1);narrate('It glows down here! Crystals, mushrooms... and is that a flower up on that ledge?')}}
+if(area==='cave'&&!S.seen.cave){S.seen.cave=1;banner('Crystal Cave','Deep under the island');await wait(1);narrate('Ooh, it is dark down here... and ever so sparkly.')}}
 
 /* ===== garden ===== */
 function gardenFlower(e){const sp=gardenSpots[e.i];const f=mkFlower(SPI[e.id],sp.x,sp.z,{bloom:e.g==='C'?.5:1,garden:e,y:.16});f.perfect=e.g==='S';f.size=e.cm;f.t=0;sp.f=f;return f}
@@ -88,7 +88,7 @@ if(vis.st==='off'){V.visible=false;vis.t-=dt;if(vis.t>0||area!=='top'||isNight()
 vis.f=pickOne(c);vis.st='in';vis.x=vis.f.x+14;vis.y=7;vis.z=vis.f.z-8;V.visible=true;return}
 const f=vis.f;let tx,ty,tz;
 if(vis.st==='in'||vis.st==='sit'){if(!f||f.st!=='idle'){vis.st='out';vis.t=0}else{const wp=new T.Vector3();f.hd.getWorldPosition(wp);tx=wp.x;ty=wp.y+(season==='winter'?.24:.2);tz=wp.z}}
-if(vis.st==='in'){if(Math.hypot(tx-vis.x,ty-vis.y,tz-vis.z)<.15){vis.st='sit';vis.t=32;if(!S.seen['v'+season]&&Math.hypot(pl.x-f.x,pl.z-f.z)<12){S.seen['v'+season]=1;hint(season==='winter'?'A robin! Take a sample while it perches...':'An Opal Butterfly! Take a sample while it rests...',5)}}}
+if(vis.st==='in'){if(Math.hypot(tx-vis.x,ty-vis.y,tz-vis.z)<.15){vis.st='sit';vis.t=32;if(!S.seen['v'+season]&&Math.hypot(pl.x-f.x,pl.z-f.z)<12){S.seen['v'+season]=1;hint(season==='winter'?'A robin! It seems to like that flower.':'An Opal Butterfly! It seems to like that flower.',5)}}}
 else if(vis.st==='sit'){vis.t-=dt;if(vis.t<=0){vis.st='out';vis.t=0}}
 if(vis.st==='out'){tx=vis.x+8;ty=vis.y+5;tz=vis.z-8;vis.t+=dt;if(vis.t>3){vis.st='off';vis.t=rand(30,60);V.visible=false;return}}
 const sp=vis.st==='sit'?20:3.2,dx=tx-vis.x,dy=ty-vis.y,dz=tz-vis.z,d=Math.hypot(dx,dy,dz)||1,mv=Math.min(d,sp*dt);vis.x+=dx/d*mv;vis.y+=dy/d*mv;vis.z+=dz/d*mv;
@@ -112,7 +112,7 @@ WX.rain+=(rainT-WX.rain)*Math.min(1,dt*.25);WX.bow+=(bowT-WX.bow)*Math.min(1,dt*
 if(WX.rain>.5&&rainWas<=.5){puddles.forEach(p=>{const s=meadowSpot(2);if(!s)return;p.x=s[0];p.z=s[1];p.g.position.set(p.x,0,p.z);p.on=true});
 puddles.forEach(p=>{if(p.on&&Math.random()<.6)hab('puddle',p.x,p.z,()=>WX.type==='rain'&&tday<.6,1,{dyn:1,t:rand(4,14),y:.04})});
 snails.forEach((s,i)=>{const p=puddles[i];if(p&&p.on){s.x=p.x+1.2;s.z=p.z+.6;s.a=rand(0,6)}})}
-if(WX.bow>.4&&bowWas<=.4){const s=meadowSpot(5,17);if(s){const RR=rv(Math.random()<.5?1:-1,-.25),rl=Math.hypot(RR.x,RR.z),ux=RR.x/rl,uz=RR.z/rl;rainbow.position.set(s[0]+ux*29.6,-.4,s[1]+uz*29.6);rainbow.rotation.y=-Math.atan2(uz,ux);rainbow.visible=true;hab('rainbow',s[0],s[1],()=>WX.bow>.2,1,{dyn:1,t:1});if(mode==='play'&&area==='top')hint("A rainbow! Find where it touches the ground...",5)}}
+if(WX.bow>.4&&bowWas<=.4){const s=meadowSpot(5,17);if(s){const RR=rv(Math.random()<.5?1:-1,-.25),rl=Math.hypot(RR.x,RR.z),ux=RR.x/rl,uz=RR.z/rl;rainbow.position.set(s[0]+ux*29.6,-.4,s[1]+uz*29.6);rainbow.rotation.y=-Math.atan2(uz,ux);rainbow.visible=true;hab('rainbow',s[0],s[1],()=>WX.bow>.2,1,{dyn:1,t:1});if(mode==='play'&&area==='top')hint("A rainbow! I wonder where it ends?",5)}}
 if(WX.fog>.5&&fogWas<=.5){for(let i=0;i<3;i++){const s=meadowSpot(3);if(s)hab('mist',s[0],s[1],()=>WX.fog>.3,1,{dyn:1,t:rand(2,8)})}}
 rainWas=WX.rain;bowWas=WX.bow;fogWas=WX.fog;
 rain.material.opacity=WX.rain*.55*(area==='top'?1:0);if(WX.rain>.01&&area==='top'){const p=rainGeo.attributes.position.array;for(let i=0;i<RN;i++){const o=i*6;let y=p[o+1]-dt*24;if(y<0){y=18;p[o]=pl.x+rand(-22,22);p[o+2]=pl.z+rand(-22,18)}p[o+1]=y;p[o+4]=y+.7;p[o+3]=p[o]+.05;p[o+5]=p[o+2]}rainGeo.attributes.position.needsUpdate=true}

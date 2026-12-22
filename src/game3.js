@@ -216,7 +216,7 @@ $('jClose').addEventListener('click',closeJournal);$('jSeason').addEventListener
 /* ===== input ===== */
 function act(){if(mode==='play'){if(!near)return;const n=near;
 if(n.k==='flower')takeSample(n.f);else if(n.k==='dig')doDig(n.d);else if(n.k==='talk')kidsTalk();else if(n.k==='tunnel')burrow(n.t);else if(n.k==='plant')plantAt(n.i);else if(n.k==='tend')tendAt(n.i);
-else if(n.k==='clover'){if(clover>=3){hint('Your paws are full of clover!',2);return}clover++;n.cl.on=false;n.cl.m.visible=false;n.cl.t=40;sfx.ok();burst(n.cl.x,.4,n.cl.z,0x5fa04a,6,{k:'petal',spd:1,up:2,life:1});updHud();if(!S.seen.clv){S.seen.clv=1;hint('Clover! Bunnies love clover...',4)}}
+else if(n.k==='clover'){if(clover>=3){hint('Your paws are full of clover!',2);return}clover++;n.cl.on=false;n.cl.m.visible=false;n.cl.t=40;sfx.ok();burst(n.cl.x,.4,n.cl.z,0x5fa04a,6,{k:'petal',spd:1,up:2,life:1});updHud();if(!S.seen.clv){S.seen.clv=1;hint('Clover. I wonder if anything eats this?',4)}}
 else if(n.k==='feed')feedBunny(n.b);else if(n.k==='spot')n.sp.act()}
 else if(mode==='golf')golfA();else if(mode==='mg')MG.a()
 else if(mode==='dialog'){if(optOn)pickOpt(optIdx);else advance()}
