@@ -130,7 +130,7 @@ const gogG=gear(GUS.head,.1,.53,1),gogE=gear(ERI.hd,.03,.45,.85);
 
 /* --- getting in and out --- */
 let deep=0,dive=null,ouch=0,named={};
-async function goSwim(toReef){mode='busy';tgt=null;pl.vx=pl.vz=0;sfx.pop();burst(pl.x,pl.y+.3,pl.z,[0x9ad8ff,0xffffff],24,{spd:2.5,up:4});await fadeOut();
+async function goSwim(toReef){mode='busy';tgt=null;pl.vx=pl.vz=0;sfx.splash();burst(pl.x,pl.y+.3,pl.z,[0x9ad8ff,0xffffff],24,{spd:2.5,up:4});await fadeOut();
 if(toReef){S.q.dived=1;area='reef';const q=rAt(0,8);pl.x=q.x;pl.z=q.z;pl.y=0;pl.ang=CYAW+Math.PI;named={};
 flowers.forEach(f=>{if(f.st!=='held'&&!f.sp.sea&&!f.garden){f.st='fade';f.t=0;if(f.hab)f.hab.t=5}});
 if(Math.random()<.05)after(rand(6,20),()=>{if(area==='reef')turtleVisit()})}
@@ -149,10 +149,10 @@ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32Buffer
 let t=4;perFrame.push(dt=>{g.visible=area==='top';if(area!=='top'||Math.hypot(pl.x-BAY.x,pl.z-BAY.z)>14)return;t-=dt;if(t<=0){t=rand(2,5);burst(BAY.x+rand(-2,2),-1,BAY.z+rand(-2,2),[0x9ad8ff,0xffffff],9,{spd:1,up:3,life:.6,sz:.7})}})}
 
 /* --- diving to pick --- */
-function reefPick(f){mode='busy';tgt=null;pl.vx=pl.vz=0;pl.ang=Math.atan2(f.x-pl.x,f.z-pl.z)||pl.ang;sfx.pop();dive={t:0,len:1.1,f}}
+function reefPick(f){mode='busy';tgt=null;pl.vx=pl.vz=0;pl.ang=Math.atan2(f.x-pl.x,f.z-pl.z)||pl.ang;sfx.dive();dive={t:0,len:1.1,f}}
 
 {const base=act;act=()=>{if(area==='reef'&&mode==='play'&&near&&near.k==='flower')return reefPick(near.f);base()}}
-{const base=actB;actB=()=>{if(area!=='reef'||mode!=='play')return base();if(!dive){dive={t:0,len:1.8};sfx.jump()}}}
+{const base=actB;actB=()=>{if(area!=='reef'||mode!=='play')return base();if(!dive){dive={t:0,len:1.8};sfx.dive()}}}
 {const base=setLabels;setLabels=()=>{base();if(area!=='reef'||mode!=='play')return;const a=near&&near.k==='flower'?'Pick':labA,b='Dive';if($('la').textContent!==a)$('la').textContent=a;$('lb').textContent=b;labA=a;labB=b;$('lb').classList.remove('quiet')}}
 {const base=camTarget;camTarget=()=>{if(area!=='reef'||camOv||mode==='title')return base();
 const dx=pl.x-RF.x,dz=pl.z-RF.z,R_=rv(1,0),O=rv(0,1),a=(dx*R_.x+dz*R_.z)*.85,b=(dx*O.x+dz*O.z)*.85,h=(portrait?10.5:8.5)-deep*.9,back=portrait?8:7.5;
