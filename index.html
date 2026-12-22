@@ -182,9 +182,16 @@ body.cine #hud .tl,body.cine #hud .tr{opacity:0}
 #dopts button:has(canvas) small{grid-column:2;margin:0}}
 @media(orientation:portrait){#banner{top:max(26%,176px)}}
 @media(prefers-reduced-motion:reduce){#logo *,#press,#dmore{animation:none!important}}
+/* first load: covers the game while the island is built; the flower keeps turning even while the page is busy */
+#loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fbefd6;color:#3a241a;font-size:22px;transition:opacity .6s;animation:lgiveup 0s 40s forwards}
+#loading svg{width:96px;height:96px;animation:lspin 3s linear infinite}
+#loading.done{opacity:0;pointer-events:none}
+@keyframes lspin{to{transform:rotate(360deg)}}
+@keyframes lgiveup{to{visibility:hidden}}
 </style>
 </head>
 <body>
+<div id="loading" role="status"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g fill="#f7b08e" stroke="#3a241a" stroke-width="4"><ellipse cy="-27" rx="14" ry="19"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(60)"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(120)"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(180)"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(240)"/><ellipse cy="-27" rx="14" ry="19" transform="rotate(300)"/><circle r="15" fill="#f2c25c"/></g></svg><p>Picking flowers…</p></div>
 <canvas id="c"></canvas>
 <div id="barT" class="bar"></div><div id="barB" class="bar"></div>
 
@@ -241,10 +248,10 @@ body.cine #hud .tl,body.cine #hud .tr{opacity:0}
   <div id="tmenu" class="box" hidden></div>
   <div class="foot">Touch &amp; hold to walk&nbsp;&middot; A to act&nbsp;&middot; B to jump&nbsp;&middot; Book for journal</div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>(()=>{
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>(async()=>{/* let the loading screen paint before the island is built */await new Promise(r=>setTimeout(r,60));
 /* ===== core: renderer, post-processing, helpers, textures, sky, light ===== */
 const $=id=>document.getElementById(id);
-if(!window.THREE){$('press').textContent='3D engine failed to load';return}
+if(!window.THREE){$('loading').remove();$('press').textContent='3D engine failed to load';return}
 const T=THREE;
 const PV='gl_Position = projectionMatrix * mvPosition;',BEND=T.ShaderChunk.project_vertex.includes(PV)?.0026:0;
 if(BEND)T.ShaderChunk.project_vertex=T.ShaderChunk.project_vertex.replace(PV,'#ifndef NO_BEND\nif(projectionMatrix[3][3]<.5) mvPosition.y -= '+BEND+' * mvPosition.z * mvPosition.z;\n#endif\n'+PV);
@@ -255,7 +262,8 @@ const CYAW=-1.72,CYc=Math.cos(CYAW),CYs=Math.sin(CYAW),rv=(x,z)=>({x:x*CYc+z*CYs
 const noBend=m=>{m.defines=Object.assign(m.defines||{},{NO_BEND:''});return m};
 const MOBILE=matchMedia('(pointer:coarse)').matches;
 const QUAL={px:MOBILE?1.5e6:2.6e6,sh:MOBILE?1024:2048};
-let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:!window.WebGL2RenderingContext/* the picture is smoothed before it reaches the canvas */,powerPreference:'high-performance'})}catch(e){$('press').textContent='WebGL is not available';return}
+let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:!window.WebGL2RenderingContext/* the picture is smoothed before it reaches the canvas */,powerPreference:'high-performance'})}catch(e){$('loading').remove();$('press').textContent='WebGL is not available';return}
+R.debug.checkShaderErrors=false;/* asking makes the phone wait for each shader in turn */
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();scene.fog=new T.Fog(0xf2e1c2,34,95);
 const cam=new T.PerspectiveCamera(50,1,.3,500);
@@ -344,12 +352,14 @@ for(let i=0;i<520;i++)rnd(); // the old star field used these; keeps the island 
    Shapes: clay.ball(centre, radii, colour, o) and clay.limb(from, to, r0, r1, colour, o), where
    o.k is how far the shape melts into its neighbours. */
 const clay=(()=>{
-const sdf=(s,x,y,z)=>{if(s.r){const dx=x-s.c[0],dy=y-s.c[1],dz=z-s.c[2],a=Math.hypot(dx/s.r[0],dy/s.r[1],dz/s.r[2]),b=Math.hypot(dx/(s.r[0]*s.r[0]),dy/(s.r[1]*s.r[1]),dz/(s.r[2]*s.r[2]));return b?a*(a-1)/b:-s.min}
-const px=x-s.a[0],py=y-s.a[1],pz=z-s.a[2],t=clamp((px*s.d[0]+py*s.d[1]+pz*s.d[2])/s.len2,0,1);return Math.hypot(px-s.d[0]*t,py-s.d[1]*t,pz-s.d[2]*t)-s.r0-(s.r1-s.r0)*t};
+/* (these use Math.sqrt: Math.hypot is several times slower, and this runs millions of times while loading) */
+const len=(x,y,z)=>Math.sqrt(x*x+y*y+z*z);
+const sdf=(s,x,y,z)=>{if(s.r){const dx=x-s.c[0],dy=y-s.c[1],dz=z-s.c[2],a=len(dx/s.r[0],dy/s.r[1],dz/s.r[2]),b=len(dx/(s.r[0]*s.r[0]),dy/(s.r[1]*s.r[1]),dz/(s.r[2]*s.r[2]));return b?a*(a-1)/b:-s.min}
+const px=x-s.a[0],py=y-s.a[1],pz=z-s.a[2],t=clamp((px*s.d[0]+py*s.d[1]+pz*s.d[2])/s.len2,0,1);return len(px-s.d[0]*t,py-s.d[1]*t,pz-s.d[2]*t)-s.r0-(s.r1-s.r0)*t};
 const ball=(c,r,col,o={})=>{const R=typeof r==='number'?[r,r,r]:r;return{c,r:R,col,k:o.k??.08,min:Math.min(...R),mid:c,reach:Math.max(...R)}};
 const limb=(a,b,r0,r1,col,o={})=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],len2=d[0]*d[0]+d[1]*d[1]+d[2]*d[2]||1e-6;return{a,d,len2,r0,r1,col,k:o.k??.08,mid:[a[0]+d[0]/2,a[1]+d[1]/2,a[2]+d[2]/2],reach:Math.sqrt(len2)/2+Math.max(r0,r1)}};
 /* the melted distance to all the shapes at once */
-function field(parts){return(x,y,z)=>{let d=1e3;for(let i=0;i<parts.length;i++){const s=parts[i],far=Math.hypot(x-s.mid[0],y-s.mid[1],z-s.mid[2])-s.reach;if(far>d+s.k)continue;
+function field(parts){return(x,y,z)=>{let d=1e3;for(let i=0;i<parts.length;i++){const s=parts[i],dx=x-s.mid[0],dy=y-s.mid[1],dz=z-s.mid[2],far=d+s.k+s.reach;if(far<0||dx*dx+dy*dy+dz*dz>far*far)continue;
 const e=sdf(s,x,y,z),h=clamp(.5+.5*(d-e)/s.k,0,1);d=d+(e-d)*h-s.k*h*(1-h)}return d}}
 /* how far out from (cx,y,cz), heading at angle a, the skin lies: for clothes that follow a body */
 function reach(f,cx,y,cz,a,off=0,max=1){const sx=Math.sin(a),sz=Math.cos(a);let lo=0,hi=max;for(let i=0;i<16;i++){const m=(lo+hi)/2;f(cx+sx*m,y,cz+sz*m)<off?lo=m:hi=m}return lo}
@@ -375,7 +385,7 @@ inside?idx.push(A,B_,C,A,C,D):idx.push(A,C,B_,A,D,C)}}
 const nor=[],col=[],h=cell*.4,tmp=new T.Color(),cols=parts.map(s=>new T.Color(s.col));
 const grad=(x,y,z)=>{const gx=f(x+h,y,z)-f(x-h,y,z),gy=f(x,y+h,z)-f(x,y-h,z),gz=f(x,y,z+h)-f(x,y,z-h),l=Math.hypot(gx,gy,gz)||1;return[gx/l,gy/l,gz/l]};
 for(let v=0;v<pos.length;v+=3){let x=pos[v],y=pos[v+1],z=pos[v+2];let g=grad(x,y,z);const d=clamp(f(x,y,z),-cell,cell);x-=g[0]*d;y-=g[1]*d;z-=g[2]*d;pos[v]=x;pos[v+1]=y;pos[v+2]=z;nor.push(g[0],g[1],g[2]);
-let r=0,gg=0,b=0,sum=0;for(let i=0;i<parts.length;i++){const s=parts[i];if(Math.hypot(x-s.mid[0],y-s.mid[1],z-s.mid[2])-s.reach>.1)continue;const w=Math.exp(-Math.max(0,sdf(s,x,y,z))/.018);r+=cols[i].r*w;gg+=cols[i].g*w;b+=cols[i].b*w;sum+=w}
+let r=0,gg=0,b=0,sum=0;for(let i=0;i<parts.length;i++){const s=parts[i];if(len(x-s.mid[0],y-s.mid[1],z-s.mid[2])-s.reach>.1)continue;const w=Math.exp(-Math.max(0,sdf(s,x,y,z))/.018);r+=cols[i].r*w;gg+=cols[i].g*w;b+=cols[i].b*w;sum+=w}
 tmp.setRGB(r/(sum||1),gg/(sum||1),b/(sum||1));if(paint)paint(tmp,x,y,z,g[0],g[1],g[2]);col.push(tmp.r,tmp.g,tmp.b)}
 const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setIndex(idx);return geo}
 /* bend parts of a finished skin without opening a seam: each bone is {at:[pivot], w:(x,y,z)=>0..1} */
@@ -2020,11 +2030,13 @@ PAL.autumn={day:{fog:C(0xeed6b4),hs:C(0xffdcb0),hg:C(0x7e6440),hi:.66,dc:C(0xffc
 const RAINP={fog:C(0xa8b0b4),hs:C(0xd0d8e0),hg:C(0x6a7068),hi:.8,dc:C(0xc0c8d0),di:.25};
 const SEAS={summer:{ground:grassT,side:dirtT,shore:sandT,shoreC:0xdcc28c,water:waterT,pond:pondT,leaf:[0x6f9a4c,0x7ea957,0x8fb35f],ced:0x5c8a55,bun:0xc9a27e,roof:0xffffff,stem:0x4e7f3c,cap:0x7fa556,dig:0x9a7050,mTop:0x86a85a,eTop:0xec9ea0,mBot:0x5f6f92},
  winter:{ground:snowT,side:snowSideT,shore:icyT,shoreC:0xe6e8ec,water:iceT,pond:pondIceT,leaf:[0xe6ece8,0xeef2ee,0xf6f7f4],ced:0x3f7656,bun:0xf6f2ec,roof:0xded8d4,stem:0x4f7d52,cap:0xfbf8f2,dig:0xe4e0dc,mTop:0x4f7a9a,eTop:0xcf5148,mBot:0x4a5068}};
+let planted='';
 function applySeason(s){season=s;const Q=SEAS[s];document.body.classList.toggle('winter',s==='winter');
 topM.map=Q.ground;sideM.map=Q.side;shoreM.map=Q.shore;shoreSideM.color.setHex(Q.shoreC);waterM.map=Q.water;pondM.map=Q.pond;[topM,sideM,shoreM,waterM,pondM].forEach(m=>m.needsUpdate=true);
 leafM.forEach((m,i)=>m.color.setHex(Q.leaf[i]));cedM.color.setHex(Q.ced);bunM.color.setHex(Q.bun);bunM.color.r/=bunBase.r;bunM.color.g/=bunBase.g;bunM.color.b/=bunBase.b;/* the season's coat, over the painted skin */roofM.color.setHex(Q.roof);stemM.color.setHex(Q.stem);capM.color.setHex(Q.cap);digM.color.setHex(Q.dig);mTop.color.setHex(Q.mTop);eTop.color.setHex(Q.eTop);mBot.color.setHex(Q.mBot);
 seaU.sh.value.setHex(s==="winter"?0xc8dce8:0x5cbcb6);seaU.dp.value.setHex(s==="winter"?0x6a8cae:0x2a6898);OCC.forEach(o=>o.g.traverse(m=>{const r=m.userData.src;if(r){m.material.color.copy(r.color);m.material.map=r.map;m.material.needsUpdate=true}}));SUM.forEach(o=>o.visible=s!=='winter');WIN.forEach(o=>o.visible=s==='winter');
-flowers.forEach(f=>{if(f.st!=='held')scene.remove(f.g)});flowers=flowers.filter(f=>f.st==='held');HAB.forEach(h=>{h.f=null;h.t=rand(0,2)});clearDyn(['harebell']);
+/* the meadow stays put unless the season changes, so pressing Start does not replant it before your eyes */
+{const keep=f=>f.st==='held'||(s===planted&&!f.hab&&!f.garden);flowers.forEach(f=>{if(!keep(f))scene.remove(f.g)});flowers=flowers.filter(keep);planted=s}HAB.forEach(h=>{h.f=null;h.t=rand(0,2)});clearDyn(['harebell']);
 onSeason.forEach(f=>f(s));plantMeadow();spawnGarden();setupWeather();applyLook();
 try{localStorage.setItem('fp64season',s)}catch(e){}updHud()}
 function cyc(t){if(t<.6)return['day','day',0];if(t<.68)return['day','dusk',(t-.6)/.08];if(t<.74)return['dusk','night',(t-.68)/.06];if(t<.9)return['night','night',0];if(t<.95)return['night','dusk',(t-.9)/.05];return['dusk','day',(t-.95)/.05]}
@@ -4339,8 +4351,14 @@ document.head.appendChild(document.createElement('style')).textContent=`
 /* ===== boot ===== */
 let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
 setRoles();applySeason(s0);applyTime(.3);snapCam();updSky();
+/* draw everything once behind the loading screen, seen or not, so nothing has to be prepared the first time Gus walks up to it */
+{const culled=[];scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}});render();culled.forEach(o=>o.frustumCulled=true)}
+flowers.forEach(f=>{if(f.st==='grow')f.t=1});/* already in bloom when first seen */
 requestAnimationFrame(frame);
+/* lift the loading screen once frames are arriving steadily, or after a second and a half regardless */
+{const el=$('loading');let first=0,was=0,n=0,good=0;const tick=t=>{first=first||t;good=t-was<90?good+1:0;was=t;
+if(++n>3&&(good>=4||t-first>1500)){el.classList.add('done');setTimeout(()=>el.remove(),700)}else requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 /* draw the journal's flower pictures a few at a time, so opening it the first time does not stall */
-{let i=0;const next=()=>{if(i>=SP.length)return;if(mode==='title'||mode==='play')iconArt(SP[i++]);setTimeout(next,250)};setTimeout(next,2000)}
+{let i=0;const next=()=>{if(i>=SP.length)return;/* only while Gus stands still: each one holds up a frame */if(mode==='dialog'||(mode==='play'&&Math.hypot(pl.vx,pl.vz)<.05))iconArt(SP[i++]);setTimeout(next,250)};setTimeout(next,2000)}
 
 })();</script></body></html>
