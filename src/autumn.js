@@ -38,21 +38,16 @@ A.forEach(a=>{a.x+=135*dt;if(a.x>640)a.x-=680});for(let i=splash.length;i--;){co
 spot({x:P.x,z:P.z+1.2,r:1.9,label:'Bob',on:here('autumn'),act:bob})}
 
 /* --- squirrels bury acorns and grow very round. One has a smart red jacket. --- */
-{const furS=L(0xb8622c),grey=L(0x9a8a80),red=Ph(0xc8242c,{shininess:40,side:T.DoubleSide}),gold=Ph(0xf2c25c,{shininess:120}),SQ=[];
+{const SQ=[];
 const mounds=Array.from({length:12},()=>{const m=prop(autG,Sph(.22,10,6),L(0x8a6040),0,0,0);m.scale.y=.3;m.visible=false;return m});let mi=0;
-const mk=(x,z,jacket)=>{const g=new T.Group(),b=new T.Group();g.add(b);const fur=jacket||x>0?furS:grey;prop(b,Sph(.27,14,10),fur,0,.3,0);prop(b,Sph(.19,14,10),fur,0,.64,.14);
-for(const s of[-1,1]){prop(b,new T.ConeGeometry(.06,.16,8),fur,s*.11,.85,.1);prop(b,Sph(.032,8,6),eyeM,s*.08,.68,.31);prop(b,Sph(.09,8,6),fur,s*.15,.07,.12).scale.set(1,.7,1.6)}prop(b,Sph(.17,12,8),creamM,0,.27,.17).scale.z=.7;
-[[0,.3,-.32,.17],[0,.55,-.45,.22],[0,.84,-.43,.25],[0,1.07,-.3,.17]].forEach(([x,y,z,r])=>prop(b,Sph(r,12,10),fur,x,y,z));
-const nut=new T.Group();prop(nut,Sph(.09,8,6),L(0xc89048),0,0,0).scale.y=1.2;prop(nut,Sph(.095,8,6),L(0x6a4a28),0,.07,0).scale.y=.5;nut.position.set(0,.43,.38);b.add(nut);
-if(jacket){prop(b,new T.SphereGeometry(.31,24,14,Math.PI/2+.42,Math.PI*2-.84,Math.PI*.2,Math.PI*.6),red,0,.31,0);prop(b,new T.TorusGeometry(.17,.045,8,20).rotateX(Math.PI/2),red,0,.53,.08);
-for(const s of[-1,1]){prop(b,Sph(.1,10,8),red,s*.27,.36,.14).scale.set(.8,1.3,1);prop(b,new T.BoxGeometry(.07,.2,.03),red,s*.11,.43,.29).rotation.z=s*.55;for(const y of[.22,.32])prop(b,Sph(.03,8,6),gold,s*.13,y,.285)}}
-g.scale.setScalar(1.4);shad(g);autG.add(g);SQ.push({g,b,nut,x,z,tx:x,tz:z,t:rand(0,3),st:'go',jacket})};
+const mk=(x,z,coat,jacket)=>{const sq=mkSquirrel(coat,jacket),{g,b,nut}=sq;
+g.scale.setScalar(1.55);shad(g);autG.add(g);SQ.push({sq,g,b,nut,x,z,tx:x,tz:z,t:rand(0,3),st:'go',jacket})};
 /* their home is the big oak; the jacket stays on the camera side (-x), where it can be seen */
 const oakSpot=(jacket,near=2.6,far=5.2)=>{const a=jacket?rand(1.75,4.53):rand(0,6.3),d=rand(near,far);return[OAK.x+Math.cos(a)*d,OAK.z+Math.sin(a)*d]};
-mk(OAK.x-3,OAK.z-1,true);mk(OAK.x-1,OAK.z-3.6);mk(OAK.x+3.4,OAK.z-1);mk(OAK.x+1.5,OAK.z+3.4);
+mk(OAK.x-3,OAK.z-1,'chestnut',true);mk(OAK.x-1,OAK.z-3.6,'grey');mk(OAK.x+3.4,OAK.z-1,'russet');mk(OAK.x+1.5,OAK.z+3.4,'russet');
 for(let i=0;i<34;i++){const a=rnd()*6.3,d=2.4+rnd()*3;prop(autG,Sph(.08,8,6),Ph(0xa87838,{shininess:60}),OAK.x+Math.cos(a)*d,.09,OAK.z+Math.sin(a)*d)}
 const fat=()=>1.1+Math.min(.9,q4().acorns/60);
-perFrame.push(dt=>{if(!autumn())return;SQ.forEach((s,i)=>{s.t-=dt;const f=fat()+(s.jacket?0:(i-2)*.06);s.b.scale.set(f,1+(f-1)*.3,f);
+perFrame.push(dt=>{if(!autumn())return;SQ.forEach((s,i)=>{s.t-=dt;const f=fat()+(s.jacket?0:(i-2)*.06);s.sq.set((f-1.1)/.9);s.sq.live(now,i*1.7,s.st==='bury');
 if(s.st==='bury'){s.b.rotation.set(.45,0,0);s.b.position.y=Math.abs(Math.sin(now*16))*.06;if(Math.random()<dt*6)burst(s.x,.15,s.z,0x8a6040,1,{k:'dirt',spd:1,up:2,life:.4,sz:.6});
 if(s.t<=0){const m=mounds[mi++%12];m.position.set(s.x+Math.sin(s.g.rotation.y)*.5,groundAt(s.x,s.z,0),s.z+Math.cos(s.g.rotation.y)*.5);m.visible=true;if(mode==='play'){q4().acorns++;save()}s.st='go';s.t=6;[s.tx,s.tz]=oakSpot(s.jacket);s.nut.visible=true}}
 else{const dx=s.tx-s.x,dz=s.tz-s.z,d=Math.hypot(dx,dz),near=Math.hypot(pl.x-s.x,pl.z-s.z)<(s.jacket?2.6:1.5);s.b.rotation.set(0,0,0);
