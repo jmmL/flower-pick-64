@@ -3529,7 +3529,9 @@ spot({x:SHORE.x,z:SHORE.z,r:2.4,label:'Snorkel',on:()=>area==='top'&&hasMask(),a
 /* from the shore: colours under the water, and now and then something jumps */
 {const blot=c=>ctex(64,64,g=>{const r=g.createRadialGradient(32,32,4,32,32,31);r.addColorStop(0,c);r.addColorStop(.6,c);r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.beginPath();for(let i=0;i<=20;i++){const a=i/20*Math.PI*2,d=24+4*Math.sin(a*3+1)+3*Math.sin(a*7);g.lineTo(32+Math.cos(a)*d,32+Math.sin(a)*d)}g.fill()});
 const tex=['#b8506a','#c8803c','#2c5a70','#2f6a58','#234c66'].map(blot),g=new T.Group();
-for(let i=0;i<26;i++){const a=i*2.4,r=.7*Math.sqrt(i),m=M(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),B(0xffffff,{map:tex[i%5],transparent:true,opacity:.4,depthWrite:false}));m.position.set(BAY.x+Math.cos(a)*r*1.2,-1.12+i*.001,BAY.z+Math.sin(a)*r);m.scale.set(1+(i%3)*.5,1,.8+(i%4)*.3);m.rotation.y=i;m.renderOrder=2;g.add(m)}scene.add(g);
+const lots=tex.map(()=>[]);for(let i=0;i<26;i++){const a=i*2.4,r=.7*Math.sqrt(i),q=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2).scale(1+(i%3)*.5,1,.8+(i%4)*.3).rotateY(i).translate(BAY.x+Math.cos(a)*r*1.2,-1.12+i*.001,BAY.z+Math.sin(a)*r);lots[i%5].push(q)}
+lots.forEach((list,n)=>{const pos=[],uv=[],idx=[];list.forEach((q,j)=>{pos.push(...q.attributes.position.array);uv.push(...q.attributes.uv.array);for(let k=0;k<q.index.count;k++)idx.push(q.index.getX(k)+j*4)});
+const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);const m=M(geo,B(0xffffff,{map:tex[n],transparent:true,opacity:.4,depthWrite:false}));m.renderOrder=2;g.add(m)});scene.add(g);
 let t=4;perFrame.push(dt=>{g.visible=area==='top';if(area!=='top'||Math.hypot(pl.x-BAY.x,pl.z-BAY.z)>14)return;t-=dt;if(t<=0){t=rand(2,5);burst(BAY.x+rand(-2,2),-1,BAY.z+rand(-2,2),[0x9ad8ff,0xffffff],9,{spd:1,up:3,life:.6,sz:.7})}})}
 
 /* --- diving to pick --- */
