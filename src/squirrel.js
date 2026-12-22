@@ -57,24 +57,24 @@ const mixed=(a,c,t)=>a.clone().lerp(c,clamp(t,0,1));
 const coatAt=d=>mixed(fur,dark,ss(-.1,-.9,d.z)*.8+ss(.5,1,d.y)*.35);
 
 const fill=C(P.fur).getHex(),inkTip=C(P.tip).getHex();
-function figure(k){const{ball,limb}=clay,parts=trunk(k).map(p=>(p.col=fill,p)),[hy,hz]=fig('head',k),fk=Math.max(k,0),hips=fig('hips',k);
+function figure(k,running){const{ball,limb}=clay,parts=trunk(k).map(p=>(p.col=fill,p)),[hy,hz]=fig('head',k),fk=Math.max(k,0),hips=fig('hips',k);
 parts.push(ball([0,hy,hz],[HX,HY,HZ],fill,{k:.05}),ball([0,hy-.047,hz+.14],[.085,.066,.07],fill,{k:.05}));
 for(const s of[-1,1]){parts.push(ball([s*.105,hy-.055,hz+.07],.092+.022*fk,fill,{k:.06}),
  ball([s*(hips[2]-.07-.055*fk),.165,-.015],[.11,.14,.165].map(v=>v*(k<0?1+k*.2:1-k*.12)),fill,{k:.025+.035*fk}),
- limb([s*(hips[2]*.55-.04*fk),.055,.03],[s*(hips[2]*.66-.08*fk),.038,hips[4]*.55+.13-.02*fk],.06,.042,fill,{k:.03}));
- for(const x of[-.032,0,.032])parts.push(ball([s*(hips[2]*.66-.08*fk)+x,.026,hips[4]*.55+.165-.02*fk],[.022,.022,.034],inkTip,{k:.012}))}
+ );if(!running){parts.push(limb([s*(hips[2]*.55-.04*fk),.055,.03],[s*(hips[2]*.66-.08*fk),.038,hips[4]*.55+.13-.02*fk],.06,.042,fill,{k:.03}));
+ for(const x of[-.032,0,.032])parts.push(ball([s*(hips[2]*.66-.08*fk)+x,.026,hips[4]*.55+.165-.02*fk],[.022,.022,.034],inkTip,{k:.012}))}}
 return parts}
 let face=null;
 const paintFur=(c,x,y,z,nx,ny,nz,k)=>{const[hy,hz]=fig('head',k),head=y>hy-.15;
 c.lerp(dark,clamp(ss(-.1,-.9,nz)*.8+ss(.5,1,ny)*.35,0,1));
 const pale=head?Math.max(ss(.6,.82,(-.5*ny+.87*nz)),ss(.3,.65,-ny)*ss(-.1,.4,nz))*ss(hz-.02,hz+.1,z):ss(.45,.8,nz)*ss(.04,.14,y)*ss(.66,.52,y);
 c.lerp(cream,clamp(pale,0,1))};
-let bend=null;
+let bend=null,sat=null,ran=null,now=0;
 const skinMesh=add(new T.BufferGeometry(),skin);
-grow(skinMesh,k=>{const parts=figure(k),geo=clay.mesh(parts,{cell:.019,paint:(c,x,y,z,nx,ny,nz)=>paintFur(c,x,y,z,nx,ny,nz,k)});
-face=clay.field(parts);const[hy]=fig('head',k);
 /* head and cheeks tip and turn as one with the face, and the neck stretches to follow */
-bend=clay.rig(geo,{head:{at:[0,hy-.11,.04],w:(x,y,z)=>ss(hy-.17,hy-.07,y)}});return geo});
+const skinOf=(k,parts)=>{const geo=clay.mesh(parts,{cell:.019,paint:(c,x,y,z,nx,ny,nz)=>paintFur(c,x,y,z,nx,ny,nz,k)}),[hy]=fig('head',k);
+return{geo,bend:clay.rig(geo,{head:{at:[0,hy-.11,.04],w:(x,y,z)=>ss(hy-.17,hy-.07,y)}})}};
+grow(skinMesh,k=>{const parts=figure(k);face=clay.field(parts);sat=skinOf(k,parts);bend=sat.bend;return sat.geo});
 
 /* --- head: the face things ride on the skin --- */
 const neck=new T.Group();b.add(neck);const head=new T.Group();neck.add(head);
@@ -120,13 +120,24 @@ sleeve(.016,RED,0,1,18);sleeve(.024,BLACK,.86,1.06,4)}
 const paw=new T.Group();arm.add(paw);grow(paw,null);paw.userData.at=k=>paw.position.copy(pts(k)[3]);
 add(blobby(.036,.033,.042,()=>tip),furMat,0,0,0,paw);for(let i=0;i<3;i++){const f=add(Sph(.0125,8,6),L(P.tip),-s*.028,.024-i*.024,.022,paw);f.scale.x=1.7}}
 
-/* --- forelegs to run on: the paws that hold the acorn are put away while it is down on all fours --- */
-const LEG=.34,legs=[];for(const s of[-1,1]){const l=new T.Group();l.visible=false;b.add(l);legs.push(l);
-const path=[V(0,0,0),V(s*.012,-LEG*.5,.012),V(0,-LEG,0)];
-grow(l,null);l.userData.at=k=>l.position.set(s*(section(.45,k).w*.66),.45,section(.45,k).f*.55);
-add(limb(path,t=>lerp(.082,.036,t),t=>mixed(fur,tip,ss(.7,1,t))),furMat,0,0,0,l);
-add(blobby(.045,.028,.066,()=>tip),furMat,0,-LEG,.025,l);
-if(jacket){add(limb(path,t=>lerp(.098,.056,t),()=>RED,0,.72,10),linen,0,0,0,l);add(limb(path,t=>lerp(.104,.06,t),()=>BLACK,.66,.78,3),linen,0,0,0,l)}}
+/* --- four legs to run on. Down on all fours the sitting haunches' long feet are swapped for these, and the
+   paws that hold the acorn are put away. Each leg is made to the length that reaches the ground for this
+   figure, then only ever swung, never stretched --- */
+/* tipped forward by RUN radians, CLEAR is how far the belly rides above the ground */
+const RUN=1.12,CLEAR=.11,JOINT=[[.4,.03],[.24,0]];
+/* a sample of the figure without its sitting feet, to find how high it must stand when it tips forward */
+let outline=[];
+const lowest=(c,sn)=>{let low=0;for(let i=0;i<outline.length;i+=2){const h=outline[i]*c-outline[i+1]*sn;if(h<low)low=h}return low};
+const stance=()=>{const P=skinMesh.geometry.attributes.position;outline=[];for(let i=0;i<P.count;i+=3)if(P.getY(i)>.09||P.getZ(i)<.04)outline.push(P.getY(i),P.getZ(i))};
+const reachTo=i=>{const c=Math.cos(RUN),sn=Math.sin(RUN),[y,z]=JOINT[i];return Math.max(.16,y*c-z*sn+CLEAR-lowest(c,sn))};
+fat.push([{userData:{at:stance}},null]);
+const legs=[];for(const front of[1,0])for(const s of[-1,1]){const l=new T.Group();l.visible=false;b.add(l);legs.push(l);
+const i=front?0:1,path=len=>[V(0,0,0),V(s*.01,-len*.5,front?.012:-.035),V(0,-len+.028,0)],top=front?.075:.1;
+grow(l,null);l.userData.at=()=>l.position.set(s*(section(JOINT[i][0],now).w*(front?.6:.68)),...JOINT[i]);
+const part=(mat,geo)=>grow(add(new T.BufferGeometry(),mat,0,0,0,l),()=>geo(reachTo(i)));
+part(furMat,len=>limb(path(len),t=>lerp(top,.036,t),t=>mixed(fur,tip,ss(.7,1,t))));
+const paw=add(blobby(.045,.028,front?.062:.08,()=>tip),furMat,0,0,0,l);grow(paw,null);paw.userData.at=()=>paw.position.set(0,-reachTo(i)+.028,front?.025:.035);
+if(jacket&&front){part(linen,len=>limb(path(len),t=>lerp(top+.016,.056,t),()=>RED,0,.84,10));part(linen,len=>limb(path(len),t=>lerp(top+.022,.06,t),()=>BLACK,.8,.9,3))}}
 
 /* --- a ceremonial scarlet tunic in matte linen: stand collar, black frogging, epaulettes and belt --- */
 if(jacket){
@@ -174,12 +185,9 @@ for(let i=0;i<7;i++)add(new T.CylinderGeometry(.0085,.0085,.055,5),black,s*.064,
 let at=-1,apart=[];
 const joinUp=()=>{shad(g);apart=[weld(b,[skinMesh,neck,tail,nut,...legs,...arms,...b.children.filter(c=>c.userData.keep)],true),weld(head,[...eyes,...ears],true),
  ...[...eyes,...ears,...arms,...legs,nut].map(p=>weld(p,[],true))]};
-const set=k=>{k=Math.round(clamp(k,-1,1)*20)/20;if(k===at)return;at=k;apart.forEach(f=>f());g.updateMatrixWorld(true);
+const set=k=>{k=Math.round(clamp(k,-1,1)*20)/20;if(k===at)return;at=k;apart.forEach(f=>f());now=k;if(ran){ran.geo.dispose();ran=null}if(sat)skinMesh.geometry=sat.geo;g.updateMatrixWorld(true);
 for(const[m,fn]of fat){if(fn){m.geometry.dispose();m.geometry=fn(k)}else m.userData.at(k)}
-const bush=1+Math.min(k,0)*.3;tail.scale.set(bush,1,bush);joinUp();
-/* a sample of the figure, to find how high it must stand when it tips forward */
-const P=skinMesh.geometry.attributes.position;outline=[];for(let i=0;i<P.count;i+=5)outline.push(P.getY(i),P.getZ(i))};
-let outline=[];
+const bush=1+Math.min(k,0)*.3;tail.scale.set(bush,1,bush);joinUp()};
 set(0);
 /* breathing life into it: tail swish, ear flicks, blinks; digging pats the paws down */
 const live=(t,o,digging)=>{tail.rotation.x=Math.sin(t*2.1+o)*.05;tail.rotation.z=Math.sin(t*1.4+o*2)*.07;const nod=digging?.28:Math.sin(t*1.7+o)*.04,cock=digging?0:Math.sin(t*.9+o*3)*.09;neck.rotation.set(nod,0,cock);bend({head:[nod,0,cock]});
@@ -188,14 +196,16 @@ arms.forEach((a,i)=>{a.position.y=digging?-.16+Math.sin(t*22+i*Math.PI)*.04:0;a.
 /* down on all fours and bounding: r is how far down (0 sits up), ph where it is in the stride. y=0 stays
    the surface under its paws, whether that is the grass or the bark of the oak */
 const pose=(r,ph,grip=0)=>{const run=r>.5;arms.forEach(a=>a.visible=!run);legs.forEach(l=>l.visible=run);
+/* the running skin is only made the first time this figure runs */
+if(run&&!ran)ran=skinOf(now,figure(now,true));const skin=run?ran:sat;skinMesh.geometry=skin.geo;bend=skin.bend;
 if(!r){b.position.set(0,0,0);b.rotation.x=0;return}
-const gather=Math.sin(ph),th=r*(1.12+.2*gather),c=Math.cos(th),sn=Math.sin(th);
-let low=0,back=0,front=0;for(let i=0;i<outline.length;i+=2){const y=outline[i],z=outline[i+1],h=y*c-z*sn,f=y*sn+z*c;if(h<low)low=h;if(f<back)back=f;if(f>front)front=f}
-const lift=(.05-low)*r,hop=Math.max(0,Math.cos(ph))*.11*r;
-b.rotation.x=th;b.position.set(0,lift+hop,-(back+front)/2*r);
+const th=r*(RUN+.14*Math.sin(ph)),c=Math.cos(th),sn=Math.sin(th);
+let back=0,front=0;for(let i=0;i<outline.length;i+=2){const f=outline[i]*sn+outline[i+1]*c;if(f<back)back=f;if(f>front)front=f}
+const hop=Math.max(0,Math.cos(ph))*.09*r;
+b.rotation.x=th;b.position.set(0,(CLEAR-lowest(c,sn)-.065*grip)*r+hop,-(back+front)/2*r);
 const nod=-th*.78;neck.rotation.set(nod,0,0);bend({head:[nod,0,0]});
 tail.rotation.x=lerp(tail.rotation.x,-th-.75+.3*Math.sin(ph-1.2),r);
-/* on the bark the forepaws reach out wide to hang on, far enough to show round a plump middle */
-legs.forEach((l,i)=>{const h=l.position.y*c-l.position.z*sn+lift,out=(i?1:-1)*grip*(.62+.08*Math.sin(ph+i*Math.PI));l.scale.y=clamp(h/LEG/Math.cos(out),.35,1.45);l.rotation.set(-th+.75*Math.sin(ph+.7+i*(.35+grip*2.4))*r,0,out)})};
+/* fore and hind pairs swing against each other; on the bark they spread wide to hang on */
+legs.forEach((l,i)=>{const s=i%2?1:-1,hind=i>1;l.rotation.set(-th+(.55*Math.sin(ph+(hind?2.6:0)+(i%2)*(.35+grip*2.4)))*r,0,s*grip*(.72+.08*Math.sin(ph+i*Math.PI)))})};
 return{g,b,nut,set,live,pose}}
 return make})();
