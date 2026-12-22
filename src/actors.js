@@ -115,7 +115,7 @@ const shoeG=(()=>{const{ball}=clay,sole=new T.Color(0xe8d2ae),strap=new T.Color(
  {cell:.025,paint:(c,x,y,z)=>{c.lerp(strap,clay.ss(.016,.008,Math.abs(z+.005))*clay.ss(.03,.05,y));c.lerp(sole,clay.ss(-.042,-.05,y))}})})();
 const headG=(()=>{const{ball}=clay,skin=0xf7d6bc,blush=new T.Color(0xf29c94),P=[ball([0,0,0],[.4,.395,.4],skin),ball([0,-.1,.05],[.37,.27,.35],skin,{k:.12}),ball([0,-.055,.398],[.036,.029,.034],0xf2c4a6,{k:.022})];
  for(const s of[-1,1])P.push(ball([s*.39,-.04,-.01],[.055,.085,.065],skin,{k:.03}));
- return clay.mesh(P,{cell:.031,paint:(c,x,y,z)=>{if(z>.15)c.lerp(blush,.72*clay.ss(1.35,.35,Math.hypot((Math.abs(x)-.245)/.082,(y+.095)/.058)))}})})();
+ return clay.mesh(P,{cell:.031,paint:(c,x,y,z)=>{if(z>.15)c.lerp(blush,.38*clay.ss(1.35,.35,Math.hypot((Math.abs(x)-.245)/.082,(y+.095)/.058)))}})})();
 /* Hair is a shell with the face cut out of it: a fringe that falls in points, and grooves combed into it.
    line(x) is how low the fringe hangs across the face. */
 const hairShell=(girl)=>{const tip=(x,at,w)=>Math.max(0,1-Math.abs(x-at)/w),N=96,M_=22,pos=[],idx=[];
@@ -161,14 +161,13 @@ const onFace=(par,m,x,y,off=0,oy=0)=>{const z=clay.reach(F,x,y,0,0),h=.02,n=V(F(
 /* big bright eyes, each with a large glint up to one side and a small one low on the other */
 const eyes=new T.Group();eyes.position.y=.005;hd.add(eyes);
 for(const sx of[-1,1]){const e=new T.Group();onFace(eyes,e,sx*.138,.005,-.008,.005);
-const bead=put(e,Sph(1,14,10),eyeM);bead.scale.set(.058,.074,.032);
-put(e,Sph(.02,8,6),B(0xffffff),.017,.028,.028).scale.z=.3;put(e,Sph(.01,8,6),B(0xffffff),-.02,-.032,.027).scale.z=.3;
-/* brows, and for Erika a lash at the outer corner */
-const brow=M(new T.TorusGeometry(.062,.009,6,14,Math.PI*.55),L(0xc79a48));brow.geometry.rotateZ(Math.PI*.225).translate(0,-.062,0);onFace(hd,brow,sx*.142,.122,.022);
-if(o.girl){const lash=put(e,new T.CylinderGeometry(.004,.01,.045,6),eyeM,sx*.06,.045,.01);lash.rotation.z=-sx*.9}}
+const bead=put(e,Sph(1,14,10),eyeM);bead.scale.set(.049,.064,.03);
+put(e,Sph(.014,8,6),B(0xffffff),.014,.024,.027).scale.z=.3;
+/* short, faint brows */
+const brow=M(new T.TorusGeometry(.055,.006,6,10,Math.PI*.38),L(0xd9b060));brow.geometry.rotateZ(Math.PI*.31).translate(0,-.055,0);onFace(hd,brow,sx*.14,.11,.018)}
 /* a mouth that is a small smile at rest and opens wide, round side down, to talk (animKid sets its height) */
-const lip=new T.Shape();lip.moveTo(-.062,.012);lip.quadraticCurveTo(0,-.012,.062,.012);lip.bezierCurveTo(.05,-.09,-.05,-.09,-.062,.012);
-const mouth=M(new T.ExtrudeGeometry(lip,{depth:.02,bevelEnabled:false,curveSegments:10}).translate(0,0,-.01),B(0x8a3f36));onFace(hd,mouth,0,-.158,.004);mouth.scale.y=.45;
+const lip=new T.Shape();lip.moveTo(-.048,.008);lip.quadraticCurveTo(0,-.006,.048,.008);lip.bezierCurveTo(.038,-.074,-.038,-.074,-.048,.008);
+const mouth=M(new T.ExtrudeGeometry(lip,{depth:.02,bevelEnabled:false,curveSegments:10}).translate(0,0,-.01),B(0x7a4636));onFace(hd,mouth,0,-.158,.004);mouth.scale.y=.45;
 if(o.girl){/* two bunches that fall from their ties and curl out at the ends */
 for(const sx of[-1,1]){put(hd,lock([[sx*.4,.02,-.09],[sx*.5,-.12,-.08],[sx*.49,-.27,-.06],[sx*.55,-.35,-.04]],[.1,.125,.085,.03]),hairM);
  const bow=new T.Group();su(bow);bow.position.set(sx*.45,.09,.03);bow.rotation.z=-sx*.75;hd.add(bow);
