@@ -88,14 +88,18 @@ mode='busy';tgt=null;pl.vx=pl.vz=0;duck.st='eat';duck.eat=1.7;duck.food=duckFood
 quack(2,.14);after(.45,()=>sfx.munch());after(1.05,()=>sfx.munch());
 after(1.75,async()=>{if(n>3){confetti(duck.x,1.2,duck.z,n*7)}else if(n<2)burst(duck.x,1,duck.z,0x9ad8ff,14,{spd:2,up:3});
 quack(Math.max(1,n),.16);await say([['Duck',`${line} ${n} quack${n>1?'s':''} out of 5.`]]);endTalk();duck.st='swim';duck.t=0})}
-const duckSpot=spot({x:duck.x,z:duck.z,r:3.2,label:'Hello',on:()=>area==='top'&&duck.st!=='eat',act:async()=>{tgt=null;pl.vx=pl.vz=0;quack(2,.15);
+/* a flower you could pick is always what A does, however close the duck is */
+const flowerInReach=()=>flowers.some(f=>(f.st==='idle'||f.st==='grow')&&!f.garden&&Math.hypot(f.x-pl.x,f.z-pl.z)<(f.sp.sea?1.9:1.4));
+const duckSpot=spot({x:duck.x,z:duck.z,r:3.2,label:'Hello',on:()=>area==='top'&&duck.st!=='eat'&&!flowerInReach(),act:async()=>{tgt=null;pl.vx=pl.vz=0;quack(2,.15);
 const list=duckMenu();if(!list.length){await narrate('The duck peers hopefully at your empty paws. Quack?');return}
 const opts=list.map(o=>({t:o.t,r:o.r,icon:o.icon}));opts.push('Never mind');
 const i=await ask('Duck','Quack? It is looking very hard at your satchel.',opts);endTalk();if(i>=list.length)return;
 const it=list[i],why=duckPrecious(it);if(!why){duckFeed(it);return}
 askSure(`Give away ${it.id==='apple'?'an apple':it.id==='berry'?'a blackberry':'your '+(it.x?SPI[it.id].name:'crumble')}?`,why+' Once it is eaten, it is gone.','Keep it','Give it to the duck',()=>duckFeed(it))}});
 
-onSeason.push(()=>{duck.st='swim';duck.t=0;weeds.forEach(w=>w.k=1)});
+/* on the frozen pond it keeps this far out from the middle, where the frost lotus grows */
+const ICE_IN=2.6,ICE_OUT=3.1;
+onSeason.push(n=>{duck.st='swim';duck.t=0;if(n==='winter'){duck.x=duck.tx=POND.x+2.4;duck.z=duck.tz=POND.z+1.8}weeds.forEach(w=>w.k=1)});
 perFrame.push(dt=>{const ice=season==='winter';
 weeds.forEach(w=>{if(duck.weed!==w)w.k=Math.min(1,w.k+dt/60);w.m.visible=!ice&&w.k>.05;w.m.scale.set(w.k,1,w.k)});
 quackWords.forEach(w=>{if(w.t<=0)return;w.t-=dt;w.s.position.y+=dt*.7;w.s.material.opacity=Math.min(1,w.t*3);if(w.t<=0)w.s.visible=false});
@@ -111,16 +115,22 @@ if(duck.st==='eat'){duck.eat-=dt;/* if the talk about it was lost, carry on */if
   if(duck.eat<=0){scene.remove(duck.food);duck.food=null}else if(Math.random()<dt*14)burst(fx,.25,fz,duck.col,1,{spd:1.2,up:2,life:.5})}
  if(duck.eat<=0)dip=0}
 else if(partyTarget(duck)){const pt=partyTarget(duck);duck.weed=null;duck.st='swim';duck.tx=pt.x;duck.tz=pt.z;speed=Math.max(1,pt.sp);duck.t=0;duck.dance=pt.dance}
+else if(company&&ice&&pd<2.2){duck.weed=null;/* you are out in the middle: it waits at the edge, off to one side, and leaves the lotus to you */
+ const across=px*CYc-pz*CYs;if(Math.abs(across)>.3||!duck.edge)duck.edge=across>0?-1:1;
+ duck.tx=POND.x+CYc*duck.edge*ICE_OUT;duck.tz=POND.z-CYs*duck.edge*ICE_OUT;speed=1.2;duck.t=1}
 else if(company){duck.weed=null;/* paddles over to the bank nearest you, hoping */
- const r=clamp(pd-1.4,ice?1.3:0,POND.r-.8),a=Math.atan2(pz,px),/* a little to one side, so you are not standing in the way of it */
+ const r=clamp(pd-1.4,ice?ICE_IN:0,POND.r-.8),a=Math.atan2(pz,px),/* a little to one side, so you are not standing in the way of it */
   side=k=>Math.abs((POND.x+Math.cos(a+k)*r-pl.x)*CYc-(POND.z+Math.sin(a+k)*r-pl.z)*CYs);if(!duck.side||side(.6*duck.side)+.5<side(-.6*duck.side))duck.side=side(.6)>side(-.6)?1:-1;
  duck.tx=POND.x+Math.cos(a+.6*duck.side)*r;duck.tz=POND.z+Math.sin(a+.6*duck.side)*r;speed=ice?1:1.6;duck.t=1}
 else{duck.t-=dt;
  if(duck.st==='nibble'){const w=duck.weed;dip=.85+Math.sin(now*11)*.2;w.k=Math.max(.15,w.k-dt*.16);if(duck.t<=0){duck.st='swim';duck.weed=null;duck.t=0;quack(2,.1*clamp(1-dp/22,0,1))}}
  else if(duck.t<=0){const full=ice?[]:weeds.filter(w=>w.k>.5);
-  if(full.length&&Math.random()<.65){duck.weed=pickOne(full);duck.tx=duck.weed.x;duck.tz=duck.weed.z}else{duck.weed=null;const a=rand(0,6.3),r=rand(1.3,2.9);duck.tx=POND.x+Math.cos(a)*r;duck.tz=POND.z+Math.sin(a)*r}duck.t=rand(5,9)}}
+  if(full.length&&Math.random()<.65){duck.weed=pickOne(full);duck.tx=duck.weed.x;duck.tz=duck.weed.z}else{duck.weed=null;const a=rand(0,6.3),r=rand(ice?ICE_IN:1.3,ice?ICE_OUT:2.9);duck.tx=POND.x+Math.cos(a)*r;duck.tz=POND.z+Math.sin(a)*r}duck.t=rand(5,9)}}
 let moving=false;
-if(duck.st!=='eat'){const dx=duck.tx-duck.x,dz=duck.tz-duck.z,d=Math.hypot(dx,dz),reach=duck.weed?.75:.12;
+if(duck.st!=='eat'){let gx=duck.tx,gz=duck.tz;
+ /* on the ice it goes round the edge, never across the middle */
+ if(ice&&!party.on.includes(duck)&&Math.hypot(gx-POND.x,gz-POND.z)<POND.r&&Math.hypot(duck.x-POND.x,duck.z-POND.z)<POND.r){const at=Math.atan2(duck.z-POND.z,duck.x-POND.x),d=Math.atan2(gz-POND.z,gx-POND.x)-at,turnBy=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(turnBy)>.7){const to=at+Math.sign(turnBy)*.7;gx=POND.x+Math.cos(to)*ICE_OUT;gz=POND.z+Math.sin(to)*ICE_OUT}}
+ const dx=gx-duck.x,dz=gz-duck.z,d=Math.hypot(dx,dz),reach=duck.weed?.75:.12;
  if(d>reach){const mv=Math.min(d-reach+.01,speed*dt);duck.x+=dx/d*mv;duck.z+=dz/d*mv;duck.ang=turn(duck.ang,Math.atan2(dx,dz),Math.min(1,dt*5));moving=true}
  else if(duck.weed&&duck.st==='swim'){duck.st='nibble';duck.t=rand(2.5,4)}
  else if(company)duck.ang=turn(duck.ang,turn(Math.atan2(pl.x-duck.x,pl.z-duck.z),CYAW,.55),Math.min(1,dt*3))

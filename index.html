@@ -716,6 +716,8 @@ const full=WX.type==='fullmoon',hv=skyOf().harvest,y=moonY-(hv?.04:0),s=hv?1.3:1
 /* ===== world ===== */
 const POND={x:29,z:-19,r:3.8},HILL={x:18,z:-1,r:9},ROCK={x:39,z:25,r:1.25,top:1.55},RING={x:2.5,z:-28,r:1.7},BASE={x:-26.9,z:-5.4};
 const XT={x:-14.8,z:-6.6},GARDEN={x:-17,z:-1},STALL={x:-23,z:-7.05},MP={x:-18.5,z:7.5},CAVE={x:0,z:320,r:10};
+/* the well stands out on the open lawn in front of the cottage */
+const WELLAT={x:-28.5,z:-17.2};
 const MOOR={x:28,z:25,r:8},GARDENAT={x:-11,z:-30},COT={x:-21,z:-11},cot=(x,z)=>rvA(COT.x,COT.z,x,z);
 const OCC=[],occ=(g,x,z,r)=>{g.traverse(m=>{if(m.isMesh&&!m.userData.ao){m.userData.src=m.material;m.material=m.material.clone()}});OCC.push({x,z,r,g,o:1})};
 const LEDGE={x:CAVE.x+5,z:CAVE.z-4.6,r:1.3,top:1.35};
@@ -1505,7 +1507,7 @@ const SP=[
 {id:'rainbow',name:'Rainbow Iris',lat:'Iris arcuata',r:4,s:'s',col:0xe0a0e0,cen:0xfff6d0,cm:11,glow:.15,where:"At the rainbow's end, after rain",desc:'Grows exactly where a rainbow touches the ground. Never twice in the same place.'},
 {id:'mist',name:'Mistflower',lat:'Eupatorium nebulae',r:3,s:'b',col:0xd8e4ff,cen:0xf8fcff,cm:8,where:'In the meadow on foggy mornings',desc:'So pale it hides inside the fog. Gone by lunchtime.'},
 {id:'stardrop',name:'Stardrop',lat:'Stella caduca',r:4,s:'b',col:0xff90c8,cen:0xfff0a0,cm:7,glow:.9,where:'Where a shooting star lands',desc:'On starry nights a shooting star sometimes lands. Something grows there by morning.'},
-{id:'selene',name:'Silver Moonflower',lat:'Ipomoea selene',r:4,s:'b',col:0xe8f0ff,cen:0x88a0ff,cm:12,glow:.9,where:'On the hill under a full moon',desc:'Opens only in full moonlight, like a little silver trumpet.'},
+{id:'selene',name:'Silver Moonflower',lat:'Ipomoea selene',r:4,s:'b',col:0xe8f0ff,cen:0x88a0ff,cm:12,glow:.25,where:'On the hill under a full moon',desc:'Opens only in full moonlight, like a little silver trumpet.'},
 {id:'snowstar',name:'Snow Star',lat:'Chionodoxa nivea',r:3,s:'w',col:0x3888f8,cen:0xffffff,cm:7,where:'Out in the meadow on snowy days',desc:'Blue stars that pop up during heavy snowfall.'},
 {id:'crystal',name:'Crystal Bloom',lat:'Floris crystallinus',r:3,s:'b',col:0x88e0ff,cen:0xc890ff,cm:9,glow:.7,where:'Deep in the crystal cave',desc:'Half flower, half gemstone. Hums faintly if you listen.'},
 {id:'deepglow',name:'Deepglow Lily',lat:'Lilium profundum',r:4,s:'b',col:0x40f0cc,cen:0x8030d8,cm:15,glow:1.2,where:'On the high ledge in the cave',desc:'The brightest thing underground. You will need to jump.'}];
@@ -4340,14 +4342,18 @@ mode='busy';tgt=null;pl.vx=pl.vz=0;duck.st='eat';duck.eat=1.7;duck.food=duckFood
 quack(2,.14);after(.45,()=>sfx.munch());after(1.05,()=>sfx.munch());
 after(1.75,async()=>{if(n>3){confetti(duck.x,1.2,duck.z,n*7)}else if(n<2)burst(duck.x,1,duck.z,0x9ad8ff,14,{spd:2,up:3});
 quack(Math.max(1,n),.16);await say([['Duck',`${line} ${n} quack${n>1?'s':''} out of 5.`]]);endTalk();duck.st='swim';duck.t=0})}
-const duckSpot=spot({x:duck.x,z:duck.z,r:3.2,label:'Hello',on:()=>area==='top'&&duck.st!=='eat',act:async()=>{tgt=null;pl.vx=pl.vz=0;quack(2,.15);
+/* a flower you could pick is always what A does, however close the duck is */
+const flowerInReach=()=>flowers.some(f=>(f.st==='idle'||f.st==='grow')&&!f.garden&&Math.hypot(f.x-pl.x,f.z-pl.z)<(f.sp.sea?1.9:1.4));
+const duckSpot=spot({x:duck.x,z:duck.z,r:3.2,label:'Hello',on:()=>area==='top'&&duck.st!=='eat'&&!flowerInReach(),act:async()=>{tgt=null;pl.vx=pl.vz=0;quack(2,.15);
 const list=duckMenu();if(!list.length){await narrate('The duck peers hopefully at your empty paws. Quack?');return}
 const opts=list.map(o=>({t:o.t,r:o.r,icon:o.icon}));opts.push('Never mind');
 const i=await ask('Duck','Quack? It is looking very hard at your satchel.',opts);endTalk();if(i>=list.length)return;
 const it=list[i],why=duckPrecious(it);if(!why){duckFeed(it);return}
 askSure(`Give away ${it.id==='apple'?'an apple':it.id==='berry'?'a blackberry':'your '+(it.x?SPI[it.id].name:'crumble')}?`,why+' Once it is eaten, it is gone.','Keep it','Give it to the duck',()=>duckFeed(it))}});
 
-onSeason.push(()=>{duck.st='swim';duck.t=0;weeds.forEach(w=>w.k=1)});
+/* on the frozen pond it keeps this far out from the middle, where the frost lotus grows */
+const ICE_IN=2.6,ICE_OUT=3.1;
+onSeason.push(n=>{duck.st='swim';duck.t=0;if(n==='winter'){duck.x=duck.tx=POND.x+2.4;duck.z=duck.tz=POND.z+1.8}weeds.forEach(w=>w.k=1)});
 perFrame.push(dt=>{const ice=season==='winter';
 weeds.forEach(w=>{if(duck.weed!==w)w.k=Math.min(1,w.k+dt/60);w.m.visible=!ice&&w.k>.05;w.m.scale.set(w.k,1,w.k)});
 quackWords.forEach(w=>{if(w.t<=0)return;w.t-=dt;w.s.position.y+=dt*.7;w.s.material.opacity=Math.min(1,w.t*3);if(w.t<=0)w.s.visible=false});
@@ -4363,16 +4369,22 @@ if(duck.st==='eat'){duck.eat-=dt;/* if the talk about it was lost, carry on */if
   if(duck.eat<=0){scene.remove(duck.food);duck.food=null}else if(Math.random()<dt*14)burst(fx,.25,fz,duck.col,1,{spd:1.2,up:2,life:.5})}
  if(duck.eat<=0)dip=0}
 else if(partyTarget(duck)){const pt=partyTarget(duck);duck.weed=null;duck.st='swim';duck.tx=pt.x;duck.tz=pt.z;speed=Math.max(1,pt.sp);duck.t=0;duck.dance=pt.dance}
+else if(company&&ice&&pd<2.2){duck.weed=null;/* you are out in the middle: it waits at the edge, off to one side, and leaves the lotus to you */
+ const across=px*CYc-pz*CYs;if(Math.abs(across)>.3||!duck.edge)duck.edge=across>0?-1:1;
+ duck.tx=POND.x+CYc*duck.edge*ICE_OUT;duck.tz=POND.z-CYs*duck.edge*ICE_OUT;speed=1.2;duck.t=1}
 else if(company){duck.weed=null;/* paddles over to the bank nearest you, hoping */
- const r=clamp(pd-1.4,ice?1.3:0,POND.r-.8),a=Math.atan2(pz,px),/* a little to one side, so you are not standing in the way of it */
+ const r=clamp(pd-1.4,ice?ICE_IN:0,POND.r-.8),a=Math.atan2(pz,px),/* a little to one side, so you are not standing in the way of it */
   side=k=>Math.abs((POND.x+Math.cos(a+k)*r-pl.x)*CYc-(POND.z+Math.sin(a+k)*r-pl.z)*CYs);if(!duck.side||side(.6*duck.side)+.5<side(-.6*duck.side))duck.side=side(.6)>side(-.6)?1:-1;
  duck.tx=POND.x+Math.cos(a+.6*duck.side)*r;duck.tz=POND.z+Math.sin(a+.6*duck.side)*r;speed=ice?1:1.6;duck.t=1}
 else{duck.t-=dt;
  if(duck.st==='nibble'){const w=duck.weed;dip=.85+Math.sin(now*11)*.2;w.k=Math.max(.15,w.k-dt*.16);if(duck.t<=0){duck.st='swim';duck.weed=null;duck.t=0;quack(2,.1*clamp(1-dp/22,0,1))}}
  else if(duck.t<=0){const full=ice?[]:weeds.filter(w=>w.k>.5);
-  if(full.length&&Math.random()<.65){duck.weed=pickOne(full);duck.tx=duck.weed.x;duck.tz=duck.weed.z}else{duck.weed=null;const a=rand(0,6.3),r=rand(1.3,2.9);duck.tx=POND.x+Math.cos(a)*r;duck.tz=POND.z+Math.sin(a)*r}duck.t=rand(5,9)}}
+  if(full.length&&Math.random()<.65){duck.weed=pickOne(full);duck.tx=duck.weed.x;duck.tz=duck.weed.z}else{duck.weed=null;const a=rand(0,6.3),r=rand(ice?ICE_IN:1.3,ice?ICE_OUT:2.9);duck.tx=POND.x+Math.cos(a)*r;duck.tz=POND.z+Math.sin(a)*r}duck.t=rand(5,9)}}
 let moving=false;
-if(duck.st!=='eat'){const dx=duck.tx-duck.x,dz=duck.tz-duck.z,d=Math.hypot(dx,dz),reach=duck.weed?.75:.12;
+if(duck.st!=='eat'){let gx=duck.tx,gz=duck.tz;
+ /* on the ice it goes round the edge, never across the middle */
+ if(ice&&!party.on.includes(duck)&&Math.hypot(gx-POND.x,gz-POND.z)<POND.r&&Math.hypot(duck.x-POND.x,duck.z-POND.z)<POND.r){const at=Math.atan2(duck.z-POND.z,duck.x-POND.x),d=Math.atan2(gz-POND.z,gx-POND.x)-at,turnBy=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(turnBy)>.7){const to=at+Math.sign(turnBy)*.7;gx=POND.x+Math.cos(to)*ICE_OUT;gz=POND.z+Math.sin(to)*ICE_OUT}}
+ const dx=gx-duck.x,dz=gz-duck.z,d=Math.hypot(dx,dz),reach=duck.weed?.75:.12;
  if(d>reach){const mv=Math.min(d-reach+.01,speed*dt);duck.x+=dx/d*mv;duck.z+=dz/d*mv;duck.ang=turn(duck.ang,Math.atan2(dx,dz),Math.min(1,dt*5));moving=true}
  else if(duck.weed&&duck.st==='swim'){duck.st='nibble';duck.t=rand(2.5,4)}
  else if(company)duck.ang=turn(duck.ang,turn(Math.atan2(pl.x-duck.x,pl.z-duck.z),CYAW,.55),Math.min(1,dt*3))
@@ -4756,7 +4768,7 @@ perFrame.push(dt=>{cooSpot.x=pl.x+6.5;cooSpot.z=pl.z;
 if(cooing){cooing.t-=dt;cooing.list.forEach((b,i)=>{if(b.st!=='walk')return;b.to={x:b.x,z:b.z};b.t=1;b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);b.g.rotation.y=b.ang;b.g.position.y+=Math.abs(Math.sin(now*9+i))*.16});if(cooing.t<=0)cooing=null}});
 
 /* --- the well: call down it, from under the table --- */
-{const q=cot(-4.2,3.9);
+{const q=WELLAT;
 spot({x:q.x,z:q.z,r:2.9,label:'Call',on:()=>area==='top'&&quiet(),act:()=>{const n=again('well');answerAt=now+3;callOut(q.x,q.z);
 tweet(0,330,500,.3,.1,'triangle');sayAt('Hello?',pl.x,pl.y+2.9,pl.z);
 if(n>=3){/* someone down there has had enough */asked.well.n=0;after(1.3,()=>{tweet(0,150,110,.35,.12,'sawtooth');sayAt('SHHH!',q.x,2.2,q.z,'#ffb0a0');burst(q.x,1.1,q.z,0x9ad8ff,22,{spd:1.6,up:4,life:1})});return}
@@ -4802,7 +4814,7 @@ if(S.q.fish&&beside(FP.x,FP.z,3.2)){hopUp(fishA,.25,.75,.7);after(.95,()=>{sfx.s
 
 /* ===== Dad's well: a stone well under a wooden roof, with a round table just above the stones and curved
    benches round it. Lit up in winter, and where Magnús and Erika have their picnics. ===== */
-const WELL=cot(-4.2,3.9),WELL_TURN=2.5,wellFood=new T.Group(),wellBulbs=[],wellHaloM=[];
+const WELL=WELLAT,WELL_TURN=2.5,wellFood=new T.Group(),wellBulbs=[],wellHaloM=[];
 {const g=new T.Group(),lit=new T.Group(),stone=[0x9b978a,0x858076,0xaaa492].map(c=>L(c)),mortar=L(0x5e594f),wood=[0xb98552,0xa9774a,0xc4925e].map(c=>L(c)),dark=L(0x6e4a2e),shingle=[0x8a5a38,0x7c4f33,0x96653f].map(c=>L(c)),snow=L(0xfbf8f2);
 const box=(w,h,d,m,x,y,z,p=g)=>prop(p,new T.BoxGeometry(w,h,d),m,x,y,z);
 /* three courses of rounded blocks, each turned half a stone on the one below */
@@ -4867,7 +4879,7 @@ if(food==='apples')useFruit('apples','picked',1);else useFruit('berries','berrie
 const line={spring:[SE,'The blossom keeps landing in my lemonade.'],summer:[SE,'This is the best table in the whole world.'],autumn:[SM,'A leaf landed on my plate. I am counting it as salad.'],winter:[SE,'The lights make it taste better.']}[season];
 sfx.munch();await say([[SM,food==='apples'?'One apple, cut three ways. I measured.':'Blackberries! One, two, three... Gus, you can have the squashed one.'],line,[SG,'No charge. This once.'],[SM,pickOne(['Write that down, Erika. Gus gave something away.','Mum is never going to believe this.'])]]);sfx.munch();endTalk();
 heroCut=false;await cutEnd();wellFood.visible=false;wellFood.remove(bits);GUS.pose='';MAG.pose='';PART.pose='';
-{const q=cot(-1.6,5.6);pl.x=q.x;pl.z=q.z;pl.y=groundAt(q.x,q.z,0);snapCam()}return'exit'}
+pl.x=WELL.x-2.6;pl.z=WELL.z+3;pl.y=groundAt(pl.x,pl.z,0);snapCam();return'exit'}
 
 /* ===== the look: "tidy the toy box", cel shaded =====
    Every choice of colour, lettering, button, line, camera, shading and light lives in STYLE, so it is easy to adjust.
@@ -5358,7 +5370,8 @@ const O=STYLE.outline;
 if(O.on&&post){
  cam.near=1;cam.updateProjectionMatrix();
  Object.assign(compM.uniforms,{tD:{value:null},lPx:{value:new T.Vector2()},lInk:{value:new T.Color(O.colour)},lInkA:{value:O.strength},lThin:{value:O.thin/O.width},lCrease:{value:O.crease},lNF:{value:new T.Vector2(cam.near,cam.far)}});
- compM.fragmentShader=`uniform sampler2D tD;uniform vec2 lPx,lNF;uniform vec3 lInk;uniform float lInkA,lThin,lCrease;
+ compM.fragmentShader=`uniform highp sampler2D tD;/* phones read a sampler at half precision unless told otherwise: the ground turns to stripes */
+ uniform vec2 lPx,lNF;uniform vec3 lInk;uniform float lInkA,lThin,lCrease;
  float invZ(vec2 p){return (lNF.y-texture2D(tD,p).x*(lNF.y-lNF.x))/(lNF.x*lNF.y);}
  `+compM.fragmentShader.replace('c+=b*k;',`{vec2 x=vec2(lPx.x,0.),y=vec2(0.,lPx.y),p=x*lThin,q=y*lThin;
  float a=invZ(vUv),l=invZ(vUv-x),r=invZ(vUv+x),u=invZ(vUv+y),d=invZ(vUv-y),l2=invZ(vUv-p),r2=invZ(vUv+p),u2=invZ(vUv+q),d2=invZ(vUv-q);

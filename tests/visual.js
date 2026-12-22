@@ -21,6 +21,8 @@ for (const [name, device] of Object.entries({ pixel: 'Pixel 7', 'pixel-sideways'
   if (!d) throw new Error(`This Playwright has no "${device}" profile: run npm install`);
   PHONES[name] = [d.viewport.width, d.viewport.height, undefined, { userAgent: d.userAgent, deviceScaleFactor: d.deviceScaleFactor }];
 }
+// Playwright has no Pixel 8a profile, so it is written out here, with Chrome's bars showing.
+for (const [name, size] of Object.entries({ 'pixel-8a': [412, 765], 'pixel-8a-sideways': [846, 340] })) PHONES[name] = [...size, undefined, { deviceScaleFactor: 2.625 }];
 
 const SAVE = `Object.assign(S,{coins:1234,rank:1,wish:'poppy',q:{crownAsk:1,fairAsk:1},
   journal:Object.fromEntries(SP.slice(0,9).map(s=>[s.id,{n:1,best:'S',cm:30,day:1}])),

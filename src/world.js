@@ -1,6 +1,8 @@
 /* ===== world ===== */
 const POND={x:29,z:-19,r:3.8},HILL={x:18,z:-1,r:9},ROCK={x:39,z:25,r:1.25,top:1.55},RING={x:2.5,z:-28,r:1.7},BASE={x:-26.9,z:-5.4};
 const XT={x:-14.8,z:-6.6},GARDEN={x:-17,z:-1},STALL={x:-23,z:-7.05},MP={x:-18.5,z:7.5},CAVE={x:0,z:320,r:10};
+/* the well stands out on the open lawn in front of the cottage */
+const WELLAT={x:-28.5,z:-17.2};
 const MOOR={x:28,z:25,r:8},GARDENAT={x:-11,z:-30},COT={x:-21,z:-11},cot=(x,z)=>rvA(COT.x,COT.z,x,z);
 const OCC=[],occ=(g,x,z,r)=>{g.traverse(m=>{if(m.isMesh&&!m.userData.ao){m.userData.src=m.material;m.material=m.material.clone()}});OCC.push({x,z,r,g,o:1})};
 const LEDGE={x:CAVE.x+5,z:CAVE.z-4.6,r:1.3,top:1.35};

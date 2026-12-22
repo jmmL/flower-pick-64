@@ -23,7 +23,7 @@ const SP=[
 {id:'rainbow',name:'Rainbow Iris',lat:'Iris arcuata',r:4,s:'s',col:0xe0a0e0,cen:0xfff6d0,cm:11,glow:.15,where:"At the rainbow's end, after rain",desc:'Grows exactly where a rainbow touches the ground. Never twice in the same place.'},
 {id:'mist',name:'Mistflower',lat:'Eupatorium nebulae',r:3,s:'b',col:0xd8e4ff,cen:0xf8fcff,cm:8,where:'In the meadow on foggy mornings',desc:'So pale it hides inside the fog. Gone by lunchtime.'},
 {id:'stardrop',name:'Stardrop',lat:'Stella caduca',r:4,s:'b',col:0xff90c8,cen:0xfff0a0,cm:7,glow:.9,where:'Where a shooting star lands',desc:'On starry nights a shooting star sometimes lands. Something grows there by morning.'},
-{id:'selene',name:'Silver Moonflower',lat:'Ipomoea selene',r:4,s:'b',col:0xe8f0ff,cen:0x88a0ff,cm:12,glow:.9,where:'On the hill under a full moon',desc:'Opens only in full moonlight, like a little silver trumpet.'},
+{id:'selene',name:'Silver Moonflower',lat:'Ipomoea selene',r:4,s:'b',col:0xe8f0ff,cen:0x88a0ff,cm:12,glow:.25,where:'On the hill under a full moon',desc:'Opens only in full moonlight, like a little silver trumpet.'},
 {id:'snowstar',name:'Snow Star',lat:'Chionodoxa nivea',r:3,s:'w',col:0x3888f8,cen:0xffffff,cm:7,where:'Out in the meadow on snowy days',desc:'Blue stars that pop up during heavy snowfall.'},
 {id:'crystal',name:'Crystal Bloom',lat:'Floris crystallinus',r:3,s:'b',col:0x88e0ff,cen:0xc890ff,cm:9,glow:.7,where:'Deep in the crystal cave',desc:'Half flower, half gemstone. Hums faintly if you listen.'},
 {id:'deepglow',name:'Deepglow Lily',lat:'Lilium profundum',r:4,s:'b',col:0x40f0cc,cen:0x8030d8,cm:15,glow:1.2,where:'On the high ledge in the cave',desc:'The brightest thing underground. You will need to jump.'}];
