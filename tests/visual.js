@@ -27,7 +27,7 @@ function problems(insets) {
   const apart = (a, b) => { if (hit(box(a), box(b))) out.push(`${a} overlaps ${b}`); };
   const onScreen = s => { const r = box(s); if (r && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) out.push(`${s} is off screen`); };
   const [t, r, b, l] = insets;
-  for (const s of ['#bS', '#bA', '#bB', '#dlg', '#card', '#sure .box', '#hint', '#tmenu', '.jp', '#sc', '.mgp']) {
+  for (const s of ['#bS', '#bA', '#bB', '#dlg', '#card', '#sure .box', '#code .box', '#hint', '#tmenu', '.jp', '#sc', '.mgp']) {
     const e = box(s);
     if (e && (e.top < t - 1 || e.left < l - 1 || e.right > innerWidth - r + 1 || e.bottom > innerHeight - b + 1)) out.push(`${s} is under the notch or home bar`);
   }
@@ -53,6 +53,19 @@ function problems(insets) {
   return out;
 }
 
+// A save code must bring back what it was made from, and every flower and hat needs a place in it.
+const CODES = `(()=>{const out=[],miss=SP.filter(s=>!CODE.flowers.includes(s.id)).map(s=>s.id).concat(HAT_LIST.filter(h=>!CODE.hats.includes(h.id)).map(h=>h.id));
+  if(miss.length)out.push('save codes have no place for '+miss.join(', '));
+  const s=fresh();Object.assign(s,{coins:123456,day:77,rank:3,intro:true,hats:['beret','captain'],hat:'captain',garden:[{i:4,id:'ghost',g:'S',cm:9,day:2}],journal:Object.fromEntries(SP.map((f,i)=>[f.id,{n:1,best:i%2?'S':'B',cm:f.cm,day:1}]))});
+  s.q={crownAsk:1,walled:1,fish:'Marmalade',stall:3,holes:{wood:1}};
+  const code=makeCode(s,'autumn'),r=readCode(code.toLowerCase().replace(/(.{4})/g,'$1 '));
+  if(typeof r==='string')return out.concat(r);
+  const t=r.save,same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  for(const k of['coins','day','rank','intro','hat','hats'])if(!same(t[k],s[k]))out.push('save code loses '+k);
+  if(Object.keys(t.journal).length!==SP.length||t.journal.butter.best!=='S'||t.garden[0].id!=='ghost'||t.q.fish!=='Marmalade'||!t.q.walled||!t.q.holes.wood||r.season!=='autumn')out.push('save code loses progress');
+  for(let i=0;i<code.length;i++){const wrong=code.slice(0,i)+CODE.ABC[(CODE.ABC.indexOf(code[i])+1)%27]+code.slice(i+1);if(typeof readCode(wrong)!=='string'){out.push('save code accepts a wrong letter');break}}
+  return out})()`;
+
 const SCREENS = [
   ['title', ''],
   ['menu', `localStorage.setItem('fp64save',JSON.stringify(Object.assign(fresh(),{erika:1,intro:true})));titleA()`],
@@ -63,8 +76,10 @@ const SCREENS = [
   ['journal-club', `jTab='cl';renderJournal()`],
   ['journal-map', `jTab='ma';renderJournal()`],
   ['journal-settings', `jTab='se';renderJournal()`],
+  ['save-code', `showCode()`],
+  ['enter-code', `closeCode();enterCode()`],
   ['are-you-sure', `askSure('Change to autumn?','The whole island changes, and so do its flowers. Your journal is kept.','Stay in summer','Change',()=>{})`],
-  ['specimen-card', `sureEnd(false);closeJournal();jTab='fl';takeSample(mkFlower(SPI.rainbow,pl.x,pl.z,{bloom:1}))`],
+  ['specimen-card', `closeCode();sureEnd(false);closeJournal();jTab='fl';takeSample(mkFlower(SPI.rainbow,pl.x,pl.z,{bloom:1}))`],
   ['sell', `closeCard();hint('',0);sellFlow();advance()`],
   ['haggle', `pickOpt(0);advance()`],
   ['hat-shop', `H=null;hagRes=null;endTalk();S.seen.shop=1;hatShop();advance()`],
@@ -111,6 +126,7 @@ const screensFor = season => {
     await page.addInitScript(s => localStorage.setItem('fp64season', s), season);
     await page.goto('http://game/');
     await page.evaluate(() => document.fonts.ready);
+    for (const p of await page.evaluate(c => __t(c), CODES)) { console.log(`FAIL ${season} ${phone}: ${p}`); failed++; }
     for (const [name, setup, until] of screensFor(season)) {
       await page.evaluate(c => { __t(c); }, setup);
       // Cutscenes fade in on game time, so wait for what they show rather than for the clock.

@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Flower Pick 64</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flower Pick"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#3a241a">
 <meta name="claude:search" content="Flower Pick 64 is a relaxed 3D exploration game styled after early-2000s home consoles, with soft real-time shadows, bloom and a reverb-soaked synth soundtrack. You play Gus the gopher, a naturalist and a famously ruthless haggler, hunting 44 rare flowers and seaweeds across a meadow island through days, nights, rain, rainbows, fog, shooting stars and full moons. Snorkel over a coral reef, burrow through tunnels to a crystal cave, follow bees, feed bunnies clover, plant a garden, buy hats, earn club ranks from Magnús and Erika, make Erika a flower crown for a maypole dance and help Magnús win the science fair. Includes four seasons with their own flowers and games and plays with one finger on a phone.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
@@ -234,8 +237,10 @@ body.cine #hud .tl,body.cine #hud .tr{opacity:0}
   <div class="jtabs"><button id="tFl" aria-pressed="true">Flowers</button><button id="tSa" aria-pressed="false">Satchel</button><button id="tMa" aria-pressed="false">Map</button><button id="tCl" aria-pressed="false">Club</button></div>
   <div id="jgrid"></div>
   <div id="jdet"></div>
-  <div class="jf"><button id="jSet" aria-pressed="false">Settings</button><button id="jClose">Resume</button></div>
+  <div class="jf"><button id="jSet" aria-pressed="false">Code &amp; settings</button><button id="jClose">Resume</button></div>
 </div></div>
+
+<div id="code" hidden><div class="box"><h3 id="codeT"></h3><p id="codeP"></p><div id="codeOut"></div><textarea id="codeIn" rows="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Save code"></textarea><p id="codeMsg" role="status"></p><p id="codeHome">On iPhone, the game is safest on your home screen: tap Share, then Add to Home Screen. That copy starts empty, so take this code with you and enter it there.</p><div class="cf"><button id="codeX"></button><button id="codeGo"></button></div></div></div>
 
 <div id="sure" hidden><div class="box"><h3 id="sureT"></h3><p id="sureP"></p><div class="sf"><button id="sureNo"></button><button id="sureYes"></button></div></div></div>
 
@@ -2520,19 +2525,19 @@ $('tMa').addEventListener('click',()=>{jTab='ma';renderJournal()});$('jSet').add
 $('jClose').addEventListener('click',closeJournal);
 
 /* ===== input ===== */
-function act(){if(sure)return sureAct();if(mode==='play'){if(!near)return;const n=near;
+function act(){if(sure)return sureAct();if(codeOpen())return;if(mode==='play'){if(!near)return;const n=near;
 if(n.k==='flower')takeSample(n.f);else if(n.k==='dig')doDig(n.d);else if(n.k==='talk')kidsTalk();else if(n.k==='tunnel')burrow(n.t);else if(n.k==='plant')plantAt(n.i);else if(n.k==='tend')tendAt(n.i);
 else if(n.k==='clover'){if(clover>=3){hint('Your paws are full of clover!',2);return}clover++;n.cl.on=false;n.cl.m.visible=false;n.cl.t=40;sfx.ok();burst(n.cl.x,.4,n.cl.z,0x5fa04a,6,{k:'petal',spd:1,up:2,life:1});updHud();if(!S.seen.clv){S.seen.clv=1;hint('Clover. I wonder if anything eats this?',4)}}
 else if(n.k==='feed')feedBunny(n.b);else if(n.k==='spot')n.sp.act()}
 else if(mode==='golf')golfA();else if(mode==='mg')MG.a()
 else if(mode==='dialog'){if(optOn)pickOpt(optIdx);else advance()}
 else if(mode==='haggle')hagTap();else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='credits')skipCredits()}
-function actB(){if(sure)return sureEnd(false);if(mode==='play'){if(pl.gr&&pl.pose===''){pl.vy=10.6;pl.gr=false;sfx.jump()}}
+function actB(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play'){if(pl.gr&&pl.pose===''){pl.vy=10.6;pl.gr=false;sfx.jump()}}
 else if(mode==='golf')golfStop();else if(mode==='mg')MG.b()
 else if(mode==='dialog'){if(optOn)pickOpt(dCur.o.length-1);else advance()}
 else if(mode==='haggle'){if(H&&!H.end&&H.lock<=0)deal()}
 else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='credits')skipCredits()}
-function actS(){if(sure)return sureEnd(false);if(mode==='play')openJournal();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='haggle')walkAway();else if(mode==='credits')skipCredits()}
+function actS(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play')openJournal();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='haggle')walkAway();else if(mode==='credits')skipCredits()}
 $('bA').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();initAudio();act()});
 $('bB').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();actB()});
 $('bS').addEventListener('click',e=>{e.stopPropagation();actS()});
@@ -2549,7 +2554,7 @@ const cv=$('c');
 cv.addEventListener('pointerdown',e=>{initAudio();if(mode==='dialog'){if(!optOn)advance();return}if(mode==='card'){closeCard();return}if(mode!=='play')return;e.preventDefault();holding=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}const g=ground(e);if(g)tgt=g});
 cv.addEventListener('pointermove',e=>{if(!holding||mode!=='play')return;const g=ground(e);if(g)tgt=g});
 const up=()=>{holding=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys[k])return;keys[k]=1;initAudio();
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(codeOpen()&&!sure){if(k==='escape')closeCode();return}if(keys[k])return;keys[k]=1;initAudio();
 if(sure){e.preventDefault();if(k.startsWith('arrow')||'awsd'.includes(k))surePick(!sureSel);else if(k===' '||k==='z'||k==='enter')sureAct();else if(k==='escape'||k==='x'||k==='j')sureEnd(false);return}
 const ud=k==='arrowup'||k==='arrowdown'||k==='w'||k==='s',dir=k==='arrowup'||k==='w'?-1:1;
 if(mode==='title'&&!$('tmenu').hidden&&ud){tSel=(tSel+dir+tOpts.length)%tOpts.length;renderTitle();sfx.sel();return}
@@ -2565,6 +2570,7 @@ function titleA(){initAudio();if(AC&&AC.state==='suspended')AC.resume();musicOn=
 if($('tmenu').hidden){$('press').hidden=true;$('tmenu').hidden=false;sfx.ok();tSel=0;tOpts=[];const sv=hasSave();let unlocked=false;try{unlocked=!!JSON.parse(localStorage.getItem('fp64save')||'{}').erika}catch(e){}
 if(sv)tOpts.push({t:()=>'Continue',f:()=>begin(false)});tOpts.push({t:()=>sv?'New journal':'Start',f:()=>sv?askSure('Start a new journal?','Your flowers, coins, hats, paintings and garden will be erased for good.','Keep my journal','Erase it',()=>begin(true)):begin(true)});tOpts.push({t:()=>'Season: '+SNAME[season],f:()=>{applySeason(nextSeason());want=SEASON_SONG[season];renderTitle()}});
 if(unlocked)tOpts.push({t:()=>'Play as: '+(playAs==='erika'?'Erika':'Gus'),f:()=>{playAs=playAs==='erika'?'gus':'erika';try{localStorage.setItem('fp64as',playAs)}catch(e){}renderTitle()}});
+tOpts.push({t:()=>'Enter code',f:enterCode});
 tOpts.push({t:()=>'Sound: '+(muted?'Off':'On'),f:()=>{toggleSound();renderTitle()}});renderTitle();return}
 sfx.sel();tOpts[tSel].f()}
 $('press').addEventListener('click',titleA);
@@ -4907,10 +4913,12 @@ function toggleSound(){muted=!muted;audioSession();if(master)master.gain.value=m
 
 function renderSettings(grid,det){const w=document.createElement('div');w.className='sets';
 const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',f);w.appendChild(b)};
+const note=document.createElement('p');note.className='mapnote';note.textContent='Your journal saves itself as you play.';det.hidden=true;
+add('Get a save code',showCode);
 add('Sound: '+(muted?'Off':'On'),()=>{toggleSound();sfx.ok();renderJournal()});
 {const next=nextSeason();add('Season: '+SNAME[season],()=>askSure(`Change to ${SNAME[next].toLowerCase()}?`,'The whole island changes, and so do its flowers. Your journal is kept.',`Stay in ${SNAME[season].toLowerCase()}`,'Change',()=>{applySeason(next);renderJournal()}))}
-add('Back to title screen',()=>{S.tday=tday;save();if(!hasSave()){det.textContent='This browser will not let the game save, so leaving now would lose your journal.';return}location.reload()});
-grid.appendChild(w);det.textContent='Your journal saves itself as you play.'}
+add('Back to title screen',()=>{S.tday=tday;save();if(!hasSave()){note.textContent='This browser will not let the game save, so leaving now would lose your journal.';return}location.reload()});
+w.appendChild(note);grid.appendChild(w)}
 
 /* --- the map: a page that draws itself in as you walk about --- */
 /* S.q.map is one character for each square of ground, '1' once you have been near it */
@@ -4977,8 +4985,8 @@ document.head.appendChild(document.createElement('style')).textContent=`
 .more-up.more-down{-webkit-mask-image:linear-gradient(transparent,#000 30px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 30px,#000 calc(100% - 26px),transparent)}
 .jtabs{flex-wrap:nowrap;gap:5px}.jtabs button{flex:1 1 auto;padding-left:4px;padding-right:4px;white-space:nowrap}
 #jSet[aria-pressed=true]{background:var(--l-accent);color:#fff}
-.sets{grid-column:1/-1;display:flex;flex-direction:column;gap:12px;padding:4px 2px;font-family:var(--l-font)}
-.sets button{min-height:48px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
+.sets{grid-column:1/-1;display:flex;flex-direction:column;gap:9px;padding:4px 2px;font-family:var(--l-font)}
+.sets button{min-height:44px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
 #jmap{grid-column:1/-1;justify-self:center;width:min(100%,56vh);height:auto;aspect-ratio:1;background:var(--l-card);border-radius:4px;box-shadow:0 1px 1px rgba(58,36,26,.3),0 3px 7px rgba(58,36,26,.14)}
 .mapnote{grid-column:1/-1;margin:0;text-align:center;color:var(--l-ink);font:700 18px/1.1 ${STYLE.journal.hand},cursive}
 /* two rows of three flowers at a time on a phone */
@@ -4987,7 +4995,7 @@ document.head.appendChild(document.createElement('style')).textContent=`
 .jc{min-height:112px;padding:4px 2px;font-size:16px}.jc canvas{width:54px;height:54px}.jc .st{font-size:11px}.jc .ss{font-size:13px}}
 @media(max-width:600px) and (orientation:portrait){#jdet{height:auto;max-height:none;min-height:56px;flex:0 1 150px}#jdet .art{width:64px;height:64px}}
 @media(max-height:600px) and (orientation:portrait){#jgrid{min-height:232px}.jc{min-height:94px}.jc canvas{width:42px;height:42px}.jp.box{gap:5px}.jh h2{font-size:26px}.jtabs button,.jf button{min-height:36px;padding-top:3px;padding-bottom:3px}}
-@media(orientation:landscape) and (max-height:500px){#jgrid{min-height:0;gap:10px 8px}.jc{min-height:96px}.jc canvas{width:44px;height:44px}#jgrid[data-tab=ma]{grid-area:3/1/4/3}#jmap{width:min(100%,58vh)}.mapnote{font-size:16px}.jtabs button,.jf button{min-height:36px}}
+@media(orientation:landscape) and (max-height:500px){#jgrid{min-height:0;gap:10px 8px}.jc{min-height:96px}.jc canvas{width:44px;height:44px}#jgrid[data-tab=ma],#jgrid[data-tab=se]{grid-area:3/1/4/3}.jp:has(#jgrid[data-tab=ma]) .jf,.jp:has(#jgrid[data-tab=se]) .jf{grid-column:1/-1}.jf{flex-wrap:nowrap}.jf button{white-space:nowrap;padding-left:10px;padding-right:10px}.sets{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px}.sets .mapnote{grid-column:1/-1}#jmap{width:min(100%,58vh)}.mapnote{font-size:16px}.jtabs button,.jf button{min-height:36px}}
 #sure{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:14px;background:rgba(30,18,12,.55)}
 #sure .box{width:min(360px,100%);padding:18px 20px;background:var(--l-paper);color:var(--l-ink);text-align:center}
 #sure h3{margin:0 0 8px;font-weight:800;font-size:21px;color:var(--l-heading)}
@@ -4996,6 +5004,124 @@ document.head.appendChild(document.createElement('style')).textContent=`
 .sf button{min-height:48px;border:2px solid var(--l-ink);border-radius:999px;background:#fff;color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
 #sureYes{color:var(--l-heading)}
 .sf button.sel{background:var(--l-accent);color:#fff}`;
+
+/* ===== save codes: the whole journal as a few groups of letters that can be written down =====
+   The lists below are part of the code format. Only ever ADD to the end of them: each code says how long its lists
+   were, so old codes keep working. A new field needs a new VERSION, read only when the code is at least that new. */
+const CODE={
+ VERSION:1,
+ /* no 0 O 1 I L, nor B S Z U which look like 8 5 2 V */
+ ABC:'23456789ACDEFGHJKMNPQRTVWXY',
+ flowers:'poppy butter corn daisy fox thrift violet edel saxi moon truffle pansy snowdrop aconite crocus xrose lotus yule harebell puddle rainbow mist stardrop selene snowstar crystal deepglow primrose tulip bluebell blossom dandelion magnolia michaelmas saffron heather lantern toadlily ghost lavender sunflower padina wineglass harpoon'.split(' '),
+ hats:'party beret pith prop top wizard crown captain bee'.split(' '),
+ holes:'meadow hill pond wood orchard far beach'.split(' '),
+ /* weather the Wizard Hat has ordered for tomorrow */
+ spells:['clear','rain','fog','stars','fullmoon','snow'],
+ fish:['Admiral Bubbles','Marmalade','Sir Splash'],
+ cat:['Liquorice','Midnight','Soot'],
+ /* yes-or-no things, in order */
+ flags:[['intro',s=>s.intro,s=>s.intro=true],['erika',s=>s.erika,s=>s.erika=true],['credits',s=>s.credits,s=>s.credits=1],['firstSnow',s=>s.firstSnow,s=>s.firstSnow=true],
+  ['tooth',s=>s.badges.tooth,s=>s.badges.tooth=1],
+  ...['crownAsk','crownDone','fairAsk','fairDone','walled','dived','reefSeen','snork'].map(k=>[k,s=>s.q[k],s=>s.q[k]=1]),
+  ['turtle',s=>s.q.turtle,s=>s.q.turtle=1],
+  ...['crumbleKnown','frogsMet','jamPaid','key','firstRain'].map(k=>[k,s=>s.q4&&s.q4[k],s=>s.q4[k]=1]),
+  ['opal',s=>s.stats.vis['Opal Butterfly'],s=>s.stats.vis['Opal Butterfly']=1],['robin',s=>s.stats.vis.Robin,s=>s.stats.vis.Robin=1],['nest',s=>s.q.nest,s=>s.q.nest=1]]};
+/* the check: three more letters that catch any one wrong letter and any two neighbours swapped */
+const CHECK_M=19681,checkOf=body=>{let sum=body.length,w=1;for(const ch of body){w=w*31%CHECK_M;sum=(sum+(CODE.ABC.indexOf(ch)+1)*w)%CHECK_M}
+ let out='';for(let i=0;i<3;i++){out+=CODE.ABC[sum%27];sum=sum/27|0}return out};
+
+function makeCode(s,seasonNow){let bits='';
+ const put=(v,n)=>{bits+=Math.max(0,Math.min(v|0,2**n-1)).toString(2).padStart(n,'0')};
+ /* small numbers take few bits: four at a time, with one more to say whether there is more */
+ const num=v=>{v=Math.max(0,Math.floor(v||0));do{const low=v%16;v=Math.floor(v/16);put(v?1:0,1);put(low,4)}while(v)};
+ const q=s.q,f=s.q4||{},sue=f.sue||{};
+ put(CODE.VERSION,4);put(SORDER.indexOf(seasonNow),2);num(s.day);num(s.coins);put(s.rank,2);
+ put(CODE.flags.length,6);CODE.flags.forEach(([,get])=>put(get(s)?1:0,1));
+ /* flowers: found or not, then for each one found whether a Perfect one has been taken */
+ let last=0;CODE.flowers.forEach((id,i)=>{if(s.journal[id])last=i+1});
+ put(last,7);CODE.flowers.slice(0,last).forEach(id=>{const j=s.journal[id];put(j?1:0,1);if(j)put(j.best==='S'?1:0,1)});
+ put(CODE.hats.length,5);CODE.hats.forEach(id=>put(s.hats.includes(id)?1:0,1));put(CODE.hats.indexOf(s.hat)+1,5);
+ put(CODE.holes.length,4);CODE.holes.forEach(id=>put(q.holes&&q.holes[id]?1:0,1));
+ put(CODE.fish.indexOf(q.fish)+1,2);put(CODE.cat.indexOf(q.cat)+1,2);put(q.stall?1:0,1);put(q.lights||0,2);
+ put(f.chest||0,2);put(f.crumble||0,2);num(f.crumbles);num(f.golfWins);
+ put(sue.ask?1:0,1);if(sue.ask){put(sue.eye?1:0,1);put(sue.fluff||0,3);put(sue.thread?1:0,1);put(sue.done?1:0,1)}
+ put(q.spellDay===s.day?CODE.spells.indexOf(q.spell)+1:0,3);
+ num(s.stats.sold);num(Math.round((s.stats.best||0)*20));
+ put(s.garden.length?1:0,1);if(s.garden.length)for(let bed=0;bed<9;bed++){const e=s.garden.find(g=>g.i===bed),k=e?CODE.flowers.indexOf(e.id):-1;put(k>=0?1:0,1);if(k>=0){put(k,7);put(e.g==='S'?1:0,1)}}
+ let n=BigInt('0b1'+bits),body='';while(n){body=CODE.ABC[Number(n%27n)]+body;n/=27n}
+ return body+checkOf(body)}
+
+/* what someone typed, tidied: spaces and dashes do not count, and the usual mix-ups are put right */
+const tidyCode=t=>t.toUpperCase().replace(/[\s\-_.]/g,'').replace(/B/g,'8').replace(/S/g,'5').replace(/Z/g,'2').replace(/U/g,'V');
+/* gives {save,season}, or a sentence saying what is wrong */
+function readCode(typed){const t=tidyCode(typed),body=t.slice(0,-3);
+ if(t.length<12)return 'That is too short to be a save code.';
+ const odd=[...t].find(c=>!CODE.ABC.includes(c));if(odd)return `Save codes never use "${odd}". Check that letter.`;
+ if(checkOf(body)!==t.slice(-3))return 'Something is not quite right. Check each group against your note.';
+ let n=0n;for(const c of body)n=n*27n+BigInt(CODE.ABC.indexOf(c));
+ const bits=n.toString(2).slice(1);let at=0;
+ const get=k=>{if(at+k>bits.length)throw 0;const v=parseInt(bits.slice(at,at+k),2);at+=k;return v};
+ const num=()=>{let v=0,m=1,more=1;while(more){more=get(1);v+=get(4)*m;m*=16;if(m>1e9)throw 0}return v};
+ try{const version=get(4);if(version>CODE.VERSION)return 'This code is from a newer game. Refresh the page and try again.';if(!version)throw 0;
+  const season=SORDER[get(2)],s=fresh(),q=s.q,f=s.q4={apples:0,berries:0,crumbles:0,acorns:0};
+  s.day=Math.max(1,num());s.coins=num();s.rank=get(2);
+  for(let i=0,k=get(6);i<k;i++)if(get(1)&&CODE.flags[i])CODE.flags[i][2](s);
+  for(let i=0,k=get(7);i<k;i++)if(get(1)){const best=get(1)?'S':'B',id=CODE.flowers[i];if(SPI[id])s.journal[id]={n:1,best,cm:SPI[id].cm,day:1}}
+  for(let i=0,k=get(5);i<k;i++)if(get(1)&&CODE.hats[i])s.hats.push(CODE.hats[i]);
+  s.hat=CODE.hats[get(5)-1]||'auto';
+  q.holes={};for(let i=0,k=get(4);i<k;i++)if(get(1)&&CODE.holes[i])q.holes[CODE.holes[i]]=1;
+  {const a=get(2),b=get(2);if(a)q.fish=CODE.fish[a-1];if(b)q.cat=CODE.cat[b-1]}
+  if(get(1)){q.stall=Math.max(1,s.day-1);s.seen.shop=1}
+  {const l=get(2);if(l)q.lights=l}
+  {const c=get(2);if(c)f.chest=c;if(c===2)f.chestTold=1}
+  {const c=get(2);if(c)f.crumble=c}f.crumbles=num();f.golfWins=num();
+  if(get(1))f.sue={ask:1,eye:get(1),fluff:get(3),thread:get(1),done:get(1)};
+  {const w=get(3);if(w){q.spell=CODE.spells[w-1];q.spellDay=s.day}}
+  s.stats.sold=num();s.stats.best=num()/20;
+  if(get(1))for(let bed=0;bed<9;bed++)if(get(1)){const id=CODE.flowers[get(7)],g=get(1)?'S':'B';if(SPI[id])s.garden.push({i:bed,id,g,cm:SPI[id].cm,day:s.day})}
+  return{save:s,season}}
+ catch(e){return 'That code is not complete. Check that no group is missing.'}}
+
+/* --- the two screens --- */
+const codeGroups=c=>c.match(/.{1,4}/g).join(' ').replace(/ (.)$/,'$1');/* a lone last letter is easy to miss */
+const codeOpen=()=>!$('code').hidden;
+function closeCode(){$('codeIn').blur();$('code').hidden=true}
+function openCodeBox(entry){$('codeT').textContent=entry?'Enter a save code':'Your save code';
+ $('codeP').textContent=entry?'Type the letters from your note. Spaces do not matter.':'Write it down exactly. To use it, choose "Enter code" on the title screen.';
+ $('codeOut').hidden=entry;$('codeIn').hidden=!entry;$('codeMsg').textContent=entry?'':'It keeps your flowers, coins, hats, garden and story. Not your paintings, satchel, carried fruit or drawn map.';
+ /* a quiet word, only here: a home screen copy is what Safari does not clear out */
+ $('codeHome').hidden=entry||!MOBILE||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+ $('codeGo').textContent=entry?'Load':'Copy';$('codeX').textContent=entry?'Cancel':'Done';$('code').hidden=false;$('code').firstElementChild.scrollTop=0}
+function showCode(){S.tday=tday;save();
+/* ask the browser to keep the save even when short of space; it is free to say no */
+try{navigator.storage.persist().catch(()=>{})}catch(e){}
+openCodeBox(false);$('codeOut').textContent=codeGroups(makeCode(S,season))}
+function enterCode(){openCodeBox(true);$('codeIn').value='';$('codeIn').focus()}
+function loadCode(){const r=readCode($('codeIn').value);if(typeof r==='string'){$('codeMsg').textContent=r;sfx.hmph();return}
+ const go=()=>{try{localStorage.setItem('fp64save',JSON.stringify(r.save));localStorage.setItem('fp64as','gus')}catch(e){$('codeMsg').textContent='This browser will not let the game save, so the code cannot be loaded.';$('code').hidden=false;return}
+  playAs='gus';applySeason(r.season);begin(false);hint('Your journal is back!',4)};
+ closeCode();
+ if(hasSave())askSure('Replace your journal?','The journal on this device, paintings and all, will be erased and the one from your code put in its place.','Keep this one','Replace it',go);else go()}
+async function copyCode(){const t=$('codeOut').textContent;let ok=false;
+ try{await navigator.clipboard.writeText(t);ok=true}catch(e){const r=document.createRange();r.selectNodeContents($('codeOut'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);try{ok=document.execCommand('copy')}catch(_){}}
+ $('codeMsg').textContent=ok?'Copied!':'Could not copy. Press and hold the code instead.'}
+$('codeGo').addEventListener('click',()=>$('codeIn').hidden?copyCode():loadCode());
+$('codeX').addEventListener('click',()=>{sfx.close();closeCode()});
+$('codeIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();loadCode()}else if(e.key==='Escape')closeCode()});
+
+document.head.appendChild(document.createElement('style')).textContent=`
+#code{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-start;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px 12px;background:rgba(30,18,12,.6);touch-action:pan-y}
+#code .box{width:min(440px,100%);max-height:100%;overflow-y:auto;padding:16px 18px;background:var(--l-paper);color:var(--l-ink);text-align:center;touch-action:pan-y}
+#code h3{margin:0 0 6px;font-weight:800;font-size:21px;color:var(--l-heading)}
+#code p{margin:0 0 10px;font-weight:700;font-size:15px}
+#codeOut,#codeIn{display:block;width:100%;margin:0 0 10px;padding:10px 8px;border:2px solid var(--l-ink);border-radius:12px;background:#fff;color:var(--l-ink);font:700 22px/1.5 ui-monospace,Menlo,monospace;letter-spacing:1px;word-spacing:6px;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+#codeIn{text-transform:uppercase;resize:none;font-size:20px;height:120px}
+#codeHome{font-size:13px!important;color:var(--l-small)}
+@media(orientation:landscape) and (max-height:500px){#code{padding-top:8px}#code .box{width:min(520px,100%);padding:8px 16px 12px}#code h3{font-size:18px;margin-bottom:2px}#code p{font-size:13px;margin-bottom:6px}#codeHome{font-size:12px!important}
+#codeOut,#codeIn{margin-bottom:6px;padding:6px 8px;font-size:18px}#codeIn{height:66px}.cf button{min-height:40px}}
+#codeMsg:empty{display:none}
+.cf{display:flex;gap:10px}.cf button{flex:1;min-height:46px;border:2px solid var(--l-ink);border-radius:999px;background:#fff;color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
+#codeGo{background:var(--l-accent);color:#fff}`;
 
 /* ===== boot ===== */
 let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
