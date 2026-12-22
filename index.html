@@ -4622,6 +4622,103 @@ wipe.style.background=r<1?'#120a06':`radial-gradient(circle at ${x}px ${y}px,tra
 perFrame.push(dt=>{const w=wiping;if(!w)return;w.t+=dt;const k=Math.min(1,w.t/.45),e=k*k*(3-2*k);drawWipe(w.open?e:1-e);
 if(k>=1){wiping=null;if(w.open)wipe.style.display='none';w.done()}});
 
+/* ===== Gus's three ways of painting =====
+   Each style turns the same captured view into a picture, on the CPU with a 2D canvas (no shaders, so every
+   phone paints alike). A view is {W,H,col,ink}: the pixels without the game's outlines, and with them.
+   To change one, edit its paint(); to add or swap one, edit the PAINTINGS list at the bottom. */
+const PAINTINGS=(()=>{
+const sheet=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const step=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+/* smooth noise, 0 to 1, with a bump every `size` pixels */
+function noise(W,H,size){const w=Math.ceil(W/size)+2,h=Math.ceil(H/size)+2,g=new Float32Array(w*h),o=new Float32Array(W*H);for(let i=0;i<g.length;i++)g[i]=Math.random();
+for(let y=0;y<H;y++){const fy=y/size,j=fy|0,v=step(0,1,fy-j);for(let x=0;x<W;x++){const fx=x/size,i=fx|0,u=step(0,1,fx-i),k=j*w+i;o[y*W+x]=lerp(lerp(g[k],g[k+1],u),lerp(g[k+w],g[k+w+1],u),v)}}return o}
+/* a box blur of one channel, run twice so it is round enough */
+function blur(a,W,H,r){let src=a;const out=new Float32Array(a.length),tmp=new Float32Array(a.length);
+for(let pass=0;pass<2;pass++){for(let y=0;y<H;y++){let s=0;const row=y*W;for(let x=-r;x<=r;x++)s+=src[row+clamp(x,0,W-1)];for(let x=0;x<W;x++){tmp[row+x]=s/(2*r+1);s+=src[row+Math.min(W-1,x+r+1)]-src[row+Math.max(0,x-r)]}}
+for(let x=0;x<W;x++){let s=0;for(let y=-r;y<=r;y++)s+=tmp[clamp(y,0,H-1)*W+x];for(let y=0;y<H;y++){out[y*W+x]=s/(2*r+1);s+=tmp[Math.min(H-1,y+r+1)*W+x]-tmp[Math.max(0,y-r)*W+x]}}src=out}return out}
+const planes=(px,n)=>[0,1,2].map(c=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=px[i*4+c];return a});
+const lumOf=px=>{const a=new Float32Array(px.length/4);for(let i=0;i<a.length;i++)a[i]=.299*px[i*4]+.587*px[i*4+1]+.114*px[i*4+2];return a};
+const put=(W,H,f)=>{const c=sheet(W,H),g=c.getContext('2d'),d=g.createImageData(W,H),p=[0,0,0];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;f(i,x,y,p);d.data[i*4]=p[0];d.data[i*4+1]=p[1];d.data[i*4+2]=p[2];d.data[i*4+3]=255}g.putImageData(d,0,0);return c};
+/* which pixels the game's own outline darkened: a clean drawing of every shape in view */
+const lineMask=v=>{const a=lumOf(v.col),b=lumOf(v.ink),o=new Float32Array(a.length);for(let i=0;i<o.length;i++)o[i]=step(8,60,a[i]-b[i]);return o};
+
+/* --- charcoal: the outlines, a few details, smudged and hatched shade, all catching the tooth of the paper --- */
+function charcoal(v){const{W,H}=v,n=W*H,L=lumOf(v.col),lines=lineMask(v),soft=blur(L,W,H,3),fine=blur(L,W,H,1),wide=blur(L,W,H,4);
+const sorted=Float32Array.from(soft).sort(),lo=sorted[n*.03|0],hi=Math.max(lo+70,sorted[n*.92|0]),mean=sorted[n>>1];
+const night=step(130,60,mean),wx=noise(W,H,7),wy=noise(W,H,7),tooth=noise(W,H,2.2),fibre=noise(W,H,1),cloud=noise(W,H,46),
+streak=(()=>{const s=noise(W*2,H*2,1.4);const long=noise(W*2,H*2,26);return(x,y)=>{const u=(x+y*.9)|0,w=(y-x*.5+W)|0;return s[clamp(w,0,H*2-1)*W*2+clamp(u>>3,0,W*2-1)]*.75+long[y*W*2+x]*.25}})();
+const at=(a,x,y)=>a[clamp(y|0,0,H-1)*W+clamp(x|0,0,W-1)];
+return put(W,H,(i,x,y,p)=>{
+ const dx=(wx[i]-.5)*4,dy=(wy[i]-.5)*4;
+ /* two passes of the same line, a little apart, as a hand goes over it */
+ const line=Math.max(at(lines,x+dx*.6,y+dy*.6),.5*at(lines,x-dy+1,y+dx))*(.75+.5*cloud[i]);
+ const detail=step(5,22,at(wide,x+dx*.5,y+dy*.5)-at(fine,x+dx*.5,y+dy*.5))*.6;
+ const tone=clamp(1-(at(soft,x+dx*2,y+dy*2)-lo)/(hi-lo),0,1),shade=Math.pow(tone,1.5)*(1-.18*night)+.2*night;
+ const s=streak(x,y),hatch=step(.62-shade*.45,.95-shade*.3,s)*step(.15,.3,shade);
+ let d=shade*.5*(.8+.45*cloud[i])+hatch*.34+Math.max(line*.92,detail);
+ d=clamp(d*(.62+.78*tooth[i])-.035,0,.94);
+ const paper=242+(fibre[i]-.5)*16+(cloud[i]-.5)*10;
+ p[0]=lerp(paper,38,d);p[1]=lerp(paper-4,33,d);p[2]=lerp(paper-13,32,d)})}
+
+/* --- watercolour: flat wet washes that wander off their lines, darker where they dried, on rough white paper --- */
+function kuwahara(px,W,H,r){const w=W+1,tab=[0,1,2,3].map(()=>new Float64Array(w*(H+1)));
+for(let y=0;y<H;y++){const run=[0,0,0,0];for(let x=0;x<W;x++){const i=(y*W+x)*4,l=.299*px[i]+.587*px[i+1]+.114*px[i+2];run[0]+=px[i];run[1]+=px[i+1];run[2]+=px[i+2];run[3]+=l*l;for(let c=0;c<4;c++)tab[c][(y+1)*w+x+1]=tab[c][y*w+x+1]+run[c]}}
+const out=[0,1,2].map(()=>new Float32Array(W*H)),m=[0,0,0];
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){let best=1e18;const i=y*W+x;
+ for(let q=0;q<4;q++){const x0=Math.max(0,q&1?x:x-r),x1=Math.min(W,(q&1?x+r:x)+1),y0=Math.max(0,q&2?y:y-r),y1=Math.min(H,(q&2?y+r:y)+1),k=(x1-x0)*(y1-y0),a=y1*w+x1,b=y0*w+x1,c=y1*w+x0,d=y0*w+x0;
+  for(let j=0;j<3;j++){const t=tab[j];m[j]=(t[a]-t[b]-t[c]+t[d])/k}
+  const t=tab[3],lm=.299*m[0]+.587*m[1]+.114*m[2],vary=(t[a]-t[b]-t[c]+t[d])/k-lm*lm;
+  if(vary<best){best=vary;out[0][i]=m[0];out[1][i]=m[1];out[2][i]=m[2]}}}
+return out}
+function watercolour(v){const{W,H}=v,n=W*H,flat=kuwahara(v.col,W,H,5),wet=flat.map(a=>blur(a,W,H,7)),lines=lineMask(v);
+const wx=noise(W,H,16),wy=noise(W,H,16),jx=noise(W,H,4),jy=noise(W,H,4),bleedN=noise(W,H,58),pool=noise(W,H,34),bloom=noise(W,H,12),tooth=noise(W,H,2),grain=noise(W,H,5),edgeN=noise(W,H,22),edgeF=noise(W,H,5);
+const idx=new Int32Array(n);for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){const X=clamp(x+(wx[i]-.5)*13+(jx[i]-.5)*5|0,0,W-1),Y=clamp(y+(wy[i]-.5)*13+(jy[i]-.5)*5|0,0,H-1);idx[i]=Y*W+X}
+const c=flat.map((a,k)=>{const o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=lerp(a[idx[i]],wet[k][idx[i]],step(.5,.78,bleedN[i]));return o}),soft=c.map(a=>blur(a,W,H,3));
+return put(W,H,(i,x,y,p)=>{
+ const rim=clamp((Math.abs(c[0][i]-soft[0][i])+Math.abs(c[1][i]-soft[1][i])+Math.abs(c[2][i]-soft[2][i]))/70,0,1);
+ const mid=(c[0][i]+c[1][i]+c[2][i])/3,line=lines[idx[i]];
+ const paper=247+(tooth[i]-.5)*13+(grain[i]-.5)*5;
+ /* the white margin, ragged where the brush stopped */
+ const far=Math.min(x,W-1-x,y,H-1-y)+(edgeN[i]-.5)*22+(edgeF[i]-.5)*6+(tooth[i]-.5)*5,on=step(2,12,far),lip=on*(1-step(9,19,far));
+ for(let k=0;k<3;k++){const col=clamp(mid+(c[k][i]-mid)*1.22,0,255);let d=1-col/255;
+  d*=.84*(.88+.24*pool[i]+.1*(bloom[i]-.5));d*=1+rim*.45+lip*.35;d+=rim*.03+line*.14;d*=1+(grain[i]-.5)*.16+(.5-tooth[i])*.14;
+  p[k]=paper*(1-clamp(d*on,0,.93))}
+ p[2]*=.975})}
+
+/* --- impressionist oil: thick dabs of broken colour that follow the shapes, lit so the paint stands up --- */
+function oil(v){const{W,H}=v,n=W*H,px=v.col,L=lumOf(px);
+/* which way the shapes run at each spot, so a stroke can lie along them */
+const xx=new Float32Array(n),yy=new Float32Array(n),xy=new Float32Array(n);
+for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,gx=L[i+1]-L[i-1]+.5*(L[i-W+1]-L[i-W-1]+L[i+W+1]-L[i+W-1]),gy=L[i+W]-L[i-W]+.5*(L[i+W-1]-L[i-W-1]+L[i+W+1]-L[i-W+1]);xx[i]=gx*gx;yy[i]=gy*gy;xy[i]=gx*gy}
+const Jx=blur(xx,W,H,7),Jy=blur(yy,W,H,7),Jd=blur(xy,W,H,7),swirl=noise(W,H,60);
+const angle=(x,y)=>{const i=clamp(y|0,0,H-1)*W+clamp(x|0,0,W-1),a=Jx[i]-Jy[i],b=2*Jd[i],sure=Math.hypot(a,b)/(Jx[i]+Jy[i]+1),busy=step(30,500,Jx[i]+Jy[i]);
+ return sure*busy>.18?.5*Math.atan2(b,a)+Math.PI/2:-.55+(swirl[i]-.5)*3.4};
+const colour=sheet(W,H),g=colour.getContext('2d'),high=sheet(W,H),h=high.getContext('2d');
+const src=sheet(W,H);src.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px),W,H),0,0);
+g.filter='blur(4px)';g.drawImage(src,-6,-6,W+12,H+12);g.filter='none';g.drawImage(colour,0,0);h.fillStyle='#808080';h.fillRect(0,0,W,H);
+g.lineCap=h.lineCap='round';g.lineJoin=h.lineJoin='round';
+const dab=(x,y,wid,len,ref,jit)=>{const i=clamp(y|0,0,H-1)*W+clamp(x|0,0,W-1);
+ let r=ref[0][i],gg=ref[1][i],b=ref[2][i];const m=(r+gg+b)/3,warm=rand(-jit,jit),light=rand(-jit,jit)*.8;
+ r=m+(r-m)*1.28+light+warm;gg=m+(gg-m)*1.28+light+rand(-jit,jit)*.5;b=m+(b-m)*1.28+light-warm;
+ const a=angle(x,y)+rand(-.22,.22),ux=Math.cos(a),uy=Math.sin(a),bend=rand(-.22,.22)*len;
+ const path=(ctx,off,short)=>{const hl=len*short/2,ox=-uy*off,oy=ux*off;ctx.beginPath();ctx.moveTo(x-ux*hl+ox,y-uy*hl+oy);ctx.quadraticCurveTo(x-uy*bend+ox,y+ux*bend+oy,x+ux*hl+ox,y+uy*hl+oy);ctx.stroke()};
+ const rgb=k=>`rgb(${clamp(r+k,0,255)|0},${clamp(gg+k,0,255)|0},${clamp(b+k,0,255)|0})`;
+ g.strokeStyle=rgb(0);g.lineWidth=wid;path(g,0,1);
+ h.strokeStyle=`rgb(${140+rand(-14,14)|0},128,128)`;h.lineWidth=wid;path(h,0,1);
+ /* bristle tracks through the dab */
+ for(const off of[-.27,.05,.3]){const k=rand(-24,26);g.strokeStyle=rgb(k);g.lineWidth=Math.max(.8,wid*.14);path(g,off*wid,rand(.6,.95));h.strokeStyle=k>0?'#b4b4b4':'#5c5c5c';h.lineWidth=g.lineWidth;path(h,off*wid,.85)}};
+const layer=(gap,wid,len,soften,need,jit)=>{const ref=planes(px,n).map(a=>soften?blur(a,W,H,soften):a),now_=need?g.getImageData(0,0,W,H).data:null,spots=[];
+ for(let y=gap/2;y<H;y+=gap)for(let x=gap/2;x<W;x+=gap){const X=clamp(x+rand(-.5,.5)*gap,0,W-1),Y=clamp(y+rand(-.5,.5)*gap,0,H-1),i=(Y|0)*W+(X|0);
+  if(!need||Math.abs(ref[0][i]-now_[i*4])+Math.abs(ref[1][i]-now_[i*4+1])+Math.abs(ref[2][i]-now_[i*4+2])>need)spots.push([X,Y,Math.random()])}
+ spots.sort((a,b)=>a[2]-b[2]);for(const[x,y]of spots)dab(x,y,wid*rand(.8,1.2),len*rand(.7,1.3),ref,jit)};
+layer(8,13,24,4,0,17);layer(6,7.5,16,2,30,15);layer(3.5,4.2,9,1,46,11);layer(2.5,2.4,5,0,80,7);
+const c=g.getImageData(0,0,W,H).data,t=h.getImageData(0,0,W,H).data,weave=noise(W,H,2.4),H_=new Float32Array(n);for(let i=0;i<n;i++)H_[i]=t[i*4];
+const relief=blur(H_,W,H,1);
+return put(W,H,(i,x,y,p)=>{const a=Math.max(0,y-1)*W+Math.max(0,x-1),b=Math.min(H-1,y+1)*W+Math.min(W-1,x+1),lit=1+clamp((relief[a]-relief[b])/210,-.2,.22)+(weave[i]-.5)*.05;
+ for(let k=0;k<3;k++)p[k]=c[i*4+k]*lit+(lit>1.06?(lit-1.06)*150:0)})}
+
+return[{id:'charcoal',name:'Charcoal',clearAir:true,paint:charcoal},{id:'water',name:'Watercolour',paint:watercolour},{id:'oil',name:'Oils',paint:oil}]})();
+
 /* ===== what Erika's hats can do, the beekeeper's hat, and the tall stone =====
    A hat only works on Gus, and only while he has it on. The stall never says what any of them does. */
 const hatOn=id=>HERO===GUS&&S.hat===id;
@@ -4722,40 +4819,57 @@ shad(easel);easel.visible=false;scene.add(easel)}
 const artStyle=document.createElement('style');artStyle.textContent=`
 #art{position:fixed;inset:0;z-index:11;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:rgba(30,18,12,.62)}
 #art[hidden]{display:none}#art .in{display:flex;flex-direction:column;align-items:center;gap:12px;max-height:100%}
-#art img{max-width:min(440px,100%);max-height:calc(100vh - 150px);min-height:0;box-shadow:0 8px 24px rgba(0,0,0,.45);border-radius:4px}
-#art .row{display:flex;gap:12px}#art button{min-height:48px;padding:6px 22px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
+#art img{max-width:min(440px,100%);max-height:calc(100vh - 210px);min-height:0;box-shadow:0 8px 24px rgba(0,0,0,.45);border-radius:4px}
+#art .side{display:flex;flex-direction:column;align-items:center;gap:12px}#art .row{display:flex;gap:12px}
+#art .styles{display:flex;gap:6px}#art .styles[hidden]{display:none}#art .styles button{padding:6px 12px;font-size:16px}
+#art .styles button[aria-pressed=true]{background:var(--l-accent);color:#fff}#art button{min-height:48px;padding:6px 22px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
 .pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pics button{padding:0;border:0;background:none}.pics img{width:100%;display:block;box-shadow:0 2px 6px rgba(58,36,26,.35)}`;
+artStyle.textContent+=`
+@media(orientation:landscape) and (max-height:500px){#art .in{flex-direction:row;height:100%;justify-content:center}#art img{max-height:calc(100vh - 28px);max-width:calc(100vw - 260px)}#art .styles,#art .side .row{flex-direction:column;align-items:stretch}}`;
 document.head.appendChild(artStyle);
-const artBox=document.createElement('div');artBox.id='art';artBox.hidden=true;artBox.innerHTML='<div class="in"><img alt="A painting by Gus"><div class="row"><button>Save picture</button><button>Close</button></div></div>';document.body.appendChild(artBox);
-let artData='',artShut=null,artAt=0;
-function showArt(data,then){artData=data;artShut=then||null;artAt=performance.now();artBox.querySelector('img').src=data;artBox.hidden=false}
-function closeArt(){/* the tap that opened it must not also shut it */if(artBox.hidden||performance.now()-artAt<400)return;artBox.hidden=true;sfx.close();const f=artShut;artShut=null;if(f)f()}
+const artBox=document.createElement('div');artBox.id='art';artBox.hidden=true;artBox.innerHTML='<div class="in"><img alt="A painting by Gus"><div class="side"><div class="styles" role="group" aria-label="Painting style" hidden></div><div class="row"><button>Save picture</button><button>Close</button></div></div></div>';document.body.appendChild(artBox);
+let artData='',artShut=null,artAt=0,artFresh=null;
+const artPick=artBox.querySelector('.styles'),artImg=artBox.querySelector('img');
+/* while a painting is fresh, its style can be changed; the journal keeps whichever is showing */
+const markStyle=id=>{for(const b of artPick.children)b.setAttribute('aria-pressed',b.dataset.id===id)};
+for(const st of PAINTINGS){const b=document.createElement('button');b.textContent=st.name;b.dataset.id=st.id;artPick.appendChild(b);
+ b.addEventListener('click',()=>{const f=artFresh;if(!f||f.busy||f.shown===st.id)return;sfx.sel();markStyle(st.id);f.busy=true;artImg.style.opacity=.45;
+  /* let the button light up before the brush gets to work */
+  setTimeout(()=>{if(artFresh!==f)return;try{const data=f.done[st.id]||(f.done[st.id]=mountPainting(f.view,st));const i=(S.art||[]).indexOf(artData);if(i>=0){S.art[i]=data;save(true)}
+    f.shown=artStyleId=st.id;try{localStorage.setItem('fp64paint',st.id)}catch(e){}artData=artImg.src=data}catch(e){console.error(e);markStyle(f.shown)}f.busy=false;artImg.style.opacity=''},60)})}
+function showArt(data,then,fresh){artFresh=fresh||null;artPick.hidden=!fresh;if(fresh)markStyle(fresh.shown);artImg.style.opacity='';artData=data;artShut=then||null;artAt=performance.now();artImg.src=data;artBox.hidden=false}
+function closeArt(){/* the tap that opened it must not also shut it */if(artBox.hidden||performance.now()-artAt<400)return;artBox.hidden=true;artFresh=null;sfx.close();const f=artShut;artShut=null;if(f)f()}
 function savePicture(){const bin=atob(artData.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
 const blob=new Blob([a],{type:'image/jpeg'}),name='gus-painting.jpg';let file=null;try{file=new File([blob],name,{type:'image/jpeg'})}catch(e){}
 if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
 const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),5000)}
-{const[s,c]=artBox.querySelectorAll('button');s.addEventListener('click',savePicture);c.addEventListener('click',closeArt)}
+{const[s,c]=artBox.querySelectorAll('.row button');s.addEventListener('click',savePicture);c.addEventListener('click',closeArt)}
 addEventListener('keydown',e=>{if(!artBox.hidden&&e.key==='Escape')closeArt()});
-/* the view ahead, taken from just behind him, then dabbed on to a mounted card with a brush */
-function paintView(){const hide=[HERO.g,easel,marker,bubble,...palBees.map(b=>b.g)],was=hide.map(o=>o.visible),p=cam.position.clone();hide.forEach(o=>o.visible=false);
-const from=rvA(pl.x,pl.z,0,portrait?8:6.5),to=rvA(pl.x,pl.z,0,-7);cam.position.set(from.x,pl.y+5,from.z);cam.lookAt(to.x,pl.y+1,to.z);updSky();render();
-const src=$('c'),ratio=portrait?.9:1.35,sh=Math.min(src.height,src.width/ratio),sw=sh*ratio,W=420,H=Math.round(W/ratio);
-const base=document.createElement('canvas');base.width=W;base.height=H;const b=base.getContext('2d');b.drawImage(src,(src.width-sw)/2,(src.height-sh)*.42,sw,sh,0,0,W,H);
-hide.forEach((o,i)=>o.visible=was[i]);cam.position.copy(p);cam.lookAt(look);updSky();render();
-const px=b.getImageData(0,0,W,H).data,out=document.createElement('canvas'),M_=18,FOOT=46;out.width=W+M_*2;out.height=H+M_+FOOT;const g=out.getContext('2d');
-g.fillStyle='#fbf4e2';g.fillRect(0,0,out.width,out.height);g.save();g.translate(M_,M_);g.beginPath();g.rect(0,0,W,H);g.clip();g.drawImage(base,0,0);
-const dab=(n,len,wid,al)=>{g.globalAlpha=al;for(let i=0;i<n;i++){const x=Math.random()*W,y=Math.random()*H,k=((y|0)*W+(x|0))*4,j=rand(-12,12);g.fillStyle=`rgb(${px[k]*1.04+j},${px[k+1]*1.03+j},${px[k+2]+j})`;g.beginPath();g.ellipse(x,y,len*rand(.6,1.3),wid*rand(.7,1.2),-.5+Math.sin(x*.02+y*.031)*.8,0,7);g.fill()}};
-dab(2600,10,4,.7);dab(3200,5,2.2,.6);g.restore();g.globalAlpha=1;
-g.fillStyle='#6b4a34';g.textBaseline='middle';g.font=`700 22px ${STYLE.journal.hand},cursive`;g.fillText(`${SNAME[season]}, day ${S.day}`,M_,H+M_+FOOT/2);g.textAlign='right';g.fillText('— Gus',out.width-M_,H+M_+FOOT/2);
+/* the view ahead, taken from just behind him; the brushwork is in paintings.js */
+const ART_W=480;
+function captureView(){const hide=[HERO.g,easel,marker,bubble,...palBees.map(b=>b.g)],was=hide.map(o=>o.visible),p=cam.position.clone();hide.forEach(o=>o.visible=false);
+const from=rvA(pl.x,pl.z,0,portrait?8:6.5),to=rvA(pl.x,pl.z,0,-7);cam.position.set(from.x,pl.y+5,from.z);cam.lookAt(to.x,pl.y+1,to.z);updSky();
+const W=ART_W,H=Math.round(W/(portrait?.9:1.35)),ink=compM.uniforms.lInkA,fade=compM.uniforms.lFade,f=scene.fog,was_={ink:ink&&ink.value,near:f.near,far:f.far,fade:fade&&fade.value.clone()};
+const grab=()=>{render();const src=$('c'),sh=Math.min(src.height,src.width*H/W),sw=sh*W/H,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(src,(src.width-sw)/2,(src.height-sh)*.42,sw,sh,0,0,W,H);return g.getImageData(0,0,W,H).data};
+const view={W,H,season,day:S.day,shots:{}},shot=clearAir=>{if(clearAir&&area==='top'){f.near=Math.max(was_.near,34);f.far=Math.max(was_.far,95);if(fade)fade.value.set(38,70)}
+ const inked=grab();if(ink)ink.value=0;const col=grab();if(ink)ink.value=was_.ink;f.near=was_.near;f.far=was_.far;if(fade)fade.value.copy(was_.fade);return{W,H,col,ink:inked}};
+try{view.shots.air=shot(false);view.shots.clear=shot(true)}finally{if(ink)ink.value=was_.ink;f.near=was_.near;f.far=was_.far;hide.forEach((o,i)=>o.visible=was[i]);cam.position.copy(p);cam.lookAt(look);updSky();render()}
+return view}
+/* the picture in one style, mounted on a card with a caption */
+function mountPainting(view,style){const{W,H}=view,pic=style.paint(view.shots[style.clearAir?'clear':'air']),out=document.createElement('canvas'),M_=18,FOOT=46;out.width=W+M_*2;out.height=H+M_+FOOT;const g=out.getContext('2d');
+g.fillStyle='#fbf4e2';g.fillRect(0,0,out.width,out.height);g.drawImage(pic,M_,M_);
+g.fillStyle='#6b4a34';g.textBaseline='middle';g.font=`700 24px ${STYLE.journal.hand},cursive`;g.fillText(`${SNAME[view.season]}, day ${view.day}`,M_,H+M_+FOOT/2);g.textAlign='right';g.fillText('— Gus',out.width-M_,H+M_+FOOT/2);
 return out.toDataURL('image/jpeg',.74)}
+let artStyleId=PAINTINGS[0].id;try{artStyleId=localStorage.getItem('fp64paint')||artStyleId}catch(e){}
+const paintStyle=()=>PAINTINGS.find(s=>s.id===artStyleId)||PAINTINGS[0];
 const ART_KEPT=6;
 if(document.fonts)document.fonts.load("700 22px 'Caveat'").catch(()=>{});
 function paintAtEasel(){mode='busy';tgt=null;pl.vx=pl.vz=0;const q=rvA(pl.x,pl.z,1.15,-.35);easel.position.set(q.x,groundAt(q.x,q.z,pl.y),q.z);easel.rotation.y=CYAW-.45;easel.visible=true;pl.ang=Math.atan2(q.x-pl.x,q.z-pl.z);
 for(let k=0;k<7;k++)after(.2+k*.22,()=>{sfx.sel();GUS.hop=.2;burst(q.x,easel.position.y+1.2,q.z,[0x6f94d6,0x86a85a,0xe8845f,0xf2c25c][k%4],4,{k:'petal',spd:1.2,up:1.5,life:.7})});
-after(1.9,()=>{let data='';try{data=paintView()}catch(e){console.error(e)}
+after(1.9,()=>{let data='',view=null;const st=paintStyle();try{view=captureView();data=mountPainting(view,st)}catch(e){console.error(e)}
 if(!data){easel.visible=false;mode='play';hint('The paint will not stick today.',3);return}
 const full=(S.art||[]).length>=ART_KEPT;S.art=[data,...(S.art||[])].slice(0,ART_KEPT);save(true);sfx.fanfare();
-showArt(data,()=>{easel.visible=false;mode='play';if(!S.seen.art){S.seen.art=1;hint('Your painting is in the journal, under Club.',4)}else if(full)hint('The oldest painting came down to make room.',3.5)})})}
+showArt(data,()=>{easel.visible=false;mode='play';if(!S.seen.art){S.seen.art=1;hint('Your painting is in the journal, under Club.',4)}else if(full)hint('The oldest painting came down to make room.',3.5)},{view,shown:st.id,done:{[st.id]:data}})})}
 /* paintings hang in the journal, on the club page */
 {const before=renderClub;renderClub=(grid,det)=>{before(grid,det);const w=grid.querySelector('.club');if(!w||!S.art||!S.art.length)return;const h=document.createElement('h3');h.textContent='Paintings';const list=document.createElement('div');list.className='pics';
 S.art.forEach(d=>{const b=document.createElement('button'),i=document.createElement('img');i.src=d;i.alt='A painting';b.appendChild(i);b.addEventListener('click',()=>showArt(d));list.appendChild(b)});w.append(h,list)}}

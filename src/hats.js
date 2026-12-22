@@ -98,40 +98,57 @@ shad(easel);easel.visible=false;scene.add(easel)}
 const artStyle=document.createElement('style');artStyle.textContent=`
 #art{position:fixed;inset:0;z-index:11;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:rgba(30,18,12,.62)}
 #art[hidden]{display:none}#art .in{display:flex;flex-direction:column;align-items:center;gap:12px;max-height:100%}
-#art img{max-width:min(440px,100%);max-height:calc(100vh - 150px);min-height:0;box-shadow:0 8px 24px rgba(0,0,0,.45);border-radius:4px}
-#art .row{display:flex;gap:12px}#art button{min-height:48px;padding:6px 22px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
+#art img{max-width:min(440px,100%);max-height:calc(100vh - 210px);min-height:0;box-shadow:0 8px 24px rgba(0,0,0,.45);border-radius:4px}
+#art .side{display:flex;flex-direction:column;align-items:center;gap:12px}#art .row{display:flex;gap:12px}
+#art .styles{display:flex;gap:6px}#art .styles[hidden]{display:none}#art .styles button{padding:6px 12px;font-size:16px}
+#art .styles button[aria-pressed=true]{background:var(--l-accent);color:#fff}#art button{min-height:48px;padding:6px 22px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
 .pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pics button{padding:0;border:0;background:none}.pics img{width:100%;display:block;box-shadow:0 2px 6px rgba(58,36,26,.35)}`;
+artStyle.textContent+=`
+@media(orientation:landscape) and (max-height:500px){#art .in{flex-direction:row;height:100%;justify-content:center}#art img{max-height:calc(100vh - 28px);max-width:calc(100vw - 260px)}#art .styles,#art .side .row{flex-direction:column;align-items:stretch}}`;
 document.head.appendChild(artStyle);
-const artBox=document.createElement('div');artBox.id='art';artBox.hidden=true;artBox.innerHTML='<div class="in"><img alt="A painting by Gus"><div class="row"><button>Save picture</button><button>Close</button></div></div>';document.body.appendChild(artBox);
-let artData='',artShut=null,artAt=0;
-function showArt(data,then){artData=data;artShut=then||null;artAt=performance.now();artBox.querySelector('img').src=data;artBox.hidden=false}
-function closeArt(){/* the tap that opened it must not also shut it */if(artBox.hidden||performance.now()-artAt<400)return;artBox.hidden=true;sfx.close();const f=artShut;artShut=null;if(f)f()}
+const artBox=document.createElement('div');artBox.id='art';artBox.hidden=true;artBox.innerHTML='<div class="in"><img alt="A painting by Gus"><div class="side"><div class="styles" role="group" aria-label="Painting style" hidden></div><div class="row"><button>Save picture</button><button>Close</button></div></div></div>';document.body.appendChild(artBox);
+let artData='',artShut=null,artAt=0,artFresh=null;
+const artPick=artBox.querySelector('.styles'),artImg=artBox.querySelector('img');
+/* while a painting is fresh, its style can be changed; the journal keeps whichever is showing */
+const markStyle=id=>{for(const b of artPick.children)b.setAttribute('aria-pressed',b.dataset.id===id)};
+for(const st of PAINTINGS){const b=document.createElement('button');b.textContent=st.name;b.dataset.id=st.id;artPick.appendChild(b);
+ b.addEventListener('click',()=>{const f=artFresh;if(!f||f.busy||f.shown===st.id)return;sfx.sel();markStyle(st.id);f.busy=true;artImg.style.opacity=.45;
+  /* let the button light up before the brush gets to work */
+  setTimeout(()=>{if(artFresh!==f)return;try{const data=f.done[st.id]||(f.done[st.id]=mountPainting(f.view,st));const i=(S.art||[]).indexOf(artData);if(i>=0){S.art[i]=data;save(true)}
+    f.shown=artStyleId=st.id;try{localStorage.setItem('fp64paint',st.id)}catch(e){}artData=artImg.src=data}catch(e){console.error(e);markStyle(f.shown)}f.busy=false;artImg.style.opacity=''},60)})}
+function showArt(data,then,fresh){artFresh=fresh||null;artPick.hidden=!fresh;if(fresh)markStyle(fresh.shown);artImg.style.opacity='';artData=data;artShut=then||null;artAt=performance.now();artImg.src=data;artBox.hidden=false}
+function closeArt(){/* the tap that opened it must not also shut it */if(artBox.hidden||performance.now()-artAt<400)return;artBox.hidden=true;artFresh=null;sfx.close();const f=artShut;artShut=null;if(f)f()}
 function savePicture(){const bin=atob(artData.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
 const blob=new Blob([a],{type:'image/jpeg'}),name='gus-painting.jpg';let file=null;try{file=new File([blob],name,{type:'image/jpeg'})}catch(e){}
 if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
 const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),5000)}
-{const[s,c]=artBox.querySelectorAll('button');s.addEventListener('click',savePicture);c.addEventListener('click',closeArt)}
+{const[s,c]=artBox.querySelectorAll('.row button');s.addEventListener('click',savePicture);c.addEventListener('click',closeArt)}
 addEventListener('keydown',e=>{if(!artBox.hidden&&e.key==='Escape')closeArt()});
-/* the view ahead, taken from just behind him, then dabbed on to a mounted card with a brush */
-function paintView(){const hide=[HERO.g,easel,marker,bubble,...palBees.map(b=>b.g)],was=hide.map(o=>o.visible),p=cam.position.clone();hide.forEach(o=>o.visible=false);
-const from=rvA(pl.x,pl.z,0,portrait?8:6.5),to=rvA(pl.x,pl.z,0,-7);cam.position.set(from.x,pl.y+5,from.z);cam.lookAt(to.x,pl.y+1,to.z);updSky();render();
-const src=$('c'),ratio=portrait?.9:1.35,sh=Math.min(src.height,src.width/ratio),sw=sh*ratio,W=420,H=Math.round(W/ratio);
-const base=document.createElement('canvas');base.width=W;base.height=H;const b=base.getContext('2d');b.drawImage(src,(src.width-sw)/2,(src.height-sh)*.42,sw,sh,0,0,W,H);
-hide.forEach((o,i)=>o.visible=was[i]);cam.position.copy(p);cam.lookAt(look);updSky();render();
-const px=b.getImageData(0,0,W,H).data,out=document.createElement('canvas'),M_=18,FOOT=46;out.width=W+M_*2;out.height=H+M_+FOOT;const g=out.getContext('2d');
-g.fillStyle='#fbf4e2';g.fillRect(0,0,out.width,out.height);g.save();g.translate(M_,M_);g.beginPath();g.rect(0,0,W,H);g.clip();g.drawImage(base,0,0);
-const dab=(n,len,wid,al)=>{g.globalAlpha=al;for(let i=0;i<n;i++){const x=Math.random()*W,y=Math.random()*H,k=((y|0)*W+(x|0))*4,j=rand(-12,12);g.fillStyle=`rgb(${px[k]*1.04+j},${px[k+1]*1.03+j},${px[k+2]+j})`;g.beginPath();g.ellipse(x,y,len*rand(.6,1.3),wid*rand(.7,1.2),-.5+Math.sin(x*.02+y*.031)*.8,0,7);g.fill()}};
-dab(2600,10,4,.7);dab(3200,5,2.2,.6);g.restore();g.globalAlpha=1;
-g.fillStyle='#6b4a34';g.textBaseline='middle';g.font=`700 22px ${STYLE.journal.hand},cursive`;g.fillText(`${SNAME[season]}, day ${S.day}`,M_,H+M_+FOOT/2);g.textAlign='right';g.fillText('— Gus',out.width-M_,H+M_+FOOT/2);
+/* the view ahead, taken from just behind him; the brushwork is in paintings.js */
+const ART_W=480;
+function captureView(){const hide=[HERO.g,easel,marker,bubble,...palBees.map(b=>b.g)],was=hide.map(o=>o.visible),p=cam.position.clone();hide.forEach(o=>o.visible=false);
+const from=rvA(pl.x,pl.z,0,portrait?8:6.5),to=rvA(pl.x,pl.z,0,-7);cam.position.set(from.x,pl.y+5,from.z);cam.lookAt(to.x,pl.y+1,to.z);updSky();
+const W=ART_W,H=Math.round(W/(portrait?.9:1.35)),ink=compM.uniforms.lInkA,fade=compM.uniforms.lFade,f=scene.fog,was_={ink:ink&&ink.value,near:f.near,far:f.far,fade:fade&&fade.value.clone()};
+const grab=()=>{render();const src=$('c'),sh=Math.min(src.height,src.width*H/W),sw=sh*W/H,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(src,(src.width-sw)/2,(src.height-sh)*.42,sw,sh,0,0,W,H);return g.getImageData(0,0,W,H).data};
+const view={W,H,season,day:S.day,shots:{}},shot=clearAir=>{if(clearAir&&area==='top'){f.near=Math.max(was_.near,34);f.far=Math.max(was_.far,95);if(fade)fade.value.set(38,70)}
+ const inked=grab();if(ink)ink.value=0;const col=grab();if(ink)ink.value=was_.ink;f.near=was_.near;f.far=was_.far;if(fade)fade.value.copy(was_.fade);return{W,H,col,ink:inked}};
+try{view.shots.air=shot(false);view.shots.clear=shot(true)}finally{if(ink)ink.value=was_.ink;f.near=was_.near;f.far=was_.far;hide.forEach((o,i)=>o.visible=was[i]);cam.position.copy(p);cam.lookAt(look);updSky();render()}
+return view}
+/* the picture in one style, mounted on a card with a caption */
+function mountPainting(view,style){const{W,H}=view,pic=style.paint(view.shots[style.clearAir?'clear':'air']),out=document.createElement('canvas'),M_=18,FOOT=46;out.width=W+M_*2;out.height=H+M_+FOOT;const g=out.getContext('2d');
+g.fillStyle='#fbf4e2';g.fillRect(0,0,out.width,out.height);g.drawImage(pic,M_,M_);
+g.fillStyle='#6b4a34';g.textBaseline='middle';g.font=`700 24px ${STYLE.journal.hand},cursive`;g.fillText(`${SNAME[view.season]}, day ${view.day}`,M_,H+M_+FOOT/2);g.textAlign='right';g.fillText('— Gus',out.width-M_,H+M_+FOOT/2);
 return out.toDataURL('image/jpeg',.74)}
+let artStyleId=PAINTINGS[0].id;try{artStyleId=localStorage.getItem('fp64paint')||artStyleId}catch(e){}
+const paintStyle=()=>PAINTINGS.find(s=>s.id===artStyleId)||PAINTINGS[0];
 const ART_KEPT=6;
 if(document.fonts)document.fonts.load("700 22px 'Caveat'").catch(()=>{});
 function paintAtEasel(){mode='busy';tgt=null;pl.vx=pl.vz=0;const q=rvA(pl.x,pl.z,1.15,-.35);easel.position.set(q.x,groundAt(q.x,q.z,pl.y),q.z);easel.rotation.y=CYAW-.45;easel.visible=true;pl.ang=Math.atan2(q.x-pl.x,q.z-pl.z);
 for(let k=0;k<7;k++)after(.2+k*.22,()=>{sfx.sel();GUS.hop=.2;burst(q.x,easel.position.y+1.2,q.z,[0x6f94d6,0x86a85a,0xe8845f,0xf2c25c][k%4],4,{k:'petal',spd:1.2,up:1.5,life:.7})});
-after(1.9,()=>{let data='';try{data=paintView()}catch(e){console.error(e)}
+after(1.9,()=>{let data='',view=null;const st=paintStyle();try{view=captureView();data=mountPainting(view,st)}catch(e){console.error(e)}
 if(!data){easel.visible=false;mode='play';hint('The paint will not stick today.',3);return}
 const full=(S.art||[]).length>=ART_KEPT;S.art=[data,...(S.art||[])].slice(0,ART_KEPT);save(true);sfx.fanfare();
-showArt(data,()=>{easel.visible=false;mode='play';if(!S.seen.art){S.seen.art=1;hint('Your painting is in the journal, under Club.',4)}else if(full)hint('The oldest painting came down to make room.',3.5)})})}
+showArt(data,()=>{easel.visible=false;mode='play';if(!S.seen.art){S.seen.art=1;hint('Your painting is in the journal, under Club.',4)}else if(full)hint('The oldest painting came down to make room.',3.5)},{view,shown:st.id,done:{[st.id]:data}})})}
 /* paintings hang in the journal, on the club page */
 {const before=renderClub;renderClub=(grid,det)=>{before(grid,det);const w=grid.querySelector('.club');if(!w||!S.art||!S.art.length)return;const h=document.createElement('h3');h.textContent='Paintings';const list=document.createElement('div');list.className='pics';
 S.art.forEach(d=>{const b=document.createElement('button'),i=document.createElement('img');i.src=d;i.alt='A painting';b.appendChild(i);b.addEventListener('click',()=>showArt(d));list.appendChild(b)});w.append(h,list)}}
