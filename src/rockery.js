@@ -6,7 +6,7 @@ const boulder=(parent,x,y,z,s,i)=>{const m=prop(parent,rockGeo,greys[i%4],x,y,z)
 const c=prop(parent,Sph(1,8,6),moss,x-s*.1,y+s*.55,z+s*.15);c.scale.set(s*.6,s*.2,s*.5);caps.push(c);return m};
 const rocks=new T.Group();scene.add(rocks);
 /* rocks on the slopes: the top stays clear for the flower there, and the golf line to the south stays open */
-[[-1.9,1.5,.6],[-2.7,.9,.36],[-2.1,-1.3,.5],[-1.2,-1.6,.34],[1.5,-1.4,.6],[2.4,-.6,.38],[1.8,.4,.3],[1.3,1.9,.55],[.1,1.8,.38],[-.7,1.3,.28],[2.6,1.3,.42],[-3.2,-.9,.3],[.4,-1.6,.4]].forEach(([dx,dz,s],i)=>{const q=at(dx,dz);boulder(rocks,q.x,q.y+s*.28,q.z,s,i);if(s>=.45&&q.z>5)cols.push({x:q.x,z:q.z,r:s*.55})});
+[[-1.9,1.5,.6],[-2.7,.9,.36],[-2.55,-1.75,.5],[-1.2,-1.6,.34],[1.5,-1.4,.6],[2.4,-.6,.38],[1.8,.4,.3],[1.3,1.9,.55],[.1,1.8,.38],[-.7,1.3,.28],[2.6,1.3,.42],[-3.2,-.9,.3],[.4,-1.6,.4]].forEach(([dx,dz,s],i)=>{const q=at(dx,dz);boulder(rocks,q.x,q.y+s*.28,q.z,s,i);if(s>=.45&&q.z>5)cols.push({x:q.x,z:q.z,r:s*.55})});
 /* the rocks, and the moss on them, are drawn together */
 {const moss_=new T.Group();scene.add(moss_);caps.forEach(c=>moss_.add(c));weld(rocks);recolours(moss,mossSnow);caps.splice(0,caps.length,...weld(moss_))}
 /* little cushions of rock plants in the gaps */
@@ -32,7 +32,7 @@ onSeason.push(()=>{caps.forEach(c=>c.material=season==='winter'?mossSnow:moss);i
 
 spot({x:K.x-.3,z:K.z,r:1.5,label:'Lift',on:()=>area==='top'&&!want,act:()=>{mode='busy';tgt=null;pl.vx=pl.vz=0;pl.x=STAND.x;pl.z=STAND.z;pl.y=groundAt(STAND.x,STAND.z,0);pl.ang=CYAW;camOv=peek;want=1;sfx.dig();
 if(q4().key){after(1.6,()=>{shut();mode='play';hint('Just woodlice now. They would like their roof back.',3.5)});return}
-after(1.3,async()=>{q4().key=1;show();save(true);(HERO===GUS?GUS.held:ERI.hold).add(held);held.position.set(0,HERO===GUS?.05:.35,0);pl.pose='show';
+after(1.3,async()=>{q4().key=1;show();save(true);(HERO===GUS?GUS.held:ERI.hold).add(held);held.position.set(0,.35,0);pl.pose='show';
 const y=pl.y;camOv={p:V(pl.x-4.6,y+3.4,pl.z+.3),l:V(pl.x,y+1.7,pl.z)};sfx.fanfare();burst(pl.x,y+2.6,pl.z,[0xfff0a0,0xf2c25c,0xffffff],26,{spd:2,up:3,life:1.3});banner('A rusty key!','What could it open?');
 await wait(1.6);await narrate('There was a little old key under that rock! It is rusty all over, and nobody knows what it opens. You keep it safe.');shut()})}});
 

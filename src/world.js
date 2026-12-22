@@ -241,8 +241,8 @@ const dome=M(Sph(.36,18,12),Ph(0xddeeff,{transparent:true,opacity:.35,shininess:
 const pot=M(new T.CylinderGeometry(.16,.12,.22,12),L(0xc4704c));pot.position.set(1.1,1.05,0);fair.add(pot);
 fair.userData.slot=new T.Group();fair.userData.slot.position.set(1.1,1.1,0);fair.add(fair.userData.slot);
 const banT=ctex(256,48,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,256,48);c.fillStyle='#4f7a9a';c.fillRect(0,40,256,8);c.fillStyle='#3a241a';c.font='30px "Lilita One",sans-serif';c.textAlign='center';c.fillText('JUNIOR SCIENCE FAIR',128,32,244)});
-const ban=M(new T.PlaneGeometry(3.6,.68),L(0xffffff,{map:banT,side:T.DoubleSide}));ban.position.set(0,2.6,-.5);fair.add(ban);
-for(const sx of[-1.8,1.8]){const p=M(new T.CylinderGeometry(.05,.05,2.9,6),L(0x8b6b4c));p.position.set(sx,1.45,-.5);fair.add(p)}
+const ban=M(new T.PlaneGeometry(3.6,.68),L(0xffffff,{map:banT,side:T.DoubleSide}));ban.position.set(0,3.05,-.5);fair.add(ban);
+for(const sx of[-1.8,1.8]){const p=M(new T.CylinderGeometry(.05,.05,3.35,6),L(0x8b6b4c));p.position.set(sx,1.675,-.5);fair.add(p)}
 const stump=M(new T.CylinderGeometry(.35,.42,.6,12),trunkM);stump.position.set(2.4,.3,.3);fair.add(stump);
 {const q=rvA(BASE.x,BASE.z,.2,2.6);fair.position.set(q.x,0,q.z)}fair.rotation.y=CYAW;fair.visible=false;shad(fair);scene.add(fair);weld(fair,[fair.userData.slot])}
 /* tunnels */
