@@ -16,7 +16,7 @@ const RANKS=[{n:'Young Naturalist',c:0x86a85a,at:0},{n:'Senior Naturalist',c:0xc
 const found=()=>Object.keys(S.journal).length;
 const rankDue=()=>{let r=0;RANKS.forEach((k,i)=>{if(found()>=k.at)r=i});return r};
 const CROWN={spring:['primrose','tulip','bluebell','daisy','violet'],autumn:['michaelmas','saffron','heather','daisy','thrift'],summer:['poppy','butter','corn','daisy','fox'],winter:['snowdrop','aconite','crocus','daisy','xrose']};
-const pending=()=>!S.intro||rankDue()>S.rank||(!S.q.crownAsk&&found()>=5)||(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1);
+const pending=()=>!S.intro||rankDue()>S.rank||(!S.q.crownAsk&&found()>=5)||(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1)||storyDue();
 function updHud(){$('sc').textContent=S.coins;$('spc').textContent=found()+'/'+SP.length;$('clvw').hidden=!clover;$('clvn').textContent=clover;
 const w={clear:season==='winter'?'Crisp':'Sunny',rain:'Rainy',fog:'Foggy',stars:'Starry',fullmoon:'Full moon',snow:'Snowy'}[S.wx]||'';$('dayl').textContent='Day '+S.day+(w?' · '+w:'')}
 let hintT=0;function hint(t,d=4){$('hint').textContent=t;$('hint').hidden=!t;hintT=d}
@@ -67,6 +67,7 @@ const m=season==='winter'?['Brrr! Hi Gus! Found anything frosty?',"Oh no, it's G
 const sl={spring:['Look, blossom! It is snowing pink!','I saw a duck! A real one!'],autumn:['I found the BIGGEST leaf.','Sue needs a cuddle, I think.']}[season];const e=sl&&Math.random()<.6?sl:hat&&Math.random()<.6?[`Ooh, your ${hat.n}! I made that!`]:season==='winter'?['My hat has a pom-pom!','I can see my breath! Hahh!','Is it nearly Christmas?']:['Hi Gussy!','I found a ladybird! It flew away.','Can I see your flowers?','I like your whiskers.'];
 return[[SM,pickOne(m)],[SE,pickOne(e)]]}
 async function kidsTalk(){sfx.open();talkCam=true;openBox();
+if(storyDue())return storyMoment();
 if(playAs==='erika')return erikaTalk();
 if(!S.intro)return introTalk();
 while(rankDue()>S.rank){const r=await rankCeremony(S.rank+1);if(r==='exit')return}
@@ -74,7 +75,7 @@ if(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1){S.q.fairAsk=1;save();await say([[S
 if(!S.q.crownAsk&&found()>=5){S.q.crownAsk=1;save();const need=CROWN[season].map(id=>SPI[id].name);await say([[SE,'Gus... can you help me with something? It\'s really important.'],[SE,`I want to make a flower crown! I need a ${need.slice(0,-1).join(', ')} and a ${need[need.length-1]}.`],[SM,"If she gets a crown, she wants a maypole dance. With ribbons. And everyone has to dance."],[SE,'EVERYONE.']]);return kidsMenu(false)}
 return kidsMenu(true)}
 async function kidsMenu(first){if(first)await say(greet());
-for(;;){const o=[['Sell a sample',sellFlow],["Erika's Hat Stall",hatShop]];
+for(;;){const o=[['Sell a sample',sellFlow]];if(S.q.stall)o.push(["Erika's Hat Stall",hatShop]);
 if(S.q.crownAsk&&!S.q.crownDone)o.push(['Give Erika the crown flowers',giveCrown]);
 if(S.q.fairAsk&&!S.q.fairDone)o.push(['Give Magnús a perfect specimen',giveFair]);
 if(S.q.crownDone)o.push(['Maypole dance!',()=>maypoleDance(false)]);
@@ -87,7 +88,7 @@ async function introTalk(){S.intro=true;save();await say([[SM,"Hi Gus! It's me, 
 [SM,"Walk up to a flower and press A to take a sample. It goes in your Flora Journal. Press Start to read it."],
 [SE,'Some flowers are super duper rare! They hide in funny places. And some only come out in rain, or fog, or at night!'],
 [SM,"Bring us your samples and we'll buy them. Mum says never haggle with a gopher, but how bad can it be?"],[SE,'Bad.'],
-[SE,"If you get stuck, we sell secrets! Ten coins! And I made hats!"],[SM,"There's no hurry. Have fun exploring, Gus!"]]);endTalk();hint('Walk to a flower and press A to take a sample',6)}
+[SE,"If you get stuck, we sell secrets! Ten coins! And I am making hats!"],[SM,"There's no hurry. Have fun exploring, Gus!"]]);endTalk();hint('Walk to a flower and press A to take a sample',6)}
 async function askWish(){const s=SPI[S.wish];await say([[SE,`I really really want a ${s.name}!`],[SM,`If you bring her one, we'll pay extra. Please don't haggle too hard. It's for her.`],[SM,`Our book says: "${s.where}."`]])}
 const HINTS={fox:"Foxgloves like shade. Look right up against the tree trunks.",thrift:"There are pink pom-poms growing down on the beach. Walk off the grass onto the sand!",violet:"Erika hid behind the cottage once and found tiny purple flowers there.",edel:"Something white grows right on the very top of the little hill.",saxi:"There's a flower on top of the tall rock. You'll have to jump up! Press B!",moon:"Come to the pond at night. Something glows there. We have to be in bed by then though...",truffle:"See the sparkly soil? Gophers are good at digging, aren't they? Press A on it!",pansy:"Grandma says if you jump in the middle of the mushroom ring, fairies leave a present.",snowdrop:"Snowdrops grow all over the snow. Look for little white bells.",aconite:"Little yellow cups pop up through the snow.",crocus:"There are purple crocuses in the snow somewhere, but not many.",xrose:"Look under the Christmas tree! Not just presents under there...",lotus:"The pond is frozen! You can walk right out to the middle now.",yule:"On winter nights, something shines on top of the tall rock. Like a star!",poppy:"Red poppies are everywhere in summer.",butter:"Yellow buttercups grow all over the meadow.",corn:"The blue frilly ones are cornflowers. They're all over.",daisy:"Daisies grow everywhere, even in winter!",
 harebell:"Bunnies know where Harebells hide. Pick some clover, then feed a bunny. It'll show you!",puddle:"When it rains, flowers grow in the puddles! Then they're gone when it dries up.",rainbow:"After rain there's sometimes a rainbow. Go to where it touches the ground!",mist:"On foggy mornings, pale flowers come out in the meadow. Go before lunch!",stardrop:"On starry nights, watch for a shooting star. Sometimes one lands on the island!",selene:"When the moon is full, something silver opens on the hill.",snowstar:"When it snows really hard, blue stars pop up in the meadow.",crystal:"There are holes all over the island. Burrow into one, Gus. You can go all the way to a crystal cave!",deepglow:"In the crystal cave there's a high ledge. Something very bright grows up there."};

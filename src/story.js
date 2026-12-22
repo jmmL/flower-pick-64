@@ -1,0 +1,104 @@
+/* ===== story moments: the hat stall opens, Magnús gets a goldfish, Erika gets a black cat =====
+   All three are kept in S.q: stall (day it opened), fish and cat (their names). */
+
+/* at most one moment per chat, the winter one first so it is not missed */
+function storyNext(){if(!S.intro)return null;
+if(!S.q.cat&&season==='winter')return catMoment;
+/* saves from before this update that already used the stall get the opening straight away, and keep their hats */
+if(!S.q.stall&&(found()>=4||S.hats.length||S.seen.shop))return stallMoment;
+if(S.q.stall&&!S.q.fish&&found()>=7&&S.day>S.q.stall)return fishMoment;
+return null}
+function storyDue(){return!!storyNext()}
+function storyMoment(){return storyNext()()}
+
+/* a camera and a cast for a short scene at (cx,cz); x is screen right, z is towards the camera */
+async function storyStart(cx,cz,cam,aim,cast){await cutStart();want=autoSong();area='top';
+const at=(x,z)=>rvA(cx,cz,x,z);
+flowers.forEach(f=>{if(!f.hab&&!f.garden&&f.st!=='held'&&Math.hypot(f.x-cx,f.z-cz)<4.5){f.st='fade';f.t=0}});
+cast.forEach(([A,x,z,face])=>{const q=at(x,z),ang=CYAW+face;A.g.visible=true;
+if(A===HERO){pl.x=q.x;pl.z=q.z;pl.y=groundAt(q.x,q.z,0);pl.ang=ang;A.x=q.x;A.z=q.z;A.ang=ang}else{A.st='cut';A.x=q.x;A.z=q.z;A.ang=ang;A.pose='';A.mv=0}});
+heroCut=true;const p=at(cam[0],cam[2]),l=at(aim[0],aim[2]);camOv={p:new T.Vector3(p.x,cam[1],p.z),l:new T.Vector3(l.x,aim[1],l.z)};snapCam();await fadeIn()}
+async function storyEnd(){endTalk();heroCut=false;await cutEnd()}
+
+/* --- the hat stall: a pile of planks until Erika opens it --- */
+const stallG=stallHats.parent,site=new T.Group();
+{const wood=L(0xb88a5a),dark=L(0x8b6b4c),box=(w,h,d,m,x,y,z,ry=0)=>{const b=prop(site,new T.BoxGeometry(w,h,d),m,x,y,z);b.rotation.y=ry;return b};
+for(let i=0;i<4;i++)box(2.3,.1,.26,i%2?wood:dark,-.15+(i%2)*.12,.07+i*.1,-.25+(i%3)*.1,(i-1.5)*.05);
+box(.62,.62,.62,wood,.95,.31,.35,.3);box(.42,.42,.42,dark,.9,.83,.35,-.2);
+const cloth=prop(site,new T.CylinderGeometry(.17,.17,1.5,14),L(0xe8845f),-.35,.58,-.15);cloth.rotation.z=Math.PI/2;cloth.rotation.y=.12;
+for(const x of[-.75,-.35,.05])prop(site,new T.CylinderGeometry(.175,.175,.16,14),L(0xfbefd6),x,.58,-.15-(x+.35)*.12).rotation.set(0,.12,Math.PI/2);
+box(.09,.9,.09,dark,-.95,.45,.6);
+const sign=M(new T.PlaneGeometry(1.15,.62),L(0xffffff,{map:ctex(160,88,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,160,88);c.strokeStyle='#3a241a';c.lineWidth=5;c.strokeRect(3,3,154,82);c.textAlign='center';c.fillStyle='#c4523f';c.font='34px "Lilita One",sans-serif';c.fillText('HATS',80,40);c.fillStyle='#3a241a';c.font='28px "Lilita One",sans-serif';c.fillText('SOON!',80,72)})}));sign.position.set(-.95,1.02,.66);site.add(sign);
+site.position.copy(stallG.position);site.rotation.copy(stallG.rotation);shad(site,true);ao(site,0,0,1.6,.9,.35);scene.add(site)}
+let stallShow=null,stallPop=0;
+const stallOpen=v=>{stallShow=v;stallG.visible=v;site.visible=!v};
+perFrame.push(dt=>{if(stallShow!==!!S.q.stall&&stallPop<=0)stallOpen(!!S.q.stall);
+if(stallPop>0){stallPop=Math.max(0,stallPop-dt);const k=1-stallPop/.6,e=1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);stallG.scale.setScalar(Math.max(.01,e))}});
+async function stallMoment(){
+await storyStart(STALL.x,STALL.z,[.4,3.9,8.2],[0,1.1,0],[[ERI,-1.9,1,.35],[MAG,2.1,.7,-.4],[GUS,.5,2.6,Math.PI-.2]]);
+await say([[SE,'Gus! Magnús! Are you watching? Properly watching?'],[SE,'I have been making hats for AGES.'],[SM,'She means since breakfast.'],[SE,'Close your eyes. Three... two... one...']]);
+stallOpen(true);stallPop=.6;ERI.hop=1.5;sfx.fanfare();confetti(STALL.x,3.2,STALL.z,70);banner("Erika's Hat Stall",'Now open!');await wait(1);
+await say([[SE,'TA-DAAA! My very own hat stall!'],[SM,'She made them all herself. Mostly with glue.'],[SG,'What is the price of a hat?'],[SE,'Lots of coins. Come and talk to us, and have a look!']]);
+S.q.stall=S.day;S.seen.shop=1;save(true);await storyEnd()}
+
+/* --- Magnús's goldfish, in a bowl on a crate beside the club --- */
+const fishG=new T.Group(),fishA=new T.Group(),FP=rvA(BASE.x,BASE.z,-2.35,.55),fishCol={x:FP.x,z:FP.z,r:.4,off:1};cols.push(fishCol);
+{prop(fishG,new T.BoxGeometry(.62,.62,.62),L(0xb88a5a),0,.31,0);for(const y of[.1,.52])prop(fishG,new T.BoxGeometry(.66,.07,.66),L(0x8b6b4c),0,y,0);
+const gold=Ph(0xff7a18,{shininess:90,emissive:0x602000});prop(fishA,Sph(.11,14,10),gold,0,0,0).scale.set(.7,.85,1.35);
+const tail=prop(fishA,new T.ConeGeometry(.1,.14,8),gold,0,0,-.19);tail.rotation.x=Math.PI/2;tail.scale.x=.3;
+for(const s of[-1,1]){prop(fishA,Sph(.03,8,6),B(0xffffff),s*.062,.03,.09);prop(fishA,Sph(.017,6,4),eyeM,s*.085,.03,.1)}
+fishG.add(fishA);
+prop(fishG,new T.SphereGeometry(.35,24,14,0,Math.PI*2,Math.PI*.36,Math.PI*.64),Ph(0x7cc8e8,{transparent:true,opacity:.42,depthWrite:false,shininess:100}),0,.95,0).renderOrder=2;
+prop(fishG,Sph(.38,24,18),Ph(0xeaf8ff,{transparent:true,opacity:.2,depthWrite:false,shininess:140,specular:0xffffff}),0,.97,0).renderOrder=3;
+prop(fishG,new T.TorusGeometry(.2,.028,8,24).rotateX(Math.PI/2),Ph(0xeaf8ff,{shininess:140}),0,1.3,0);
+for(let i=0;i<7;i++)prop(fishG,Sph(.05,6,4),L([0xd8c8a0,0x9a8a70,0x86a85a][i%3]),Math.cos(i*2.4)*.13,.67,Math.sin(i*2.4)*.13);
+fishG.position.set(FP.x,0,FP.z);fishG.rotation.y=CYAW;shad(fishG,true);fishG.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});ao(fishG,0,0,.6,.6,.4);fishG.visible=false;scene.add(fishG)}
+let fishShow=false;/* true while the scene brings the bowl in */
+perFrame.push(()=>{const on=!!S.q.fish||fishShow;fishG.visible=on;fishCol.off=!on;if(!on)return;const a=now*1.1;fishA.position.set(Math.cos(a)*.14,.92+Math.sin(now*2.3)*.04,Math.sin(a)*.14);fishA.rotation.y=-a;fishA.children[1].rotation.z=Math.sin(now*9)*.3});
+async function fishMoment(){
+await storyStart(FP.x,FP.z,[.5,2.7,5.2],[.45,.95,0],[[MAG,1,-.15,-.5],[ERI,1.9,.45,-.6],[GUS,.35,1.35,Math.PI+.5]]);
+await say([[SM,'Gus. Gus! Close your eyes. No peeking.']]);
+fishShow=true;sfx.magic();burst(FP.x,1.1,FP.z,[0xfff6d0,0x9ad8ff,0xff9a40],30,{spd:2,up:3});MAG.hop=1.5;banner('A Goldfish!','Magnús has a new friend');await wait(.8);
+await say([[SM,'I got a GOLDFISH. My very own. I am extremely responsible now.'],[SE,'He went round! Look! He went round again!']]);
+const names=['Admiral Bubbles','Marmalade','Sir Splash'],i=await ask(SM,'He needs a name. You choose, Gus.',names);S.q.fish=names[i];
+await say([[SM,`${names[i]}! That is a very serious name. He likes it.`],[SE,'He went round again.']]);save(true);await storyEnd();fishShow=false}
+const fishSpot=spot({x:FP.x,z:FP.z,r:1.3,label:'Look',on:()=>!!S.q.fish&&area==='top',act:()=>{sfx.pop();narrate(pickOne([`${S.q.fish} goes round. Then, to be different, ${S.q.fish} goes round.`,`${S.q.fish} looks at you. You look at ${S.q.fish}. Neither of you haggles.`,'Blub.']))}});
+
+/* --- Erika's black cat: found in winter, at her side in every season after --- */
+const catG=new T.Group(),catB=new T.Group(),catHead=new T.Group(),catTail=[];
+{const fur=Ph(0x2e2a36,{shininess:25,specular:0x555a70}),pink=L(0xe89aa8);catG.add(catB);
+prop(catB,Sph(.2,16,12),fur,0,.25,-.03).scale.set(.92,.92,1.4);prop(catB,Sph(.16,14,10),fur,0,.27,.16);
+catHead.position.set(0,.47,.27);catB.add(catHead);prop(catHead,Sph(.17,18,14),fur,0,0,0).scale.set(1.1,.95,.95);
+for(const s of[-1,1]){const ear=prop(catHead,new T.ConeGeometry(.072,.16,8),fur,s*.11,.17,0);ear.rotation.z=-s*.3;const inn=prop(catHead,new T.ConeGeometry(.038,.09,8),pink,s*.108,.165,.035);inn.rotation.z=-s*.3;
+prop(catHead,Sph(.047,10,8),B(0xc8f040),s*.072,.025,.142).scale.z=.5;prop(catHead,Sph(.022,8,6),B(0x140c08),s*.072,.025,.168).scale.set(.55,1.5,.5);
+for(const k of[-.02,.02]){const w=prop(catHead,new T.CylinderGeometry(.004,.004,.17,3),B(0xd8d8e8),s*.15,-.04+k,.12);w.rotation.z=Math.PI/2+s*k*7}
+prop(catB,Sph(.062,8,6),fur,s*.09,.05,.22).scale.set(1,.8,1.3);prop(catB,Sph(.072,8,6),fur,s*.11,.06,-.18).scale.set(1,.8,1.4)}
+prop(catHead,Sph(.022,6,4),pink,0,-.035,.165);
+prop(catB,new T.TorusGeometry(.12,.026,8,20),L(0xd8343c),0,.37,.23).rotation.x=Math.PI/2+.45;prop(catB,Sph(.034,8,6),Ph(0xf2c25c,{shininess:120,specular:0xffffff}),0,.3,.34);
+for(let i=0;i<7;i++)catTail.push(prop(catB,Sph(.062-i*.003,8,6),fur,0,0,0));
+catG.scale.setScalar(1.25);shad(catG);catG.visible=false;scene.add(catG)}
+const cat={x:0,z:0,ang:0,walk:0,on:false,scene:null};
+function catPose(dt){const w=cat.walk;catB.rotation.x+=((w?0:-.22)-catB.rotation.x)*Math.min(1,dt*8);catB.position.y=w?Math.abs(Math.sin(now*11))*.07:.05;
+catHead.rotation.x=w?0:.2;catHead.rotation.z=w?0:Math.sin(now*.8)*.12;
+catTail.forEach((t,i)=>{const k=i/6;t.position.set(Math.sin(now*(w?6:1.8)+k*3)*.09*k,.27+k*.42+(k>.7?-(k-.7)*.2:0),-.3-Math.sin(k*2.6)*.19)})}
+perFrame.push(dt=>{const s=cat.scene;
+if(s){cat.x=s.x;cat.z=s.z;cat.ang=s.ang;cat.walk=0;cat.on=false}
+else{if(!S.q.cat||!ERI.g.visible||(ERI!==HERO&&area!=='top')||mode==='title'){catG.visible=false;cat.on=false;return}
+const hero=ERI===HERO,ex=hero?pl.x:ERI.x,ez=hero?pl.z:ERI.z,moving=hero?Math.hypot(pl.vx,pl.vz)>.6:(ERI.mv||0)>0;
+let tx,tz;if(moving){tx=ex-Math.sin(ERI.ang)*.95;tz=ez-Math.cos(ERI.ang)*.95}else{const q=rvA(ex,ez,.82,.3);tx=q.x;tz=q.z}
+if(!cat.on||Math.hypot(tx-cat.x,tz-cat.z)>7){cat.x=tx;cat.z=tz;cat.on=true}
+const dx=tx-cat.x,dz=tz-cat.z,d=Math.hypot(dx,dz);cat.walk=d>.08?1:0;
+if(d>.08){const mv=Math.min(d,Math.max(2,d*4)*dt);cat.x+=dx/d*mv;cat.z+=dz/d*mv;cat.ang=turn(cat.ang,Math.atan2(dx,dz),Math.min(1,dt*10))}else cat.ang=turn(cat.ang,CYAW,Math.min(1,dt*3))}
+catG.visible=true;catG.position.set(cat.x,groundAt(cat.x,cat.z,99),cat.z);catG.rotation.y=cat.ang;catPose(dt)});
+const purr=()=>{for(let i=0;i<9;i++)tweet(i*.09,58,48,.07,.14,'sawtooth')},miaow=()=>{tweet(0,620,900,.16,.09,'triangle');tweet(.15,900,520,.3,.09,'triangle')};
+async function catMoment(){
+const q=rvA(XT.x,XT.z,.1,2.5);cat.scene={x:q.x,z:q.z,ang:CYAW};
+await storyStart(XT.x,XT.z,[.2,2.5,7.8],[0,.8,2],[[ERI,-1.05,2.8,1.25],[MAG,1.55,2.3,-.95],[GUS,.75,3.7,Math.PI+.55]]);
+miaow();await say([[SE,'Shh! Listen. Something under the Christmas tree said "mew".']]);
+burst(q.x,.8,q.z,[0xffffff,0xfff0c0],24,{spd:1.5,up:2.5});miaow();banner('A Black Cat!','Found in the snow');await wait(.8);
+await say([[SE,"It's a CAT. A little black one. Her paws are freezing!"],[SM,'Black cats are lucky. Or unlucky. I forget which.'],[SE,'Lucky. Because now she has ME.'],[SE,'Can I keep her? I am keeping her. Gus, what is her name?']]);
+const names=['Liquorice','Midnight','Soot'],i=await ask(SE,'What shall we call her?',names);S.q.cat=names[i];
+purr();burst(q.x,.9,q.z,0xff9ab0,12,{spd:.8,up:2,life:1});ERI.hop=1.5;
+await say([[SE,`${names[i]}! Hello, ${names[i]}. You live with me now. For ever.`],['','Purrrrrrr.']]);save(true);await storyEnd();cat.scene=null;cat.on=false}
+const catSpot=spot({x:0,z:0,r:1.25,label:'Stroke',on:()=>!!S.q.cat&&catG.visible&&HERO!==ERI&&area==='top',act:()=>{purr();burst(cat.x,.9,cat.z,0xff9ab0,6,{spd:.6,up:1.8,life:1});hint(pickOne([`${S.q.cat} purrs like a tiny engine.`,`${S.q.cat} bumps your paw with her head.`,`${S.q.cat} allows it. For now.`]),3)}});
+perFrame.push(()=>{catSpot.x=cat.x;catSpot.z=cat.z});
