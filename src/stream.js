@@ -113,7 +113,7 @@ level=inFlood()?1:0;silt=level;shape()});
 shape();
 
 spot({x:STAND.x,z:STAND.z,r:2,label:'Robin',on:()=>area==='top',act:async()=>{tgt=null;pl.vx=pl.vz=0;
-if(inFlood()){tweet(0,3600,4300,.1);tweet(.16,3600,4300,.1);await say([['','Peep! Peep! The stream is rising, and it is nearly up to the nest!'],['','A beaver has dammed the stream just below us. Pull its logs out before the nest goes under!']]);endTalk();return}
+if(inFlood()){tweet(0,3600,4300,.1);tweet(.16,3600,4300,.1);await say([['','Peep! Peep! The stream is rising, and it is nearly up to the nest!'],['','Something is stopping the water getting away. What could it be?']]);endTalk();return}
 lookAt(view);sing();
 hint(season==='winter'?pickOne(['The robin puffs out his red chest and sings, just for you.','Tweedle-ee! Winter is not so bad with company.']):rainyDay()?'His nest is safe and dry. He sings you his very best song.':season==='spring'?'The robin is keeping his eggs warm. He sings a little hello.':'The robin bobs on his branch and sings.',4)}});
 spot({x:mouth.x-3.6,z:mouth.z-2.6,r:2.2,label:'Look',on:()=>area==='top'&&fan.visible,act:()=>{lookAt(fanView);close.t=5;hint('All the mud the flood carried, spread out where the stream meets the sea. That is a fan!',5)}});
