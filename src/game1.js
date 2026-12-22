@@ -12,10 +12,10 @@ let S=fresh();
 function load(){try{const d=JSON.parse(localStorage.getItem('fp64save')||'null');if(!d)return false;S=Object.assign(fresh(),d);S.q=S.q||{};S.badges=S.badges||{};S.stats=Object.assign({sold:0,best:0,vis:{}},S.stats);S.seen=S.seen||{};return true}catch(e){return false}}
 let savedT=0;function save(show){try{localStorage.setItem('fp64save',JSON.stringify(S));if(show){$('saved').classList.add('on');savedT=1.6}}catch(e){}}
 const hasSave=()=>{try{return!!localStorage.getItem('fp64save')}catch(e){return false}};
-const RANKS=[{n:'Junior Naturalist',c:0x86a85a,at:0},{n:'Senior Naturalist',c:0xc8ccd8,at:8},{n:'Master Naturalist',c:0xf2c25c,at:16},{n:'Grand Naturalist',c:0xe98aa0,at:27}];
+const RANKS=[{n:'Young Naturalist',c:0x86a85a,at:0},{n:'Senior Naturalist',c:0xc8ccd8,at:8},{n:'Master Naturalist',c:0xf2c25c,at:16},{n:'Grand Naturalist',c:0xe98aa0,at:27}];
 const found=()=>Object.keys(S.journal).length;
 const rankDue=()=>{let r=0;RANKS.forEach((k,i)=>{if(found()>=k.at)r=i});return r};
-const CROWN={summer:['poppy','butter','corn','daisy','fox'],winter:['snowdrop','aconite','crocus','daisy','xrose']};
+const CROWN={spring:['primrose','tulip','bluebell','daisy','violet'],autumn:['michaelmas','saffron','heather','daisy','thrift'],summer:['poppy','butter','corn','daisy','fox'],winter:['snowdrop','aconite','crocus','daisy','xrose']};
 const pending=()=>!S.intro||rankDue()>S.rank||(!S.q.crownAsk&&found()>=5)||(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1);
 function updHud(){$('sc').textContent=S.coins;$('spc').textContent=found()+'/'+SP.length;$('clvw').hidden=!clover;$('clvn').textContent=clover;
 const w={clear:season==='winter'?'Crisp':'Sunny',rain:'Rainy',fog:'Foggy',stars:'Starry',fullmoon:'Full moon',snow:'Snowy'}[S.wx]||'';$('dayl').textContent='Day '+S.day+(w?' · '+w:'')}
@@ -64,7 +64,7 @@ function wishFor(){const pool=SP.filter(s=>inSeason(s)&&s.r<=3&&!['moon','harebe
 function greet(){if(!S.wish||!inSeason(SPI[S.wish]))S.wish=wishFor();const hatId=S.hat!=='auto'?S.hat:null,hat=HAT_LIST.find(h=>h.id===hatId);
 const m=season==='winter'?['Brrr! Hi Gus! Found anything frosty?',"Oh no, it's Gus. Erika, hide the piggy bank!",'Gus! Did you see the Christmas tree? It has a star!',"Hi Gus. I've been practising my haggling. In the mirror."]
 :['Hi Gus! Find anything good?',"Oh no, it's Gus. Erika, hide the piggy bank!","Gus! We're having lemonade. No, you can't buy it.","Hey Gus! I've been practising my haggling. In the mirror."];
-const e=hat&&Math.random()<.6?[`Ooh, your ${hat.n}! I made that!`]:season==='winter'?['My hat has a pom-pom!','I can see my breath! Hahh!','Is it nearly Christmas?']:['Hi Gussy!','I found a ladybird! It flew away.','Can I see your flowers?','I like your whiskers.'];
+const sl={spring:['Look, blossom! It is snowing pink!','I saw a duck! A real one!'],autumn:['I found the BIGGEST leaf.','Sue needs a cuddle, I think.']}[season];const e=sl&&Math.random()<.6?sl:hat&&Math.random()<.6?[`Ooh, your ${hat.n}! I made that!`]:season==='winter'?['My hat has a pom-pom!','I can see my breath! Hahh!','Is it nearly Christmas?']:['Hi Gussy!','I found a ladybird! It flew away.','Can I see your flowers?','I like your whiskers.'];
 return[[SM,pickOne(m)],[SE,pickOne(e)]]}
 async function kidsTalk(){sfx.open();talkCam=true;openBox();
 if(playAs==='erika')return erikaTalk();
@@ -83,7 +83,7 @@ const i=await ask(SM,first?'What can we do for you?':'Anything else?',o.map(x=>x
 if(!o[i][1]){await say([[SE,pickOne(['Bye bye!','See you, Gus!','Bring pretty ones!','Bye Gussy!'])]]);endTalk();return}
 let res;try{res=await o[i][1]()}catch(err){console.error(err);endTalk();return}if(res==='exit')return}}
 async function introTalk(){S.intro=true;save();await say([[SM,"Hi Gus! It's me, Magnús. And this is my little sister, Erika."],[SE,"I'm five!"],
-[SM,"We started a club. The Junior Naturalist Club! You can be a member. You're a gopher, so you're good at finding things."],
+[SM,"We started a club. The Young Naturalist's Club! You can be a member. You're a gopher, so you're good at finding things."],
 [SM,"Walk up to a flower and press A to take a sample. It goes in your Flora Journal. Press Start to read it."],
 [SE,'Some flowers are super duper rare! They hide in funny places. And some only come out in rain, or fog, or at night!'],
 [SM,"Bring us your samples and we'll buy them. Mum says never haggle with a gopher, but how bad can it be?"],[SE,'Bad.'],
@@ -161,10 +161,10 @@ async function toothCeremony(){await say([[SE,'Magnús, he did it AGAIN!'],[SM,'
 S.badges.tooth=1;applyLook();save(true);sfx.fanfare();burst(pl.x,pl.y+1.2,pl.z+.5,[0xf2c25c,0xfff6d0],30,{spd:2.5,up:4});banner('Golden Tooth!','Hardest Bargainer in the Whole World');
 await say([[SE,'The Golden Tooth! For the hardest bargainer in the whole entire world!'],[SG,'I accept this honour. Reluctantly. For a small fee.'],[SM,'NO fee!']])}
 async function rankCeremony(r){const k=RANKS[r];await say([[SM,'Gus! Stand still. This is official Club business.'],[SE,'Ahem!']]);
-S.rank=r;applyLook();save(true);sfx.fanfare();burst(pl.x,pl.y+1.2,pl.z+.5,[k.c,0xfff6d0,0xffffff],34,{spd:2.5,up:4});NPCS().forEach(n=>n.hop=1.5);banner(k.n+'!','Junior Naturalist Club');
+S.rank=r;applyLook();save(true);sfx.fanfare();burst(pl.x,pl.y+1.2,pl.z+.5,[k.c,0xfff6d0,0xffffff],34,{spd:2.5,up:4});NPCS().forEach(n=>n.hop=1.5);banner(k.n+'!',"Young Naturalist's Club");
 const L=[[],[[SM,'Eight species! That makes you a SENIOR Naturalist.'],[SE,"You get a shiny badge! It's silver! Ish."]],
 [[SM,'Sixteen species. Gus... you are a MASTER Naturalist.'],[SE,"That's the best one!"],[SM,"There's one more rank. But nobody's ever got it."]],
-[[SM,'All twenty-seven. Every single flower on the island.'],[SE,'Even the cave ones! And the rainbow one!'],[SM,'Gus, you are the first ever GRAND Naturalist.'],[SE,"*sniff* I'm not crying. YOU'RE crying."],[SG,'I am not crying. It is pollen.']]][r];
+[[SM,'Twenty-seven species! Nobody has ever found so many.'],[SE,'That is SO many!'],[SM,'Gus, you are the first ever GRAND Naturalist.'],[SE,"*sniff* I'm not crying. YOU'RE crying."],[SG,'I am not crying. It is pollen.']]][r];
 await say(L);if(r===3){endTalk();await rollCredits();return'exit'}}
 async function erikaTalk(){await say([[SG,pickOne(['Ah, Erika. Bring me flowers. I have coins. Some coins.','Erika! My favourite supplier.','Hello, small human. Business?'])],[SM,'Careful, Erika. He is VERY good at this.']]);
 for(;;){const o=['Sell to Gus'];if(S.q.crownDone)o.push('Maypole dance!');o.push('Bye!');const i=await ask(SM,'What do you need?',o);

@@ -164,7 +164,67 @@ return{hy:.55,face:1,crystal:1,head,stem:[...stalk([[0,0,0],[-.05,.2,0],[.04,.38
 deepglow(){const trumpet=(x,y,z,s,yaw)=>{const g=ring(6,i=>{const q=petal(1,.16,(u,v)=>u<.3?0x7020d0:u<.55?mix(0x7020d0,0x20e8c0,(u-.3)*4):Math.abs(v)<.15?0xd0fff0:0x30f0c8,{shape:'broad',nu:8}),p=q.attributes.position;for(let k=0;k<p.count;k++){const u=p.getX(k);p.setXY(k,.03+.09*u+.22*Math.pow(u,4),u*.5-.14*Math.pow(u,6))}q.computeVertexNormals();return q});
 g.push(...ring(3,()=>merge([...stalk([[0,0,0],[.06,.6,0]],.008,0xc0a0ff),ball(.03,0xfff0ff,.062,.62,0)])));return place(g,x,y,z,.62,s,yaw)};
 return{hy:.8,face:1,head:[...stalk([[0,0,0],[0,.22,0],[.1,.34,.02]],.024,0x2a7868),...stalk([[0,0,0],[-.19,.14,0],[-.24,.2,.02]],.022,0x2a7868),...trumpet(.1,.33,.02,1,.45),...trumpet(-.24,.19,.02,.82,-.6)],
-stem:[...stem(.8,.036,[.8,1.2,1.8]),...[.1,.3,.5].flatMap((y,i)=>[0,1].map(k=>leaf(.38,.08,[.8,1.3,2],0,y,0,k*3.14+i*1.9,.55)))]}}
+stem:[...stem(.8,.036,[.8,1.2,1.8]),...[.1,.3,.5].flatMap((y,i)=>[0,1].map(k=>leaf(.38,.08,[.8,1.3,2],0,y,0,k*3.14+i*1.9,.55)))]}},
+/* spring: a rosette of puckered leaves holding flat pale-yellow flowers with orange eyes */
+primrose(){const bloom=(x,y,z,s,yaw)=>place([...ring(5,()=>petal(.17,.17,(u)=>u<.38?0xf8a010:0xfff088,{shape:'broad',lift:.025,tooth:.045,nu:4})),ball(.022,0x8a9a20,0,.02,0)],x,y,z,.7,s,yaw);
+return{hy:.16,face:1,head:[[-.17,.14,.02,1],[.16,.13,.03,.95],[0,.2,-.06,1.05],[.02,.09,.16,.95]].flatMap(([x,y,z,s])=>[...stalk([[0,-.08,0],[x,y,z]],.014,0xc8d890),...bloom(x,y,z,s,x*2)]),
+stem:ring(8,i=>paint(petal(.4+(i%2)*.07,.17,0xffffff,{shape:'broad',curl:-.16,lift:.2,frill:.03,cup:.2,nu:8}),PALE))}},
+/* spring: one straight stalk holding a closed scarlet egg-cup between two broad grey leaves */
+tulip(){const P=(i)=>petal(.42,.3,(u,v)=>u<.16?0xffe060:Math.abs(v)<.12?0xa80830:mix(0xe81848,0xff5860,u),{shape:'round',cup:.55,curl:-.2,nu:7}).rotateZ(i%2?1.24:1.36).translate(.05+(i%2)*.012,0,0);
+return{hy:.74,face:1,shiny:1,head:ring(6,P),stem:[...stem(.74,.042),leaf(.62,.2,BLUEG,0,.04,0,2.9,1.1,{cup:.4}),leaf(.5,.18,BLUEG,0,.04,0,.2,.95,{cup:.4})]}},
+/* spring: an arching spike with narrow indigo bells all hanging from one side */
+bluebell(){const bell=(x,y,z,s)=>{const g=[paint(new T.CylinderGeometry(.035,.06,.17,8,1,true),0x3038c8).translate(0,-.085,0),ball(.04,0x282098,0,0,0)];for(let i=0;i<6;i++)g.push(petal(.07,.05,0x7078f0,{shape:'point',curl:.04,nu:2}).rotateZ(-.7).translate(.055,-.165,0).rotateY(i*1.047));return place(g,x,y,z,0,s)};
+const arc=[[0,0,0],[.01,.22,0],[.08,.37,0],[.2,.43,0],[.33,.39,0],[.4,.3,0]];
+return{hy:.42,face:1,head:[...stalk(arc,.018,0x486a50),...bell(.04,.22,.03,1.1),...bell(.13,.31,.04,1.1),...bell(.23,.34,.03,1),...bell(.33,.31,.02,.9),...bell(.41,.24,0,.75)],
+stem:[...stem(.42,.028),...[.3,1.9,3.5,5].map((a,i)=>leaf(.5,.06,DARK,0,0,0,a,.85+(i%2)*.3,{shape:'strap'}))]}},
+/* spring: a fallen twig crowded with pale pink five-petal flowers and dark buds */
+blossom(){const bark=0x6a3828,bloom=(x,y,z,s,yaw)=>place([...ring(5,()=>petal(.13,.13,(u)=>u<.3?0xc82860:0xffcce0,{shape:'broad',lift:.035,tooth:.04,nu:4})),...ring(5,()=>ball(.012,0xffd040,.04,.05,0))],x,y,z,.75,s,yaw);
+return{hy:.16,face:1,head:[...stalk([[-.36,-.12,0],[-.08,.04,0],[.16,.06,.02],[.37,.2,0]],.03,bark),...stalk([[-.08,.04,0],[-.16,.22,.01]],.016,bark),...stalk([[.16,.06,.02],[.2,-.03,.14]],.014,bark),
+...bloom(-.17,.24,.03,1.1,0),...bloom(.04,.13,.07,1.2,.4),...bloom(.29,.19,.05,1,-.2),...bloom(.2,0,.17,.9,.2),...bloom(-.29,.01,.06,.85,-.3),ball(.04,0xd84878,.39,.24,0,1.3),ball(.035,0xd84878,.1,.22,-.04,1.3)],
+stem:[leaf(.2,.1,PALE,-.2,.04,0,2.2,.3),leaf(.18,.09,PALE,.14,.06,0,-.5,.35)]}},
+/* spring: a see-through white globe of parachutes on a bare stalk */
+dandelion(){const head=[ball(.055,0x9a7a48,0,0,0,1,1)];for(let i=0;i<46;i++){const y=1-2*(i+.5)/46,r=Math.sqrt(1-y*y),a=i*2.4,d=[Math.cos(a)*r,y,Math.sin(a)*r],e=d.map(v=>v*.25);
+head.push(...stalk([[0,0,0],e],.004,0xc8c8b8),paint(new T.OctahedronGeometry(.038,0),i%3?0xffffff:0xd8e0f0).translate(...e))}
+return{hy:.86,face:1,head,stem:[...stem(.86,.022,PALE),...ring3(leaf,.34,.12,LEAF,.04)]}},
+/* spring: a great upright chalice of waxy petals on a bare brown branch */
+magnolia(){const P=(n,len,w,up,off)=>ring(n,()=>petal(len,w,(u)=>mix(0xc01870,0xfff4f8,u*1.5-.15),{shape:'broad',cup:.45,curl:-.05,nu:7}).rotateZ(up).translate(.04,0,0),off);
+const bark=[1.5,.7,.7];
+return{hy:.86,tilt:.2,face:1,shiny:1,head:[...P(6,.46,.26,.82,0),...P(5,.42,.22,1.3,.5),ball(.06,0xd8c050,0,.14,0,2)],
+stem:[...stalk([[0,0,0],[.06,.3,0],[-.04,.58,0],[0,.86,0]],.06,bark),...stalk([[.06,.3,0],[.28,.46,0],[.33,.62,.02]],.03,bark),ball(.07,[2.4,1.1,1.4],.33,.68,.02,1.6),...stalk([[-.04,.58,0],[-.26,.66,0]],.025,bark),ball(.06,[1.9,2.2,1.4],-.28,.69,0,1.5)]}},
+/* autumn: a bushy head of many small shaggy purple daisies */
+michaelmas(){const bloom=(x,y,z,s)=>place([...ring(13,()=>petal(.13,.035,0x9038d8,{lift:.02,nu:3}).translate(.035,0,0)),ball(.045,0xffc020,0,.015,0,.7)],x,y,z,.7,s,x*2);
+return{hy:.42,face:1,head:[[0,.45,0,1.1],[-.24,.33,.03,1],[.23,.36,.04,1],[-.13,.2,.13,.9],[.15,.19,.14,.95],[.02,.3,-.14,.9]].flatMap(([x,y,z,s])=>[...stalk([[0,0,0],[x*.7,y*.6,z*.7],[x,y,z]],.011,GRN),...bloom(x,y,z,s)]),
+stem:[...stem(.45,.035),...[[.08,0],[.18,2.2],[.28,4.3],[.36,1.1]].map(([y,a])=>leaf(.26,.05,DARK,0,y,0,a,.6))]}},
+/* autumn: three bare pink goblets on white tubes, with no leaves at all */
+saffron(){const cup=(x,y,z,s,lz)=>place(ring(6,i=>petal(.26,.11,(u)=>mix(0xfff0f8,0xe868b8,u*1.3),{shape:'round',cup:.5,nu:5}).rotateZ(i%2?1.05:1.25).translate(.025,0,0)).concat(ball(.035,0xf89010,0,.13,0,1.8)).map(g=>g.rotateZ(lz)),x,y,z,0,s);
+return{hy:.04,face:1,head:[[-.19,.2,.03,1,.3],[.04,.36,-.03,1.1,-.02],[.2,.17,.09,.9,-.34]].flatMap(([x,y,z,s,l])=>[...stalk([[x*.2,-.04,z*.2],[x,y,z]],.022,0xf4ecf0),...cup(x,y,z,s,l)]),stem:[ball(.06,[1.6,1.2,1],0,0,0,.5)]}},
+/* autumn: a springy mound of upright sprigs beaded in purple-red */
+heather(){const head=[];for(let i=0;i<19;i++){const a=i*2.4,r=.33*Math.sqrt((i+.3)/19),x=Math.cos(a)*r,z=Math.sin(a)*r*.8,h=.46-r*.5+(i%3)*.05;head.push(...stalk([[x*.35,-.08,z*.35],[x,h,z]],.01,0x5a4a30));
+for(let j=0;j<6;j++){const t=1-j*.11,b=j*2.2+i;head.push(ball(.032-(j?0:.008),j%3===2?0xe890d0:i%2?0xa82888:0xc040a0,x*(.35+.65*t)+Math.cos(b)*.028,-.08+(h+.08)*t,z*(.35+.65*t)+Math.sin(b)*.028))}}
+return{hy:.12,face:1,head,stem:[...ring(9,()=>leaf(.3,.05,DARK,0,.05,0,0,.35,{tooth:.03})),ball(.14,DARK,0,.04,0,.7,1)]}},
+/* autumn: papery orange lanterns hung under an arching stem */
+lantern(){const lamp=(x,y,z,s)=>{const g=new T.SphereGeometry(.13,10,7),p=g.attributes.position,c=[],C=new T.Color();for(let i=0;i<p.count;i++){const u=p.getY(i)/.13,a=Math.atan2(p.getZ(i),p.getX(i)),rib=Math.abs(Math.cos(a*5)),k=(1+.18*rib)*(u<0?1+u*.45*-u:1);p.setXYZ(i,p.getX(i)*k,p.getY(i)*1.15-(u<-.8?.04:0),p.getZ(i)*k);C.set(rib>.6?0xe84000:0xff8a10);c.push(C.r,C.g,C.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();return place([g.translate(0,-.17,0),...stalk([[0,0,0],[0,-.03,0]],.012,0x6a7a30)],x,y,z,0,s)};
+return{hy:.6,face:1,head:[...stalk([[0,0,0],[0,.17,0],[.16,.27,0],[.32,.23,0]],.02,0x6a7a30),...stalk([[0,.08,0],[-.17,.2,.02],[-.3,.14,.02]],.017,0x6a7a30),...lamp(.32,.23,0,1.15),...lamp(-.3,.14,.02,1),...lamp(.09,.22,.07,.8)],
+stem:[...stem(.6,.03),...[[.14,.3],[.28,3.2],[.44,1.7]].map(([y,a])=>leaf(.28,.17,PALE,0,y,0,a,.35,{shape:'heart'}))]}},
+/* autumn: a flat white star freckled all over in purple, with a tall fountain of a centre */
+toadlily(){const head=[...ring(6,i=>petal(.3,.13,(u)=>u<.2?0xffd840:0xf4ecfc,{shape:'point',lift:.07,curl:.02}).translate(.03,i%2*.012,0))];
+for(let i=0;i<30;i++){const a=(i%6)/6*Math.PI*2+((i*.37)%1-.5)*.22,r=.09+(i%5)*.043;head.push(ball(.02,i%4?0x78108a:0xb02890,Math.cos(a)*r,.028+r*r*.6,-Math.sin(a)*r,.5))}
+head.push(...stalk([[0,0,0],[0,.2,0]],.018,0xe0b8f0),...[0,1,2].flatMap(i=>{const a=i*2.094,x=Math.cos(a)*.11,z=Math.sin(a)*.11;return[...stalk([[0,.18,0],[x,.27,z],[x*1.4,.22,z*1.4]],.01,0xd090e0),ball(.025,0x78108a,x*1.4,.22,z*1.4)]}));
+return{hy:.58,tilt:.65,face:1,head,stem:[...stalk([[0,0,0],[-.05,.3,0],[0,.58,0]],.026,LEAF),...[[.14,.2],[.24,3.3],[.34,.5],[.44,3]].map(([y,a])=>leaf(.27,.11,LEAF,-.03,y,0,a,.25))]}},
+/* autumn: a pale floating orchid with wings and two long trailing tails, and no leaves */
+ghost(){const c=(u)=>mix(0xa8ffd0,0xfaffff,u*1.6),w=(az,up,len,wid)=>petal(len,wid,c,{shape:'point',cup:.2,curl:.03}).rotateX(Math.PI/2).rotateZ(up).translate(0,0,az);
+const tail=(sg)=>{const pts=[[sg*.04,-.08,.04],[sg*.17,-.16,.07],[sg*.2,-.31,.08],[sg*.11,-.43,.08],[sg*.16,-.52,.08]];return stalk(pts,.022,0xd8ffe8)};
+return{hy:.74,face:1,head:[w(0,1.57,.3,.13),w(0,.35,.34,.1),w(0,2.79,.34,.1),w(0,-.5,.22,.09),w(0,3.64,.22,.09),petal(.18,.26,c,{shape:'broad',cup:.3}).rotateX(Math.PI/2).rotateZ(-Math.PI/2).translate(0,0,.05),...tail(1),...tail(-1),ball(.045,0xf8ffc0,0,0,.07,1,1)],
+stem:[...stalk([[0,0,0],[.09,.3,-.04],[-.06,.55,-.05],[0,.74,-.02]],.013,[1.8,2,2]),...ring(5,()=>merge(stalk([[0,.03,0],[.14,.06,0],[.27,.01,0]],.014,[2.4,2.2,2.2])))]}},
+/* summer: a sheaf of thin grey stalks, each topped with a stacked spike of violet-blue */
+lavender(){const head=[];[[-.24,.5,.02],[-.11,.66,-.06],[.02,.76,.02],[.13,.62,.06],[.25,.52,-.02],[0,.54,.12]].forEach(([x,y,z],k)=>{head.push(...stalk([[x*.15,-.1,z*.15],[x,y,z]],.009,0x8aa078));
+for(let j=0;j<6;j++){const t=1-j*.07,px=x*(.15+.85*t),py=-.1+(y+.1)*t,pz=z*(.15+.85*t);for(let i=0;i<3;i++){const a=i*2.1+j+k;head.push(ball(.028,j===0?0xb8a8ff:(i+j)%2?0x6a58d8:0x8a70f0,px+Math.cos(a)*.028,py,pz+Math.sin(a)*.028,1.35))}}});
+return{hy:.34,face:1,head,stem:[...stem(.24,.03,SILVER),...[...Array(12)].map((_,i)=>leaf(.3,.035,SILVER,0,.02+(i%3)*.07,0,i*2.4,.75,{shape:'strap'}))]}},
+/* summer: taller than a gopher, a huge gold wheel round a brown seed disc */
+sunflower(){const R1=(n,len,w,lift,y,col,off)=>ring(n,()=>petal(len,w,col,{shape:'point',lift,cup:.2,nu:4}).translate(.2,y,0),off);
+const head=[...R1(16,.32,.14,.03,0,(u)=>mix(0xf8a000,0xffd818,u),0),...R1(16,.25,.12,.09,.015,0xffe838,.5),paint(new T.CylinderGeometry(.22,.24,.08,18),0x4a2408).translate(0,.035,0)];
+for(let i=0;i<34;i++){const a=i*2.4,r=.205*Math.sqrt((i+.5)/34);head.push(ball(.024,r>.15?0xb86818:i%2?0x7a4010:0x32180a,Math.cos(a)*r,.085,Math.sin(a)*r))}
+return{hy:1.5,tilt:1.15,face:1,head,stem:[...stem(1.5,.06),...[[.24,0],[.46,3.1],[.7,.4],[.94,2.8],[1.14,.1]].map(([y,a])=>leaf(.46-y*.1,.3-y*.07,LEAF,0,y,0,a,.2,{shape:'heart',curl:-.14}))]}}
 };
 function ring3(f,len,wid,c,y){return[0,2.1,4.2].flatMap(a=>[-.5,0,.5].map(d=>f(len-Math.abs(d)*.1,wid*.6,c,0,y,0,a+d,.35,{tooth:.04})))}
 
