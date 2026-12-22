@@ -912,10 +912,10 @@ const rainbow=new T.Group();{const RC=[0xe06060,0xf09a50,0xf2d060,0x80c070,0x60a
 const SN=600,snP=new Float32Array(SN*3);for(let i=0;i<SN;i++){snP[i*3]=rand(-30,30);snP[i*3+1]=rand(0,22);snP[i*3+2]=rand(-30,30)}
 const snowGeo=new T.BufferGeometry();snowGeo.setAttribute('position',new T.BufferAttribute(snP,3));
 const snowPM=new T.PointsMaterial({size:.3,map:flakeT,transparent:true,depthWrite:false});const snow=wi(new T.Points(snowGeo,snowPM));snow.frustumCulled=false;scene.add(snow);
-const FF=60,ffP=new Float32Array(FF*3),ffO=[];for(let i=0;i<FF;i++)ffO.push({x:rand(-18,18),z:rand(-16,18),o:rand(0,9)});
+const FF=180,ffP=new Float32Array(FF*3),ffO=[];for(let i=0;i<FF;i++)ffO.push({x:rand(-32,32),z:rand(-32,32),o:rand(0,9)});
 const ffGeo=new T.BufferGeometry();ffGeo.setAttribute('position',new T.BufferAttribute(ffP,3));
 const ffM=new T.PointsMaterial({size:.45,map:glowT,color:0xf8f0a0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0});const ffly=su(new T.Points(ffGeo,ffM));ffly.frustumCulled=false;scene.add(ffly);
-const PO=90,poP=new Float32Array(PO*3),poO=[];for(let i=0;i<PO;i++)poO.push({x:rand(-20,20),y:rand(.5,5),z:rand(-18,20),o:rand(0,9)});
+const PO=240,poP=new Float32Array(PO*3),poO=[];for(let i=0;i<PO;i++)poO.push({x:rand(-32,32),y:rand(.5,5),z:rand(-32,32),o:rand(0,9)});
 const poGeo=new T.BufferGeometry();poGeo.setAttribute('position',new T.BufferAttribute(poP,3));const poM=new T.PointsMaterial({size:.12,map:glowT,color:0xfff2c0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.6});const pollen=new T.Points(poGeo,poM);pollen.frustumCulled=false;scene.add(pollen);
 /* butterflies (the clouds are painted in sky.js) */
 for(let i=0;i<10;i++){const n=4+(rnd()*4|0);for(let j=0;j<3*n+4;j++)rnd()} // as above: the old 3D clouds used these
@@ -1369,8 +1369,15 @@ if(Math.abs(x-GARDEN.x)<2.4&&Math.abs(z-GARDEN.z)<2.4)return false;if(TUN.some(t
 const HOMEAT={x:-21,z:0};
 function meadowSpot(minP,maxR=24){const c=area!=='top'?HOMEAT:pl;for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*maxR,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;
 if(shoreD(x,z)>-2.8||!clearOf(x,z,.9))continue;if(Math.hypot(pl.x-x,pl.z-z)<minP)continue;if(flowers.some(f=>Math.hypot(f.x-x,f.z-z)<1.1))continue;return[x,z]}return null}
-function spawnCommon(init){const pool=SP.filter(s=>s.common&&inSeason(s));const s=meadowSpot(init?2:4);if(!s)return;const sp=pickOne(pool),n=1+(Math.random()*4|0);
-for(let i=0;i<n;i++){const x=s[0]+rand(-1.3,1.3),z=s[1]+rand(-1.3,1.3);if(shoreD(x,z)>-2.5||!clearOf(x,z,.5)||flowers.some(f=>Math.hypot(f.x-x,f.z-z)<.9))continue;mkFlower(Math.random()<.8?sp:pickOne(pool),x,z,{delay:i*.08})}}
+/* Meadow flowers are planted over the whole island, so they are already there when Gus comes near. A new one
+   only comes up well away from him, except while the island is first being planted. */
+const MEADOW=135,UNSEEN=36;
+const commons=()=>flowers.reduce((n,f)=>n+(f.hab||f.garden||f.st==='held'?0:1),0);
+function islandSpot(minP){for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*51,x=Math.cos(a)*r,z=Math.sin(a)*r;
+if(shoreD(x,z)>-2.8||!clearOf(x,z,.9)||(area==='top'&&Math.hypot(pl.x-x,pl.z-z)<minP)||flowers.some(f=>Math.hypot(f.x-x,f.z-z)<1.1))continue;return[x,z]}return null}
+function plantMeadow(){for(let k=0;k<200&&commons()<MEADOW;k++)spawnCommon(true)}
+function spawnCommon(init){const pool=SP.filter(s=>s.common&&inSeason(s));const s=islandSpot(init?2:UNSEEN);if(!s)return;const sp=pickOne(pool),n=1+(Math.random()*4|0);
+for(let i=0;i<n;i++){const x=s[0]+rand(-1.3,1.3),z=s[1]+rand(-1.3,1.3);if(shoreD(x,z)>-2.5||!clearOf(x,z,.5)||flowers.some(f=>Math.hypot(f.x-x,f.z-z)<.9))continue;if(!init&&area==='top'&&Math.hypot(pl.x-x,pl.z-z)<UNSEEN)continue;mkFlower(Math.random()<.8?sp:pickOne(pool),x,z,{delay:i*.08})}}
 const HAB=[];const hab=(id,x,z,cond,chance,o)=>{const h=Object.assign({sp:SPI[id],x,z,cond:cond||(()=>true),chance:chance||1,f:null,t:rand(0,3)},o||{});HAB.push(h);return h};
 let nf=0;const isNight=()=>nf>.5;
 TREES.slice(-4).forEach((t,i)=>hab('fox',t.x+[1.5,-1.6,-1.3,1.4][i],t.z+[1.1,1.3,1.5,1.2][i],null,.6));
@@ -1400,10 +1407,13 @@ g.restore()}
 let AC=null,master,revOut,revIn,musBus,sfxBus,noiseB,muted=false;try{muted=localStorage.getItem('fp64mute')==='1'}catch(e){}
 function impulse(sec,decay){const n=AC.sampleRate*sec|0,b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay)*(i<AC.sampleRate*.01?i/(AC.sampleRate*.01):1)}return b}
 /* iOS can leave the context suspended or interrupted (first touch, calls, screen lock). Restart it from a gesture,
-   playing one silent sample to unlock it. The phone's silent mode is deliberately left in charge. */
+   playing one silent sample to unlock it. */
+/* The game plays even when an iPhone is on silent (a deliberate choice); the Sound setting is what turns it off.
+   With sound off the session is 'ambient', so other apps' audio carries on. Safari 16.4+. */
+function audioSession(){try{if(navigator.audioSession)navigator.audioSession.type=muted?'ambient':'playback'}catch(e){}}
 function wakeAudio(){if(!AC||AC.state==='running'||document.hidden)return;try{const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0)}catch(e){}AC.resume().catch(()=>{})}
 ['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,wakeAudio,true));
-function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();
+function initAudio(){if(AC)return;audioSession();try{AC=new(window.AudioContext||window.webkitAudioContext)();
 const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.2;
 master=AC.createGain();master.gain.value=muted?0:.8;master.connect(comp);comp.connect(AC.destination);
 const rev=AC.createConvolver();rev.buffer=impulse(2.6,2.4);revIn=AC.createGain();revIn.connect(rev);revOut=AC.createGain();revOut.gain.value=.32;rev.connect(revOut);revOut.connect(master);
@@ -1607,6 +1617,80 @@ for(const dir of[-1,1])for(let c=-4;c<=4;c++){let last=null;for(let i=0;i<=24;i+
 const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(pts,3));tail.add(new T.LineSegments(lg,new T.LineBasicMaterial({color:0x6e5648,depthWrite:false})));
 const walk=(ph,k)=>{const a=Math.sin(ph)*.45*k;bend({fl:[a,0,0],hr:[a,0,0],fr:[-a,0,0],hl:[-a,0,0]})};
 return{g,body,tail,walk}};
+
+/* ===== the loggerhead turtle ===== */
+/* mkTurtle() faces +z. swim(t) beats the flippers and moves the head.
+   A loggerhead has a reddish, heart-shaped shell that tapers to the tail, a big blunt head with a strong
+   beak, scaly brown skin edged with cream, a pale belly, long front flippers and short rounded back ones. */
+const mkTurtle=()=>{
+const {ball,limb,ss}=clay,C=h=>new T.Color(h),g=new T.Group();
+const BROWN=C(0x7a3c1e),CREAM=C(0xe4bc76),BELLY=C(0xf4e0a0);
+/* scales: the colour of a point is brown in the middle of a scale and cream in the seams between them */
+const hash=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
+const seam=(x,z,size)=>{const u=x/size,v=z/size;let a=9,b=9;for(let i=Math.floor(u)-1;i<=Math.floor(u)+1;i++)for(let j=Math.floor(v)-1;j<=Math.floor(v)+1;j++){const d=Math.hypot(u-i-.15-.7*hash(i,j),v-j-.15-.7*hash(j,i));if(d<a){b=a;a=d}else if(d<b)b=d}return 1-ss(.03,.15,b-a)};
+/* --- shell --- half width and height along its length, tail to neck */
+const Z0=-1.3,Z1=.98,W=[[-1.3,0],[-1.2,.16],[-1,.38],[-.7,.63],[-.35,.83],[.05,.95],[.4,.97],[.65,.9],[.82,.74],[.93,.5],[.98,.22]];
+const half=z=>{let i=1;while(i<W.length-1&&W[i][0]<z)i++;const[a,p]=W[i-1],[b,q]=W[i];return lerp(p,q,clamp((z-a)/(b-a),0,1))};
+const rise=z=>.43*Math.pow(Math.max(0,1-Math.pow((z-.05)/(z>.05?1.02:1.42),2)),.6);
+const uv=(x,z)=>[x/2.1+.5,(z-Z0)/(Z1-Z0)];
+function shell(sign,depth){const NZ=44,NX=28,pos=[],uvs=[],idx=[];for(let j=0;j<=NZ;j++){const z=lerp(Z0,Z1,j/NZ),w=half(z)*(1+(z<-.2?.045*Math.abs(Math.sin(z*17)):0));
+for(let i=0;i<=NX;i++){const a=i/NX*Math.PI-Math.PI/2,x=Math.sin(a)*w,y=sign*depth*rise(z)*Math.pow(Math.max(0,Math.cos(a)),.75);pos.push(x,y,z);uvs.push(...uv(x,z))}}
+for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+1,c=a+NX+1,d=c+1;sign>0?idx.push(a,c,b,b,c,d):idx.push(a,b,c,b,d,c)}
+const s=new T.BufferGeometry();s.setAttribute('position',new T.Float32BufferAttribute(pos,3));s.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));s.setIndex(idx);s.computeVertexNormals();return s}
+/* the plates: five down the spine, five each side of them, and a rim of small ones */
+const plates=ctex(256,288,(c,cw,ch)=>{const P=(x,z)=>{const[u,v]=uv(x,z);return[u*cw,(1-v)*ch]};
+const poly=(pts,fill,line=5)=>{c.beginPath();pts.forEach(([x,z],i)=>c[i?'lineTo':'moveTo'](...P(x,z)));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(line){c.strokeStyle='#4e2410';c.lineWidth=line;c.lineJoin='round';c.stroke()}};
+const glow=(x,z,r)=>{const[u,v]=P(x,z),k=c.createRadialGradient(u,v,0,u,v,r);k.addColorStop(0,'rgba(214,112,48,.85)');k.addColorStop(1,'rgba(214,112,48,0)');c.fillStyle=k;c.fillRect(u-r,v-r,r*2,r*2)};
+c.fillStyle='#b87436';c.fillRect(0,0,cw,ch);
+/* rim */
+const edge=[];for(let i=0;i<=40;i++){const z=lerp(Z0,Z1,i/40);edge.push([half(z),z])}
+const inner=edge.map(([x,z])=>[x*.8,z*.84-.02]),ring=[...inner,...inner.slice().reverse().map(([x,z])=>[-x,z])];
+for(const s of[-1,1])for(let i=2;i<40;i+=3){c.strokeStyle='#4e2410';c.lineWidth=4;c.beginPath();c.moveTo(...P(s*inner[i][0],inner[i][1]));c.lineTo(...P(s*edge[i][0]*1.15,edge[i][1]*1.06));c.stroke()}
+poly(ring,'#853a1a');
+/* spine */
+const cut=[.74,.42,.06,-.3,-.65,-.92],wide=[.17,.25,.27,.25,.19,.1];
+for(let i=0;i<5;i++){const a=cut[i],b=cut[i+1],m=(a+b)/2,w=(wide[i]+wide[i+1])/2;glow(0,m,30);poly([[-wide[i],a],[wide[i],a],[w+.08,m],[wide[i+1],b],[-wide[i+1],b],[-w-.08,m]])}
+/* sides */
+const atZ=z=>{let k=0;for(let i=1;i<inner.length;i++)if(Math.abs(inner[i][1]-z)<Math.abs(inner[k][1]-z))k=i;return inner[k][0]};
+for(const s of[-1,1])for(let i=0;i<5;i++){const m=(cut[i]+cut[i+1])/2,w=(wide[i]+wide[i+1])/2+.08,out=atZ(m*.92);glow(s*(w+out)/2,m,28);c.strokeStyle='#4e2410';c.lineWidth=5;c.beginPath();c.moveTo(...P(s*wide[i+1],cut[i+1]));c.lineTo(...P(s*atZ(cut[i+1]*.9-.06),cut[i+1]*.9-.06));c.stroke();if(!i){c.beginPath();c.moveTo(...P(s*wide[0],cut[0]));c.lineTo(...P(s*atZ(.72),.72));c.stroke()}}});
+plates.wrapS=plates.wrapT=T.ClampToEdgeWrapping;
+g.add(M(shell(1,1),L(0xffffff,{map:plates})),M(shell(-1,.45),L(BELLY.getHex())));
+/* --- the soft body under the shell: shoulders, hips and a little tail, so nothing floats --- */
+const B_=[ball([0,-.04,-.05],[.66,.17,.9],0xf4e0a0),ball([0,-.02,.72],[.34,.2,.28],0xf4e0a0,{k:.12}),limb([0,-.07,-1],[0,-.11,-1.5],.12,.025,0xd8b070,{k:.1})];
+for(const s of[-1,1])B_.push(ball([s*.66,-.07,.46],[.24,.14,.22],0xf4e0a0,{k:.12}),ball([s*.46,-.08,-.84],[.19,.12,.19],0xf4e0a0,{k:.1}));
+g.add(M(clay.mesh(B_,{cell:.04}),clay.skin));
+/* --- head and thick neck, on a pivot --- */
+const neck=new T.Group();neck.position.set(0,0,.82);g.add(neck);
+const H=[limb([0,0,0],[0,.08,.42],.29,.25,0x8a4c26,{k:.1}),ball([0,.13,.62],[.35,.29,.36],0x8a4c26,{k:.09}),
+ limb([0,.11,.76],[0,.085,.94],.25,.18,0x8a4c26,{k:.1}),limb([0,.06,.98],[0,.02,1.05],.09,.035,0x8a4c26,{k:.07})];
+for(const s of[-1,1])H.push(ball([s*.17,.03,.68],[.19,.17,.24],0x8a4c26,{k:.07}),ball([s*.2,.24,.74],[.11,.09,.12],0x8a4c26,{k:.05}));
+neck.add(M(clay.mesh(H,{cell:.018,paint:(c,x,y,z,nx,ny)=>{
+ const under=ss(.12,-.02,y-(z>.8?.03:0));c.copy(BROWN).lerp(CREAM,Math.max(seam(x+y*.6,z,.21),under));
+ c.lerp(C(0xb07c40),ss(.98,1.07,z)*ss(.14,.07,y));
+ /* the line of the mouth */
+ if(z>.66&&Math.abs(y-(.02-(z-.66)*.05))<.012)c.set(0x4e2410)}}),clay.skin));
+const HF=clay.field(H),eye=Ph(0x140c08,{shininess:120,specular:0x999999});
+for(const s of[-1,1]){const x=clay.reach(HF,0,.19,.8,s*Math.PI/2,0,.8)*s;
+const lid=M(new T.TorusGeometry(.085,.028,8,18),L(0xf0d696));lid.position.set(x,.19,.8);lid.rotation.y=s*Math.PI/2;
+const e=M(Sph(.08,12,10),eye);e.position.set(x-s*.015,.19,.8);const gl=M(Sph(.022,6,4),B(0xffffff));gl.position.set(x+s*.062,.215,.825);neck.add(lid,e,gl)}
+/* --- flippers: a flat blade lofted from its root, out along +x --- */
+function blade(len,chord,sweep,thick){const NS=30,NA=18,pos=[],col=[],idx=[],tmp=new T.Color();
+for(let i=0;i<=NS;i++){const s=i/NS,w=chord(s),mid=sweep(s),th=thick*(1-s*.8);for(let j=0;j<=NA;j++){const a=j/NA*Math.PI*2,x=s*len,z=mid+Math.cos(a)*w/2,y=Math.sin(a)*th/2*(i===NS?0:1);pos.push(x,y,z);
+if(Math.sin(a)<-.1)tmp.copy(BELLY);else{const rim=Math.max(ss(-.55,-.9,Math.cos(a)),ss(.9,1,Math.cos(a))*.5);tmp.copy(BROWN).lerp(CREAM,Math.max(seam(x,z,.17),rim))}col.push(tmp.r,tmp.g,tmp.b)}}
+for(let i=0;i<NS;i++)for(let j=0;j<NA;j++){const a=i*(NA+1)+j,b=a+1,c=a+NA+1,d=c+1;idx.push(a,c,b,b,c,d)}
+const s=new T.BufferGeometry();s.setAttribute('position',new T.Float32BufferAttribute(pos,3));s.setAttribute('color',new T.Float32BufferAttribute(col,3));s.setIndex(idx);s.computeVertexNormals();return s}
+const flat=L(0xffffff,{vertexColors:true,side:T.DoubleSide});
+const front=blade(1.55,s=>(.34+.22*Math.sin(Math.PI*Math.min(1,s*1.25)))*Math.sqrt(Math.max(0,1-Math.pow(s,4)))+.015,s=>.1*Math.sin(Math.PI*s)-.62*Math.pow(s,1.7),.13);
+const back=blade(.78,s=>(.22+.3*ss(0,.65,s))*Math.sqrt(Math.max(0,1-Math.pow(s,5)))+.02,s=>-.08*s,.1);
+const flip=[];
+for(const s of[-1,1])for(const[f,x,z,geo]of[[1,.66,.46,front],[0,.44,-.84,back]]){const j=new T.Group();j.position.set(s*x,-.06,z);
+const m=M(geo,flat);m.scale.x=s;j.add(m);
+if(f)for(const[cx,cz]of[[.5,.3],[.66,.27]]){const claw=M(new T.ConeGeometry(.035,.13,6),L(0xfff0c0));claw.position.set(s*cx,.015,cz);claw.rotation.x=Math.PI/2;claw.rotation.z=-s*.5;j.add(claw)}
+g.add(j);flip.push({j,s,front:f})}
+/* one long beat of the front flippers: up and forward, then down and back; the back pair steer */
+const swim=t=>{const p=t*2.3;flip.forEach(o=>{if(o.front){o.j.rotation.set(Math.cos(p)*.3,o.s*(.2-Math.cos(p)*.22),o.s*(Math.sin(p)*.42+.04))}else{const a=Math.sin(t*1.7+o.s);o.j.rotation.set(0,o.s*(.95+a*.14),o.s*a*.1)}});
+neck.rotation.set(Math.sin(p+1.2)*.06-.04,Math.sin(t*.7)*.22,0)};
+swim(0);return{g,swim}};
 
 /* ===== game state ===== */
 const pl={x:-24.6,z:-1.5,y:0,vy:0,vx:0,vz:0,ang:Math.PI,ph:0,gr:true,pose:''};
@@ -1812,7 +1896,7 @@ $('cgrade').textContent=`${GR[g][0]} specimen · ${f.size} cm`;$('cnote').textCo
 $('card').hidden=false;sfx.get(Math.max(1,s.r));burst(pl.x,pl.y+2.6,pl.z,[s.col,0xfff6d0],18,{spd:2.5,up:4});updHud();save(true)}
 function closeCard(){$('card').hidden=true;if(cardF){cardF.g.parent&&cardF.g.parent.remove(cardF.g);flowers=flowers.filter(f=>f!==cardF);cardF=null}mode='play';pl.pose='';
 if(pending()&&found()>=3&&!S.seen['p'+found()]){S.seen['p'+found()]=1;hint(found()===SP.length?'Every species found! Go and see Magnús and Erika!':'Magnús and Erika want to see you!',5)}}
-function placeDig(d){for(let k=0;k<20;k++){const s=meadowSpot(4);if(s){d.x=s[0];d.z=s[1];d.g.position.set(d.x,0,d.z);d.g.visible=true;d.on=true;return}}}
+function placeDig(d){for(let k=0;k<20;k++){const s=meadowSpot(30,46);/* out of sight, so it is not seen arriving */if(s){d.x=s[0];d.z=s[1];d.g.position.set(d.x,0,d.z);d.g.visible=true;d.on=true;return}}}
 const digM=L(0x9a7050),digs=[];
 for(let i=0;i<3;i++){const g=new T.Group(),m=M(new T.SphereGeometry(.55,16,8,0,Math.PI*2,0,Math.PI/2),digM);m.scale.y=.6;g.add(m);for(let k=0;k<4;k++){const c=M(Sph(.12,6,4),digM);c.position.set(Math.cos(k*1.7)*.6,.05,Math.sin(k*1.7)*.6);g.add(c)}shad(g,true);scene.add(g);g.visible=false;digs.push({g,x:0,z:0,on:false,t:i*8+3})}
 function doDig(d){mode='busy';pl.pose='dig';sfx.dig();d.on=false;
@@ -1847,7 +1931,7 @@ if(i===0){burst(sp.x,1.4,sp.z,0x9ad8ff,16,{spd:1,up:1.5,life:.9,sz:.7});if(sp.f)
 else if(i===1){S.garden=S.garden.filter(g=>g!==e);if(sp.f){sp.f.st='fade';sp.f.t=0}sp.f=null;S.satchel.push({id:e.id,g:e.g,cm:e.cm});sfx.dig();save(true)}}
 
 /* ===== clover, bunnies, bee, visitors ===== */
-function placeClover(c){const s=meadowSpot(3);if(!s)return;c.x=s[0];c.z=s[1];c.m.position.set(c.x,0,c.z);c.m.visible=true;c.on=true}
+function placeClover(c){const s=meadowSpot(30,46);if(!s)return;c.x=s[0];c.z=s[1];c.m.position.set(c.x,0,c.z);c.m.visible=true;c.on=true}
 const NOOKS=[[-36,-6],[14,26],[-33,16],[25,8],[-2,30],[34,-8],[-6,-22],[22,-30]];
 function pickNook(b){const ok=NOOKS.filter(([x,z])=>clearOf(x,z,.5)&&!HAB.some(h=>h.sp.id==='harebell'&&Math.hypot(h.x-x,h.z-z)<1)&&Math.hypot(x-b.x,z-b.z)>5);return ok.length?pickOne(ok):null}
 function feedBunny(b){clover--;updHud();b.st='munch';b.t=1.8;b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);sfx.munch();burst(b.x,1,b.z,0xff9ab0,6,{spd:.8,up:2,life:1});
@@ -1998,7 +2082,7 @@ topM.map=Q.ground;sideM.map=Q.side;shoreM.map=Q.shore;shoreSideM.color.setHex(Q.
 leafM.forEach((m,i)=>m.color.setHex(Q.leaf[i]));cedM.color.setHex(Q.ced);bunM.color.setHex(Q.bun);bunM.color.r/=bunBase.r;bunM.color.g/=bunBase.g;bunM.color.b/=bunBase.b;/* the season's coat, over the painted skin */roofM.color.setHex(Q.roof);stemM.color.setHex(Q.stem);capM.color.setHex(Q.cap);digM.color.setHex(Q.dig);mTop.color.setHex(Q.mTop);eTop.color.setHex(Q.eTop);mBot.color.setHex(Q.mBot);
 seaU.sh.value.setHex(s==="winter"?0xc8dce8:0x5cbcb6);seaU.dp.value.setHex(s==="winter"?0x6a8cae:0x2a6898);OCC.forEach(o=>o.g.traverse(m=>{const r=m.userData.src;if(r){m.material.color.copy(r.color);m.material.map=r.map;m.material.needsUpdate=true}}));SUM.forEach(o=>o.visible=s!=='winter');WIN.forEach(o=>o.visible=s==='winter');
 flowers.forEach(f=>{if(f.st!=='held')scene.remove(f.g)});flowers=flowers.filter(f=>f.st==='held');HAB.forEach(h=>{h.f=null;h.t=rand(0,2)});clearDyn(['harebell']);
-onSeason.forEach(f=>f(s));for(let i=0;i<16;i++)spawnCommon(true);spawnGarden();setupWeather();applyLook();
+onSeason.forEach(f=>f(s));plantMeadow();spawnGarden();setupWeather();applyLook();
 try{localStorage.setItem('fp64season',s)}catch(e){}updHud()}
 function cyc(t){if(t<.6)return['day','day',0];if(t<.68)return['day','dusk',(t-.6)/.08];if(t<.74)return['dusk','night',(t-.68)/.06];if(t<.9)return['night','night',0];if(t<.95)return['night','dusk',(t-.9)/.05];return['dusk','day',(t-.95)/.05]}
 const tc1=new T.Color(),tc2=new T.Color(),tc3=new T.Color();let tday=.08;
@@ -2008,7 +2092,7 @@ nf=t<.68?0:t<.74?(t-.68)/.06:t<.9?1:t<.95?1-(t-.9)/.05:0;
 mix('fog',scene.fog.color);if(WX.fog>0)scene.fog.color.lerp(tc3.set(nf>.5?0x5a6480:0xe8e8e4),WX.fog*.7);
 mix('hs',hemi.color);mix('hg',hemi.groundColor);hemi.intensity=mixN('hi');mix('dc',dl.color);dl.intensity=mixN('di');fill.intensity=.22;
 scene.fog.near=lerp(lerp(34,18,WX.rain),5,WX.fog);scene.fog.far=lerp(lerp(95,70,WX.rain),34,WX.fog);
-const sa=clamp(t/.68,0,1);{const lp=rv(lerp(-30,26,sa),22),/* the shadows travel with the view */fx=area==='cave'?0:Math.round(look.x),fz=area==='cave'?0:Math.round(look.z);dl.position.set(lp.x+fx,34-Math.abs(sa-.5)*16,lp.z+fz);dl.target.position.set(fx,0,fz)}
+const sa=clamp(t/.68,0,1);{const lp=rv(lerp(-30,26,sa),22),/* the shadows travel with the view, reaching further ahead than behind */ax=look.x-cam.position.x,az=look.z-cam.position.z,al=Math.hypot(ax,az)||1,fx=area==='cave'?0:Math.round(look.x+ax/al*10),fz=area==='cave'?0:Math.round(look.z+az/al*10);dl.position.set(lp.x+fx,34-Math.abs(sa-.5)*16,lp.z+fz);dl.target.position.set(fx,0,fz)}
 skyColours(a,b,k,rw);
 setSky(t);ffM.opacity=nf*.9*(1-WX.rain);
 winM.emissive.setHex(0xe09040).multiplyScalar(.12+.9*Math.max(nf,WX.rain*.5));win60M.emissive.copy(winM.emissive);
@@ -2091,9 +2175,10 @@ else if(f.st==='fade'){const k=Math.min(1,f.t/.5);g.scale.setScalar(f.sc*(1-k)+.
 const gone=flowers.filter(f=>f.st==='gone');if(gone.length){gone.forEach(f=>scene.remove(f.g));flowers=flowers.filter(f=>f.st!=='gone')}
 /* nothing sprouts during a set piece, or it comes up through whoever is standing there */
 if(!inCut&&(mode==='title'||mode==='play'||mode==='dialog'||mode==='busy')){habT-=dt;if(habT<=0){habT=.5;
-/* meadow flowers grow round wherever you are, and wither once you are far off */
-const c=area!=='top'?HOMEAT:pl;let near=0;flowers.forEach(f=>{if(f.hab||f.garden||f.st==='held')return;const d=Math.hypot(f.x-c.x,f.z-c.z);if(d<30)near++;else if(d>40&&f.st==='idle'){f.st='fade';f.t=0}});
-for(let k=0;k<3&&near+k*3<48;k++)spawnCommon(false);
+/* far flowers cast no shadow: too small to see at that range, and a third of what they cost to draw */
+flowers.forEach(f=>{const sh=Math.hypot(f.x-pl.x,f.z-pl.z)<28;if(f.sh!==sh){f.sh=sh;f.g.traverse(m=>{if(m.isMesh&&!m.userData.ao)m.castShadow=sh})}});
+/* keep the meadow full; what is picked comes up again somewhere out of sight */
+for(let k=0;k<3&&commons()<MEADOW;k++)spawnCommon(false);
 for(let i=HAB.length-1;i>=0;i--){const h=HAB[i],ok=inSeason(h.sp)&&h.cond();if(h.f&&h.f.st!=='idle'&&h.f.st!=='grow')h.f=null;
 if(!ok){if(h.f){h.f.st='fade';h.f.t=0;h.f=null}if(h.dyn){HAB.splice(i,1);continue}h.t=Math.max(h.t,2)}
 else if(!h.f){h.t-=.5;if(h.t<=0){if(Math.random()<h.chance)h.f=mkFlower(h.sp,h.x,h.z,{hab:h,y:h.y});else h.t=rand(15,30)}}}
@@ -2145,12 +2230,12 @@ function updWorld(dt){windU.value=now;waterT.offset.x+=dt*.025;waterT.offset.y+=
 
 puffs.forEach(p=>{p.t+=dt;if(p.t>4)p.t-=4;const k=p.t/4;{const q=cot(1.2+Math.sin(k*4+p.i)*.4*k,-.4-k*1.6);p.m.position.set(q.x,6.1+k*4.5,q.z)}p.m.scale.setScalar(.7+k*2.2);p.m.material.opacity=(1-k)*.55*Math.min(1,k*6)});
 const cvx=cam.position.x-pl.x,cvz=cam.position.z-pl.z,cl=Math.hypot(cvx,cvz)||1,qx=COT.x-pl.x,qz=COT.z-pl.z,tt=(qx*cvx+qz*cvz)/cl,pp=Math.abs(qx*cvz-qz*cvx)/cl,behind=tt>-1&&tt<cl&&pp<4.3&&mode!=='title'&&area==='top';cotMs.forEach(m=>{const o=lerp(m.opacity,behind?.18:1,Math.min(1,dt*6));m.transparent=o<.99;m.opacity=o});
-if(season!=='winter'){flies.forEach(f=>{if(Math.abs(f.cx-pl.x)>18||Math.abs(f.cz-pl.z)>18){f.cx=pl.x+rand(-12,12);f.cz=pl.z+rand(-10,10)}const a=now*.5+f.o;f.g.position.set(f.cx+Math.sin(a)*4,1.4+Math.sin(a*3)*.5,f.cz+Math.sin(a*1.3)*3);f.g.rotation.y=a;const w=Math.sin(now*18+f.o)*1.1;f.a.rotation.y=w;f.b.rotation.y=-w;f.g.visible=nf<.5&&WX.rain<.3});
-if(nf>0){const p=ffGeo.attributes.position.array;ffO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,18);o.z=wrapBy(o.z,pl.z,18);p[i*3]=o.x+Math.sin(now*.4+o.o)*2;p[i*3+1]=.6+Math.sin(now*1.3+o.o*2)*.5+.4;p[i*3+2]=o.z+Math.cos(now*.33+o.o)*2});ffGeo.attributes.position.needsUpdate=true}}
+if(season!=='winter'){flies.forEach(f=>{if(Math.abs(f.cx-pl.x)>34||Math.abs(f.cz-pl.z)>34){const a=rand(0,6.3),d=rand(22,30);f.cx=pl.x+Math.cos(a)*d;f.cz=pl.z+Math.sin(a)*d}const a=now*.5+f.o;f.g.position.set(f.cx+Math.sin(a)*4,1.4+Math.sin(a*3)*.5,f.cz+Math.sin(a*1.3)*3);f.g.rotation.y=a;const w=Math.sin(now*18+f.o)*1.1;f.a.rotation.y=w;f.b.rotation.y=-w;f.g.visible=nf<.5&&WX.rain<.3});
+if(nf>0){const p=ffGeo.attributes.position.array;ffO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,32);o.z=wrapBy(o.z,pl.z,32);p[i*3]=o.x+Math.sin(now*.4+o.o)*2;p[i*3+1]=.6+Math.sin(now*1.3+o.o*2)*.5+.4;p[i*3+2]=o.z+Math.cos(now*.33+o.o)*2});ffGeo.attributes.position.needsUpdate=true}}
 else{const p=snowGeo.attributes.position.array,sp=1+WX.heavy*1.2;for(let i=0;i<SN;i++){p[i*3+1]-=dt*(1.1+(i%5)*.18)*sp;p[i*3]+=Math.sin(now*.7+i)*dt*(.35+WX.heavy*.8);if(p[i*3+1]<0){p[i*3+1]=22;p[i*3]=pl.x+rand(-30,30);p[i*3+2]=pl.z+rand(-30,24)}}snowGeo.attributes.position.needsUpdate=true;
 const tw=Math.floor(now*2);bulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%3?b.userData.c:0xfff6e6));xstar.rotation.y+=dt}
 snow.visible=season==='winter'&&area==='top';
-pollen.visible=season!=='winter'&&nf<.5&&WX.rain<.3&&area==='top';if(pollen.visible){const p=poGeo.attributes.position.array;poO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,20);o.z=wrapBy(o.z,pl.z,20);p[i*3]=o.x+Math.sin(now*.2+o.o)*3;p[i*3+1]=o.y+Math.sin(now*.5+o.o)*.6;p[i*3+2]=o.z+Math.cos(now*.17+o.o)*3});poGeo.attributes.position.needsUpdate=true}
+pollen.visible=season!=='winter'&&nf<.5&&WX.rain<.3&&area==='top';if(pollen.visible){const p=poGeo.attributes.position.array;poO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,32);o.z=wrapBy(o.z,pl.z,32);p[i*3]=o.x+Math.sin(now*.2+o.o)*3;p[i*3+1]=o.y+Math.sin(now*.5+o.o)*.6;p[i*3+2]=o.z+Math.cos(now*.17+o.o)*3});poGeo.attributes.position.needsUpdate=true}
 if(area==='cave'){caveCrys.forEach((c,i)=>{c.position.y=Math.sin(now*1.3+i)*.05;c.rotation.y+=dt*.1});caveShrooms.forEach((s,i)=>s.children[1].scale.y=1+Math.sin(now*2+i)*.08);caveL1.intensity=.16+Math.sin(now*1.7)*.03;caveL2.intensity=.14+Math.sin(now*1.3+1)*.03;if(AC&&Math.random()<dt*.8)INST.glock(pickOne([96,98,103,105]),at(0),.1,.02,sfxBus,rand(-.8,.8))}
 if(owlMode!=='fair'){const nt=TREES[TREES.length-4];OWL.visible=isNight()&&area==='top'&&mode!=='title';if(OWL.visible){{const q=rvA(nt.x,nt.z,.2,.6);OWL.position.set(q.x,3.75,q.z)}OWL.rotation.y=CYAW+Math.sin(now*.4)*.6;hootT-=dt;if(hootT<=0){hootT=rand(9,18);if(Math.hypot(pl.x-nt.x,pl.z-nt.z)<14)sfx.hoot()}}}
 else{owlTalk=Math.max(0,owlTalk-dt);OWL.rotation.z=owlTalk>0?Math.sin(now*12)*.08:0;OWL.scale.setScalar(1+(owlTalk>0?Math.abs(Math.sin(now*10))*.04:0))}
@@ -3115,7 +3200,7 @@ const settle=q=>{Object.assign(q,near(),{y:0,st:'walk',t:rand(1,4),to:near()});q
 onSeason.push(()=>{birds.forEach(settle);berries.visible=drunk()});
 
 /* the wood pigeon's song: hoo HOOO hoo, hoo-hoo. Slurred when it has been at the berries. It goes through the
-   game's sound effects, so the Sound setting and the phone's silent switch apply to it as to everything else. */
+   game's sound effects, so the Sound setting applies to it as to everything else. */
 function coo(vol,slur){if(!AC)return;const k=slur?1.45:1;let d=0;for(let n=0;n<2;n++)for(const[len,f,v,gap]of[[.22,430,.55,.07],[.48,500,1,.12],[.3,450,.7,.22],[.18,440,.55,.08],[.22,425,.5,.45]]){const t=at(d),L2=len*k,o=osc('sine',f*.93,t),h=osc('triangle',f*.93,t),g=gn(.0001,t),hg=gn(.18,t),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
 for(const x of[o,h]){x.frequency.linearRampToValueAtTime(f*(slur?rand(.94,1.1):1.02),t+L2*.35);x.frequency.linearRampToValueAtTime(f*(slur?rand(.8,.95):.93),t+L2)}
 g.gain.linearRampToValueAtTime(vol*v,t+L2*.25);g.gain.linearRampToValueAtTime(vol*v*.7,t+L2*.75);g.gain.linearRampToValueAtTime(.0001,t+L2);o.connect(g);h.connect(hg);hg.connect(g);g.connect(lp);lp.connect(sfxBus);o.start(t);h.start(t);o.stop(t+L2+.05);h.stop(t+L2+.05);
@@ -3247,7 +3332,7 @@ spot({x:X,z:Z,r:2,label:'Freezer',on:()=>area==='top',act:look});
 /* moving the fruit in happens when the season has turned, including between one visit and the next */
 let hum=null;
 perFrame.push(()=>{const s=q4();if(mode==='play'&&s.kept!==season){const f=larder(),n=(s.picked||0)+(s.berries||0);if(s.kept&&n){f.apples+=s.picked||0;f.berries+=s.berries||0;s.picked=0;s.berries=0;hint('Your leftover fruit is safe in the freezer behind the cottage.',5)}s.kept=season;save()}
-/* a low hum, only when you are right beside it; it runs through the sound effects, so Sound Off and silent mode apply */
+/* a low hum, only when you are right beside it; it runs through the sound effects, so Sound Off applies */
 if(!AC)return;const d=Math.hypot(pl.x-X,pl.z-Z),vol=area==='top'&&mode!=='title'?.05*clamp((2.2-d)/.8,0,1):0;
 if(!hum){if(!vol)return;const t=AC.currentTime,g=gn(0,t),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;g.connect(lp);lp.connect(sfxBus);for(const[type,hz,v]of[['sine',100,1],['triangle',150,.5],['sine',201,.35]]){const o=osc(type,hz,t),og=gn(v,t);o.connect(og);og.connect(g);o.start(t)}hum=g}
 hum.gain.setTargetAtTime(vol,AC.currentTime,.25)})}
@@ -3501,13 +3586,7 @@ for(const s of[-1,1]){for(let i=0;i<4;i++){const l=prop(g,new T.CylinderGeometry
 const claw=prop(g,Sph(.15,8,6),sh,s*.36,.26,.38);claw.scale.set(.8,.6,1.3);
 prop(g,Sph(.06,8,6),B(0xfffaf0),s*.11,.47,.26);prop(g,Sph(.032,6,4),eyeM,s*.11,.48,.31)}
 g.scale.setScalar(1.15);shad(g);reefG.add(g);return{g,legs,hx:x,hz:z,x,z,t:0,v:0}});
-const turtle=new T.Group(),flip=[];
-{const shell=L(0xa85a2c),plate=L(0x8a4420),skin=L(0xe0b468);
-prop(turtle,Sph(1,24,16),shell,0,0,0).scale.set(.85,.36,1.1);prop(turtle,Sph(.98,20,12),skin,0,-.08,0).scale.set(.82,.26,1.02);
-for(let i=-2;i<=2;i++)for(const s of[-1,0,1]){if(Math.abs(i)===2&&s)continue;const x=s*.45,z=i*.38,y=.36*Math.sqrt(Math.max(0,1-x*x/.72-z*z/1.21));prop(turtle,Sph(.19,8,6),plate,x,y-.02,z).scale.set(1,.3,1)}
-prop(turtle,Sph(.34,16,12),skin,0,.04,1.36).scale.set(.95,.8,1.1);for(const s of[-1,1])prop(turtle,Sph(.05,8,6),eyeM,s*.24,.14,1.56);
-for(const s of[-1,1])for(const[z,l,a]of[[.62,1.25,.5],[-.8,.7,-.7]]){const f=new T.Group(),m=prop(f,Sph(.5,12,8),skin,s*l*.45,0,0);m.scale.set(l,.12,.42);f.position.set(s*.66,-.05,z);f.rotation.y=s*a*-1;turtle.add(f);flip.push({f,s,front:z>0})}
-turtle.scale.setScalar(1.25);shad(turtle);turtle.visible=false;reefG.add(turtle)}
+const TURTLE=mkTurtle(),turtle=TURTLE.g;turtle.scale.setScalar(1.2);shad(turtle);turtle.visible=false;reefG.add(turtle);
 let tur=null;
 function turtleVisit(){tur={t:0,seen:false};turtle.visible=true}
 
@@ -3581,8 +3660,8 @@ crabs.forEach((c,i)=>{const q0=rAt(c.x,c.z),close=Math.hypot(q0.x-pl.x,q0.z-pl.z
 if(close&&c.t<.4){c.t=1;c.v=(Math.hypot(c.x+1-c.hx,c.z-c.hz)<3?1:-1)*3}else if(c.t<=0){c.t=rand(1.5,4);c.v=c.v?0:(c.x>c.hx?-1:1)*.8}
 c.x=clamp(c.x+c.v*dt,c.hx-2.5,c.hx+2.5);const q=rAt(c.x,c.z);c.g.position.set(q.x,RF.floor,q.z);c.g.rotation.y=CYAW;
 c.legs.forEach((l,k)=>l.rotation.x=c.v&&c.t>0?Math.sin(now*22+k*1.7)*.4:0)});
-if(tur){tur.t+=dt/22;const k=tur.t,x=-13+k*26,z=1-Math.sin(k*Math.PI)*4,q=rAt(x,z);turtle.position.set(q.x,-1.9+Math.sin(k*9)*.3,q.z);turtle.rotation.y=CYAW+Math.PI/2+Math.cos(k*Math.PI)*.45;
-flip.forEach(o=>o.f.rotation.z=o.s*Math.sin(now*(o.front?2.2:3))*(o.front?.55:.2));
+if(tur){tur.t+=dt/22;const k=tur.t,x=-13+k*26,z=2.6-Math.sin(k*Math.PI)*1.6,q=rAt(x,z);turtle.position.set(q.x,-1.55+Math.sin(now*2.3+2)*.08,q.z);
+turtle.rotation.set(Math.sin(now*2.3)*.05,CYAW+Math.PI/2+Math.cos(k*Math.PI)*.19,0,'YXZ');TURTLE.swim(now);
 if(!tur.seen&&Math.abs(x)<6&&mode==='play'){tur.seen=true;if(!S.q.turtle){S.q.turtle=S.day;save(true);banner('A Sea Turtle!','Hardly anyone sees one');sfx.magic()}}
 if(k>=1){tur=null;turtle.visible=false}}});
 onSeason.push(()=>{if(dive){dive=null;mode='play'}});
@@ -4171,7 +4250,7 @@ function sureEnd(yes){/* a double tap must not answer before the question has be
 const sureAct=()=>sureEnd(sureSel);
 $('sureNo').addEventListener('click',()=>sureEnd(false));$('sureYes').addEventListener('click',()=>sureEnd(true));
 
-function toggleSound(){muted=!muted;if(master)master.gain.value=muted?0:.8;try{localStorage.setItem('fp64mute',muted?'1':'0')}catch(e){}}
+function toggleSound(){muted=!muted;audioSession();if(master)master.gain.value=muted?0:.8;try{localStorage.setItem('fp64mute',muted?'1':'0')}catch(e){}}
 
 function renderSettings(grid,det){const w=document.createElement('div');w.className='sets';
 const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',f);w.appendChild(b)};
