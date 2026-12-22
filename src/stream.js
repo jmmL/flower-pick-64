@@ -21,10 +21,11 @@ const bankM=L(0x8a6a48),waterM=Ph(0x5fb0d0,{map:streaks,shininess:110,specular:0
 for(const m of[bankM,waterM]){m.polygonOffset=true;m.polygonOffsetFactor=m===waterM?-4:-2;m.depthWrite=false}
 const bank=ribbon(bankM,5),water=ribbon(waterM,6);
 /* stones along the banks, and a little pile where the spring comes out of the hill */
-const stoneG=new T.DodecahedronGeometry(1,0),stoneM=L(0xffffff,{map:rockT}),stones=[];
-const stone=(x,z,s,lift=0)=>{const m=prop(scene,stoneG,stoneM,x,floor(x,z)+s*.3+lift,z);m.scale.set(s,s*.7,s);m.rotation.set(rnd()*3,rnd()*6,0);shad(m,true);return m};
+const stoneG=new T.DodecahedronGeometry(1,0),stoneM=L(0xffffff,{map:rockT}),stones=new T.Group();scene.add(stones);
+const stone=(x,z,s,lift=0)=>{const m=prop(stones,stoneG,stoneM,x,floor(x,z)+s*.3+lift,z);m.scale.set(s,s*.7,s);m.rotation.set(rnd()*3,rnd()*6,0);shad(m,true);return m};
 for(let i=5;i<N-4;i+=4){const p=pts[i],s=side[i],u=(i%8?1:-1)*(1.75+rnd()*.2);stone(p.x+s.x*u,p.z+s.z*u,.13+rnd()*.12)}
 [[-.75,.1,.55],[.75,0,.5],[0,-.6,.65],[-.5,-.45,.4],[.55,-.5,.42]].forEach(([x,z,s])=>stone(STREAM[0][0]+x,STREAM[0][1]+z,s));
+weld(stones);
 /* flowers and bunnies' hidey-holes keep their feet dry */
 {const before=clearOf;clearOf=(x,z,pad)=>streamDist(x,z)>pad+1.8&&before(x,z,pad)}
 

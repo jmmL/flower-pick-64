@@ -16,7 +16,7 @@ const label=(c,t,x,y,size=32)=>{c.font=`${size}px "Lilita One",sans-serif`;c.tex
 
 /* --- apple bobbing: dunk when an apple is underneath; some have worms --- */
 {const P={x:-24,z:13},g=new T.Group();prop(g,new T.CylinderGeometry(.85,.7,.9,18,1,true),L(0x9a6c44,{side:T.DoubleSide}),0,.45,0);for(const y of[.2,.75])prop(g,new T.TorusGeometry(y<.5?.74:.83,.05,6,24).rotateX(Math.PI/2),L(0x55463a),0,y,0);
-prop(g,new T.CircleGeometry(.82,24).rotateX(-Math.PI/2),Ph(0x6aa0c0,{shininess:120}),0,.78,0);const ap=[0,1,2,3,4].map(i=>prop(g,Sph(.19,12,10),Ph(i%2?0xd83a30:0x9ac840,{shininess:80}),0,.83,0));g.scale.setScalar(1.2);solid(g,P.x,P.z,1.2,autG);
+prop(g,new T.CircleGeometry(.82,24).rotateX(-Math.PI/2),Ph(0x6aa0c0,{shininess:120}),0,.78,0);const ap=[0,1,2,3,4].map(i=>prop(g,Sph(.19,12,10),Ph(i%2?0xd83a30:0x9ac840,{shininess:80}),0,.83,0));g.scale.setScalar(1.2);solid(g,P.x,P.z,1.2,autG);weld(g,ap);
 perFrame.push(()=>{if(autumn())ap.forEach((a,i)=>{const t=now*.5+i*1.26;a.position.set(Math.cos(t)*.52,.83+Math.sin(now*3+i)*.05,Math.sin(t)*.52)})});
 function head(c,y){if(HERO===ERI){auDisc(c,300,y,66,'#f2cf5a');auDisc(c,300,y+14,48,'#f6cfa8');for(const s of[-1,1])auDisc(c,300+s*18,y+6,7,'#3a241a',0);auDisc(c,300,y+38,9,'#b8584a',0)}
 else{for(const s of[-1,1])auDisc(c,300+s*48,y-44,22,'#b67d4e');auDisc(c,300,y,64,'#b67d4e');c.beginPath();c.ellipse(300,y+22,38,28,0,0,7);c.fillStyle='#f4dfc0';c.fill();for(const s of[-1,1])auDisc(c,300+s*24,y-14,9,'#3a241a',0);auDisc(c,300,y+10,10,'#8a4a3a',0);c.fillStyle='#fffbf2';c.fillRect(287,y+34,26,24);c.lineWidth=4;c.strokeRect(287,y+34,26,24);c.beginPath();c.moveTo(300,y+34);c.lineTo(300,y+58);c.stroke()}}
@@ -48,7 +48,9 @@ g.scale.setScalar(1.55);shad(g);sqG.add(g);SQ.push({sq,g,b,nut,x,z,tx:x,tz:z,t:r
 /* their home is the big oak; the jacket stays on the camera side (-x), where it can be seen */
 const oakSpot=(jacket,near=2.6,far=5.2)=>{const a=jacket?rand(1.75,4.53):rand(0,6.3),d=rand(near,far);return[OAK.x+Math.cos(a)*d,OAK.z+Math.sin(a)*d]};
 mk(OAK.x-3,OAK.z-1,'chestnut',true);mk(OAK.x-1,OAK.z-3.6,'russet');mk(OAK.x+3.4,OAK.z-1,'grey');mk(OAK.x+1.5,OAK.z+3.4,'russet');
-for(let i=0;i<12;i++){const a=rnd()*6.3,d=2.4+rnd()*3;prop(autG,Sph(.08,8,6),Ph(0xa87838,{shininess:60}),OAK.x+Math.cos(a)*d,.09,OAK.z+Math.sin(a)*d)}
+const acorns=new T.Group();autG.add(acorns);
+for(let i=0;i<12;i++){const a=rnd()*6.3,d=2.4+rnd()*3;prop(acorns,Sph(.08,8,6),Ph(0xa87838,{shininess:60}),OAK.x+Math.cos(a)*d,.09,OAK.z+Math.sin(a)*d)}
+weld(acorns);
 /* each autumn starts them trim again: only the acorns buried this autumn fatten them */
 onSeason.push(n=>{if(n!=='autumn')q4().autumnFrom=q4().acorns});
 const fat=()=>1.1+.9*clamp((q4().acorns-(q4().autumnFrom||0))/240,0,1);
@@ -76,10 +78,13 @@ for(const[x,y,z]of[[-.04,.34,.35],[.06,.26,.34]])for(const r of[.8,-.8]){const m
 for(let i=0;i<14;i++){const a=i*2.4,on=i<8?g:hd,r=i<8?.35:.31,y=i<8?.2+(i%4)*.13:(i%3)*.11-.05,m=prop(on,new T.CylinderGeometry(.008,.008,.13,4),thread,Math.cos(a)*r,y+(i<8?.05:0),Math.sin(a)*r*.8);m.rotation.set(Math.sin(a)*1.2,0,-Math.cos(a)*1.2);worn.push(m)}
 const scarf=prop(g,new T.TorusGeometry(.25,.055,8,24).rotateX(Math.PI/2),L(0xc8242c),0,.68,0);
 g.rotation.y=CYAW;const P={x:-10.6,z:-26};solid(g,P.x,P.z,.65,autG);
+/* the patches and loose threads are gathered up, so they can still all vanish together when she is mended */
+const wornB=new T.Group(),wornH=new T.Group();g.add(wornB);hd.add(wornH);worn.forEach(m=>(m.parent===hd?wornH:wornB).add(m));[wornB,wornH].forEach(w=>weld(w));weld(hd,[eyeL,eyeR,wornH]);weld(g,[hd,wornB,scarf]);
 const st=()=>q4().sue||(q4().sue={ask:0,eye:0,fluff:0,thread:0,done:0});
 const F=[[-26,8],[13,14],[-12,25]],fluff=F.map(([x,z])=>{const f=new T.Group();for(let i=0;i<18;i++)prop(f,Sph(.11,6,4),B(0xffffff),rand(-.27,.27),.55+rand(-.18,.18),rand(-.27,.27));prop(f,paint(new T.CylinderGeometry(.03,.03,.5,4),[1,1,1]),stemM,0,.25,0);f.position.set(x,0,z);autG.add(f);return f});
+fluff.forEach(f=>weld(f));
 const E={x:1,z:-24.5},eye=new T.Group();prop(eye,Sph(.17,14,10),Ph(0x1a1210,{shininess:120,specular:0xffffff}),0,.15,0).scale.y=.6;prop(eye,Sph(.045,8,6),B(0xffffff),.06,.27,.05);eye.position.set(E.x,0,E.z);autG.add(eye);
-const show=()=>{const s=st();eyeL.visible=!!(s.eye||s.done);worn.forEach(m=>m.visible=!s.done);scarf.visible=!!s.done;g.scale.setScalar(s.done?1.6:1.45);eye.visible=!!s.ask&&!s.eye;fluff.forEach((f,i)=>f.visible=!!s.ask&&!(s.fluff&(1<<i)))};
+const show=()=>{const s=st();eyeL.visible=!!(s.eye||s.done);wornB.visible=wornH.visible=!s.done;scarf.visible=!!s.done;g.scale.setScalar(s.done?1.6:1.45);eye.visible=!!s.ask&&!s.eye;fluff.forEach((f,i)=>f.visible=!!s.ask&&!(s.fluff&(1<<i)))};
 onSeason.push(show);
 let glint=0;perFrame.push(dt=>{if(!autumn())return;const done=st().done;hd.rotation.z=done?Math.sin(now*4)*.08:.2+Math.sin(now*1.3)*.1;g.position.y=done?Math.abs(Math.sin(now*4))*.14:0;glint-=dt;if(glint<0){glint=.7;if(eye.visible)burst(E.x,.5,E.z,0xfff6d0,2,{spd:.3,up:1,life:.8,sz:.7})}});
 const count=n=>[1,2,4].filter(b=>n&b).length,giver=()=>HERO===ERI?SM:SE;
@@ -96,6 +101,7 @@ spot({x:-24.9,z:-3.6,r:1.5,label:'Thread?',on:()=>autumn()&&!!st().ask&&!st().th
    only waddle, very slowly, and will not get out of anyone's way. In spring and summer they clatter off. --- */
 {const P={x:-21,z:15},flock=new T.Group(),berries=new T.Group(),bm=L(0x8a94a8),wm=L(0x6a7488),nm=Ph(0x5a9a80,{shininess:90}),white=L(0xf4f2ec),birds=[],berry=Ph(0xc81830,{shininess:90}),bg=Sph(.085,8,6);scene.add(flock);flock.add(berries);
 for(let i=0;i<20;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*1.9;prop(berries,bg,berry,P.x+Math.cos(a)*d,.09,P.z+Math.sin(a)*d)}
+weld(berries);
 const drunk=()=>autumn()||winter(),near=()=>{const a=rand(0,6.3),d=rand(.3,2.1);return{x:P.x+Math.cos(a)*d,z:P.z+Math.sin(a)*d}};
 /* body, breast, neck and tail are one skin; the neck bends down to peck */
 const{ball,limb}=clay,slate=0x8a94a8,shape=[ball([0,.28,-.03],[.2,.19,.28],slate),ball([0,.32,.11],[.17,.17,.17],slate,{k:.08}),limb([0,.37,.15],[0,.57,.24],.115,.082,0x5a9a80,{k:.06}),limb([0,.3,-.2],[0,.31,-.45],.095,.04,0x6a7488,{k:.06})];
@@ -104,7 +110,7 @@ for(let i=0;i<4;i++){const g=new T.Group(),b=new T.Group();g.add(b);const geo=bi
 const hd=new T.Group();hd.position.set(0,.6,.25);b.add(hd);prop(hd,Sph(.112,14,12),bm,0,0,0);prop(hd,new T.ConeGeometry(.035,.11,8).rotateX(Math.PI/2),L(0xe8b040),0,-.02,.14);
 const wings=[];for(const s of[-1,1]){prop(hd,Sph(.024,8,6),eyeM,s*.085,.028,.066);const leg=L(0xd86a6a);prop(b,new T.CylinderGeometry(.018,.018,.16,5),leg,s*.08,.08,0);prop(b,new T.BoxGeometry(.06,.022,.1),leg,s*.08,.012,.025);
 const w=new T.Group();w.position.set(s*.175,.34,0);const m=prop(w,Sph(.14,14,10),wm,s*.02,-.02,-.06);m.scale.set(.25,.6,1.35);b.add(w);wings.push(w)}
-const hic=word('hic!','#e8c8ff');hic.position.y=1.15;g.add(hic);g.scale.setScalar(1.35);b.traverse(m=>{if(m.isMesh)m.castShadow=true});flock.add(g);
+const hic=word('hic!','#e8c8ff');hic.position.y=1.15;g.add(hic);g.scale.setScalar(1.35);b.traverse(m=>{if(m.isMesh)m.castShadow=true});flock.add(g);weld(hd);weld(b,[body_,hd,...wings]);
 const col={x:0,z:0,r:.15,off:true};cols.push(col);birds.push({g,b,hd,neck,wings,hic,col,o:i*2.4,x:0,z:0,y:0,ang:0,st:'walk',t:0,to:null,vx:0,vz:0})}
 const settle=q=>{Object.assign(q,near(),{y:0,st:'walk',t:rand(1,4),to:near()});q.g.visible=true};
 onSeason.push(()=>{birds.forEach(settle);berries.visible=drunk()});
@@ -140,7 +146,7 @@ spot({x:P.x,z:P.z,r:2,label:'Look',on:()=>drunk()&&area==='top',act:()=>{coo(.2,
 for(let k=0;k<4;k++){const c=prop(g,new T.TorusGeometry(.55,.028,5,16,Math.PI),cane,(k-1.5)*.4,.35,(k%2?.3:-.25));c.rotation.y=k*1.3}
 const bunches=[0,1,2].map(n=>{const bunch=new T.Group();for(let k=0;k<6;k++){const b=new T.Group();for(const[dx,dy,dz]of[[0,0,0],[.07,.02,0],[-.06,.03,.03],[.01,.09,0],[0,.02,.07],[.03,-.06,.03]])prop(b,dg,k%5?ripe:red,dx,dy,dz);
 const a=(n*6+k)*2.39,e=(k%3)/3+.15;b.position.set(Math.cos(a)*(1-e*.35),.3+e*.75,Math.sin(a)*(.7-e*.25));bunch.add(b)}g.add(bunch);return bunch});
-solid(g,x,z,1.3,autG);let left=3,back=0;
+solid(g,x,z,1.3,autG);bunches.forEach(b=>weld(b));weld(g,bunches);let left=3,back=0;
 perFrame.push(dt=>{if(back>0){back-=dt;if(back<=0){left=3;bunches.forEach(b=>b.visible=true)}}});
 spot({x,z,r:2,label:'Pick',on:()=>autumn()&&area==='top'&&left>0,act:()=>{left--;bunches[left].visible=false;if(!left)back=60;q4().berries++;save();sfx.ok();burst(x,.9,z,0x6a2050,10,{spd:1.5,up:2,life:.7});hint(`Blackberries: ${q4().berries}.${left?'':' Ouch, prickly!'}`,3)}})})}
 
@@ -180,7 +186,7 @@ const CARVE=[
 function carveTri(c,x,y,r){c.moveTo(x,y-r);c.lineTo(x+r,y+r*.7);c.lineTo(x-r,y+r*.7);c.closePath()}
 function facePath(c,i,x,y,k){c.save();c.translate(x,y);c.scale(k,k);c.beginPath();CARVE[i].d(c);c.fillStyle='#ffe27a';c.strokeStyle='#8a3a0a';c.lineWidth=7;c.stroke();c.fill();c.restore()}
 {const pmat=L(0xe8782a),pg=lumpy(.55,2),stalk=new T.CylinderGeometry(.06,.1,.3,6);
-const pk=(x,z,s)=>{const g=new T.Group();prop(g,pg,pmat,0,.42,0).scale.y=.78;prop(g,stalk,L(0x6a6a2a),0,.92,0);g.scale.setScalar(s);g.position.set(x,0,z);shad(g);ao(g,0,0,.7,.7,.4);autG.add(g);return g};
+const pk=(x,z,s)=>{const g=new T.Group();prop(g,pg,pmat,0,.42,0).scale.y=.78;prop(g,stalk,L(0x6a6a2a),0,.92,0);g.scale.setScalar(s);g.position.set(x,0,z);shad(g);ao(g,0,0,.7,.7,.4);autG.add(g);weld(g);return g};
 [[-29,19,.9],[-31,20,.7],[-29.5,22,1.15],[-32,22,.65]].forEach(a=>pk(...a));
 /* your three newest sit on the cottage doorstep, faces curved round the pumpkin */
 const faceG=new T.PlaneGeometry(.82,.76,14,14);{const q=faceG.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i)/.82;q.setZ(i,Math.sqrt(Math.max(0,.36-x*x-y*y))+.045)}}
@@ -212,8 +218,10 @@ const top=leafy(M(crown([[0,2.55,0,1.25],[.95,2.35,.2,.85],[-.9,2.45,-.25,.82],[
 /* apples hang round the outside of the crown, where they can be seen */
 const red=Ph(0xd8302a,{shininess:90,specular:0x886666}),gold=Ph(0xe8a830,{shininess:90}),ag=Sph(.14,12,10),stem=new T.CylinderGeometry(.012,.012,.1,4);
 const fruit=Array.from({length:12},(_,i)=>{const f=new T.Group(),a=i*2.39,y=1.75+(i%4)*.34,r=1.45+(i%3)*.14;prop(f,ag,i%5?red:gold,0,0,0).scale.y=.92;prop(f,stem,trunkM,0,.16,0);f.position.set(Math.cos(a)*r,y,Math.sin(a)*r);g.add(f);return f});
-g.position.set(X,0,Z);g.scale.setScalar(S0);shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,X,Z,1.7*S0);scene.add(g);cols.push({x:X,z:Z,r:.6});TREES.push({x:X,z:Z,g,s:S0});
-let left=6,back=0,told=false;const ripe=()=>season==='summer',hang=()=>fruit.forEach((f,i)=>f.visible=ripe()&&i<left*2);
+g.position.set(X,0,Z);g.scale.setScalar(S0);shad(g);
+/* apples ripen and are picked two at a time, so each pair is drawn as one */
+const pairs=Array.from({length:6},(_,i)=>{const p=new T.Group();g.add(p);p.add(fruit[i*2],fruit[i*2+1]);weld(p);return p});ao(g,0,0,1.55,1.55,.5);occ(g,X,Z,1.7*S0);scene.add(g);cols.push({x:X,z:Z,r:.6});TREES.push({x:X,z:Z,g,s:S0});
+let left=6,back=0,told=false;const ripe=()=>season==='summer',hang=()=>pairs.forEach((p,i)=>p.visible=ripe()&&i<left);
 const TINT={spring:0xf6d2dc,summer:0x6f9a4c,autumn:0xb8702c,winter:0x6f9a4c};
 onSeason.push(s=>{left=6;back=0;told=false;top.visible=s!=='winter';top.material.color.setHex(TINT[s]);hang()});
 perFrame.push(dt=>{if(!ripe())return;if(back>0){back-=dt;if(back<=0){left=6;hang()}}

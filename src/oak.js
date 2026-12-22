@@ -7,7 +7,7 @@ const barkBig=barkT.clone();barkBig.repeat.set(4,2);barkBig.needsUpdate=true;
 /* a part is something that can fade by itself: spheres of radius r at cs (no cs: the trunk) */
 const part=(cs,r,min)=>{const p={cs:cs&&cs.map(c=>c.clone().add(g.position)),r,min,o:1,ms:[],bark:null,snow:null};parts.push(p);return p};
 const add=(p,geo,mat,parent=g)=>{const m=M(geo,mat);m.castShadow=m.receiveShadow=true;parent.add(m);p.ms.push(m);return m};
-const barkOf=()=>L(0xffffff,{map:barkBig}),snowOf=()=>L(0xfbf8f2);
+const barkOf=()=>L(0xffffff,{map:barkBig}),snowOf=()=>{const m=L(0xfbf8f2);recolours(m);return m};/* it fades with its bough, so it must stay its own */
 /* trunk: fat, gnarled and flaring into roots */
 const trunk=part(null,0,.35);
 {const geo=new T.CylinderGeometry(.72,1.15,4,20,8),p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),h=(y+2)/4,
@@ -15,7 +15,7 @@ f=1+Math.pow(1-h,4)*.45+.09*Math.sin(a*7+h*3)+.05*Math.sin(a*3-h*9)+Math.max(0,h
 [.5,1.3,2.1,-2.1,-1.25,-.45].forEach((a,i)=>{const len=1.5+hsh(i)*.6,m=add(trunk,new T.ConeGeometry(.34,len,8),barkOf());m.position.set(Math.cos(a)*(.95+len*.32),.12,Math.sin(a)*(.95+len*.32));m.quaternion.setFromUnitVectors(UP,V(Math.cos(a),-.16,Math.sin(a)).normalize())});
 const limb=(p,a,b,r0,r1,snow)=>{const d=b.clone().sub(a),len=d.length(),mid=a.clone().add(b).multiplyScalar(.5);d.normalize();
 const m=add(p,new T.CylinderGeometry(r1,r0,len,8),barkOf());m.position.copy(mid);m.quaternion.setFromUnitVectors(UP,d);
-if(snow&&Math.abs(d.y)<.85){const s=add(p,new T.CylinderGeometry(r1*.8,r0*.8,len*.96,8),snowOf());s.position.copy(mid);s.position.y+=(r0+r1)*.3;s.quaternion.copy(m.quaternion);wi(s)}
+if(snow&&Math.abs(d.y)<.85){const s=add(p,new T.CylinderGeometry(r1*.8,r0*.8,len*.96,8),snowOf());s.position.copy(mid);s.position.y+=(r0+r1)*.3;s.quaternion.copy(m.quaternion);s.userData.snow=true}
 /* rounded joint */
 const k=add(p,Sph(r1*1.02,8,6),barkOf());k.position.copy(b)};
 /* the leaves: clumps [x,y,z,radius] */
@@ -35,6 +35,10 @@ m.position.set(x,y,z);su(m);leafMs.push({mat,i});(OAK.leaves||(OAK.leaves=[])).p
 /* fresh green in spring, deep green in summer, gold and russet in autumn, bare and snowy in winter */
 const TINT={spring:[0x9cc455,0xaed068],summer:[0x5f8a3c,0x6c9844],autumn:[0xc8862c,0xa85c24],winter:[0x5f8a3c,0x6c9844]};
 onSeason.push(s=>leafMs.forEach(({mat,i})=>mat.color.setHex(TINT[s][i%3?0:1])));
+/* each bough fades as one thing, so its bark is one piece and the snow lying on it another */
+parts.forEach(p=>{if(p.ms.every(m=>leafMs.some(l=>l.mat===m.material)))return;
+p.ms=[false,true].flatMap(snow=>{const list=p.ms.filter(m=>!!m.userData.snow===snow);if(!list.length)return[];
+const sub=new T.Group();g.add(sub);list.forEach(m=>{m.material=list[0].material;sub.add(m)});weld(sub);if(snow)wi(sub);return sub.children.slice()})});
 ao(g,0,0,5.2,5.2,.3);ao(g,0,0,2.2,2.2,.45);cols.push({x:OAK.x,z:OAK.z,r:OAK.r});
 /* --- keep the view clear --- */
 const F=V(0,0,0),D=V(0,0,0),Q=V(0,0,0);

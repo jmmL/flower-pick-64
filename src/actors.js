@@ -42,6 +42,7 @@ const strap=M(new T.TorusGeometry(.5,.035,6,24),L(0x7a5236));strap.rotation.set(
 A.badge=new T.Group();A.badgeM=Ph(0x86a85a,{shininess:90,specular:0xffffff});const bd=M(new T.CylinderGeometry(.11,.11,.04,16),A.badgeM);bd.rotation.x=Math.PI/2;A.badge.add(bd);const bs=M(new T.OctahedronGeometry(.06,0),B(0xfff6e6));bs.scale.z=.3;bs.position.z=.03;A.badge.add(bs);A.badge.position.set(-.26,.98,.52);A.badge.rotation.x=-.25;b.add(A.badge);
 A.held=new T.Group();A.held.position.set(0,2.45,0);b.add(A.held);
 A.shadow=blob(.75);shad(g);g.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});
+recolours(A.toothM,A.badgeM);weld(head,Object.values(A.hats));Object.values(A.hats).forEach(h=>weld(h,A.prop?[A.prop]:[]));
 scene.add(g);return A}
 const GUS=mkGus();
 
@@ -68,15 +69,16 @@ const crown=new T.Group();{const r=M(new T.TorusGeometry(.4,.05,8,24),L(0x6f9a4c
 const ros=new T.Group();{const d=M(new T.CylinderGeometry(.11,.11,.04,16),L(0x4a78d4));d.rotation.x=Math.PI/2;ros.add(d);const c=M(new T.CylinderGeometry(.05,.05,.05,12),L(0xf2c25c));c.rotation.x=Math.PI/2;c.position.z=.02;ros.add(c);for(const sx of[-1,1]){const t=M(new T.BoxGeometry(.06,.18,.02),L(0x4a78d4));t.position.set(sx*.04,-.14,0);t.rotation.z=sx*.25;ros.add(t)}ros.position.set(-.16,1.08,.32);ros.visible=false;b.add(ros)}
 const hold=new T.Group();hold.position.set(0,1.05,.42);b.add(hold);
 const shadow=blob(.55,0,0,g);g.scale.setScalar(o.s);shad(g);g.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});scene.add(g);
+[...legs,...arms,hb,crown,ros].forEach(p=>weld(p));weld(hd,[mouth,hb,crown,ros]);
 return Object.assign({kind:'kid',g,b,legs,arms,hd,mouth,hold,crown,ros,shadow,x:o.bx,z:o.bz,ang:0,ph:0,st:'base',talk:0,hop:0,pout:0},o)}
-const mTop=L(0x86a85a),mStr=L(0xfff3dc),mBot=L(0x5f6f92),eTop=L(0xec9ea0);
+const mTop=L(0x86a85a),mStr=L(0xfff3dc),mBot=L(0x5f6f92),eTop=L(0xec9ea0);recolours(mTop,eTop,mBot);
 const MAG=mkKid({name:'Magnús',s:1.18,topM:mTop,stripeM:mStr,botM:mBot,hatM:L(0x4f8a62),scarfM:L(0xcf5148),bx:rvA(BASE.x,BASE.z,-.9,-.3).x,bz:rvA(BASE.x,BASE.z,-.9,-.3).z});
 const ERI=mkKid({name:'Erika',s:.95,girl:1,topM:eTop,hatM:L(0xe9a0bd),scarfM:L(0xfff3dc),legM:L(0xf3e3d0),bx:rvA(BASE.x,BASE.z,.5,.4).x,bz:rvA(BASE.x,BASE.z,.5,.4).z});
 Object.assign(GUS,{x:ERI.bx,z:ERI.bz,bx:ERI.bx,bz:ERI.bz,ang:0,ph:0,st:'base',talk:0,hop:0,pout:0});
 const DOOR=cot(0,2.4),TALK=rvA(BASE.x,BASE.z,2.0,.7);
 
 /* bunnies: one little skin, shared by both */
-const buns=[],bunBase=new T.Color(0xc9a27e),bunM=L(0xffffff,{vertexColors:true}),bunP=(()=>{const{ball,limb}=clay,fur=0xc9a27e,P=[ball([0,.34,-.04],[.35,.31,.43],fur),ball([0,.45,.18],[.22,.23,.22],fur,{k:.1}),ball([0,.7,.3],[.27,.25,.26],fur,{k:.07}),
+const buns=[],bunBase=new T.Color(0xc9a27e),bunM=(m=>(recolours(m),m))(L(0xffffff,{vertexColors:true})),bunP=(()=>{const{ball,limb}=clay,fur=0xc9a27e,P=[ball([0,.34,-.04],[.35,.31,.43],fur),ball([0,.45,.18],[.22,.23,.22],fur,{k:.1}),ball([0,.7,.3],[.27,.25,.26],fur,{k:.07}),
  ball([0,.65,.5],[.13,.095,.09],0xf6efe4,{k:.05}),ball([0,.42,-.48],[.13,.13,.13],0xf6efe4,{k:.03})];
 for(const s of[-1,1])P.push(limb([s*.1,.88,.27],[s*.17,1.3,.19],.085,.068,fur,{k:.05}),ball([s*.24,.25,-.16],[.14,.22,.24],fur,{k:.045}),
  limb([s*.25,.075,-.18],[s*.27,.065,.19],.09,.072,0xf6efe4,{k:.05}),limb([s*.12,.38,.3],[s*.14,.07,.43],.095,.07,fur,{k:.06}));return P})();
@@ -86,7 +88,7 @@ b.add(M(bunGeo,bunM));
 for(const s of[-1,1]){const x=clay.reach(bunF,0,.75,.42,s*Math.PI/2);const e=M(Sph(.038,10,8),eyeM);e.position.set(s*(x-.012),.75,.42);b.add(e);const gl=M(Sph(.011,6,4),B(0xffffff));gl.position.set(s*(x+.022),.766,.435);b.add(gl)}
 const nz=M(Sph(.042,10,8),B(0xe99aa0));nz.scale.set(1.2,.85,.7);nz.position.set(0,.67,clay.reach(bunF,0,.67,0,0));b.add(nz);
 const rib=new T.Group();b.add(rib);
-blob(.45,0,0,g);shad(g);scene.add(g);buns.push({g,b,x:n?12:-16,z:n?20:6,tx:0,tz:0,t:0,ph:0,run:0,st:'wander',ang:0})}
+blob(.45,0,0,g);shad(g);scene.add(g);weld(b,[rib]);buns.push({g,b,x:n?12:-16,z:n?20:6,tx:0,tz:0,t:0,ph:0,run:0,st:'wander',ang:0})}
 
 /* bee */
 const bee={g:new T.Group(),on:false,x:0,y:2,z:0,tgt:null,t:30,st:'off',wing:[]};
@@ -116,7 +118,7 @@ const bk=M(new T.ConeGeometry(.05,.13,8),L(0xe8b040));bk.rotation.x=Math.PI/2+.5
 /* the mortarboard sits down on his head */
 const cap=M(new T.CylinderGeometry(.17,.21,.11,18),L(0x2a2430));cap.position.y=1.2;OWL.add(cap);
 const mb=M(new T.BoxGeometry(.46,.045,.46),L(0x2a2430));mb.position.y=1.27;mb.rotation.y=.785;OWL.add(mb);const tas=M(new T.CylinderGeometry(.012,.012,.2,5),L(0xf2c25c));tas.position.set(.24,1.17,.07);OWL.add(tas);const knot=M(Sph(.03,8,6),L(0xf2c25c));knot.position.set(.24,1.06,.07);OWL.add(knot);
-OWL.visible=false;shad(OWL);scene.add(OWL)}
+OWL.visible=false;shad(OWL);scene.add(OWL);weld(OWL)}
 /* snails */
 const snails=[];{const shT=ctex(64,64,g=>{g.fillStyle='#c89a62';g.fillRect(0,0,64,64);g.strokeStyle='#8a5a32';g.lineWidth=5;g.beginPath();for(let a=0;a<18;a+=.2){const r=a*1.7;g.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r)}g.stroke()});
 for(let i=0;i<3;i++){const g=new T.Group(),bd=M(Sph(.12,10,8),L(0xb8c890));bd.scale.set(.8,.5,2.2);bd.position.y=.06;g.add(bd);const sh=M(Sph(.18,14,10),L(0xffffff,{map:shT}));sh.position.set(0,.2,-.05);sh.scale.z=.7;sh.rotation.y=Math.PI/2;g.add(sh);for(const s of[-1,1]){const st=M(new T.CylinderGeometry(.012,.012,.16,4),L(0xb8c890));st.position.set(s*.04,.16,.24);st.rotation.x=.4;g.add(st);const e=M(Sph(.025,6,4),eyeM);e.position.set(s*.04,.23,.27);g.add(e)}g.visible=false;shad(g);scene.add(g);snails.push({g,x:0,z:0,a:0})}}

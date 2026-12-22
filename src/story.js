@@ -31,7 +31,7 @@ const cloth=prop(site,new T.CylinderGeometry(.17,.17,1.5,14),L(0xe8845f),-.35,.5
 for(const x of[-.75,-.35,.05])prop(site,new T.CylinderGeometry(.175,.175,.16,14),L(0xfbefd6),x,.58,-.15-(x+.35)*.12).rotation.set(0,.12,Math.PI/2);
 box(.09,.9,.09,dark,-.95,.45,.6);
 const sign=M(new T.PlaneGeometry(1.15,.62),L(0xffffff,{map:ctex(160,88,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,160,88);c.strokeStyle='#3a241a';c.lineWidth=5;c.strokeRect(3,3,154,82);c.textAlign='center';c.fillStyle='#c4523f';c.font='34px "Lilita One",sans-serif';c.fillText('HATS',80,40);c.fillStyle='#3a241a';c.font='28px "Lilita One",sans-serif';c.fillText('SOON!',80,72)})}));sign.position.set(-.95,1.02,.66);site.add(sign);
-site.position.copy(stallG.position);site.rotation.copy(stallG.rotation);shad(site,true);ao(site,0,0,1.6,.9,.35);scene.add(site)}
+site.position.copy(stallG.position);site.rotation.copy(stallG.rotation);shad(site,true);ao(site,0,0,1.6,.9,.35);scene.add(site);weld(site)}
 let stallShow=null,stallPop=0;
 const stallOpen=v=>{stallShow=v;stallG.visible=v;site.visible=!v};
 perFrame.push(dt=>{if(stallShow!==!!S.q.stall&&stallPop<=0)stallOpen(!!S.q.stall);
