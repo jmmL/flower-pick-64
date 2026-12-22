@@ -53,6 +53,19 @@ const TYPES = { '.webmanifest': 'application/manifest+json', '.png': 'image/png'
   await touch('touchEnd');
   check(await until('!holding'), 'lifting the finger stops walking');
 
+  // Dragging down walks Gus towards the camera, however low the finger started.
+  const near = () => t('(()=>{const o=rv(0,1);return pl.x*o.x+pl.z*o.z})()');
+  await t('pl.x=4;pl.z=4;tgt=null;snapCam()');
+  const at = await near(), low = { x: 200, y: 700, id: 1 };
+  await touch('touchStart', low);
+  await touch('touchMove', { ...low, y: low.y + 60 });
+  check(await until(`(()=>{const o=rv(0,1);return pl.x*o.x+pl.z*o.z})()>${at + 2}`), 'dragging down walks Gus towards you');
+  await touch('touchEnd');
+  check(await until('!holding&&!tgt&&Math.hypot(pl.vx,pl.vz)<.1'), 'lifting after a drag stops him');
+  await page.touchscreen.tap(300, 400);
+  check(await until('!!tgt&&!holding'), 'a tap sends Gus to the spot');
+  check(await until('!tgt'), 'and he stops when he gets there');
+
   await page.tap('#bS');
   check(await until("mode==='journal'"), 'tapping START opens the journal');
   await page.tap('#jClose');

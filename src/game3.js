@@ -48,6 +48,20 @@ const SEASON_SONG={spring:'spring',summer:'day',autumn:'autumn',winter:'win'};
 const autoSong=()=>area==='cave'?'cave':area==='reef'?'reef':isNight()?'night':WX.rain>.3?'rain':SEASON_SONG[season];
 
 /* ===== movement & animation ===== */
+/* A finger (or the mouse) on the view walks Gus. A tap sends him to the spot. Drag, and he goes the way you
+   drag, faster the further you pull, so walking towards you needs no room below him. Holding still walks to
+   the spot under the finger. The anchor trails a long drag, so turning back takes only a short pull. */
+const SLOP=12,FULL=60,REACH=70,HOLD=180;
+let press=null;
+const stickEl=$('stick'),knobEl=stickEl.firstElementChild;
+function steer(){if(press&&(mode!=='play'||!holding)){press=null;holding=false}
+const on=!!press&&press.drag;stickEl.hidden=!on;if(!press)return null;
+if(!on){if(!press.walk&&performance.now()-press.t>HOLD){press.walk=true;tgt=ground(press)}return null}
+const x=press.clientX-press.ax,y=press.clientY-press.ay,d=Math.hypot(x,y);
+stickEl.style.transform=`translate(${press.ax}px,${press.ay}px)`;const c=Math.min(1,FULL/(d||1));knobEl.style.transform=`translate(${x*c}px,${y*c}px)`;
+if(d<SLOP)return{x:0,z:0,sp:0};
+/* the ground is seen at a slant, so up and down the screen count for more: he goes where the finger points */
+const h=Math.hypot(x,y*1.4),v=rv(x/h,y*1.4/h);return{x:v.x,z:v.z,sp:Math.min(1,.3+.7*(d-SLOP)/(FULL-SLOP))}}
 /* rocks Gus can jump onto: a helping hand once he has jumped high enough, so it takes timing but not precision */
 const LIP=.25,plat=(x,z,pad)=>PLATS.find(p=>Math.hypot(x-p.x,z-p.z)<p.r+pad);
 let teeter=0,takeoff=0;
@@ -69,10 +83,10 @@ else{const pr=Math.hypot(o.x,o.z),lim=coastR(Math.atan2(o.z,o.x))+WALK;if(pr>lim
 const turn=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k};
 let lastStep=0;
 function footSurface(){if(area==='cave')return 'stone';if(inRockPool(pl.x,pl.z))return 'water';return season==='winter'?'snow':'grass'}
-function updPlayer(dt){const A=HERO;
+function updPlayer(dt){const A=HERO,st8=steer();
 if(heroCut){A.x=pl.x;A.z=pl.z;A.y=groundAt(pl.x,pl.z,pl.y);A.ang=pl.ang;A.air=false;return}
 let dx=0,dz=0,sp=0;const kx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),kz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
-if(mode==='play'){if(kx||kz){const kv=rv(kx,kz);dx=kv.x;dz=kv.z;tgt=null;sp=1}else if(tgt){dx=tgt.x-pl.x;dz=tgt.z-pl.z;const d=Math.hypot(dx,dz);if(d<.2){if(!holding)tgt=null}else sp=Math.min(1,d/.8)}}
+if(mode==='play'){if(kx||kz){const kv=rv(kx,kz);dx=kv.x;dz=kv.z;tgt=null;sp=1}else if(st8){dx=st8.x;dz=st8.z;sp=st8.sp}else if(tgt){dx=tgt.x-pl.x;dz=tgt.z-pl.z;const d=Math.hypot(dx,dz);if(d<.2){if(!holding)tgt=null}else sp=Math.min(1,d/.8)}}
 else if(talkCam&&(mode==='dialog'||mode==='haggle')){dx=TALK.x-pl.x;dz=TALK.z-pl.z;const d=Math.hypot(dx,dz);sp=d>.1?Math.min(.6,d):0}
 const d=Math.hypot(dx,dz)||1,SPD=area==='reef'?3.8:pl.gr&&pl.y>1&&plat(pl.x,pl.z,LIP)?3.5:6.4;pl.vx+=(dx/d*SPD*sp-pl.vx)*Math.min(1,dt*11);pl.vz+=(dz/d*SPD*sp-pl.vz)*Math.min(1,dt*11);
 if(pl.pose==='dive'||pl.pose==='dig'||mode==='busy'&&pl.gr){pl.vx*=.8;pl.vz*=.8}
@@ -200,6 +214,10 @@ if(a!==labA){labA=a;$('la').textContent=a;$('bA').classList.toggle('dim',!a)}if(
 function updHaggle(dt){if(mode!=='haggle'||!H)return;if(H.lock>0)H.lock-=dt;else if(!H.end){H.pos+=H.dir*H.sp*dt;if(H.pos>1){H.pos=1;H.dir=-1}if(H.pos<0){H.pos=0;H.dir=1}}$('needle').style.left=H.pos*100+'%'}
 
 /* ===== camera ===== */
+/* walking towards you, the camera looks further that way, so you can see where he is going */
+let camLead=0;
+function leadCam(dt){if(Math.hypot(pl.vx,pl.vz)<1)return;/* stopped: the view stays put under your finger */
+const o=rv(0,1),k=clamp((pl.vx*o.x+pl.vz*o.z)/6.4,0,1);camLead+=(k*(area==='cave'?2.5:portrait?6:3.5)-camLead)*Math.min(1,dt*1.6)}
 const camP=new T.Vector3(0,10,30),look=new T.Vector3(),lookT=new T.Vector3(),camT=new T.Vector3();
 function camTarget(){
 if(camOv){const wide=clamp(.68/cam.aspect,1,1.5);// tall phones stand further back so a whole cutscene fits across
@@ -208,8 +226,8 @@ if(mode==='title'){titleCam();return}
 if(talkCam&&(mode==='dialog'||mode==='haggle')){const mx=(TALK.x+BASE.x)/2,mz=(TALK.z+BASE.z)/2,c=rvA(mx,mz,portrait?.35:-.2,portrait?11:7.4),l=rvA(mx,mz,portrait?.35:-.2,0);camT.set(c.x,portrait?4:3.1,c.z);lookT.set(l.x,portrait?-.4:.7,l.z);return}
 const cv=area==='cave',cx=cv?CAVE.x:0,cz=cv?CAVE.z:0,off=cv?(portrait?[0,8.5,9.5,-2.5]:[0,7,9,-2.5]):portrait?[0,13,12.5,-3.5]:[0,10,11.5,-3];
 const R=rv(1,0),O=rv(0,1),rx=pl.x-cx,rz=pl.z-cz,a=rx*R.x+rz*R.z,b=rx*O.x+rz*O.z,cb=b*(cv?.85:1);
-const fa=cv?.85:1,fl=cv?.9:1;camT.set(cx+R.x*a*fa+O.x*(cb+off[2]),off[1]+pl.y*.7,cz+R.z*a*fa+O.z*(cb+off[2]));lookT.set(cx+R.x*a*fl+O.x*(b+off[3]),1+pl.y*.7,cz+R.z*a*fl+O.z*(b+off[3]))}
-function updCam(dt){camTarget();const k=Math.min(1,dt*(mode==='sit'?1.6:mode==='title'||mode==='credits'?2:3.5));camP.lerp(camT,k);look.lerp(lookT,k);cam.position.copy(camP);cam.lookAt(look);updSky()}
+const fa=cv?.85:1,fl=cv?.9:1;camT.set(cx+R.x*a*fa+O.x*(cb+off[2]+camLead),off[1]+pl.y*.7,cz+R.z*a*fa+O.z*(cb+off[2]+camLead));lookT.set(cx+R.x*a*fl+O.x*(b+off[3]+camLead),1+pl.y*.7,cz+R.z*a*fl+O.z*(b+off[3]+camLead))}
+function updCam(dt){leadCam(dt);camTarget();const k=Math.min(1,dt*(mode==='sit'?1.6:mode==='title'||mode==='credits'?2:3.5));camP.lerp(camT,k);look.lerp(lookT,k);cam.position.copy(camP);cam.lookAt(look);updSky()}
 function snapCam(){camTarget();camP.copy(camT);look.copy(lookT);cam.position.copy(camP);cam.lookAt(look)}
 
 /* ===== world animation ===== */
@@ -301,9 +319,17 @@ const yAt=s=>{const z=iv.z*s;wq.set(iv.x*s,iv.y*s+BEND*z*z,z).applyMatrix4(cam.m
 let a=0,b=-1;for(let s=.5;s<=160;s+=.5){if(yAt(s)<=0){b=s;a=s-.5;break}}if(b<0)return null;
 for(let i=0;i<18;i++){const m=(a+b)/2;if(yAt(m)>0)a=m;else b=m}yAt(b);return{x:wq.x,z:wq.z}}
 const cv=$('c');
-cv.addEventListener('pointerdown',e=>{initAudio();if(mode==='dialog'){if(!optOn)advance();return}if(mode==='card'){closeCard();return}if(mode!=='play')return;e.preventDefault();holding=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}const g=ground(e);if(g)tgt=g});
-cv.addEventListener('pointermove',e=>{if(!holding||mode!=='play')return;const g=ground(e);if(g)tgt=g});
-const up=()=>{holding=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerdown',e=>{initAudio();if(mode==='dialog'){if(!optOn)advance();return}if(mode==='card'){closeCard();return}if(mode!=='play')return;e.preventDefault();
+if(press&&holding)return;/* one finger steers; another on the view does nothing */
+holding=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}press={id:e.pointerId,clientX:e.clientX,clientY:e.clientY,ax:e.clientX,ay:e.clientY,t:performance.now(),drag:false,walk:false}});
+cv.addEventListener('pointermove',e=>{const p=press;if(!p||e.pointerId!==p.id||!holding||mode!=='play')return;p.clientX=e.clientX;p.clientY=e.clientY;
+const x=p.clientX-p.ax,y=p.clientY-p.ay,d=Math.hypot(x,y);
+if(!p.drag&&d>SLOP){p.drag=true;tgt=null}
+if(p.drag&&d>REACH){p.ax+=x*(1-REACH/d);p.ay+=y*(1-REACH/d)}
+else if(!p.drag&&p.walk){const g=ground(p);if(g)tgt=g}});
+const up=e=>{const p=press;if(!p||e.pointerId!==p.id)return;/* a tap, over before the hold began: walk there */
+if(e.type==='pointerup'&&holding&&mode==='play'&&!p.drag&&!p.walk){const g=ground(e);if(g)tgt=g}
+press=null;holding=false;stickEl.hidden=true};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(codeOpen()&&!sure){if(k==='escape')closeCode();return}if(keys[k])return;keys[k]=1;initAudio();
 if(sure){e.preventDefault();if(k.startsWith('arrow')||'awsd'.includes(k))surePick(!sureSel);else if(k===' '||k==='z'||k==='enter')sureAct();else if(k==='escape'||k==='x'||k==='j')sureEnd(false);return}
 const ud=k==='arrowup'||k==='arrowdown'||k==='w'||k==='s',dir=k==='arrowup'||k==='w'?-1:1;
