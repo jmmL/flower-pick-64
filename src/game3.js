@@ -1,12 +1,19 @@
 /* ===== seasons & time ===== */
 const C=h=>new T.Color(h);
-const PAL={summer:{day:{top:C(0x8dbbd8),hor:C(0xfbe6c6),fog:C(0xf2e1c2),hs:C(0xffe8c4),hg:C(0x7a7448),hi:.66,dc:C(0xffd49a),di:.86},
- dusk:{top:C(0x8a8fc0),hor:C(0xf6b98a),fog:C(0xe6b896),hs:C(0xffc89a),hg:C(0x6a5a48),hi:.7,dc:C(0xff9a60),di:.55},
- night:{top:C(0x1c2448),hor:C(0x3c4a78),fog:C(0x2e3858),hs:C(0x8090c8),hg:C(0x34344a),hi:.6,dc:C(0x9ab0f0),di:.32}},
- winter:{day:{top:C(0x8ea6c8),hor:C(0xf2e4dc),fog:C(0xece2dc),hs:C(0xfff2e6),hg:C(0x9a9aae),hi:.72,dc:C(0xffe2c4),di:.72},
- dusk:{top:C(0x7d78b0),hor:C(0xf4c0b0),fog:C(0xe4c4bc),hs:C(0xffd0b8),hg:C(0x7a7088),hi:.72,dc:C(0xffa080),di:.48},
- night:{top:C(0x18203f),hor:C(0x3a4a72),fog:C(0x2c3656),hs:C(0x90a0d8),hg:C(0x3a3a52),hi:.64,dc:C(0xa0b4f0),di:.32}}};
-const RAINP={top:C(0x7a8898),hor:C(0xb8c0c4),fog:C(0xa8b0b4),hs:C(0xd0d8e0),hg:C(0x6a7068),hi:.8,dc:C(0xc0c8d0),di:.25};
+const PAL={summer:{day:{fog:C(0xf2e1c2),hs:C(0xffe8c4),hg:C(0x7a7448),hi:.66,dc:C(0xffd49a),di:.86},
+ dusk:{fog:C(0xe6b896),hs:C(0xffc89a),hg:C(0x6a5a48),hi:.7,dc:C(0xff9a60),di:.55},
+ night:{fog:C(0x2e3858),hs:C(0x8090c8),hg:C(0x34344a),hi:.6,dc:C(0x9ab0f0),di:.32}},
+ winter:{day:{fog:C(0xece2dc),hs:C(0xfff2e6),hg:C(0x9a9aae),hi:.72,dc:C(0xffe2c4),di:.72},
+ dusk:{fog:C(0xe4c4bc),hs:C(0xffd0b8),hg:C(0x7a7088),hi:.72,dc:C(0xffa080),di:.48},
+ night:{fog:C(0x2c3656),hs:C(0x90a0d8),hg:C(0x3a3a52),hi:.64,dc:C(0xa0b4f0),di:.32}}};
+/* lighting and fog for spring and autumn; their skies are in sky.js */
+PAL.spring={day:{fog:C(0xe4efe0),hs:C(0xfff0e4),hg:C(0x74804c),hi:.68,dc:C(0xffdcb4),di:.84},
+ dusk:{fog:C(0xf0c4bc),hs:C(0xffc4bc),hg:C(0x6a5a58),hi:.72,dc:C(0xff9c80),di:.52},
+ night:{fog:C(0x363a66),hs:C(0x9090d0),hg:C(0x343450),hi:.62,dc:C(0xaab0f4),di:.32}};
+PAL.autumn={day:{fog:C(0xeed6b4),hs:C(0xffdcb0),hg:C(0x7e6440),hi:.66,dc:C(0xffc080),di:.86},
+ dusk:{fog:C(0xdca07c),hs:C(0xffb484),hg:C(0x6a4c3c),hi:.7,dc:C(0xff8444),di:.55},
+ night:{fog:C(0x2e2c4a),hs:C(0x8886b8),hg:C(0x38303c),hi:.6,dc:C(0xa4a8e0),di:.32}};
+const RAINP={fog:C(0xa8b0b4),hs:C(0xd0d8e0),hg:C(0x6a7068),hi:.8,dc:C(0xc0c8d0),di:.25};
 const SEAS={summer:{ground:grassT,side:dirtT,shore:sandT,shoreC:0xdcc28c,water:waterT,pond:pondT,leaf:[0x6f9a4c,0x7ea957,0x8fb35f],ced:0x5c8a55,bun:0xc9a27e,roof:0xc47b5c,stem:0x4e7f3c,cap:0x7fa556,dig:0x9a7050,mTop:0x86a85a,eTop:0xec9ea0,mBot:0x5f6f92},
  winter:{ground:snowT,side:snowSideT,shore:icyT,shoreC:0xe6e8ec,water:iceT,pond:pondIceT,leaf:[0xe6ece8,0xeef2ee,0xf6f7f4],ced:0x3f7656,bun:0xf6f2ec,roof:0xa65a48,stem:0x4f7d52,cap:0xfbf8f2,dig:0xe4e0dc,mTop:0x4f7a9a,eTop:0xcf5148,mBot:0x4a5068}};
 function applySeason(s){season=s;const Q=SEAS[s];document.body.classList.toggle('winter',s==='winter');
@@ -15,9 +22,9 @@ leafM.forEach((m,i)=>m.color.setHex(Q.leaf[i]));cedM.color.setHex(Q.ced);bunM.co
 seaU.sh.value.setHex(s==="winter"?0xc8dce8:0x5cbcb6);seaU.dp.value.setHex(s==="winter"?0x6a8cae:0x2a6898);OCC.forEach(o=>o.g.traverse(m=>{const r=m.userData.src;if(r){m.material.color.copy(r.color);m.material.map=r.map;m.material.needsUpdate=true}}));SUM.forEach(o=>o.visible=s!=='winter');WIN.forEach(o=>o.visible=s==='winter');
 flowers.forEach(f=>{if(f.st!=='held')scene.remove(f.g)});flowers=flowers.filter(f=>f.st==='held');HAB.forEach(h=>{h.f=null;h.t=rand(0,2)});clearDyn(['harebell']);
 onSeason.forEach(f=>f(s));for(let i=0;i<16;i++)spawnCommon(true);spawnGarden();setupWeather();applyLook();
-$('jSeason').textContent='Season: '+SNAME[s];skyT=-1;try{localStorage.setItem('fp64season',s)}catch(e){}updHud()}
+$('jSeason').textContent='Season: '+SNAME[s];try{localStorage.setItem('fp64season',s)}catch(e){}updHud()}
 function cyc(t){if(t<.6)return['day','day',0];if(t<.68)return['day','dusk',(t-.6)/.08];if(t<.74)return['dusk','night',(t-.68)/.06];if(t<.9)return['night','night',0];if(t<.95)return['night','dusk',(t-.9)/.05];return['dusk','day',(t-.95)/.05]}
-const tc1=new T.Color(),tc2=new T.Color(),tc3=new T.Color();let skyT=-1,skyRain=-1,tday=.08;
+const tc1=new T.Color(),tc2=new T.Color(),tc3=new T.Color();let tday=.08;
 function applyTime(t){const[a,b,k]=cyc(t),P=PAL[season],A=P[a],Bp=P[b],rw=WX.rain*.8*(1-nf*.7);
 const mix=(key,out)=>{out.copy(A[key]).lerp(Bp[key],k);if(rw>0)out.lerp(RAINP[key],rw);return out},mixN=key=>lerp(lerp(A[key],Bp[key],k),RAINP[key],rw);
 nf=t<.68?0:t<.74?(t-.68)/.06:t<.9?1:t<.95?1-(t-.9)/.05:0;
@@ -25,10 +32,9 @@ mix('fog',scene.fog.color);if(WX.fog>0)scene.fog.color.lerp(tc3.set(nf>.5?0x5a64
 mix('hs',hemi.color);mix('hg',hemi.groundColor);hemi.intensity=mixN('hi');mix('dc',dl.color);dl.intensity=mixN('di');fill.intensity=.22;
 scene.fog.near=lerp(lerp(34,18,WX.rain),5,WX.fog);scene.fog.far=lerp(lerp(95,70,WX.rain),34,WX.fog);
 const sa=clamp(t/.68,0,1);{const lp=rv(lerp(-30,26,sa),22);dl.position.set(lp.x,34-Math.abs(sa-.5)*16,lp.z)}
-if(Math.abs(t-skyT)>.002||Math.abs(rw-skyRain)>.02){skyT=t;skyRain=rw;paintSky(mix('top',tc1),mix('hor',tc2))}
-const full=WX.type==='fullmoon';moon.material.map=full?fullMoonT:moonT;moon.scale.setScalar(full?30:22);
-sun.material.opacity=(1-nf)*(1-WX.rain);sunGlow.material.opacity=.55*(1-nf)*(1-WX.rain)*(1-WX.fog);moon.material.opacity=nf*(1-WX.rain);moonGlow.material.opacity=nf*(full?.9:.35)*(1-WX.rain);starsM.opacity=nf*(1-WX.rain)*(1-WX.fog*.7);ffM.opacity=nf*.9*(1-WX.rain);
-cM.emissive.setHex(0x9a8f80).multiplyScalar(1-nf*.75-WX.rain*.5);winM.emissive.setHex(0xe09040).multiplyScalar(.12+.9*Math.max(nf,WX.rain*.5));
+skyColours(a,b,k,rw);
+setSky(t);ffM.opacity=nf*.9*(1-WX.rain);
+winM.emissive.setHex(0xe09040).multiplyScalar(.12+.9*Math.max(nf,WX.rain*.5));
 SP.forEach(s=>{if(s.glow)s.pm.emissive.setHex(s.col).multiplyScalar(.08+s.glow*Math.max(nf,area==='cave'?1:0,WX.fog*.4))});
 const wn=season==="winter";brightM.uniforms.th.value=lerp(wn?.95:.88,.55,nf);compM.uniforms.k.value=lerp(wn?.25:.38,.9,nf);compM.uniforms.warm.value=season==='winter'?.2:.5;compM.uniforms.cave.value=0;
 skyGrp.visible=true;
@@ -142,7 +148,7 @@ if(talkCam&&(mode==='dialog'||mode==='haggle')){const mx=(TALK.x+BASE.x)/2,mz=(T
 const cv=area==='cave',cx=cv?CAVE.x:0,cz=cv?CAVE.z:0,off=cv?(portrait?[0,8.5,9.5,-2.5]:[0,7,9,-2.5]):portrait?[0,13,12.5,-3.5]:[0,10,11.5,-3];
 const R=rv(1,0),O=rv(0,1),rx=pl.x-cx,rz=pl.z-cz,a=rx*R.x+rz*R.z,b=rx*O.x+rz*O.z,cb=b*(cv?.85:1);
 camT.set(cx+R.x*a*.85+O.x*(cb+off[2]),off[1]+pl.y*.7,cz+R.z*a*.85+O.z*(cb+off[2]));lookT.set(cx+R.x*a*.9+O.x*(b+off[3]),1+pl.y*.7,cz+R.z*a*.9+O.z*(b+off[3]))}
-function updCam(dt){camTarget();const k=Math.min(1,dt*(mode==='title'||mode==='credits'?2:3.5));camP.lerp(camT,k);look.lerp(lookT,k);cam.position.copy(camP);cam.lookAt(look);skyGrp.position.copy(cam.position)}
+function updCam(dt){camTarget();const k=Math.min(1,dt*(mode==='title'||mode==='credits'?2:3.5));camP.lerp(camT,k);look.lerp(lookT,k);cam.position.copy(camP);cam.lookAt(look);updSky()}
 function snapCam(){camTarget();camP.copy(camT);look.copy(lookT);cam.position.copy(camP);cam.lookAt(look)}
 
 /* ===== world animation ===== */
@@ -150,7 +156,7 @@ const bubT=ctex(64,64,g=>{g.fillStyle='#fffaf0';g.strokeStyle='#3a241a';g.lineWi
 const bubble=new T.Sprite(new T.SpriteMaterial({map:bubT,transparent:true,depthTest:false}));bubble.scale.set(.8,.8,1);bubble.renderOrder=5;scene.add(bubble);
 let hootT=8;
 function updWorld(dt){windU.value=now;waterT.offset.x+=dt*.025;waterT.offset.y+=dt*.01;iceT.offset.x+=dt*.004;pondT.offset.x+=dt*.015;foam.scale.setScalar(1+Math.sin(now*1.5)*.012);foam2.scale.setScalar(1+Math.sin(now*1.5+1.4)*.015);
-sun.material.rotation=Math.sin(now*.8)*.08;clouds.forEach((c,i)=>{c.position.x+=dt*(.5+i%3*.25);if(c.position.x>140)c.position.x=-140});
+sun.material.rotation=Math.sin(now*.8)*.08;
 puffs.forEach(p=>{p.t+=dt;if(p.t>4)p.t-=4;const k=p.t/4;{const q=cot(1.2+Math.sin(k*4+p.i)*.4*k,-.4-k*1.6);p.m.position.set(q.x,5.2+k*4.5,q.z)}p.m.scale.setScalar(.7+k*2.2);p.m.material.opacity=(1-k)*.55*Math.min(1,k*6)});
 const cvx=cam.position.x-pl.x,cvz=cam.position.z-pl.z,cl=Math.hypot(cvx,cvz)||1,qx=COT.x-pl.x,qz=COT.z-pl.z,tt=(qx*cvx+qz*cvz)/cl,pp=Math.abs(qx*cvz-qz*cvx)/cl,behind=tt>-1&&tt<cl&&pp<3.4&&mode!=='title'&&area==='top';cotMs.forEach(m=>{const o=lerp(m.opacity,behind?.3:1,Math.min(1,dt*6));m.transparent=o<.99;m.opacity=o});
 if(season!=='winter'){flies.forEach(f=>{const a=now*.5+f.o;f.g.position.set(f.cx+Math.sin(a)*4,1.4+Math.sin(a*3)*.5,f.cz+Math.sin(a*1.3)*3);f.g.rotation.y=a;const w=Math.sin(now*18+f.o)*1.1;f.a.rotation.y=w;f.b.rotation.y=-w;f.g.visible=nf<.5&&WX.rain<.3});

@@ -175,9 +175,8 @@ const ffGeo=new T.BufferGeometry();ffGeo.setAttribute('position',new T.BufferAtt
 const ffM=new T.PointsMaterial({size:.45,map:glowT,color:0xf8f0a0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0});const ffly=su(new T.Points(ffGeo,ffM));ffly.frustumCulled=false;scene.add(ffly);
 const PO=90,poP=new Float32Array(PO*3),poO=[];for(let i=0;i<PO;i++)poO.push({x:rand(-20,20),y:rand(.5,5),z:rand(-18,20),o:rand(0,9)});
 const poGeo=new T.BufferGeometry();poGeo.setAttribute('position',new T.BufferAttribute(poP,3));const poM=new T.PointsMaterial({size:.12,map:glowT,color:0xfff2c0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.6});const pollen=new T.Points(poGeo,poM);pollen.frustumCulled=false;scene.add(pollen);
-/* clouds, butterflies */
-const clouds=[],cG=Sph(1,16,12),cM=noBend(L(0xffffff,{emissive:0x9a8f80,fog:false}));
-for(let i=0;i<10;i++){const g=new T.Group(),n=4+(rnd()*4|0);for(let j=0;j<n;j++){const s=M(cG,cM);s.position.set(j*1.4-n*.7,rnd()*.7-Math.abs(j-n/2)*.15,rnd()*1);s.scale.setScalar(1.2+rnd()*1.2);g.add(s)}const a=rnd()*Math.PI*2,d=70+rnd()*60;g.position.set(Math.cos(a)*d,18+rnd()*14,Math.sin(a)*d);g.scale.setScalar(1.6+rnd());scene.add(g);clouds.push(g)}
+/* butterflies (the clouds are painted in sky.js) */
+for(let i=0;i<10;i++){const n=4+(rnd()*4|0);for(let j=0;j<3*n+4;j++)rnd()} // as above: the old 3D clouds used these
 const flies=[],wingG=new T.PlaneGeometry(.35,.3).translate(.18,0,0);
 for(let i=0;i<4;i++){const g=su(new T.Group()),m=L([0xf0b0b8,0xf6dc94,0xb8d0de,0xfff6e8][i],{side:T.DoubleSide}),a=M(wingG,m),b=M(wingG,m);b.scale.x=-1;g.add(a,b);scene.add(g);flies.push({g,a,b,o:rnd()*9,cx:rand(-12,12),cz:rand(-10,10)})}
 /* clover patches */
