@@ -390,9 +390,12 @@ for(const[x,y,r]of ps)disc(x-r*.12,y-r*.38,r*.6,'#ff0000');
 g.restore();return c}
 const cloudT=pano(256,at=>{const N=19;for(let i=0;i<N;i++){const big=i%2==0,w=big?sr(190,300):sr(80,150),h=big?sr(70,108):sr(26,44),base=big?sr(150,188):sr(80,150),img=puffs2(w,h);
 at((i+sr(.1,.5))*PW2/N,g=>g.drawImage(img,-img.width/2,base-h-20))}});
-/* The horizon is open sea, the same in every season, but for one lighthouse on an islet far off.
+/* The horizon is mostly open sea, the same in every season: a lighthouse on an islet and the odd mountain far off.
    Red is nearness (haze), green is the pale paint and the lamp. */
-const landT=pano(128,at=>{at(PW2-128,g=>{const far='#500000',pale='#50b000';
+const landT=pano(128,at=>{
+/* the odd mountain or hill, very hazy, with open sea all around */
+for(const[x,w,h]of[[100,330,46],[2150,420,30]])at(x,g=>{g.fillStyle='#000';g.beginPath();g.moveTo(-w/2,128);g.bezierCurveTo(-w*.28,120,-w*.14,128-h,-w*.02,128-h);g.bezierCurveTo(w*.08,128-h,w*.1,128-h*.72,w*.18,128-h*.7);g.bezierCurveTo(w*.3,128-h*.66,w*.34,122,w/2,128);g.fill()});
+at(PW2-128,g=>{const far='#500000',pale='#50b000';
 g.fillStyle=far;g.beginPath();g.moveTo(-90,128);g.bezierCurveTo(-50,126,-34,112,0,112);g.bezierCurveTo(36,112,54,126,100,128);g.fill();
 g.beginPath();g.moveTo(-9,114);g.lineTo(-6,82);g.lineTo(6,82);g.lineTo(9,114);g.fill();g.fillStyle=pale;g.fillRect(-7,94,14,6);
 g.fillStyle=far;g.fillRect(-8,79,16,3);g.fillStyle='#50ff00';g.fillRect(-5,71,10,8);g.fillStyle=far;g.beginPath();g.moveTo(-8,72);g.lineTo(0,63);g.lineTo(8,72);g.fill()})});
