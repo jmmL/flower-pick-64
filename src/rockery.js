@@ -4,10 +4,15 @@ const greys=[0xffffff,0xd8d0c4,0xc8ccd0,0xe8dcc4].map(c=>L(c,{map:rockT})),moss=
 const at=(dx,dz)=>{const x=HILL.x+dx,z=HILL.z+dz;return{x,z,y:groundAt(x,z,0)}};
 const boulder=(parent,x,y,z,s,i)=>{const m=prop(parent,rockGeo,greys[i%4],x,y,z);m.scale.set(s*1.1,s*.72,s);m.rotation.set(rnd()*.5-.25,rnd()*6,rnd()*.5-.25);shad(m,true);
 const c=prop(parent,Sph(1,8,6),moss,x-s*.1,y+s*.55,z+s*.15);c.scale.set(s*.6,s*.2,s*.5);caps.push(c);return m};
+const rocks=new T.Group();scene.add(rocks);
 /* rocks on the slopes: the top stays clear for the flower there, and the golf line to the south stays open */
-[[-1.9,1.5,.6],[-2.7,.9,.36],[-2.1,-1.3,.5],[-1.2,-1.6,.34],[1.5,-1.4,.6],[2.4,-.6,.38],[1.8,.4,.3],[1.3,1.9,.55],[.1,1.8,.38],[-.7,1.3,.28],[2.6,1.3,.42],[-3.2,-.9,.3],[.4,-1.6,.4]].forEach(([dx,dz,s],i)=>{const q=at(dx,dz);boulder(scene,q.x,q.y+s*.28,q.z,s,i);if(s>=.45&&q.z>5)cols.push({x:q.x,z:q.z,r:s*.55})});
+[[-1.9,1.5,.6],[-2.7,.9,.36],[-2.1,-1.3,.5],[-1.2,-1.6,.34],[1.5,-1.4,.6],[2.4,-.6,.38],[1.8,.4,.3],[1.3,1.9,.55],[.1,1.8,.38],[-.7,1.3,.28],[2.6,1.3,.42],[-3.2,-.9,.3],[.4,-1.6,.4]].forEach(([dx,dz,s],i)=>{const q=at(dx,dz);boulder(rocks,q.x,q.y+s*.28,q.z,s,i);if(s>=.45&&q.z>5)cols.push({x:q.x,z:q.z,r:s*.55})});
+/* the rocks, and the moss on them, are drawn together */
+{const moss_=new T.Group();scene.add(moss_);caps.forEach(c=>moss_.add(c));weld(rocks);recolours(moss,mossSnow);caps.splice(0,caps.length,...weld(moss_))}
 /* little cushions of rock plants in the gaps */
-[[-2.3,1.3,0xf098b8],[-1.6,-1.1,0xfbf8f2],[1,-1.7,0xb088e0],[1.9,1.4,0xf2c94c],[-1.1,1.8,0xb088e0],[2,-1.1,0xf098b8],[-2.6,-.4,0xf2c94c]].forEach(([dx,dz,col])=>{const q=at(dx,dz),g=su(new T.Group());prop(g,Sph(.24,10,8),moss,0,.03,0).scale.y=.45;for(let k=0;k<9;k++){const a=k*2.4,r=.05+k*.02;prop(g,Sph(.045,6,4),L(col),Math.cos(a)*r,.15-r*.2,Math.sin(a)*r)}g.position.set(q.x,q.y,q.z);scene.add(g)});
+const cushions=su(new T.Group());scene.add(cushions);
+[[-2.3,1.3,0xf098b8],[-1.6,-1.1,0xfbf8f2],[1,-1.7,0xb088e0],[1.9,1.4,0xf2c94c],[-1.1,1.8,0xb088e0],[2,-1.1,0xf098b8],[-2.6,-.4,0xf2c94c]].forEach(([dx,dz,col])=>{const q=at(dx,dz),g=new T.Group();cushions.add(g);prop(g,Sph(.24,10,8),moss,0,.03,0).scale.y=.45;for(let k=0;k<9;k++){const a=k*2.4,r=.05+k*.02;prop(g,Sph(.045,6,4),L(col),Math.cos(a)*r,.15-r*.2,Math.sin(a)*r)}g.position.set(q.x,q.y,q.z)});
+weld(cushions);
 
 /* --- the loose rock --- */
 const K=at(-1.75,.25),hole=prop(scene,new T.CircleGeometry(.5,20).rotateX(-Math.PI/2),L(0x4a3426),K.x,K.y+.05,K.z);
@@ -43,7 +48,7 @@ show();
 {const h=new T.Group(),felt=L(0x243258,{side:T.DoubleSide}),gold=Ph(0xf2c25c,{shininess:110,specular:0xffffff,emissive:0x553300,emissiveIntensity:.4});h.position.y=.34;
 prop(h,new T.CylinderGeometry(.74,.74,.07,3),felt,0,.02,0);for(let i=0;i<3;i++){const a=i/3*Math.PI*2+Math.PI/3,f=prop(h,new T.BoxGeometry(.9,.3,.06),felt,Math.sin(a)*.38,.15,Math.cos(a)*.38);f.rotation.set(-.3,a,0,'YXZ');const t=prop(h,new T.BoxGeometry(.9,.05,.08),gold,Math.sin(a)*.43,.3,Math.cos(a)*.43);t.rotation.y=a}
 prop(h,new T.SphereGeometry(.4,18,10,0,Math.PI*2,0,Math.PI*.5),felt,0,.03,0);prop(h,Sph(.08,10,8),gold,0,.3,.38);
-const plume=prop(h,Sph(.12,10,8),L(0xd8483a),-.28,.46,.05);plume.scale.set(.6,2,.6);plume.rotation.z=.5;h.visible=false;shad(h);GUS.head.add(h);GUS.hats.captain=h}
+const plume=prop(h,Sph(.12,10,8),L(0xd8483a),-.28,.46,.05);plume.scale.set(.6,2,.6);plume.rotation.z=.5;h.visible=false;shad(h);GUS.head.add(h);weld(h);GUS.hats.captain=h}
 {const before=drawHat;drawHat=(cv,id)=>{if(id!=='captain')return before(cv,id);const g=cv.getContext('2d'),W=cv.width;g.clearRect(0,0,W,W);g.save();g.scale(W/96,W/96);g.fillStyle='#243258';g.strokeStyle='#3a241a';g.lineWidth=3;g.beginPath();g.moveTo(8,66);g.quadraticCurveTo(24,18,48,26);g.quadraticCurveTo(72,18,88,66);g.quadraticCurveTo(48,52,8,66);g.fill();g.stroke();g.fillStyle='#f2c25c';g.beginPath();g.arc(48,42,8,0,7);g.fill();g.stroke();g.restore()}}
 /* it is never for sale: it only joins Erika's list once it has been found */
 const list=()=>{const i=HAT_LIST.indexOf(HAT),has=q4().chest===2;if(has&&i<0)HAT_LIST.push(HAT);else if(!has&&i>=0)HAT_LIST.splice(i,1)};
@@ -57,10 +62,10 @@ const lid=new T.Group();lid.position.set(0,.63,-.4);box.add(lid);
 const dome=prop(lid,new T.CylinderGeometry(.42,.42,1.3,18,1,false,0,Math.PI),L(0x8a5a34,{map:barkT,side:T.DoubleSide}),0,0,.4);dome.rotation.z=Math.PI/2;dome.scale.x=.75;
 for(const x of[-.45,.45]){const b=prop(lid,new T.TorusGeometry(.43,.035,6,18,Math.PI),iron,x,0,.4);b.rotation.y=Math.PI/2;b.scale.y=.75}
 prop(box,new T.BoxGeometry(.24,.26,.05),brass,0,.5,.43);prop(box,new T.CircleGeometry(.045,10),B(0x1a100a),0,.53,.46);prop(box,new T.BoxGeometry(.035,.1,.01),B(0x1a100a),0,.47,.459);
-shad(root,true);
+shad(root,true);weld(lid);
 for(let i=0;i<9;i++){const a=i*.7,m=prop(root,Sph(.22,8,6),L(0xecd7a6,{map:sandT}),Math.cos(a)*.85,0,Math.sin(a)*.62);m.scale.set(1.4,.45,1.1)}
 for(const[x,z,r]of[[-.8,.45,.4],[.75,.55,-.6],[.9,-.3,1.2]])prop(root,new T.BoxGeometry(.5,.04,.09),L(0x4f7a42),x,.12,z).rotation.y=r;
-ao(root,0,0,1,.7,.45);
+ao(root,0,0,1,.7,.45);weld(box,[lid,inside]);weld(root,[box]);
 const prize=GUS.hats.captain.clone();prize.visible=true;prize.position.set(0,.3,0);prize.scale.setScalar(.8);prize.visible=false;box.add(prize);
 const col={x:P.x,z:P.z,r:.55,off:1};cols.push(col);
 {const before=clearOf;clearOf=(x,z,pad)=>Math.hypot(x-P.x,z-P.z)>pad+1.6&&before(x,z,pad)}

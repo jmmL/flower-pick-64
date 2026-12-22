@@ -28,8 +28,8 @@ rest.forEach((m,i)=>add(m,1+(i*2)%5,m.userData.src||null));
 (OAK.leaves||[]).forEach((m,i)=>add(m,1+(i*3)%5,null));
 /* boughs show through the gaps */
 const boughs=[];
-broad.forEach((t,n)=>{for(let i=0;i<4;i++){const a=i*1.57+n,end=new T.Vector3(Math.cos(a)*.95,2.55+(i%2)*.5,Math.sin(a)*.95),from=new T.Vector3(0,1.45,0),d=end.clone().sub(from),
-m=M(new T.CylinderGeometry(.03,.11,d.length(),6),trunkM.clone());m.userData.src=trunkM;m.position.copy(from).add(end).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());m.castShadow=true;t.g.add(m);boughs.push(m)}});
+broad.forEach((t,n)=>{const bg=new T.Group();t.g.add(bg);for(let i=0;i<4;i++){const a=i*1.57+n,end=new T.Vector3(Math.cos(a)*.95,2.55+(i%2)*.5,Math.sin(a)*.95),from=new T.Vector3(0,1.45,0),d=end.clone().sub(from),
+m=M(new T.CylinderGeometry(.03,.11,d.length(),6),trunkM.clone());m.userData.src=trunkM;m.position.copy(from).add(end).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());m.castShadow=true;bg.add(m)}weld(bg);boughs.push(bg)});
 
 /* --- a few leaves coming down; each shrinks away as it lands, so none pile up over the flowers --- */
 const N=70,shape=new T.BufferGeometry();shape.setAttribute('position',new T.Float32BufferAttribute([0,0,-.1,.06,0,0,0,0,.1,0,0,-.1,0,0,.1,-.06,0,0],3));shape.computeVertexNormals();
