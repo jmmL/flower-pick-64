@@ -129,13 +129,14 @@ let tur=null;
 function turtleVisit(){tur={t:0,seen:false};turtle.visible=true}
 
 /* --- the swimming gear --- */
-function gear(head,y,z,s){const g=new T.Group(),blue=Ph(0x2860d0,{shininess:90,specular:0xffffff}),glass=Ph(0xaee8ff,{transparent:true,opacity:.45,shininess:140,specular:0xffffff}),tube=Ph(0xffc820,{shininess:90});
+function gear(head,y,z,s,from=[.6,-.21,-.04],to=[.18,.07,-.04]){const g=new T.Group(),blue=Ph(0x2860d0,{shininess:90,specular:0xffffff}),glass=Ph(0xaee8ff,{transparent:true,opacity:.45,shininess:140,specular:0xffffff}),tube=Ph(0xffc820,{shininess:90});
 for(const k of[-1,1]){prop(g,new T.TorusGeometry(.13,.038,8,18),blue,k*.155,0,0);prop(g,new T.CircleGeometry(.125,16),glass,k*.155,0,0)}
 prop(g,new T.BoxGeometry(.08,.05,.04),blue,0,.02,0);prop(g,new T.TorusGeometry(.51,.055,6,28,Math.PI),blue,0,0,-.42).rotation.x=-Math.PI/2;
 prop(g,new T.CylinderGeometry(.065,.065,1.15,8),tube,.55,.18,-.55).rotation.x=-1.25;prop(g,new T.CylinderGeometry(.085,.085,.22,8),L(0xe04830),.55,.37,-1.16).rotation.x=-1.25;
-prop(g,new T.CylinderGeometry(.065,.065,.5,8),tube,.39,-.07,-.04).rotation.set(0,0,1.0);
+/* the mouthpiece, from the side pipe round to his mouth */
+{const a=new T.Vector3(...from),d=new T.Vector3(...to).sub(a),l=d.length(),m=prop(g,new T.CylinderGeometry(.065,.065,l,8),tube,...a.addScaledVector(d,.5).toArray());m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())}
 g.position.set(0,y,z);g.scale.setScalar(s);g.visible=false;head.add(g);return g}
-const gogG=gear(GUS.head,.1,.53,1),gogE=gear(ERI.hd,.03,.45,.85);
+const gogG=gear(GUS.head,.1,.53,1,[.55,0,0],[.08,-.27,.06]),gogE=gear(ERI.hd,.03,.45,.85);
 
 /* --- getting in and out --- */
 let deep=0,dive=null,ouch=0,named={};
