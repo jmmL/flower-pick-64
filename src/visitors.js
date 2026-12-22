@@ -59,8 +59,8 @@ ask:'The journal says who loves a certain nodding white flower. Would one be eno
 
 sitter('bunny','A rabbit',2.9,-.95,-.75,{when:()=>planted('dandelion','harebell')>=1&&mild()&&day(),
 make(g){const b=new T.Group(),geo=bunGeo.clone();b.add(M(geo,bunM));const ear=s=>({at:[s*.1,.9,.27],w:(x,y)=>x*s>0?clay.ss(.9,1.08,y):0});this.bend=clay.rig(geo,{earL:ear(-1),earR:ear(1)});
-for(const s of[-1,1]){const x=clay.reach(bunF,0,.75,.42,s*Math.PI/2);prop(b,Sph(.038,10,8),eyeM,s*(x-.012),.75,.42);prop(b,Sph(.011,6,4),B(0xffffff),s*(x+.022),.766,.435)}
-prop(b,Sph(.042,10,8),B(0xe99aa0),0,.67,clay.reach(bunF,0,.67,0,0)).scale.set(1.2,.85,.7);g.add(b);this.b=b;blob(.45,0,0,g)},
+bunFace(b);
+g.add(b);this.b=b;blob(.45,0,0,g)},
 move(o){o.place();const t=now%3.4;o.bend({earL:[t<.3?Math.sin(t/.3*Math.PI)*.5:0,0,0],earR:[Math.sin(now*1.1)*.08,0,0]});o.b.rotation.x=Math.sin(now*.6)>.6?.18+Math.sin(now*11)*.03:0},
 lines:['The rabbit is chewing something. It would rather not say what.','Its nose goes nineteen to the dozen. It likes it here.'],
 ask:'What would bring a rabbit round? Something you could blow on, perhaps?'});
