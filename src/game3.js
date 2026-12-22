@@ -27,8 +27,8 @@ onSeason.forEach(f=>f(s));plantMeadow();spawnGarden();setupWeather();applyLook()
 try{localStorage.setItem('fp64season',s)}catch(e){}updHud()}
 function cyc(t){if(t<.6)return['day','day',0];if(t<.68)return['day','dusk',(t-.6)/.08];if(t<.74)return['dusk','night',(t-.68)/.06];if(t<.9)return['night','night',0];if(t<.95)return['night','dusk',(t-.9)/.05];return['dusk','day',(t-.95)/.05]}
 const tc1=new T.Color(),tc2=new T.Color(),tc3=new T.Color();let tday=.08;
-/* how much of a snow cloud's white takes over: all of it by day, about half at dawn and dusk so they stay warm */
-const snowWhite=t=>{const[a,b,k]=cyc(t);return.45+.55*((a==='day'?1-k:0)+(b==='day'?k:0))};
+/* 1 in full daylight, 0 at dusk and night: cloud leaves the pink evenings and their long shadows alone */
+const daylight=t=>{const[a,b,k]=cyc(t);return(a==='day'?1-k:0)+(b==='day'?k:0)};
 function applyTime(t){const[a,b,k]=cyc(t),P=PAL[season],A=P[a],Bp=P[b],rw=WX.rain*.8*(1-nf*.7);
 const mix=(key,out)=>{out.copy(A[key]).lerp(Bp[key],k);if(rw>0)out.lerp(RAINP[key],rw);return out},mixN=key=>lerp(lerp(A[key],Bp[key],k),RAINP[key],rw);
 nf=t<.68?0:t<.74?(t-.68)/.06:t<.9?1:t<.95?1-(t-.9)/.05:0;
@@ -36,7 +36,7 @@ mix('fog',scene.fog.color);if(WX.fog>0)scene.fog.color.lerp(tc3.set(nf>.5?0x5a64
 mix('hs',hemi.color);mix('hg',hemi.groundColor);hemi.intensity=mixN('hi');mix('dc',dl.color);dl.intensity=mixN('di');fill.intensity=.22;
 scene.fog.near=lerp(lerp(34,18,WX.rain),5,WX.fog);scene.fog.far=lerp(lerp(95,70,WX.rain),34,WX.fog);
 aimSun(t);
-skyColours(a,b,k,rw,season==='winter'?WX.heavy*.85*(1-nf*.85)*snowWhite(t):0);
+skyColours(a,b,k,rw,season==='winter'?WX.heavy*.5*daylight(t):0);
 setSky(t);ffM.opacity=nf*.9*(1-WX.rain);
 winM.emissive.setHex(0xe09040).multiplyScalar(.12+.9*Math.max(nf,WX.rain*.5));win60M.emissive.copy(winM.emissive);
 SP.forEach(s=>{if(s.glow)s.pm.emissive.setHex(s.col).multiplyScalar(.08+s.glow*Math.max(nf,area==='cave'?1:0,WX.fog*.4))});

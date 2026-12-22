@@ -683,7 +683,7 @@ const texel=60/dl.shadow.mapSize.x;for(const v of[sunSide,sunTop]){const d=sunMi
 dl.target.position.copy(sunMid);dl.position.copy(sunAt).multiplyScalar(45).add(sunMid)}
 
 /* Weather and time of day; applyTime has already mixed the colours. */
-function setSky(t){const full=WX.type==='fullmoon',snowing=season==='winter'?WX.heavy:0,over=Math.max(WX.rain,snowing),clear=(1-WX.rain)*(1-snowing*.8);
+function setSky(t){const full=WX.type==='fullmoon',snowing=season==='winter'?WX.heavy:0,over=Math.max(WX.rain,snowing*(.7+.1*daylight(t))),clear=(1-WX.rain)*(1-snowing*.8);
 skyU.night.value=nf;skyU.over.value=over;skyU.fog.value=WX.fog;const K=skyOf();skyU.wint.value=K.wint;skyU.haze.value.copy(scene.fog.color);
 /* across the sky from right to left; below the horizon the sea hides it */
 const k=sunK(t),up=k<=1,P=pathOf();sunX=P.wide*(1-2*(up?k:k<(1+SUNDARK)/2?1:0));/* it clears the far hills soon after rising and lingers above them in the evening */
@@ -2270,7 +2270,8 @@ let rainWas=0,bowWas=0,fogWas=0;
 /* how much of the sun the weather hides, 0 to 1: falling snow, rain or fog */
 const overcast=()=>Math.max(season==='winter'?WX.heavy:0,WX.rain,WX.fog*.8);
 function pickW(list){let t=list.reduce((a,b)=>a+b[1],0)*Math.random();for(const [k,w] of list){if((t-=w)<=0)return k}return list[0][0]}
-function rollWeather(){let w;if(season==='winter')w=!S.firstSnow?'snow':moonAge(S.day)?pickW([['clear',45],['snow',20],['fog',15],['stars',10]]):'fullmoon';else w=!moonAge(S.day)?'fullmoon':pickW({spring:[['clear',34],['rain',36],['fog',10],['stars',10]],summer:[['clear',42],['rain',24],['fog',14],['stars',10]],autumn:[['clear',36],['rain',18],['fog',26],['stars',10]]}[season]);
+function rollWeather(){let w;/* snow and fog never follow one another, so crisp blue days with snow on the ground come round often */
+if(season==='winter')w=!S.firstSnow?'snow':!moonAge(S.day)?'fullmoon':S.wx==='snow'||S.wx==='fog'?'clear':pickW([['clear',55],['snow',20],['fog',10],['stars',10]]);else w=!moonAge(S.day)?'fullmoon':pickW({spring:[['clear',34],['rain',36],['fog',10],['stars',10]],summer:[['clear',42],['rain',24],['fog',14],['stars',10]],autumn:[['clear',36],['rain',18],['fog',26],['stars',10]]}[season]);
 /* the wizard's hat has had its say */
 if(S.q.spell){w=S.q.spell;delete S.q.spell}
 if(w==='snow'&&!S.firstSnow){S.firstSnow=true;WX.first=true}else WX.first=false;S.wx=w;setupWeather()}
@@ -2388,8 +2389,8 @@ onSeason.forEach(f=>f(s));plantMeadow();spawnGarden();setupWeather();applyLook()
 try{localStorage.setItem('fp64season',s)}catch(e){}updHud()}
 function cyc(t){if(t<.6)return['day','day',0];if(t<.68)return['day','dusk',(t-.6)/.08];if(t<.74)return['dusk','night',(t-.68)/.06];if(t<.9)return['night','night',0];if(t<.95)return['night','dusk',(t-.9)/.05];return['dusk','day',(t-.95)/.05]}
 const tc1=new T.Color(),tc2=new T.Color(),tc3=new T.Color();let tday=.08;
-/* how much of a snow cloud's white takes over: all of it by day, about half at dawn and dusk so they stay warm */
-const snowWhite=t=>{const[a,b,k]=cyc(t);return.45+.55*((a==='day'?1-k:0)+(b==='day'?k:0))};
+/* 1 in full daylight, 0 at dusk and night: cloud leaves the pink evenings and their long shadows alone */
+const daylight=t=>{const[a,b,k]=cyc(t);return(a==='day'?1-k:0)+(b==='day'?k:0)};
 function applyTime(t){const[a,b,k]=cyc(t),P=PAL[season],A=P[a],Bp=P[b],rw=WX.rain*.8*(1-nf*.7);
 const mix=(key,out)=>{out.copy(A[key]).lerp(Bp[key],k);if(rw>0)out.lerp(RAINP[key],rw);return out},mixN=key=>lerp(lerp(A[key],Bp[key],k),RAINP[key],rw);
 nf=t<.68?0:t<.74?(t-.68)/.06:t<.9?1:t<.95?1-(t-.9)/.05:0;
@@ -2397,7 +2398,7 @@ mix('fog',scene.fog.color);if(WX.fog>0)scene.fog.color.lerp(tc3.set(nf>.5?0x5a64
 mix('hs',hemi.color);mix('hg',hemi.groundColor);hemi.intensity=mixN('hi');mix('dc',dl.color);dl.intensity=mixN('di');fill.intensity=.22;
 scene.fog.near=lerp(lerp(34,18,WX.rain),5,WX.fog);scene.fog.far=lerp(lerp(95,70,WX.rain),34,WX.fog);
 aimSun(t);
-skyColours(a,b,k,rw,season==='winter'?WX.heavy*.85*(1-nf*.85)*snowWhite(t):0);
+skyColours(a,b,k,rw,season==='winter'?WX.heavy*.5*daylight(t):0);
 setSky(t);ffM.opacity=nf*.9*(1-WX.rain);
 winM.emissive.setHex(0xe09040).multiplyScalar(.12+.9*Math.max(nf,WX.rain*.5));win60M.emissive.copy(winM.emissive);
 SP.forEach(s=>{if(s.glow)s.pm.emissive.setHex(s.col).multiplyScalar(.08+s.glow*Math.max(nf,area==='cave'?1:0,WX.fog*.4))});
@@ -4804,8 +4805,8 @@ const STYLE={
  /* colour wash over the whole picture: saturation, a lift towards white, and a tint */
  grade:{sat:1,lift:0,tint:[1,1,1]},
  light:{glare:.93,bloom:.12,nightBloom:.38,warm:.04,vignette:.2,nightDim:.8,sun:0xfff0d8,sky:0xf2f0ff,soften:.5,
-  /* winter brightness, and how much of the sun's light cloud turns into soft light from all round */
-  snowLift:.1,cloudSoften:.8,snowSky:0xf0f4ff,snowBounce:0xb4bcd4}};
+  /* under cloud: how much sun becomes soft light, how much darker the shadows under things get, and extra light on snow */
+  cloudSoften:.45,cloudContact:.7,snowLift:.08,snowSky:0xf0f4ff,snowBounce:0xb4bcd4}};
 
 /* every Lambert and Phong surface is lit per pixel in two flat tones */
 const celV=n=>n.toFixed(3);
@@ -5304,11 +5305,11 @@ applyTime=t=>{base(t);const day=1-nf;grassM.emissive.setHex(area==='cave'?0:STYL
  /* the flat shaded side gets light it did not have before, so the lamps are turned down to match */
  const dim=lerp(1,G.nightDim,nf);hemi.intensity*=lerp(1,K.hemi,day)*dim;dl.intensity*=lerp(1,K.sun,day)*dim;fill.intensity*=K.fill*dim;
  if(season!=='winter'){dl.color.lerp(sunC,G.soften*day);hemi.color.lerp(skyC,.7*G.soften*day)}
- /* snow sends light back up, so it is lit enough to read as white and not as concrete */
- else hemi.intensity*=1+G.snowLift*day;
- /* under cloud the light comes from the whole sky: most of the sun's share moves there, and shadows turn faint */
- const veil=overcast();if(veil>0){const moved=dl.intensity*G.cloudSoften*veil;dl.intensity-=moved;hemi.intensity+=moved;
-  if(season==='winter'){const w=veil*day*snowWhite(t);hemi.color.lerp(snowSkyC,w);hemi.groundColor.lerp(snowBounceC,w)}}};}
+ /* cloud by day moves some of the sun's light to the whole sky, and the soft shadows under things deepen */
+ const veil=overcast()*daylight(t);shadowM.opacity=1+G.cloudContact*veil;
+ if(veil>0){const moved=dl.intensity*G.cloudSoften*veil;dl.intensity-=moved;hemi.intensity+=moved;
+  /* snow sends light back up, so it reads as white and not as concrete */
+  if(season==='winter'){hemi.intensity*=1+G.snowLift*veil;hemi.color.lerp(snowSkyC,.5*veil);hemi.groundColor.lerp(snowBounceC,.5*veil)}}};}
 
 /* ===== title screen: the logo, and a close-up of the three friends outside the cottage ===== */
 

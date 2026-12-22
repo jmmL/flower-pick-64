@@ -25,8 +25,8 @@ const STYLE={
  /* colour wash over the whole picture: saturation, a lift towards white, and a tint */
  grade:{sat:1,lift:0,tint:[1,1,1]},
  light:{glare:.93,bloom:.12,nightBloom:.38,warm:.04,vignette:.2,nightDim:.8,sun:0xfff0d8,sky:0xf2f0ff,soften:.5,
-  /* winter brightness, and how much of the sun's light cloud turns into soft light from all round */
-  snowLift:.1,cloudSoften:.8,snowSky:0xf0f4ff,snowBounce:0xb4bcd4}};
+  /* under cloud: how much sun becomes soft light, how much darker the shadows under things get, and extra light on snow */
+  cloudSoften:.45,cloudContact:.7,snowLift:.08,snowSky:0xf0f4ff,snowBounce:0xb4bcd4}};
 
 /* every Lambert and Phong surface is lit per pixel in two flat tones */
 const celV=n=>n.toFixed(3);
