@@ -1,7 +1,7 @@
 // Phone-first visual tests: `npm test`. Screenshots land in tests/shots/ to look over by eye;
 // the checks below catch text and controls that collide or fall off the screen.
 const fs = require('fs'), path = require('path');
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 
 const root = path.join(__dirname, '..'), shots = path.join(__dirname, 'shots');
 const file = process.env.PAGE || path.join(root, 'index.html');
@@ -14,6 +14,13 @@ const PHONES = {
   small: [320, 568], android: [360, 640], iphone: [390, 664], 'iphone-sideways': [844, 390], 'small-sideways': [667, 343],
   'iphone-notch': [390, 844, [47, 0, 34, 0]], 'iphone-notch-sideways': [844, 390, [0, 47, 21, 47]],
 };
+
+// Chrome on Android: Playwright's profiles bring the screen size (with the address bar showing), pixel density and browser name.
+for (const [name, device] of Object.entries({ pixel: 'Pixel 7', 'pixel-sideways': 'Pixel 7 landscape', galaxy: 'Galaxy S24', 'galaxy-sideways': 'Galaxy S24 landscape' })) {
+  const d = devices[device];
+  if (!d) throw new Error(`This Playwright has no "${device}" profile: run npm install`);
+  PHONES[name] = [d.viewport.width, d.viewport.height, undefined, { userAgent: d.userAgent, deviceScaleFactor: d.deviceScaleFactor }];
+}
 
 const SAVE = `Object.assign(S,{coins:1234,rank:1,wish:'poppy',q:{crownAsk:1,fairAsk:1},
   journal:Object.fromEntries(SP.slice(0,9).map(s=>[s.id,{n:1,best:'S',cm:30,day:1}])),
@@ -120,8 +127,8 @@ const screensFor = season => {
   let failed = 0;
   // ONLY=iphone,small-sideways limits the run while working on a fix.
   const phones = Object.entries(PHONES).filter(([name]) => !process.env.ONLY || process.env.ONLY.split(',').includes(name));
-  for (const season of (process.env.SEASON || 'spring,summer,autumn,winter').split(',')) for (const [phone, [width, height, insets = [0, 0, 0, 0]]] of phones) {
-    const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  for (const season of (process.env.SEASON || 'spring,summer,autumn,winter').split(',')) for (const [phone, [width, height, insets = [0, 0, 0, 0], profile]] of phones) {
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, ...profile });
     await context.route('**/three.min.js', r => r.fulfill({ path: three, contentType: 'application/javascript' }));
     await context.route('http://game/', r => r.fulfill({ body: html.replace(/env\(safe-area-inset-(top|right|bottom|left)\)/g, (_, side) => insets[['top', 'right', 'bottom', 'left'].indexOf(side)] + 'px'), contentType: 'text/html' }));
     const page = await context.newPage(), errors = [];

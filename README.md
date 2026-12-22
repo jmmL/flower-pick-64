@@ -24,10 +24,12 @@ Edit `src/`, run the build, and commit both. It loads Three.js r128 and a Google
 
 ## Visual tests
 
-The game is designed for phones first. `npm test` opens it at seven phone sizes (upright, sideways and with iPhone notch margins), in summer and winter, fails if text or controls collide or fall off the screen, and saves screenshots to `tests/shots/` to look over:
+The game is designed for phones first. `npm test` opens it at iPhone, small and Android (Pixel and Galaxy) phone sizes, upright, sideways and with iPhone notch margins, in summer and winter, fails if text or controls collide or fall off the screen, and saves screenshots to `tests/shots/` to look over:
 
 ```sh
 npm install
 npx playwright install chromium
 npm test
 ```
+
+`npm test` also plays the game in Chrome as a Pixel 7 with real touches, and checks sound, dark mode and Add to Home screen. For just the Android phones and that check, run `npm run test:android`. Samsung Internet, Firefox for Android and real hardware are not covered.
