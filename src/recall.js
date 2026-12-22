@@ -40,6 +40,8 @@ const MEMORIES=[
  m=>[[SE,`Did anybody come and sit with you ${m.at}?`],[SG,'One or two.'],[SM,'I think they like you best when you keep still.']]]},
 {k:'duck',from:0,to:2,say:[m=>[[SE,'The duck says thank you for its dinner.'],[SM,'Ducks can\'t talk, Erika.'],[SE,'Not to YOU.']]]},
 {k:'bunny',from:0,to:2,say:[()=>[[SE,'I saw a bunny following you! Or were you following the bunny?'],[SG,'We took turns.']]]},
+{k:'guest',from:0,to:2,say:[()=>[[SE,'Somebody came to visit your garden! I saw their bottom going behind a flower.'],[SM,'She means that in a scientific way.']],
+ ()=>[[SM,'Your garden gets more visitors than we do.'],[SE,'We should be more flowery.']]]},
 {k:'plant',from:1,to:5,say:[m=>[[SE,`I said hello to the ${flowerName(m.id)} in your garden.`],[SM,'She introduced herself first. It was all very polite.']],
  m=>[[SM,`Your ${flowerName(m.id)} has settled in nicely. I walked past twice to check.`],[SE,'THREE times.']]]},
 {k:'season',from:0,to:2,say:[()=>({spring:[[SE,'It\'s SPRING! I took one sock off!'],[SM,'She is taking it slowly.']],summer:[[SM,'It\'s summer! We are having our lemonade outside.'],[SE,'We always have it outside. But now it\'s WARM.']],
@@ -59,7 +61,7 @@ return null}
 /* sums that go up when something happens. A journal that has just been opened is only read, not remarked on */
 const NOTICE={turtle:()=>S.q.turtle?1:0,chest:()=>q4().chest===2?1:0,nest:()=>S.q.nest?1:0,fair:()=>S.q.fairDone?1:0,crown:()=>S.q.crownDone?1:0,golf:()=>q4().golfWins||0,crumble:()=>q4().crumbles||0,
  sue:()=>q4().sue&&q4().sue.done?1:0,jam:()=>q4().jamPaid?1:0,frogs:()=>q4().frogsMet?1:0,dived:()=>S.q.dived?1:0,walled:()=>S.q.walled?1:0,cave:()=>S.seen.cave?1:0,bunny:()=>S.seen.bun2?1:0,
- duck:()=>Object.keys(S.q.duck||{}).length};
+ guest:()=>Object.keys(S.q.guests||{}).length,duck:()=>Object.keys(S.q.duck||{}).length};
 let noticed=null;
 perFrame.push(()=>{if(mode==='title')return;
  if(!noticed||noticed.S!==S){noticed={S,n:{},day:S.day,wx:S.wx,season,beds:S.garden.length,t:0};for(const k in NOTICE)noticed.n[k]=NOTICE[k]();
