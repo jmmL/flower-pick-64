@@ -158,9 +158,11 @@ if(b.x>=GOAL){golfEnd(G.turn);return}
 if(Math.hypot(b.vx,b.vz)<.6&&G.t>.3){b.vx=b.vz=0;G.turn=(G.turn+1)%3;golfTurn();b=G.b[G.turn]}}
 G.b.forEach((o,i)=>{const e=eggs[i],ow=toW(o.x,o.z),y=groundAt(ow.x,ow.z,0);e.position.set(ow.x,y+.4,ow.z);if(Math.hypot(o.vx,o.vz)>.3){e.rotation.x+=o.vz*dt*2;e.rotation.z-=o.vx*dt*2}
 /* each golfer walks along beside their egg with a club, and swings it on their turn */
-const up=i===G.turn&&G.st!=='roll',a=(up?G.a:o.a)-TH,side=i===G.turn?1.4:i===2?-1.6:1.6,sx=ow.x-Math.sin(a)*(up?.2:.6)+Math.cos(a)*side,sz=ow.z-Math.cos(a)*(up?.2:.6)-Math.sin(a)*side,sy=groundAt(sx,sz,0),swing=up?(G.st==='power'?-G.p*1.4:0):i===G.turn&&G.t<.5?1.1*(1-G.t*2):0,cl=clubs[i];
+const up=i===G.turn&&G.st!=='roll',a=(up?G.a:o.a)-TH,side=i===G.turn?1.4:i===2?-1.6:1.6,spot_={x:ow.x-Math.sin(a)*(up?.2:.6)+Math.cos(a)*side,z:ow.z-Math.cos(a)*(up?.2:.6)-Math.sin(a)*side};
+/* golfers go round the rabbit, trees and walls, never through them */
+pushOut(spot_);const sx=spot_.x,sz=spot_.z,sy=groundAt(sx,sz,0),swing=up?(G.st==='power'?-G.p*1.4:0):i===G.turn&&G.t<.5?1.1*(1-G.t*2):0,cl=clubs[i];
 cl.visible=true;cl.position.set(sx-Math.cos(a)*.5,sy+.05,sz+Math.sin(a)*.5);cl.rotation.set(swing,a,0);
-const k=[null,MAG,PART][i];if(k){const far=Math.hypot(sx-k.x,sz-k.z);k.st='cut';const step=Math.min(1,dt*(far>.3?5:12));k.x+=(sx-k.x)*step;k.z+=(sz-k.z)*step;k.mv=far>.3?1:0;k.ph+=far>.3?dt*11:0;k.ang=a-Math.PI/2*(far>.3?0:1);k.g.visible=true;k.g.position.set(k.x,groundAt(k.x,k.z,0),k.z);k.g.rotation.y=k.ang}
+const k=[null,MAG,PART][i];if(k){const far=Math.hypot(sx-k.x,sz-k.z);if(far>9){k.x=sx;k.z=sz}k.st='cut';const step=Math.min(1,dt*(far>.3?5:12));k.x+=(sx-k.x)*step;k.z+=(sz-k.z)*step;pushOut(k);k.mv=far>.3?1:0;k.ph+=far>.3?dt*11:0;k.ang=a-Math.PI/2*(far>.3?0:1);k.g.visible=true;k.g.position.set(k.x,groundAt(k.x,k.z,0),k.z);k.g.rotation.y=k.ang}
 else{pl.x=sx;pl.z=sz;pl.y=sy;pl.ang=a-Math.PI/2;pl.vx=pl.vz=0;HERO.g.position.set(sx,sy,sz);HERO.g.rotation.y=pl.ang}});
 const bw=toW(b.x,b.z),y=groundAt(bw.x,bw.z,0),a=(G.st==='roll'?b.a:G.a)-TH,fx=Math.sin(a),fz=Math.cos(a);
 arrow.visible=!G.turn&&G.st!=='roll';arrow.position.set(bw.x,y+.14,bw.z);arrow.rotation.y=G.a-TH;arrow.scale.set(1,1,G.st==='power'?.5+G.p:1);

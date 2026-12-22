@@ -871,8 +871,8 @@ const dome=M(Sph(.36,18,12),Ph(0xddeeff,{transparent:true,opacity:.35,shininess:
 const pot=M(new T.CylinderGeometry(.16,.12,.22,12),L(0xc4704c));pot.position.set(1.1,1.05,0);fair.add(pot);
 fair.userData.slot=new T.Group();fair.userData.slot.position.set(1.1,1.1,0);fair.add(fair.userData.slot);
 const banT=ctex(256,48,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,256,48);c.fillStyle='#4f7a9a';c.fillRect(0,40,256,8);c.fillStyle='#3a241a';c.font='30px "Lilita One",sans-serif';c.textAlign='center';c.fillText('JUNIOR SCIENCE FAIR',128,32,244)});
-const ban=M(new T.PlaneGeometry(3.6,.68),L(0xffffff,{map:banT,side:T.DoubleSide}));ban.position.set(0,2.6,-.5);fair.add(ban);
-for(const sx of[-1.8,1.8]){const p=M(new T.CylinderGeometry(.05,.05,2.9,6),L(0x8b6b4c));p.position.set(sx,1.45,-.5);fair.add(p)}
+const ban=M(new T.PlaneGeometry(3.6,.68),L(0xffffff,{map:banT,side:T.DoubleSide}));ban.position.set(0,3.05,-.5);fair.add(ban);
+for(const sx of[-1.8,1.8]){const p=M(new T.CylinderGeometry(.05,.05,3.35,6),L(0x8b6b4c));p.position.set(sx,1.675,-.5);fair.add(p)}
 const stump=M(new T.CylinderGeometry(.35,.42,.6,12),trunkM);stump.position.set(2.4,.3,.3);fair.add(stump);
 {const q=rvA(BASE.x,BASE.z,.2,2.6);fair.position.set(q.x,0,q.z)}fair.rotation.y=CYAW;fair.visible=false;shad(fair);scene.add(fair);weld(fair,[fair.userData.slot])}
 /* tunnels */
@@ -1900,29 +1900,42 @@ if(land){WX.landed=true;const s=meadowSpot(6);if(!s)return;after(1.4,()=>{burst(
 
 /* ===== cutscenes: maypole, science fair, credits ===== */
 const ribbons=[];{const RC=[0xe8845f,0xf2c25c,0x6f94d6,0xeea0b8],N=10;for(let r=0;r<4;r++){const g=new T.BufferGeometry(),pos=new Float32Array((N+1)*2*3),idx=[];for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(idx);const m=M(g,L(RC[r],{side:T.DoubleSide}));m.frustumCulled=false;m.visible=false;scene.add(m);ribbons.push(m)}}
-function setRibbon(m,a,b,w){const p=m.geometry.attributes.position.array,N=10;for(let i=0;i<=N;i++){const t=i/N,x=lerp(a.x,b.x,t),z=lerp(a.z,b.z,t),y=lerp(a.y,b.y,t)-Math.sin(t*Math.PI)*.35;const o=i*6;p[o]=x;p[o+1]=y+w;p[o+2]=z;p[o+3]=x;p[o+4]=y-w;p[o+5]=z}m.geometry.attributes.position.needsUpdate=true;m.geometry.computeVertexNormals()}
+function setRibbon(m,a,b,w){const p=m.geometry.attributes.position.array,N=10;for(let i=0;i<=N;i++){const t=i/N,x=lerp(a.x,b.x,t),z=lerp(a.z,b.z,t),y=lerp(a.y,b.y,t);const o=i*6;p[o]=x;p[o+1]=y+w;p[o+2]=z;p[o+3]=x;p[o+4]=y-w;p[o+5]=z}m.geometry.attributes.position.needsUpdate=true;m.geometry.computeVertexNormals()}
 let dancers=[];
 async function maypoleDance(first){await cutStart();applyLook();maypole.visible=true;mpCol.off=false;mpWrap.scale.y=.001;want='maypole';area='top';flowers.forEach(f=>{if(!f.hab&&!f.garden&&f.st!=='held'&&Math.hypot(f.x-MP.x,f.z-MP.z)<4.5){f.st='fade';f.t=0}});
 dancers=[{a:GUS,dir:1,th:0},{a:MAG,dir:-1,th:Math.PI/2},{a:ERI,dir:1,th:Math.PI},{a:buns[0],dir:-1,th:Math.PI*1.5,bun:1}];
 dancers.forEach(d=>{if(!d.bun){d.a.st='cut';d.a.pose=''}else d.a.st='cut'});GUS.g.visible=true;MAG.g.visible=true;ERI.g.visible=true;heroCut=true;
 placeDancers(0);camOv={orbit:MP,r:9,h:5.5,ly:2.2,sp:.25};snapCam();ribbons.forEach(r=>r.visible=true);
+/* everyone else sits well back: stray bunnies out of the ring, and Erika's cat to watch */
+buns.slice(1).forEach(b=>{const dx=b.x-MP.x,dz=b.z-MP.z,d=Math.hypot(dx,dz)||1;if(d>=6)return;b.st='cut';b.x=MP.x+dx/d*6;b.z=MP.z+dz/d*6;b.ang=Math.atan2(-dx,-dz);b.b.position.y=0;b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=b.ang});
+if(S.q.cat){const q=rvA(MP.x,MP.z,-4.6,-1.6);cat.scene={x:q.x,z:q.z,ang:Math.atan2(MP.x-q.x,MP.z-q.z)}}
 await fadeIn();banner('Maypole Dance!',season==='winter'?'Winter Festival':'Midsummer Festival');
 await say([[SE,first?'Everybody hold a ribbon! Ready? One, two, three!':'Again! Again! Everybody grab a ribbon!']]);endTalk();
 dancing=true;danceT=0;sfx.cheer();await wait(17);dancing=false;
 dancers.forEach(d=>{if(!d.bun)d.a.pose='cheer'});confetti(MP.x,5,MP.z,70);sfx.fanfare();
 await say([[SE,'Best. Day. EVER!'],[SM,first?"Erika says she's never taking the crown off. Not even in the bath.":'My legs are all wobbly.'],[playAs==='erika'?SG:SG,first?'Worth every flower.':'Same time tomorrow?']]);endTalk();
-ribbons.forEach(r=>r.visible=false);heroCut=false;await cutEnd()}
+ribbons.forEach(r=>r.visible=false);heroCut=false;await cutEnd();cat.scene=null;cat.on=false}
 let heroCut=false;
-function placeDancers(dt){const R=2.7,top=new T.Vector3(MP.x,4.75,MP.z);dancers.forEach((d,i)=>{d.th+=d.dir*(dancing?1.05:0)*dt;const r=R+.5*d.dir*Math.cos(d.th*2),x=MP.x+Math.cos(d.th)*r,z=MP.z+Math.sin(d.th)*r;
-const A=d.a;A.x=x;A.z=z;A.ang=Math.atan2(-Math.sin(d.th)*d.dir,Math.cos(d.th)*d.dir)+(d.bun?0:0);
+/* Neighbours go opposite ways, so each pair only ever meets half-way between the quarter marks. There one swings
+   wide and the other ducks in. Over one dance everyone travels five and a half half-turns, ending a quarter apart. */
+function placeDancers(dt){dancers.forEach((d,i)=>{d.th+=d.dir*(dancing?5.5*Math.PI/17:0)*dt;const r=2.7+.9*d.dir*Math.sin(d.th*2),x=MP.x+Math.cos(d.th)*r,z=MP.z+Math.sin(d.th)*r;
+const A=d.a;A.x=x;A.z=z;A.ang=Math.atan2(-Math.sin(d.th)*d.dir,Math.cos(d.th)*d.dir);
 if(d.bun){A.g.position.set(x,0,z);A.g.rotation.y=A.ang;A.b.position.y=dancing?Math.abs(Math.sin(now*9+i))*.45:0}
-else{A.mv=dancing?.6:0;A.ph+=dt*(dancing?9:0);A.pose=dancing?'dance':A.pose;if(A===HERO){pl.x=x;pl.z=z;pl.ang=A.ang}}
-const hand=new T.Vector3(x,(d.bun?.9:A===GUS?1.5:1.5*A.s)+(dancing?Math.abs(Math.sin(now*9+i))*.25:0),z);const tp=top.clone().add(new T.Vector3(Math.cos(d.th)*.22,0,Math.sin(d.th)*.22));setRibbon(ribbons[i],tp,hand,.07)});
+else{A.mv=dancing?.6:0;A.ph+=dt*(dancing?9:0);A.pose=dancing?'dance':A.pose;if(A===HERO){pl.x=x;pl.z=z;pl.ang=A.ang}}});
 if(dancing){danceT+=dt;mpWrap.scale.y=Math.min(1,danceT/16);if(Math.random()<dt*3)burst(MP.x+rand(-3,3),4,MP.z+rand(-3,3),[0xe8845f,0xf2c25c,0xeea0b8,0xffffff],2,{k:'petal',spd:.5,up:0,life:3})}}
+/* each ribbon runs to the paw or hand on the pole's side, so it never has to pass through its holder.
+   Drawn after everyone has been posed for this frame. */
+const handA=new T.Vector3(),handB=new T.Vector3();
+function holding_(d){const A=d.a,near=v=>Math.hypot(v.x-MP.x,v.z-MP.z);A.g.updateMatrixWorld(true);
+if(d.bun){A.b.localToWorld(handA.set(.3,.55,.3));A.b.localToWorld(handB.set(-.3,.55,.3))}
+else if(A.kind==='gus'){A.arms[0].getWorldPosition(handA);A.arms[1].getWorldPosition(handB)}
+else{A.arms[0].localToWorld(handA.set(0,-.52,0));A.arms[1].localToWorld(handB.set(0,-.52,0))}
+return near(handA)<near(handB)?handA:handB}
+function drawRibbons(){if(!ribbons[0].visible)return;dancers.forEach((d,i)=>{setRibbon(ribbons[i],new T.Vector3(MP.x+Math.cos(d.th)*.22,5.0,MP.z+Math.sin(d.th)*.22),holding_(d),.07)})}
 async function scienceFair(it){const s=SPI[it.id];await cutStart();want='day';area='top';fair.visible=true;const fm=mkFlowerModel(s);fm.position.y=0;fm.scale.setScalar(.55);fair.userData.slot.add(fm);
-const fx=fair.position.x,fz=fair.position.z;flowers.forEach(f=>{if(!f.hab&&!f.garden&&f.st!=='held'&&Math.hypot(f.x-fx,f.z-fz)<7){f.st='fade';f.t=0}});OWL.visible=true;{const q=rvA(fx,fz,2.4,.3);OWL.position.set(q.x,.6,q.z)}OWL.rotation.y=-.6+CYAW;owlMode='fair';
-[[MAG,-.7,-1],[PART,.4,-1]].forEach(([k,x,z])=>{const q=rvA(fx,fz,x,z);k.st='cut';k.x=q.x;k.z=q.z;k.ang=CYAW;k.pose=''});heroCut=true;{const q=rvA(fx,fz,-2.3,.9);pl.x=q.x;pl.z=q.z}pl.ang=Math.atan2(2.3,-1.4)+CYAW;
-{const a=rvA(fx,fz,.6,7.5),b=rvA(fx,fz,.6,-.3);camOv={p:new T.Vector3(a.x,3.4,a.z),l:new T.Vector3(b.x,1.2,b.z)}}snapCam();await fadeIn();banner('Junior Science Fair',season==='winter'?'Winter edition':'');
+const fx=fair.position.x,fz=fair.position.z;flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-fx,f.z-fz)<9){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});OWL.visible=true;{const q=rvA(fx,fz,2.4,.3);OWL.position.set(q.x,.6,q.z)}OWL.rotation.y=-.6+CYAW;owlMode='fair';
+[[MAG,-.7,-1],[PART,.4,-1]].forEach(([k,x,z])=>{const q=rvA(fx,fz,x,z);k.st='cut';k.x=q.x;k.z=q.z;k.ang=CYAW;k.pose=''});heroCut=true;{const q=rvA(fx,fz,-2.1,1.3);pl.x=q.x;pl.z=q.z}pl.ang=Math.atan2(2.1,-1.8)+CYAW;
+{const a=rvA(fx,fz,.05,8),b=rvA(fx,fz,.05,-.3);camOv={p:new T.Vector3(a.x,3.4,a.z),l:new T.Vector3(b.x,1.2,b.z)}}snapCam();await fadeIn();banner('Junior Science Fair',season==='winter'?'Winter edition':'');
 const hoot=async l=>{sfx.hoot();owlTalk=1.6;await say([[SPH,l]])};
 await hoot('Hoo-hoo! Ahem. Welcome, welcome, to the Junior Science Fair!');
 await say([[SPH,'First, the volcano.'],[SE,'It exploded on Tuesday.'],[SPH,'...Yes. It certainly did.'],[SPH,'Next, the potato battery.'],[SM,"That's not ours. That's the twins'."],
@@ -2023,20 +2036,23 @@ if(k.st==='back'&&Math.hypot(k.bx-k.x,k.bz-k.z)<.15)k.st='base';
 const dx=tx-k.x,dz=tz-k.z,d=Math.hypot(dx,dz),mv=Math.min(d,spd*dt);if(d>.05){k.x+=dx/d*mv;k.z+=dz/d*mv}
 const moving=d>.1;k.ph+=moving?dt*spd*2.6:0;k.mv=moving?.5:0;k.y=0;
 const face=moving?Math.atan2(dx,dz):talkCam&&mode!=="play"?turn(Math.atan2(pl.x-k.x,pl.z-k.z),CYAW,.45):Math.atan2(pl.x-k.x,pl.z-k.z);k.ang=turn(k.ang,face,Math.min(1,dt*6))})}
+const HAT_TOP={top:2.43,wizard:2.79,party:2.5,captain:2.43};
 function animGus(A,dt){const b=A.b,ra=A.mv||0,pose=A.pose||'';let by=Math.abs(Math.sin(A.ph))*.14*ra,rx=ra*.14+(A.air?-.15:0);
 if(pose==='dig'){by=Math.abs(Math.sin(now*18))*.08;rx=.5}else if(pose==='dance'){by=Math.abs(Math.sin(now*9))*.3;rx=.05}else if(pose==='cheer'||A.hop>0)by=Math.max(by,Math.abs(Math.sin(now*11))*.35);else if(pose==='dive')rx=1.3;
 if(mode==='title'&&A===HERO){by=Math.abs(Math.sin(now*4))*.1}
 b.position.y=by;b.rotation.x=rx;b.rotation.y=(A.walkAway>0?Math.min(1,(1.5-A.walkAway)*3)*Math.PI*.8:0);
 A.feet[0].position.z=.05+Math.sin(A.ph)*.26*ra;A.feet[1].position.z=.05-Math.sin(A.ph)*.26*ra;
-A.arms.forEach((a,i)=>{const sx=i?1:-1;if(pose==='show')a.position.set(sx*.42,1.85,.05);else if(pose==='dig')a.position.set(sx*.4,.5+Math.abs(Math.sin(now*18+i*1.5))*.25,.45);
-else if(pose==='dance'||pose==='cheer')a.position.set(sx*.55,1.5+Math.sin(now*9+i*Math.PI)*.2,.15);else a.position.set(sx*.58,.95+(A.air?.3:0)+Math.sin(A.ph+i*Math.PI)*.06*ra,.18)});
+A.arms.forEach((a,i)=>{const sx=i?1:-1;if(pose==='show')a.position.set(sx*.8,1.8,.08);else if(pose==='dig')a.position.set(sx*.4,.5+Math.abs(Math.sin(now*18+i*1.5))*.25,.45);
+else if(pose==='dance'||pose==='cheer')a.position.set(sx*.72,1.5+Math.sin(now*9+i*Math.PI)*.2,.15);else a.position.set(sx*.58,.95+(A.air?.3:0)+Math.sin(A.ph+i*Math.PI)*.06*ra,.18)});
 if(mode==='title'&&A===HERO)A.arms[1].position.y=1.3+Math.sin(now*8)*.2;
 A.reachArms();A.head.rotation.x=A.talk>0?Math.sin(now*16)*.07:0;A.head.rotation.y=A.pout>0?Math.sin(now*14)*.3:0;A.bend();A.held.visible=pose==='show';
+/* held things sit on top of whichever hat is on, not through it */
+if(pose==='show')A.held.position.y=Math.max(2.3,(HAT_TOP[Object.keys(A.hats).find(k=>A.hats[k].visible)]||2.2)+.12);
 if(A.prop)A.prop.rotation.y+=(ra*28+1.5)*dt;
 A.shadow.position.set(A.x,groundAt(A.x,A.z,A.y)+.03,A.z);A.shadow.scale.setScalar(.95/(1+Math.max(0,A.y-groundAt(A.x,A.z,A.y))*.3));A.shadow.visible=A.g.visible}
 function animKid(k,dt){const ra=Math.min(1,(k.mv||0)*1.8),pose=k.pose||'',cheer=k.hop>0||pose==='cheer',hold=k.hold.children.length>0,dance=pose==='dance';
 k.legs[0].rotation.x=Math.sin(k.ph)*.7*ra;k.legs[1].rotation.x=-Math.sin(k.ph)*.7*ra;
-k.arms.forEach((a,j)=>{const sx=j?1:-1;if(pose==='show'){a.rotation.x=-2.8;a.rotation.z=sx*.3}else if(dance){a.rotation.x=-2.4+Math.sin(now*9+j*Math.PI)*.3;a.rotation.z=sx*.4}else{a.rotation.x=hold?-1.25:k.pout>0?-1.4:k.air?-2.5:-Math.sin(k.ph)*.6*ra*sx;a.rotation.z=cheer?sx*2.6:k.pout>0?-sx*.5:sx*(k.girl?.42:.15)}
+k.arms.forEach((a,j)=>{const sx=j?1:-1;if(pose==='show'){a.rotation.x=-2.8;a.rotation.z=sx*.8}else if(dance){a.rotation.x=-2.4+Math.sin(now*9+j*Math.PI)*.3;a.rotation.z=sx*.4}else{a.rotation.x=hold?-1.25:k.pout>0?-1.4:k.air?-2.5:-Math.sin(k.ph)*.6*ra*sx;a.rotation.z=cheer?sx*2.6:k.pout>0?-sx*.5:sx*(k.girl?.42:.15)}
 if(mode==='title'&&j===1&&k===ERI)a.rotation.z=2.4+Math.sin(now*7)*.3});
 k.b.position.y=cheer?Math.abs(Math.sin(now*12))*.35:dance?Math.abs(Math.sin(now*9))*.3:Math.abs(Math.sin(k.ph))*.08*ra+(k===ERI&&!ra?Math.abs(Math.sin(now*2.2))*.05:0);
 k.hd.rotation.y=k.pout>0?Math.sin(now*14)*.35:0;k.hd.rotation.x=k.pout>0?.25:0;k.mouth.scale.y=k.talk>0?.45+Math.abs(Math.sin(now*22))*1.1:cheer||dance?1.2:.45;
@@ -2053,7 +2069,8 @@ if(f.hop){f.hop=Math.max(0,f.hop-dt);g.scale.setScalar(f.sc*(1+Math.sin(f.hop*14
 if((f.sp.r>=3||f.perfect&&f.bloom>=1)&&!f.garden&&Math.random()<dt*(f.sp.r>=3?3:1.2))burst(f.x+rand(-.3,.3),f.y+1.2,f.z+rand(-.3,.3),f.sp.r>=4?0xf6d36a:0xfff6d0,1,{spd:.4,up:1.2,life:.8,g:1,sz:.7})}
 else if(f.st==='fade'){const k=Math.min(1,f.t/.5);g.scale.setScalar(f.sc*(1-k)+.001);if(k>=1)f.st='gone'}}
 const gone=flowers.filter(f=>f.st==='gone');if(gone.length){gone.forEach(f=>scene.remove(f.g));flowers=flowers.filter(f=>f.st!=='gone')}
-if(mode==='title'||mode==='play'||mode==='dialog'||mode==='busy'){habT-=dt;if(habT<=0){habT=.5;
+/* nothing sprouts during a set piece, or it comes up through whoever is standing there */
+if(!inCut&&(mode==='title'||mode==='play'||mode==='dialog'||mode==='busy')){habT-=dt;if(habT<=0){habT=.5;
 /* meadow flowers grow round wherever you are, and wither once you are far off */
 const c=area==='cave'?HOMEAT:pl;let near=0;flowers.forEach(f=>{if(f.hab||f.garden||f.st==='held')return;const d=Math.hypot(f.x-c.x,f.z-c.z);if(d<30)near++;else if(d>40&&f.st==='idle'){f.st='fade';f.t=0}});
 for(let k=0;k<3&&near+k*3<48;k++)spawnCommon(false);
@@ -2444,9 +2461,11 @@ if(b.x>=GOAL){golfEnd(G.turn);return}
 if(Math.hypot(b.vx,b.vz)<.6&&G.t>.3){b.vx=b.vz=0;G.turn=(G.turn+1)%3;golfTurn();b=G.b[G.turn]}}
 G.b.forEach((o,i)=>{const e=eggs[i],ow=toW(o.x,o.z),y=groundAt(ow.x,ow.z,0);e.position.set(ow.x,y+.4,ow.z);if(Math.hypot(o.vx,o.vz)>.3){e.rotation.x+=o.vz*dt*2;e.rotation.z-=o.vx*dt*2}
 /* each golfer walks along beside their egg with a club, and swings it on their turn */
-const up=i===G.turn&&G.st!=='roll',a=(up?G.a:o.a)-TH,side=i===G.turn?1.4:i===2?-1.6:1.6,sx=ow.x-Math.sin(a)*(up?.2:.6)+Math.cos(a)*side,sz=ow.z-Math.cos(a)*(up?.2:.6)-Math.sin(a)*side,sy=groundAt(sx,sz,0),swing=up?(G.st==='power'?-G.p*1.4:0):i===G.turn&&G.t<.5?1.1*(1-G.t*2):0,cl=clubs[i];
+const up=i===G.turn&&G.st!=='roll',a=(up?G.a:o.a)-TH,side=i===G.turn?1.4:i===2?-1.6:1.6,spot_={x:ow.x-Math.sin(a)*(up?.2:.6)+Math.cos(a)*side,z:ow.z-Math.cos(a)*(up?.2:.6)-Math.sin(a)*side};
+/* golfers go round the rabbit, trees and walls, never through them */
+pushOut(spot_);const sx=spot_.x,sz=spot_.z,sy=groundAt(sx,sz,0),swing=up?(G.st==='power'?-G.p*1.4:0):i===G.turn&&G.t<.5?1.1*(1-G.t*2):0,cl=clubs[i];
 cl.visible=true;cl.position.set(sx-Math.cos(a)*.5,sy+.05,sz+Math.sin(a)*.5);cl.rotation.set(swing,a,0);
-const k=[null,MAG,PART][i];if(k){const far=Math.hypot(sx-k.x,sz-k.z);k.st='cut';const step=Math.min(1,dt*(far>.3?5:12));k.x+=(sx-k.x)*step;k.z+=(sz-k.z)*step;k.mv=far>.3?1:0;k.ph+=far>.3?dt*11:0;k.ang=a-Math.PI/2*(far>.3?0:1);k.g.visible=true;k.g.position.set(k.x,groundAt(k.x,k.z,0),k.z);k.g.rotation.y=k.ang}
+const k=[null,MAG,PART][i];if(k){const far=Math.hypot(sx-k.x,sz-k.z);if(far>9){k.x=sx;k.z=sz}k.st='cut';const step=Math.min(1,dt*(far>.3?5:12));k.x+=(sx-k.x)*step;k.z+=(sz-k.z)*step;pushOut(k);k.mv=far>.3?1:0;k.ph+=far>.3?dt*11:0;k.ang=a-Math.PI/2*(far>.3?0:1);k.g.visible=true;k.g.position.set(k.x,groundAt(k.x,k.z,0),k.z);k.g.rotation.y=k.ang}
 else{pl.x=sx;pl.z=sz;pl.y=sy;pl.ang=a-Math.PI/2;pl.vx=pl.vz=0;HERO.g.position.set(sx,sy,sz);HERO.g.rotation.y=pl.ang}});
 const bw=toW(b.x,b.z),y=groundAt(bw.x,bw.z,0),a=(G.st==='roll'?b.a:G.a)-TH,fx=Math.sin(a),fz=Math.cos(a);
 arrow.visible=!G.turn&&G.st!=='roll';arrow.position.set(bw.x,y+.14,bw.z);arrow.rotation.y=G.a-TH;arrow.scale.set(1,1,G.st==='power'?.5+G.p:1);
@@ -2687,7 +2706,7 @@ const boulder=(parent,x,y,z,s,i)=>{const m=prop(parent,rockGeo,greys[i%4],x,y,z)
 const c=prop(parent,Sph(1,8,6),moss,x-s*.1,y+s*.55,z+s*.15);c.scale.set(s*.6,s*.2,s*.5);caps.push(c);return m};
 const rocks=new T.Group();scene.add(rocks);
 /* rocks on the slopes: the top stays clear for the flower there, and the golf line to the south stays open */
-[[-1.9,1.5,.6],[-2.7,.9,.36],[-2.1,-1.3,.5],[-1.2,-1.6,.34],[1.5,-1.4,.6],[2.4,-.6,.38],[1.8,.4,.3],[1.3,1.9,.55],[.1,1.8,.38],[-.7,1.3,.28],[2.6,1.3,.42],[-3.2,-.9,.3],[.4,-1.6,.4]].forEach(([dx,dz,s],i)=>{const q=at(dx,dz);boulder(rocks,q.x,q.y+s*.28,q.z,s,i);if(s>=.45&&q.z>5)cols.push({x:q.x,z:q.z,r:s*.55})});
+[[-1.9,1.5,.6],[-2.7,.9,.36],[-2.55,-1.75,.5],[-1.2,-1.6,.34],[1.5,-1.4,.6],[2.4,-.6,.38],[1.8,.4,.3],[1.3,1.9,.55],[.1,1.8,.38],[-.7,1.3,.28],[2.6,1.3,.42],[-3.2,-.9,.3],[.4,-1.6,.4]].forEach(([dx,dz,s],i)=>{const q=at(dx,dz);boulder(rocks,q.x,q.y+s*.28,q.z,s,i);if(s>=.45&&q.z>5)cols.push({x:q.x,z:q.z,r:s*.55})});
 /* the rocks, and the moss on them, are drawn together */
 {const moss_=new T.Group();scene.add(moss_);caps.forEach(c=>moss_.add(c));weld(rocks);recolours(moss,mossSnow);caps.splice(0,caps.length,...weld(moss_))}
 /* little cushions of rock plants in the gaps */
@@ -2713,7 +2732,7 @@ onSeason.push(()=>{caps.forEach(c=>c.material=season==='winter'?mossSnow:moss);i
 
 spot({x:K.x-.3,z:K.z,r:1.5,label:'Lift',on:()=>area==='top'&&!want,act:()=>{mode='busy';tgt=null;pl.vx=pl.vz=0;pl.x=STAND.x;pl.z=STAND.z;pl.y=groundAt(STAND.x,STAND.z,0);pl.ang=CYAW;camOv=peek;want=1;sfx.dig();
 if(q4().key){after(1.6,()=>{shut();mode='play';hint('Just woodlice now. They would like their roof back.',3.5)});return}
-after(1.3,async()=>{q4().key=1;show();save(true);(HERO===GUS?GUS.held:ERI.hold).add(held);held.position.set(0,HERO===GUS?.05:.35,0);pl.pose='show';
+after(1.3,async()=>{q4().key=1;show();save(true);(HERO===GUS?GUS.held:ERI.hold).add(held);held.position.set(0,.35,0);pl.pose='show';
 const y=pl.y;camOv={p:V(pl.x-4.6,y+3.4,pl.z+.3),l:V(pl.x,y+1.7,pl.z)};sfx.fanfare();burst(pl.x,y+2.6,pl.z,[0xfff0a0,0xf2c25c,0xffffff],26,{spd:2,up:3,life:1.3});banner('A rusty key!','What could it open?');
 await wait(1.6);await narrate('There was a little old key under that rock! It is rusty all over, and nobody knows what it opens. You keep it safe.');shut()})}});
 
@@ -3505,6 +3524,9 @@ for(const k of KEYS)skyU[k].value.multiplyScalar(1-.24*nf);skyU.haze.value.copy(
 /* ===== story moments: the hat stall opens, Magnús gets a goldfish, Erika gets a black cat =====
    All three are kept in S.q: stall (day it opened), fish and cat (their names). */
 
+/* the maypole's ribbons (game2.js) follow the dancers' hands */
+perFrame.push(drawRibbons);
+
 /* at most one moment per chat, the winter one first so it is not missed */
 function storyNext(){if(!S.intro)return null;
 if(!S.q.cat&&season==='winter')return catMoment;
@@ -3554,8 +3576,8 @@ const gold=Ph(0xff7a18,{shininess:90,emissive:0x602000});prop(fishA,Sph(.11,14,1
 const tail=prop(fishA,new T.ConeGeometry(.1,.14,8),gold,0,0,-.19);tail.rotation.x=Math.PI/2;tail.scale.x=.3;
 for(const s of[-1,1]){prop(fishA,Sph(.03,8,6),B(0xffffff),s*.062,.03,.09);prop(fishA,Sph(.017,6,4),eyeM,s*.085,.03,.1)}
 fishG.add(fishA);
-prop(fishG,new T.SphereGeometry(.35,24,14,0,Math.PI*2,Math.PI*.36,Math.PI*.64),Ph(0x7cc8e8,{transparent:true,opacity:.42,depthWrite:false,shininess:100}),0,.95,0).renderOrder=2;
-prop(fishG,Sph(.38,24,18),Ph(0xeaf8ff,{transparent:true,opacity:.2,depthWrite:false,shininess:140,specular:0xffffff}),0,.97,0).renderOrder=3;
+prop(fishG,new T.SphereGeometry(.35,24,14,0,Math.PI*2,Math.PI*.36,Math.PI*.64),Ph(0x5ab4e4,{transparent:true,opacity:.36,depthWrite:false,shininess:100}),0,.95,0).renderOrder=2;
+prop(fishG,Sph(.38,24,18),Ph(0xc4e8fa,{transparent:true,opacity:.3,depthWrite:false,shininess:140,specular:0xffffff}),0,.97,0).renderOrder=3;
 prop(fishG,new T.TorusGeometry(.2,.028,8,24).rotateX(Math.PI/2),Ph(0xeaf8ff,{shininess:140}),0,1.3,0);
 for(let i=0;i<7;i++)prop(fishG,Sph(.05,6,4),L([0xd8c8a0,0x9a8a70,0x86a85a][i%3]),Math.cos(i*2.4)*.13,.67,Math.sin(i*2.4)*.13);
 fishG.position.set(FP.x,0,FP.z);fishG.rotation.y=CYAW;shad(fishG,true);fishG.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});ao(fishG,0,0,.6,.6,.4);fishG.visible=false;scene.add(fishG)}
@@ -3608,7 +3630,7 @@ catG.visible=true;catG.position.set(cat.x,groundAt(cat.x,cat.z,99),cat.z);catG.r
 const purr=()=>{for(let i=0;i<9;i++)tweet(i*.09,58,48,.07,.14,'sawtooth')},miaow=()=>{tweet(0,620,900,.16,.09,'triangle');tweet(.15,900,520,.3,.09,'triangle')};
 async function catMoment(){
 const q={x:XT.x,z:XT.z+2.6};cat.scene={x:q.x,z:q.z,ang:0};
-await storyStart(XT.x,XT.z,[0,2.3,7.4],[0,.8,2.6],[[ERI,-.95,2.8,1.2],[MAG,1.35,2.2,-.8],[GUS,1.05,3.5,-1.3]],0);
+await storyStart(XT.x,XT.z,[0,3.9,7.2],[0,.7,2.6],[[ERI,-.95,2.8,1.2],[MAG,1.35,2.2,-.8],[GUS,1.05,3.5,-1.3]],0);
 miaow();await say([[SE,'Shh! Listen. Something under the Christmas tree said "mew".']]);
 burst(q.x,.8,q.z,[0xffffff,0xfff0c0],24,{spd:1.5,up:2.5});miaow();banner('A Black Cat!','Found in the snow');await wait(.8);
 await say([[SE,"It's a CAT. A little black one. Her paws are freezing!"],[SM,'Black cats are lucky. Or unlucky. I forget which.'],[SE,'Lucky. Because now she has ME.'],[SE,'Can I keep her? I am keeping her. Gus, what is her name?']]);
