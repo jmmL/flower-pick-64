@@ -24,7 +24,9 @@ const STYLE={
  ground:{spring:['#8ccc55','#70b042','#ace070'],summer:['#84c23c','#68a62e','#a6da52'],autumn:['#aaa86e','#96945c','#bcba80']},
  /* colour wash over the whole picture: saturation, a lift towards white, and a tint */
  grade:{sat:1,lift:0,tint:[1,1,1]},
- light:{glare:.93,bloom:.12,nightBloom:.38,warm:.04,vignette:.2,nightDim:.8,sun:0xfff0d8,sky:0xf2f0ff,soften:.5}};
+ light:{glare:.93,bloom:.12,nightBloom:.38,warm:.04,vignette:.2,nightDim:.8,sun:0xfff0d8,sky:0xf2f0ff,soften:.5,
+  /* winter brightness, and how much of the sun's light cloud turns into soft light from all round */
+  snowLift:.1,cloudSoften:.8,snowSky:0xf0f4ff,snowBounce:0xb4bcd4}};
 
 /* every Lambert and Phong surface is lit per pixel in two flat tones */
 const celV=n=>n.toFixed(3);

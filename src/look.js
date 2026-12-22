@@ -151,7 +151,7 @@ const tufts=([base,dark,lite])=>ctex(256,256,g=>{g.fillStyle=base;g.fillRect(0,0
  for(let i=0;i<26;i++){const x=20+r()*216,y=20+r()*216,w=9+r()*9;g.strokeStyle=i%2?dark:lite;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(x-w,y-w*.55);g.lineTo(x,y+w*.25);g.lineTo(x+w*.15,y-w*.8);g.moveTo(x,y+w*.25);g.lineTo(x+w,y-w*.5);g.stroke()}},7,7);
 const flat={};for(const s in STYLE.ground)flat[s]=tufts(STYLE.ground[s]);
 onSeason.push(s=>{if(flat[s]){topM.map=flat[s];topM.color.setHex(0xffffff);topM.needsUpdate=true}});
-const G=STYLE.light,K=STYLE.cel,sunC=new T.Color(G.sun),skyC=new T.Color(G.sky),base=applyTime;
+const G=STYLE.light,K=STYLE.cel,sunC=new T.Color(G.sun),skyC=new T.Color(G.sky),snowSkyC=new T.Color(G.snowSky),snowBounceC=new T.Color(G.snowBounce),base=applyTime;
 applyTime=t=>{base(t);const day=1-nf;grassM.emissive.setHex(area==='cave'?0:STYLE.grass.lift[season]).multiplyScalar(day);
  /* a little light of their own by day, so the shaded side of a purple flower is still purple */
  SP.forEach(s=>{if(!s.glow)s.pm.emissive.setHex(s.col).multiplyScalar(area==='cave'?.18:.08+.1*nf+K.flowerLift*day)});
@@ -162,4 +162,9 @@ applyTime=t=>{base(t);const day=1-nf;grassM.emissive.setHex(area==='cave'?0:STYL
  compM.uniforms.warm.value=Math.min(compM.uniforms.warm.value,G.warm);compM.uniforms.vig.value=G.vignette;
  /* the flat shaded side gets light it did not have before, so the lamps are turned down to match */
  const dim=lerp(1,G.nightDim,nf);hemi.intensity*=lerp(1,K.hemi,day)*dim;dl.intensity*=lerp(1,K.sun,day)*dim;fill.intensity*=K.fill*dim;
- if(season!=='winter'){dl.color.lerp(sunC,G.soften*day);hemi.color.lerp(skyC,.7*G.soften*day)}};}
+ if(season!=='winter'){dl.color.lerp(sunC,G.soften*day);hemi.color.lerp(skyC,.7*G.soften*day)}
+ /* snow sends light back up, so it is lit enough to read as white and not as concrete */
+ else hemi.intensity*=1+G.snowLift*day;
+ /* under cloud the light comes from the whole sky: most of the sun's share moves there, and shadows turn faint */
+ const veil=overcast();if(veil>0){const moved=dl.intensity*G.cloudSoften*veil;dl.intensity-=moved;hemi.intensity+=moved;
+  if(season==='winter'){const w=veil*day*snowWhite(t);hemi.color.lerp(snowSkyC,w);hemi.groundColor.lerp(snowBounceC,w)}}};}

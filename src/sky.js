@@ -122,10 +122,10 @@ const SKYS={
  summer:season_({},'3a84d6 6fb6ea c9e8ea dfe7ea 8aaad8','4b4a94 c96f9c ffb266 ffc8a4 85508e','0a1034 1b2858 3b5886 4c5c90 222c58'),
  autumn:season_({harvest:1},'3f6ca8 86a9c4 f6d9a4 f0e0cc b0979c','43386e b8586a ff9442 ffb47c 7c4668','0c0e2c 222250 55486c 58507c 282650'),
  winter:season_({wint:1},'5781c2 98b8e2 f3dcdc e2e0e8 9aa6d0','42468a a276b2 ffb99a f4c6b8 80609e','070c28 132450 2c5676 40527e 1c2852')};
-const RAINSKY=tones('68768a 8a96a6 b6bec4 b0b8c2 6c7788 647478'),skyTmp=new T.Color();
+const RAINSKY=tones('68768a 8a96a6 b6bec4 b0b8c2 6c7788 647478'),SNOWSKY=tones('8f9db6 aeb9cc dce0ea e6e8f0 a4aec4 8a96ac'),skyTmp=new T.Color();
 const skyOf=()=>SKYS[season]||SKYS.summer;
-/* Blend from time of day a to b by k, then towards rain cloud by rw. */
-function skyColours(a,b,k,rw){const K=skyOf();KEYS.forEach((key,i)=>{const c=skyU[key].value.copy(K[a][i]).lerp(skyTmp.copy(K[b][i]),k);if(rw>0)c.lerp(RAINSKY[i],rw)})}
+/* Blend from time of day a to b by k, then towards rain cloud by rw, or snow cloud by sw. */
+function skyColours(a,b,k,rw,sw){const K=skyOf();KEYS.forEach((key,i)=>{const c=skyU[key].value.copy(K[a][i]).lerp(skyTmp.copy(K[b][i]),k);if(rw>0)c.lerp(RAINSKY[i],rw);if(sw>0)c.lerp(SNOWSKY[i],sw)})}
 /* ---------- the sun's day ----------
    It rises out of the sea in the east (screen right, as on the island map) at .93 of a day, when the new day
    is announced, and sets in the west at .72. k runs 0 to 1 while it is up and on to SUNDARK while it is down. */
@@ -157,7 +157,7 @@ const texel=60/dl.shadow.mapSize.x;for(const v of[sunSide,sunTop]){const d=sunMi
 dl.target.position.copy(sunMid);dl.position.copy(sunAt).multiplyScalar(45).add(sunMid)}
 
 /* Weather and time of day; applyTime has already mixed the colours. */
-function setSky(t){const full=WX.type==='fullmoon',snowing=season==='winter'?WX.heavy:0,over=Math.max(WX.rain,snowing*.7),clear=(1-WX.rain)*(1-snowing*.8);
+function setSky(t){const full=WX.type==='fullmoon',snowing=season==='winter'?WX.heavy:0,over=Math.max(WX.rain,snowing),clear=(1-WX.rain)*(1-snowing*.8);
 skyU.night.value=nf;skyU.over.value=over;skyU.fog.value=WX.fog;const K=skyOf();skyU.wint.value=K.wint;skyU.haze.value.copy(scene.fog.color);
 /* across the sky from right to left; below the horizon the sea hides it */
 const k=sunK(t),up=k<=1,P=pathOf();sunX=P.wide*(1-2*(up?k:k<(1+SUNDARK)/2?1:0));/* it clears the far hills soon after rising and lingers above them in the evening */
