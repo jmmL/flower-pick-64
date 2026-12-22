@@ -1,4 +1,5 @@
 /* ===== heather moor, rock pools and stepping stones ===== */
+const rockPools=[],inRockPool=(x,z)=>rockPools.some(p=>Math.hypot(p.x-x,p.z-z)<p.r);
 {const rough=new T.DodecahedronGeometry(1,0),grey=[0x8f8b80,0xa29d8e,0x7b776e].map(c=>L(c));
 /* the moor: open ground turned brown and mauve, with low clumps and a few boulders. Soft colours: flowers stay brightest */
 {const soft=ctex(128,128,g=>{const h=n=>{const v=Math.sin(n*91.7)*43758.5;return v-Math.floor(v)};for(let i=0;i<150;i++){const a=h(i)*6.3,d=Math.sqrt(h(i+.3))*50,x=64+Math.cos(a)*d,y=64+Math.sin(a)*d,r=4+h(i+.6)*9,c=['150,116,96','138,100,124','122,128,84'][i%3],gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${c},.55)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}});
@@ -16,7 +17,6 @@ g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);bushes.a
 scene.add(bushes);weld(bushes);
 [[-4,-5,.9],[5,-3,.6],[-6,4,.7],[1,6,1.1]].forEach(([dx,dz,s])=>{const x=MOOR.x+dx,z=MOOR.z+dz,m=prop(scene,rough,grey[rnd()*3|0],x,s*.35,z);m.scale.set(s,s*.65,s*.85);m.rotation.set(rnd(),rnd()*6,rnd()*.4);shad(m,true);ao(scene,x,z,s*1.4,s*1.3,.4);cols.push({x,z,r:s*.8})})}
 /* rock pools along the shore beyond Oak Wood: splash in them, and sea thrift grows between */
-const rockPools=[],inRockPool=(x,z)=>rockPools.some(p=>Math.hypot(p.x-x,p.z-z)<p.r);
 {const rocks=new T.Group(),water=Ph(0x5fb8bc,{shininess:120,specular:0xbbddee,transparent:true,opacity:.85}),deep=L(0x3f7f8c);
 [[256,3.3,1.4],[263,3.7,1.1],[271,3.4,1.6],[279,3.7,1.2],[286,3.3,1.4]].forEach(([deg,out,r])=>{const p=shoreAt(deg,out),y=-.9;
 prop(scene,new T.CircleGeometry(r*.6,18).rotateX(-Math.PI/2),deep,p.x,y+.03,p.z);const w=prop(scene,new T.CircleGeometry(r,24).rotateX(-Math.PI/2),water,p.x,y+.06,p.z);w.receiveShadow=true;
