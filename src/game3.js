@@ -54,6 +54,7 @@ else if(inReefXZ(o.x,o.z)){const dx=o.x-RF.x,dz=o.z-RF.z,d=Math.hypot(dx,dz);if(
 else{const pr=Math.hypot(o.x,o.z),lim=coastR(Math.atan2(o.z,o.x))+WALK;if(pr>lim){o.x*=lim/pr;o.z*=lim/pr}}}
 const turn=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k};
 let lastStep=0;
+function footSurface(){if(area==='cave')return 'stone';if(inRockPool(pl.x,pl.z))return 'water';return season==='winter'?'snow':'grass'}
 function updPlayer(dt){const A=HERO;
 if(heroCut){A.x=pl.x;A.z=pl.z;A.y=groundAt(pl.x,pl.z,pl.y);A.ang=pl.ang;A.air=false;return}
 let dx=0,dz=0,sp=0;const kx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),kz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
@@ -63,13 +64,19 @@ const d=Math.hypot(dx,dz)||1,SPD=area==='reef'?3.8:6.4;pl.vx+=(dx/d*SPD*sp-pl.vx
 if(pl.pose==='dive'||pl.pose==='dig'||mode==='busy'&&pl.gr){pl.vx*=.8;pl.vz*=.8}
 const ox0=pl.x,oz0=pl.z;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pushOut(pl,pl.y);
 if(tgt&&!holding&&mode==='play'&&sp>.5){stuck=Math.hypot(pl.x-ox0,pl.z-oz0)<dt*1.5?stuck+dt:0;if(stuck>.35){tgt=null;stuck=0}}
-const g=groundAt(pl.x,pl.z,pl.y);
+const g=groundAt(pl.x,pl.z,pl.y),prevY=pl.y;let landed=false;
 if(pl.pose==='dive'){pl.y-=dt*3.2;pl.vy=0}else{pl.vy-=28*dt;pl.y+=pl.vy*dt;
-if(pl.y<=g||(pl.gr&&pl.vy<=0&&pl.y-g<.45)){if(!pl.gr&&pl.y>g-.5){sfx.land();ringCheck();onLand.forEach(f=>f())}pl.y=g;pl.vy=0;pl.gr=true}else pl.gr=false}
-const s=Math.hypot(pl.vx,pl.vz);if(talkCam&&mode!=='play'&&s<.5)pl.ang=turn(pl.ang,turn(Math.atan2(MAG.x-pl.x,MAG.z-pl.z),CYAW,.5),Math.min(1,dt*8));else if(s>.6)pl.ang=turn(pl.ang,Math.atan2(pl.vx,pl.vz),Math.min(1,dt*14));
-pl.ph+=s*dt*2.6;const st=Math.floor(pl.ph/Math.PI);if(st!==lastStep&&pl.gr&&s>1&&area!=='reef'){lastStep=st;sfx.step()}
+if(pl.y<=g||(pl.gr&&pl.vy<=0&&pl.y-g<.45)){if(!pl.gr){
+ landed=true;
+ if(area!=='reef'&&(prevY>=g||pl.y>g-.5))sfx.land(footSurface(),clamp(-pl.vy/12,0,1));
+ if(pl.y>g-.5){ringCheck();onLand.forEach(f=>f())}
+}pl.y=g;pl.vy=0;pl.gr=true}else pl.gr=false}
+const s=Math.hypot(pl.vx,pl.vz),speed=Math.min(1,s/SPD);if(talkCam&&mode!=='play'&&s<.5)pl.ang=turn(pl.ang,turn(Math.atan2(MAG.x-pl.x,MAG.z-pl.z),CYAW,.5),Math.min(1,dt*8));else if(s>.6)pl.ang=turn(pl.ang,Math.atan2(pl.vx,pl.vz),Math.min(1,dt*14));
+pl.ph+=s*dt*2.6;const st=Math.floor(pl.ph/Math.PI);
+if(landed)lastStep=st;
+else if(st!==lastStep&&pl.gr&&s>1&&area!=='reef'){lastStep=st;sfx.step(footSurface(),speed)}
 if(s>3&&pl.gr&&area!=='reef'&&Math.random()<dt*6)burst(pl.x,pl.y+.1,pl.z,area==='cave'?0x6a5a7a:season==='winter'?0xffffff:0xd8c49a,1,{k:'dirt',spd:.6,up:1.2,life:.35,sz:.7});
-A.x=pl.x;A.y=pl.y;A.z=pl.z;A.ang=pl.ang;A.mv=Math.min(1,s/SPD);A.ph=pl.ph;A.air=!pl.gr;A.pose=pl.pose;
+A.x=pl.x;A.y=pl.y;A.z=pl.z;A.ang=pl.ang;A.mv=speed;A.ph=pl.ph;A.air=!pl.gr;A.pose=pl.pose;
 if(tgt&&mode==='play'){marker.visible=true;marker.position.set(tgt.x,groundAt(tgt.x,tgt.z,99)+.05,tgt.z);marker.scale.setScalar(1+Math.sin(now*10)*.15)}else marker.visible=false}
 function updNPCs(dt){const night=isNight();NPCS().forEach((k,i)=>{k.hop=Math.max(0,k.hop-dt);k.pout=Math.max(0,k.pout-dt);k.talk=Math.max(0,k.talk-dt);if(k.walkAway)k.walkAway=Math.max(0,k.walkAway-dt);
 if(k.st==='cut'){k.y=0;return}

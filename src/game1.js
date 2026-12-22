@@ -51,7 +51,7 @@ b.addEventListener('click',e=>{e.stopPropagation();if(performance.now()-optAt<35
 function markOpt(){[...$('dopts').children].forEach((b,i)=>b.classList.toggle('sel',i===optIdx));const s=$('dopts').children[optIdx];if(s)s.scrollIntoView({block:'nearest'})}
 function pickOpt(i){if(!optOn)return;optOn=false;sfx.ok();$('dopts').hidden=true;const r=optRes;optRes=null;if(dCur)dCur.done=true;if(r)r(i)}
 function advance(){if(!dCur||optOn)return;if(dN<dCur.t.length){dN=dCur.t.length;$('dtext').textContent=dCur.t;if(dCur.o)showOpts();return}if(dCur.o||dCur.done)return;nextLine()}
-function updDlg(dt){if((mode!=='dialog'&&mode!=='haggle'&&mode!=='cut')||!dCur||$('dlg').hidden)return;if(dN<dCur.t.length){const b=Math.floor(dN/2);dN+=dt*44;if(Math.floor(dN/2)>b&&dCur.t[Math.floor(dN)]!==' ')voice(dCur.w);$('dtext').textContent=dCur.t.slice(0,Math.ceil(dN));if(dN>=dCur.t.length&&dCur.o)showOpts()}
+function updDlg(dt){if((mode!=='dialog'&&mode!=='haggle'&&mode!=='cut')||!dCur||$('dlg').hidden)return;if(dN<dCur.t.length){const b=Math.floor(dN/3);dN+=dt*44;if(Math.floor(dN/3)>b&&/[\p{L}\p{N}]/u.test(dCur.t.charAt(Math.floor(dN))))voice(dCur.w);$('dtext').textContent=dCur.t.slice(0,Math.ceil(dN));if(dN>=dCur.t.length&&dCur.o)showOpts()}
 $('dmore').hidden=!(dN>=dCur.t.length)||!!dCur.o||!!dCur.done||mode==='haggle'}
 function dlgWatch(dt){const waiting=dRes||optRes||optOn||dq.length||(dCur&&!dCur.done);if(mode==='dialog'&&!inCut&&(!waiting||$('dlg').hidden)){stuckT+=dt;if(stuckT>1.2){stuckT=0;console.warn('dialogue recovered');endTalk()}}else stuckT=0}
 addEventListener('unhandledrejection',e=>console.error('unhandled',e.reason));

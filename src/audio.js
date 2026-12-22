@@ -47,7 +47,11 @@ function mel(s){const tk=s.replace(/\|/g,' ').trim().split(/\s+/),out={};for(let
 const CQ={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],sus4:[0,5,7],dim:[0,3,6]};
 function chord(s){const m=/^([A-G])([#b]?)(.*)$/.exec(s);const root=48+NN[m[1].toLowerCase()]+(m[2]==='#'?1:m[2]==='b'?-1:0);return{root:root>=54?root-12:root,tones:CQ[m[3]]||CQ['']}}
 const SONGS={
- day:{bpm:100,sw:.1,ch:'C Am7 Fmaj7 G Em7 Am7 Dm7 G7',m:mel('e5 - g5 - c6 - b5 a5 | g5 - e5 - c5 - . . | a5 - c6 - a5 g5 f5 a5 | g5 - - - d5 - . . | e5 - g5 - b5 - a5 g5 | a5 - e5 - c5 d5 e5 - | f5 - a5 - d6 - c6 b5 | c6 - - - . . g5 .'),lead:'ep',sty:'day'},
+ day:{bpm:100,sw:.1,ch:'Cmaj7 G Am7 Fmaj7 Em7 Am7 Dm7 G Cmaj7 G Am7 Fmaj7 Dm7 Em7 Fmaj7 G7',m:mel(`
+  c5 d5 g5 - - e5 - . | d5 - b4 - g4 - b4 . | c5 e5 a5 - - g5 - e5 | f5 - e5 - c5 - - . |
+  g5 - e5 d5 b4 - d5 . | e5 g5 a5 - - e5 - . | d5 f5 a5 - f5 - e5 - | d5 - g4 - . . b4 . |
+  c5 d5 g5 - - e5 - . | d5 - b4 - g4 - b4 . | c5 e5 a5 - - g5 - e5 | f5 - a5 - g5 f5 e5 - |
+  f5 - d5 - a4 - c5 - | b4 d5 g5 - - e5 - . | a5 - g5 - f5 - e5 - | d5 - b4 - g4 - . .`),lead:'ep',sty:'day'},
  win:{bpm:94,sw:.08,ch:'F Bb Bb C F Am Bb C7',m:mel('c6 - a5 - f5 - a5 c6 | d6 - - - bb5 - . . | d6 - bb5 - f5 - g5 a5 | g5 - - - e5 - c5 . | c6 - a5 - f5 - g5 a5 | e5 - - - c5 - e5 - | f5 - g5 - bb5 - d6 - | c6 - - - . . . .'),lead:'bell',sty:'win'},
  night:{bpm:70,sw:0,ch:'Fmaj7 Em7 Dm7 Cmaj7 Fmaj7 Em7 Dm7 E7',m:mel('a5 - - - g5 - e5 - | g5 - - - - - . . | f5 - - - e5 - d5 - | e5 - - - - - . . | c6 - - - b5 - a5 - | b5 - - - g5 - . . | a5 - - - f5 - d5 - | e5 - - - - - . .'),lead:'fl',sty:'night'},
  rain:{bpm:78,sw:.06,ch:'Dmaj7 Bm7 Gmaj7 A Dmaj7 F#m7 Em7 A7',m:mel('f#5 - a5 - - - e5 - | d5 - - - b4 - . . | d5 - g5 - - - f#5 - | e5 - - - - - . . | f#5 - a5 - d6 - c#6 - | a5 - - - f#5 - . . | g5 - f#5 - e5 - d5 - | e5 - - - - - . .'),lead:'ep',sty:'rain'},
@@ -55,8 +59,8 @@ const SONGS={
  cave:{bpm:66,sw:0,ch:'Em C Am B7 Em C Am B7',m:mel('b5 - - - . . g5 - | e5 - - - . . . . | a5 - - - c6 - - - | b5 - - - d#5 - . . | e6 - - - . . b5 - | g5 - - - . . . . | a5 - c6 - b5 - a5 - | b5 - - - - - . .'),lead:'bell',sty:'cave'},
  haggle:{bpm:126,sw:.14,ch:'G Em C D7 G Em Am7 D7',m:mel('d5 . g5 . b5 a5 g5 . | e5 . g5 . b5 . e6 . | c6 b5 a5 g5 e5 . c5 . | d5 . f#5 . a5 . c6 . | b5 . a5 . g5 . d5 . | e5 . g5 . b5 a5 g5 e5 | c5 . e5 . g5 . c6 . | a5 . f#5 . d5 . . .'),lead:'clar',sty:'haggle'},
  maypole:{bpm:132,sw:0,ch:'D D G A D G A7 D',m:mel('a5 f#5 a5 d6 a5 f#5 a5 - | b5 a5 g5 f#5 e5 - - - | b5 g5 b5 d6 b5 g5 b5 - | c#6 b5 a5 g5 f#5 - e5 - | a5 f#5 a5 d6 a5 f#5 a5 - | b5 d6 b5 g5 e5 - g5 - | f#5 a5 g5 e5 c#5 - e5 - | d5 - f#5 - d5 - . .'),lead:'fl',sty:'maypole'},
- credits:{bpm:84,sw:.05,ch:'C Am7 Fmaj7 G Em7 Am7 Dm7 G7',lead:'fl',sty:'night'}};
-SONGS.credits.m=SONGS.day.m;
+};
+SONGS.credits={...SONGS.day,bpm:84,sw:.05,lead:'fl',sty:'night'};
 Object.values(SONGS).forEach(s=>s.chs=s.ch.split(' ').map(chord));
 let song=null,songG=null,step=0,nextT=0,musicOn=false,want='day';
 function setSong(id){if(!AC)return;if(song===SONGS[id])return;const old=songG;if(old){old.gain.setTargetAtTime(0.0001,AC.currentTime,.35);setTimeout(()=>old.disconnect(),2500)}
@@ -66,10 +70,14 @@ while(nextT<AC.currentTime+.2){const s=step%(S.chs.length*16),si=s%16,bar=s>>4,C
 const tone=(i,oct)=>(i=Math.floor(i),C.root+C.tones[i%C.tones.length]+12*(oct+Math.floor(i/C.tones.length)));
 if(si%2===0){const e=S.m.ev[(bar*8+si/2)%S.m.n];if(e){const d=e[1]*spb*2;if(S.sty==='haggle')INST.clar(e[0],t,spb*1.4,.09,o,.1);else INST[S.lead](e[0],t,d*.95,S.lead==='fl'?.11:S.lead==='bell'?.09:.12,o,.1)}}
 switch(S.sty){
-case 'day':if(si===0)INST.bass(C.root-12,t,spb*6,.22,o);if(si===8)INST.bass(C.root-12+7,t,spb*5,.18,o);if(si===14)INST.bass(nb.root-12+(nb.root>C.root?-1:1),t,spb*2,.14,o);
- if(si===4||si===12){C.tones.forEach((n,i)=>INST.ep(C.root+12+n,t,spb*2.5,.045,o,i%2?.3:-.3))}
- if(si%2===0&&si>0)INST.mar(tone(si/2,1),t,spb,.045,o,-.35);
- if(si%2===0)DR.shk(t,.025,o);if(si===0)DR.kick(t,.22,o);if(si===8)DR.kick(t,.12,o);if(si===4||si===12)DR.brush(t,.05,o);break;
+case 'day':
+ if(si===0)INST.bass(C.root,t,spb*6,.12,o);
+ if(si===8)INST.bass(C.root+(bar%2?0:7),t,spb*4,.085,o);
+ if(si===14&&bar%4===2)INST.bass(nb.root,t,spb*1.5,.064,o);
+ if(si===3||(si===11&&bar%4!==3))C.tones.forEach((n,i)=>INST.ep(C.root+12+n,t,spb*3,.035,o,i%2?.28:-.28));
+ if(si===14&&bar%4!==2)INST.mar(tone(bar%2?1:2,1),t,spb,.045,o,-.35);
+ if(bar%4!==3){if(si===0&&bar%2===0)DR.kick(t,.12,o);if(si===12)DR.brush(t,.028,o);if(si===6||si===14)DR.shk(t,.012,o)}
+ if(bar>=8&&bar<12&&si===0)INST.pad(tone(2,1),t,spb*14,.022,o,.38);break;
 case 'win':if(si===0)INST.bass(C.root-12,t,spb*7,.2,o);if(si===8)INST.bass(C.root-5,t,spb*6,.15,o);
  if(si===0)C.tones.forEach((n,i)=>INST.pad(C.root+12+n,t,spb*15,.025,o,i%2?.4:-.4));
  if(si%4===2)INST.glock(tone(si/4+3,1),t,spb,.035,o,.3);
@@ -98,9 +106,15 @@ function cricket(){if(!AC)return;const t=AC.currentTime,f=rand(4200,4800),p=rand
 /* voices: formant babble */
 const VOW=[[800,1150],[400,1700],[300,2300],[480,850],[350,1900]];
 const VOX={'Gus':[175,.9],'Magnús':[255,1],'Erika':[370,1.05],'Professor Hoot':[140,.8],'Duck':[520,.7],'':[300,1]};
-function voice(who){if(!AC)return;const[b,sp]=VOX[who]||VOX[''];const t=AC.currentTime,f0=b*rand(.9,1.25),vw=pickOne(VOW),o=osc('sawtooth',f0,t);o.frequency.linearRampToValueAtTime(f0*rand(.85,1.2),t+.07);if(who==='Gus')o.frequency.linearRampToValueAtTime(f0*1.35,t+.05);
-const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(.12,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.085*sp);
-vw.forEach((fr,i)=>{const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fr*(who==='Erika'?1.15:1);bp.Q.value=5;const bg=gn(i?.5:1,t);o.connect(bp);bp.connect(bg);bg.connect(g)});g.connect(sfxBus);o.start(t);o.stop(t+.12)}
+function voice(who,delay=0){if(!AC)return;const[b,sp]=VOX[who]||VOX[''];const t=at(delay),f0=b*rand(.94,1.15),vw=pickOne(VOW),o=osc('sawtooth',f0,t);
+o.frequency.exponentialRampToValueAtTime(f0*(who==='Gus'?1.18:rand(.86,1.04)),t+.055);
+const g=gn(.0001,t);g.gain.linearRampToValueAtTime(.067,t+.014);g.gain.exponentialRampToValueAtTime(.0001,t+.071*sp);
+vw.forEach((fr,i)=>{const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fr*(who==='Erika'?1.15:1);bp.Q.value=3;const bg=gn(i?.35:1,t);o.connect(bp);bp.connect(bg);bg.connect(g)});g.connect(sfxBus);o.start(t);o.stop(t+.085)}
+const FOOTSTEPS={grass:['bandpass',760,.055],stone:['bandpass',1700,.05],snow:['highpass',2400,.083],water:['bandpass',1350,.11]};
+function softTone(type,t,from,to,dur,vol,out){const o=osc(type,from,t),g=gn(.0001,t);
+o.frequency.exponentialRampToValueAtTime(to,t+dur*.7);
+g.gain.linearRampToValueAtTime(vol,t+.007);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.008)}
 let duckUntil=0,duckLevel=1;
 function duckMusic(level,hold){const t=AC.currentTime,g=musBus.gain;
 duckLevel=t<duckUntil?Math.min(duckLevel,level):level;duckUntil=Math.max(duckUntil,t+hold);
@@ -116,14 +130,21 @@ const sfx={
  deal:()=>{if(!AC)return;[72,76,79,84].forEach((m,i)=>INST.brass(m,at(i*.08),i===3?.5:.12,.09,sfxBus));INST.glock(96,at(.32),.3,.06,sfxBus)},
  fanfare:()=>{if(!AC)return;duckMusic(.45,1.55);const P=[[67,.15],[72,.15],[76,.15],[79,.45],[76,.15],[79,.9]];let t=0;P.forEach(([m,d])=>{INST.brass(m,at(t),d,.1,sfxBus);INST.brass(m-12,at(t),d,.06,sfxBus);t+=d});[72,76,79,84].forEach(m=>INST.pad(m,at(t-.9),1.5,.03,sfxBus));DR.kick(at(t-.9),.25,sfxBus);for(let i=0;i<6;i++)INST.glock(84+i*2,at(t-.9+i*.05),.2,.04,sfxBus)},
  hmph:()=>{if(!AC)return;const a=osc('triangle',260,at(0));a.frequency.exponentialRampToValueAtTime(150,at(.22));const g=gn(.12,at(0));g.gain.exponentialRampToValueAtTime(.0001,at(.25));a.connect(g);g.connect(sfxBus);a.start();a.stop(at(.3))},
- jump:()=>{if(!AC)return;const a=osc('sine',300,at(0));a.frequency.exponentialRampToValueAtTime(700,at(.14));const g=gn(.1,at(0));g.gain.exponentialRampToValueAtTime(.0001,at(.18));a.connect(g);g.connect(sfxBus);a.start();a.stop(at(.2))},
- land:()=>{if(!AC)return;nz(at(0),.08,.12,'lowpass',500,1,sfxBus)},
- step:()=>{if(!AC)return;nz(at(0),.04,.03,season==='winter'?'highpass':'bandpass',season==='winter'?2500:900,1,sfxBus,rand(-.2,.2))},
+ jump:()=>{if(!AC)return;const t=AC.currentTime;nz(t,.055,.07,'bandpass',750,.7,sfxBus);softTone('triangle',t+.012,175,355,.135,.075,sfxBus)},
+ land:(surface='grass',strength=.6)=>{if(!AC)return;const t=AC.currentTime;
+  sfx.step(surface,.65+strength*.35);
+  if(surface!=='water')softTone('sine',t,132,68,.085,.026+strength*.14,sfxBus)
+ },
+ step:(surface='grass',speed=.65)=>{if(!AC)return;const t=AC.currentTime,[type,f,len]=FOOTSTEPS[surface],vol=.045+speed*.066;
+  nz(t,len,vol*rand(.85,1.15),type,f*rand(.88,1.12),.75,sfxBus,rand(-.18,.18));
+  if(surface==='water')nz(t+.025,.1,vol*.6,'lowpass',680,.65,sfxBus)
+ },
  dig:()=>{if(!AC)return;for(let i=0;i<4;i++)nz(at(i*.2),.1,.16,'bandpass',600,1.5,sfxBus)},
  magic:()=>{if(!AC)return;for(let i=0;i<10;i++)INST.glock(84+[0,4,7,11,12,16,19,23,24,28][i],at(i*.05),.2,.05,sfxBus,i%2?.5:-.5);INST.pad(72,at(0),1.5,.04,sfxBus)},
- sel:()=>{if(!AC)return;INST.mar(84,at(0),.1,.06,sfxBus)},ok:()=>{if(!AC)return;INST.mar(79,at(0),.1,.07,sfxBus);INST.mar(86,at(.06),.1,.07,sfxBus)},
- open:()=>{if(!AC)return;[72,76,79].forEach((m,i)=>INST.ep(m,at(i*.04),.4,.06,sfxBus))},
- close:()=>{if(!AC)return;[79,76,72].forEach((m,i)=>INST.ep(m,at(i*.04),.3,.05,sfxBus))},
+ sel:()=>{if(!AC)return;softTone('triangle',at(0),600,520,.044,.035,master)},
+ ok:()=>{if(!AC)return;const t=AC.currentTime;softTone('sine',t,523,523,.074,.05,master);softTone('triangle',t+.055,784,784,.105,.048,master)},
+ open:()=>{if(!AC)return;const t=AC.currentTime;nz(t,.15,.12,'bandpass',1250,.75,master);nz(t+.037,.11,.085,'highpass',2150,.65,master)},
+ close:()=>{if(!AC)return;const t=AC.currentTime;nz(t,.12,.076,'bandpass',1530,.75,master);softTone('triangle',t+.038,190,130,.065,.032,master)},
  tunnel:()=>{if(!AC)return;const s=AC.createBufferSource();s.buffer=noiseB;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(3000,at(0));f.frequency.exponentialRampToValueAtTime(200,at(.8));const g=gn(.2,at(0));g.gain.exponentialRampToValueAtTime(.0001,at(.9));s.connect(f);f.connect(g);g.connect(sfxBus);s.start();s.stop(at(1));const a=osc('sine',400,at(0));a.frequency.exponentialRampToValueAtTime(80,at(.7));const ag=gn(.1,at(0));ag.gain.exponentialRampToValueAtTime(.0001,at(.8));a.connect(ag);ag.connect(sfxBus);a.start();a.stop(at(.9))},
  pop:()=>{if(!AC)return;const a=osc('sine',200,at(0));a.frequency.exponentialRampToValueAtTime(900,at(.12));const g=gn(.14,at(0));g.gain.exponentialRampToValueAtTime(.0001,at(.18));a.connect(g);g.connect(sfxBus);a.start();a.stop(at(.2));nz(at(0),.15,.1,'bandpass',800,1,sfxBus)},
  splash:()=>{if(!AC)return;const t=AC.currentTime;
@@ -138,6 +159,6 @@ const sfx={
  munch:()=>{if(!AC)return;for(let i=0;i<5;i++)nz(at(i*.11),.05,.08,'bandpass',2500,2,sfxBus)},
  star:()=>{if(!AC)return;const s=AC.createBufferSource();s.buffer=noiseB;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=4;f.frequency.setValueAtTime(6000,at(0));f.frequency.exponentialRampToValueAtTime(900,at(1.2));const g=gn(.0001,at(0));g.gain.linearRampToValueAtTime(.08,at(.3));g.gain.exponentialRampToValueAtTime(.0001,at(1.3));s.connect(f);f.connect(g);g.connect(sfxBus);s.start();s.stop(at(1.4));INST.bell(91,at(1.1),1,.05,sfxBus)},
  hoot:()=>{if(!AC)return;[0,.35].forEach(d=>{const a=osc('sine',420,at(d));a.frequency.linearRampToValueAtTime(360,at(d+.25));const g=gn(.0001,at(d));g.gain.linearRampToValueAtTime(.1,at(d+.05));g.gain.exponentialRampToValueAtTime(.0001,at(d+.3));a.connect(g);g.connect(sfxBus);a.start(at(d));a.stop(at(d+.35))})},
- cheer:()=>{if(!AC)return;for(let i=0;i<8;i++)voice(i%2?'Erika':'Magnús')}};
+ cheer:()=>{if(!AC)return;for(let i=0;i<8;i++)voice(i%2?'Erika':'Magnús',i*.06)}};
 let buzzO=null,buzzG=null;
 function buzz(v){if(!AC)return;if(!buzzO){buzzO=osc('sawtooth',190,AC.currentTime);const lfo=osc('sine',23,AC.currentTime),lg=gn(14,AC.currentTime);lfo.connect(lg);lg.connect(buzzO.frequency);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;buzzG=gn(0,AC.currentTime);buzzO.connect(lp);lp.connect(buzzG);buzzG.connect(sfxBus);buzzO.start();lfo.start()}buzzG.gain.setTargetAtTime(v*.05,AC.currentTime,.1)}
