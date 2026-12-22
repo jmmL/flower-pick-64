@@ -151,7 +151,7 @@ const camP=new T.Vector3(0,10,30),look=new T.Vector3(),lookT=new T.Vector3(),cam
 function camTarget(){
 if(camOv){const wide=clamp(.68/cam.aspect,1,1.5);// tall phones stand further back so a whole cutscene fits across
 if(camOv.orbit){const a=now*camOv.sp,o=camOv.orbit;camT.set(o.x+Math.sin(a)*camOv.r,camOv.h,o.z+Math.cos(a)*camOv.r);lookT.set(o.x,camOv.ly,o.z)}else{camT.copy(camOv.p);lookT.copy(camOv.l)}camT.sub(lookT).multiplyScalar(wide).add(lookT);return}
-if(mode==='title'){const a=now*.08;camT.set(-14+Math.sin(a)*28,17,-2+Math.cos(a)*28);lookT.set(-14,1,-2);return}
+if(mode==='title'){titleCam();return}
 if(talkCam&&(mode==='dialog'||mode==='haggle')){const mx=(TALK.x+BASE.x)/2,mz=(TALK.z+BASE.z)/2,c=rvA(mx,mz,portrait?.35:-.2,portrait?11:7.4),l=rvA(mx,mz,portrait?.35:-.2,0);camT.set(c.x,portrait?4:3.1,c.z);lookT.set(l.x,portrait?-.4:.7,l.z);return}
 const cv=area==='cave',cx=cv?CAVE.x:0,cz=cv?CAVE.z:0,off=cv?(portrait?[0,8.5,9.5,-2.5]:[0,7,9,-2.5]):portrait?[0,13,12.5,-3.5]:[0,10,11.5,-3];
 const R=rv(1,0),O=rv(0,1),rx=pl.x-cx,rz=pl.z-cz,a=rx*R.x+rz*R.z,b=rx*O.x+rz*O.z,cb=b*(cv?.85:1);
