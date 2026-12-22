@@ -44,13 +44,52 @@ spot({x:P.x,z:P.z+1.2,r:1.9,label:'Bob',on:here('autumn'),act:bob})}
 {const SQ=[],sqG=new T.Group();scene.add(sqG);
 /* one shy, skinny squirrel in spring, two in summer, four plump ones in autumn, none in winter */
 const sqOut=()=>({spring:1,summer:2,autumn:4}[season]||0),sqK=(f)=>season==='spring'?-1:season==='summer'?-.5:(f-1.1)/.9;
-onSeason.push(()=>SQ.forEach((s,i)=>{s.g.visible=i<sqOut();s.st='go';s.t=3;s.nut.visible=true;s.b.rotation.set(0,0,0);s.b.position.y=0}));
+onSeason.push(()=>SQ.forEach((s,i)=>{s.g.visible=i<sqOut();if(s.c){s.x=OAK.x-2.6;s.z=OAK.z+1;leave(s);s.tx=s.x;s.tz=s.z}s.sq.pose(0,0);s.st='go';s.t=3;s.nut.visible=true;s.b.rotation.set(0,0,0);s.b.position.y=0}));
 const mounds=Array.from({length:12},()=>{const m=prop(autG,Sph(.22,10,6),L(0x8a6040),0,0,0);m.scale.y=.3;m.visible=false;return m});let mi=0;
 const mk=(x,z,coat,jacket)=>{const sq=mkSquirrel(coat,jacket),{g,b,nut}=sq;
-g.scale.setScalar(1.55);shad(g);sqG.add(g);SQ.push({sq,g,b,nut,x,z,tx:x,tz:z,t:rand(0,3),st:'go',jacket})};
+g.scale.setScalar(1.55);shad(g);sqG.add(g);SQ.push({sq,g,b,nut,x,z,tx:x,tz:z,t:rand(0,3),st:'go',c:null,d:0,low:0,jacket})};
 /* their home is the big oak; the jacket stays on the camera side (-x), where it can be seen */
-const oakSpot=(jacket,near=2.6,far=5.2)=>{const a=jacket?rand(1.75,4.53):rand(0,6.3),d=rand(near,far);return[OAK.x+Math.cos(a)*d,OAK.z+Math.sin(a)*d]};
-mk(OAK.x-3,OAK.z-1,'chestnut',true);mk(OAK.x-1,OAK.z-3.6,'russet');mk(OAK.x+3.4,OAK.z-1,'grey');mk(OAK.x+1.5,OAK.z+3.4,'russet');
+/* the stream runs close by the oak, and squirrels keep to the oak's side of it */
+const dry=(x,z)=>z>10.75-x*.25+1.2&&streamDist(x,z)>1.4;
+const oakSpot=(jacket,near=2.6,far=5.2)=>{for(let n=0;n<20;n++){const a=jacket?rand(1.75,3.9):rand(0,6.3),d=rand(near,far),x=OAK.x+Math.cos(a)*d,z=OAK.z+Math.sin(a)*d;if(dry(x,z))return[x,z]}return[OAK.x-2.6,OAK.z+1]};
+/* --- up and down the oak. They use the side that faces the camera, two at a time, each to its own lane.
+   'to' the foot of the trunk, a 'leap' on to the bark, 'up', a 'perch' to look about, a 'turn', 'down'
+   head first and 'off' again. On the bark, c.y is the height and the paws are on the surface. --- */
+const LANES=[Math.PI-.05,Math.PI-.95],LOW=1.05,HIGH=2.7,FOOT=2.25,UP=new T.Vector3(0,1,0),
+ v3=()=>new T.Vector3(),P=v3(),N=v3(),F=v3(),S=v3(),Q=v3(),mat=new T.Matrix4(),qa=new T.Quaternion(),qb=new T.Quaternion();
+const onBark=(a,y,o=v3())=>{const r=OAK.bark(a,y);return o.set(OAK.x+Math.cos(a)*r,y,OAK.z+Math.sin(a)*r)};
+/* place and facing on the trunk: dir is 1 heading up, -1 heading down, and anything between while turning */
+function cling(a,y,roll,pos,quat){onBark(a,y,pos);
+const slope=(OAK.bark(a,y+.45)-OAK.bark(a,y-.45))/.9;N.set(Math.cos(a),-slope,Math.sin(a)).normalize();
+F.copy(UP).addScaledVector(N,-N.y).normalize().applyAxisAngle(N,roll);S.crossVectors(N,F);
+/* stand off far enough that no bump in the bark comes through the belly or the paws */
+let off=0;for(const s of[-.7,-.35,0,.35,.7])for(const w of[-.3,0,.3]){Q.copy(pos).addScaledVector(F,s).addScaledVector(S,w);const dx=Q.x-OAK.x,dz=Q.z-OAK.z,d=OAK.bark(Math.atan2(dz,dx),Q.y)-Math.hypot(dx,dz);off=Math.max(off,d*(N.x*Math.cos(a)+N.z*Math.sin(a)))}
+pos.addScaledVector(N,off+.02);quat.setFromRotationMatrix(mat.makeBasis(S,N,F))}
+const startClimb=s=>{const busy=SQ.filter(o=>o.c).map(o=>o.c.lane),free=[0,1].filter(i=>!busy.includes(i));if(!free.length)return false;
+const lane=free.length>1?(Math.random()<.5?0:1):free[0],a=LANES[lane];s.c={lane,a,ph:'to',t:0,y:LOW,d:0};s.st='tree';s.tx=OAK.x+Math.cos(a)*FOOT;s.tz=OAK.z+Math.sin(a)*FOOT;return true};
+const leave=s=>{s.c=null;s.st='go';s.g.quaternion.identity();s.g.rotation.set(0,Math.atan2(s.x-OAK.x,s.z-OAK.z),0)};
+/* one squirrel, one frame on the tree; v is how fast it can climb */
+function climb(s,dt,v,i){const c=s.c,g=s.g;c.t+=dt;const next=ph=>{c.ph=ph;c.t=0};
+const near=Math.hypot(pl.x-s.x,pl.z-s.z)<(s.jacket?2.6:0);
+if(c.ph==='to'){const dx=s.tx-s.x,dz=s.tz-s.z,d=Math.hypot(dx,dz),sp=Math.min(d,v*1.3*dt);if(near){leave(s);return}
+if(d>.15&&c.t<8){s.x+=dx/d*sp;s.z+=dz/d*sp;pushOut(s);g.rotation.set(0,Math.atan2(dx,dz),0);g.position.set(s.x,groundAt(s.x,s.z,0),s.z);c.d+=sp;s.sq.pose(1,c.d*7)}
+else{s.x=s.tx;s.z=s.tz;g.rotation.set(0,Math.atan2(OAK.x-s.x,OAK.z-s.z),0);c.from=g.quaternion.clone();next('leap')}return}
+if(c.ph==='leap'||c.ph==='off'){const down=c.ph==='off',u=Math.min(1,c.t/.34),k=down?1-u:u;
+cling(c.a,LOW,down?Math.PI:0,P,qa);const gx=OAK.x+Math.cos(c.a)*FOOT,gz=OAK.z+Math.sin(c.a)*FOOT;
+qb.setFromAxisAngle(UP,Math.atan2(Math.cos(c.a),Math.sin(c.a))+(down?0:Math.PI));
+g.quaternion.copy(qb).slerp(qa,k);g.position.set(lerp(gx,P.x,k),lerp(0,P.y,k)+Math.sin(Math.PI*u)*.35,lerp(gz,P.z,k));s.x=g.position.x;s.z=g.position.z;s.sq.pose(1,down?1+u*4:u*4);
+if(u>=1){if(down){s.x=gx;s.z=gz;leave(s);[s.tx,s.tz]=oakSpot(s.jacket);s.t=6;s.nut.visible=true}else next('up')}return}
+s.nut.visible=false;let roll=0,r=1,ph=c.d*7;
+if(c.ph==='up'){const step=v*dt;c.y+=step;c.d+=step;ph=c.d*7;if(c.y>=HIGH||near){c.y=Math.min(c.y,HIGH);next('perch')}}
+else if(c.ph==='perch'){ph=0;if(c.t>(near?.1:1.6))next('turn')}
+else if(c.ph==='turn'){const u=Math.min(1,c.t/.4);roll=u*u*(3-2*u)*Math.PI;ph=u*6.28;if(u>=1)next('down')}
+else{roll=Math.PI;const step=v*1.15*dt;c.y-=step;c.d+=step;ph=c.d*7;if(c.y<=LOW){c.y=LOW;next('off')}}
+/* it weaves a little as it goes */
+const a=c.a+.16*Math.sin((c.y-LOW)*3.6+c.lane*2)*Math.sin(Math.PI*(c.y-LOW)/(HIGH-LOW));
+cling(a,c.y,roll,g.position,g.quaternion);s.x=g.position.x;s.z=g.position.z;s.sq.pose(r,ph,clamp(r*2-1,0,1));
+/* up top: a look to either side and a flick of the tail */
+if(c.ph==='perch')s.g.rotateY(Math.sin(c.t*4)*.18)}
+mk(OAK.x-3,OAK.z+.8,'chestnut',true);mk(OAK.x-1.6,OAK.z+3.1,'russet');mk(OAK.x+3.4,OAK.z+.4,'grey');mk(OAK.x+1.5,OAK.z+3.4,'russet');
 const acorns=new T.Group();autG.add(acorns);
 for(let i=0;i<12;i++){const a=rnd()*6.3,d=2.4+rnd()*3;prop(acorns,Sph(.08,8,6),Ph(0xa87838,{shininess:60}),OAK.x+Math.cos(a)*d,.09,OAK.z+Math.sin(a)*d)}
 weld(acorns);
@@ -58,14 +97,17 @@ weld(acorns);
 onSeason.push(n=>{if(n!=='autumn')q4().autumnFrom=q4().acorns});
 const fat=()=>1.1+.9*clamp((q4().acorns-(q4().autumnFrom||0))/240,0,1);
 perFrame.push(dt=>{const out=sqOut();SQ.forEach((s,i)=>{if(i>=out)return;s.t-=dt;const f=autumn()?fat()+(s.jacket?0:(i-2)*.06):1;s.sq.set(sqK(f));s.sq.live(now,i*1.7,s.st==='bury');
-if(s.st==='bury'){s.b.rotation.set(.45,0,0);s.b.position.y=Math.abs(Math.sin(now*16))*.06;if(Math.random()<dt*6)burst(s.x,.15,s.z,0x8a6040,1,{k:'dirt',spd:1,up:2,life:.4,sz:.6});
-if(s.t<=0){const m=mounds[mi++%12];m.position.set(s.x+Math.sin(s.g.rotation.y)*.5,groundAt(s.x,s.z,0),s.z+Math.cos(s.g.rotation.y)*.5);m.visible=true;if(mode==='play'){q4().acorns++;save()}s.st='go';s.t=6;[s.tx,s.tz]=oakSpot(s.jacket);s.nut.visible=true}}
-else{const dx=s.tx-s.x,dz=s.tz-s.z,d=Math.hypot(dx,dz),near=Math.hypot(pl.x-s.x,pl.z-s.z)<(s.jacket?2.6:1.5);s.b.rotation.set(0,0,0);
-if(near){s.b.position.y=0;s.g.rotation.y=Math.atan2(pl.x-s.x,pl.z-s.z);s.t=Math.max(s.t,1)}
-else if(d>.2&&s.t>0){const sp=(3.4/(f*f))*dt;s.x+=dx/d*sp;s.z+=dz/d*sp;s.b.position.y=Math.abs(Math.sin(now*(12-f*3)+i))*.25/(f*f);s.b.rotation.z=Math.sin(now*7+i)*(f-1)*.22;s.g.rotation.y=Math.atan2(dx,dz);pushOut(s)}
-else if(autumn()){s.st='bury';s.t=2.2;s.nut.visible=false}
-else{s.b.position.y=0;s.b.rotation.z=0;if(s.t<-3){s.t=6;[s.tx,s.tz]=oakSpot(s.jacket)}}}
-s.g.position.set(s.x,groundAt(s.x,s.z,0),s.z)})});
+if(s.st==='tree'){climb(s,dt,2.3/Math.max(1,f),i);return}
+if(s.st==='bury'){s.low+=(.45-s.low)*Math.min(1,dt*9);s.sq.pose(0,0);s.b.rotation.set(s.low,0,0);s.b.position.y=Math.abs(Math.sin(now*16))*.06;if(Math.random()<dt*6)burst(s.x,.15,s.z,0x8a6040,1,{k:'dirt',spd:1,up:2,life:.4,sz:.6});
+if(s.t<=0){const m=mounds[mi++%12];m.position.set(s.x+Math.sin(s.g.rotation.y)*.5,groundAt(s.x,s.z,0),s.z+Math.cos(s.g.rotation.y)*.5);m.visible=true;if(mode==='play'){q4().acorns++;save()}s.st='go';s.t=6;s.low=0;s.nut.visible=true;if(!(Math.random()<.6&&startClimb(s)))[s.tx,s.tz]=oakSpot(s.jacket)}}
+else{const dx=s.tx-s.x,dz=s.tz-s.z,d=Math.hypot(dx,dz),near=Math.hypot(pl.x-s.x,pl.z-s.z)<(s.jacket?2.6:1.5);const moving=!near&&d>.2&&s.t>0;
+/* down on all fours to get anywhere, up on its haunches when it stops */
+s.low=clamp(s.low+(moving?dt:-dt)*6,0,1);
+if(near){s.sq.pose(s.low,s.d*7);s.g.rotation.y=Math.atan2(pl.x-s.x,pl.z-s.z);s.t=Math.max(s.t,1)}
+else if(moving){const sp=(3.4/(f*f))*dt;s.x+=dx/d*sp;s.z+=dz/d*sp;s.d+=sp;s.sq.pose(s.low,s.d*7);s.b.rotation.z=Math.sin(s.d*3.5)*(f-1)*.16;s.g.rotation.y=Math.atan2(dx,dz);pushOut(s)}
+else if(autumn()&&s.t>0){s.sq.pose(s.low,0);s.st='bury';s.t=2.2;s.nut.visible=false}
+else{s.sq.pose(s.low,s.d*7);if(s.t<-2){s.t=6;if(!(Math.random()<.75&&startClimb(s)))[s.tx,s.tz]=oakSpot(s.jacket)}}}
+if(s.st!=='tree')s.g.position.set(s.x,groundAt(s.x,s.z,0),s.z)})});
 const R=SQ[0],talk=spot({x:R.x,z:R.z,r:2,label:'Chat',on:()=>!!sqOut()&&area==='top',act:()=>tell(pickOne(season==='spring'?['"Good day! You have spotted me. Hardly anyone does, this early in the year."','"A long winter. Look how much room there is in my tunic."']:season==='summer'?['"Good day! You are admiring the tunic. Everyone does. It is my parade tunic."','"I am keeping trim for the summer. Mostly."']:['"Good day! You are admiring the tunic. Everyone does. It is my burying tunic."',`"I have buried ${q4().acorns+12} acorns this autumn. I remember where nearly three of them are."`,fat()>1.5?'"I am not fat. I am ready for winter. The buttons disagree."':'"Must eat. Must bury. Mostly eat."']))});
 perFrame.push(()=>{talk.x=R.x;talk.z=R.z});
 }

@@ -12,6 +12,8 @@ const barkOf=()=>L(0xffffff,{map:barkBig}),snowOf=()=>{const m=L(0xfbf8f2);recol
 const trunk=part(null,0,.35);
 {const geo=new T.CylinderGeometry(.72,1.15,4,20,8),p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),h=(y+2)/4,
 f=1+Math.pow(1-h,4)*.45+.09*Math.sin(a*7+h*3)+.05*Math.sin(a*3-h*9)+Math.max(0,h-.8)*.9;p.setXYZ(i,x*f,y+2,z*f)}geo.computeVertexNormals();add(trunk,geo,barkOf())}
+/* how far out the bark is, at angle a round the trunk (atan2(z,x)) and height y: the squirrels climb on it */
+OAK.bark=(a,y)=>{const h=clamp(y/4,0,1),f=1+Math.pow(1-h,4)*.45+.09*Math.sin(a*7+h*3)+.05*Math.sin(a*3-h*9)+Math.max(0,h-.8)*.9;return(1.15-.43*h)*f};
 [.5,1.3,2.1,-2.1,-1.25,-.45].forEach((a,i)=>{const len=1.5+hsh(i)*.6,m=add(trunk,new T.ConeGeometry(.34,len,8),barkOf());m.position.set(Math.cos(a)*(.95+len*.32),.12,Math.sin(a)*(.95+len*.32));m.quaternion.setFromUnitVectors(UP,V(Math.cos(a),-.16,Math.sin(a)).normalize())});
 const limb=(p,a,b,r0,r1,snow)=>{const d=b.clone().sub(a),len=d.length(),mid=a.clone().add(b).multiplyScalar(.5);d.normalize();
 const m=add(p,new T.CylinderGeometry(r1,r0,len,8),barkOf());m.position.copy(mid);m.quaternion.setFromUnitVectors(UP,d);
