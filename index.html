@@ -2750,8 +2750,8 @@ hum.gain.setTargetAtTime(vol,AC.currentTime,.25)})}
 /* ===== the feel of autumn: faded ground, leaf fall underfoot, toadstools, gusts and morning mist ===== */
 {const LEAVES=[0x8a5a2b,0x6e4423,0xa97438,0x5a3a22,0xb89253,0x7d4a26,0x9c4a24,0xc08a34];
 /* leaves lying on the ground stay close to its colour, so that flowers are what catch the eye */
-const FALLEN=[0x8c6a32,0x7e5a2c,0x98783a,0x6e5028,0xa07c40,0x88703c];
-Object.assign(SEAS.autumn,{ground:groundTex('#8e8a54',['rgba(126,108,66,.35)','rgba(150,132,78,.3)','rgba(112,116,66,.3)','rgba(160,146,90,.22)'],['#7c5c32','#98804a','#8a6c3a'],50,2.4,1.4),side:sideTex('#8e8a54'),cap:0x8a8448,stem:0x6a6c3a});
+const FALLEN=[0x8c5e2c,0x764a24,0x9e7434,0x664422,0xac8440,0x825a2c];
+Object.assign(SEAS.autumn,{ground:groundTex('#8e8a54',['rgba(126,108,66,.35)','rgba(150,132,78,.3)','rgba(112,116,66,.3)','rgba(160,146,90,.22)'],['#704a28','#9c7c3c','#7a3c24'],55,2.4,1.4),side:sideTex('#8e8a54'),cap:0x8a8448,stem:0x6a6c3a});
 const outline=new T.Shape();[[0,-.17],[.05,-.07],[.12,-.04],[.07,.02],[.1,.09],[.03,.07],[0,.17],[-.03,.07],[-.1,.09],[-.07,.02],[-.12,-.04],[-.05,-.07]].forEach(([x,y],i)=>i?outline.lineTo(x,y):outline.moveTo(x,y));
 const leafGeo=new T.ShapeGeometry(outline).rotateX(-Math.PI/2),leafMat=L(0xffffff,{side:T.DoubleSide}),o=new T.Object3D(),col=new T.Color();
 const put=(mesh,i,x,y,z,s,rx,ry,rz)=>{o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.setScalar(s);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)};
@@ -2760,10 +2760,10 @@ const bare=(x,z)=>Math.hypot(x,z)>21.3||Math.hypot(x-POND.x,z-POND.z)<POND.r+.3|
 /* a thin, flat drift held close under each broad-leaved tree, and the oak */
 const broad=TREES.filter(t=>!t.g.children.some(c=>c.material===cedM)),litter=[];
 const carpet=(cx,cz,n,far)=>{for(let i=0;i<n;i++){const a=rnd()*6.3,d=.25+Math.pow(rnd(),1.2)*far,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(!bare(x,z))litter.push([x,groundAt(x,z,0)+.035+rnd()*.01,z])}};
-broad.forEach(t=>carpet(t.x,t.z,Math.round(135*t.s),2.3*t.s));carpet(OAK.x,OAK.z,600,5.8);
+broad.forEach(t=>carpet(t.x,t.z,Math.round(165*t.s),2.5*t.s));carpet(OAK.x,OAK.z,800,6.4);
 /* and a light scatter further out */
-for(let k=0;k<17;k++){const a=rnd()*6.3,d=Math.sqrt(rnd())*19;carpet(Math.cos(a)*d,Math.sin(a)*d,22,1.3)}
-leaves(litter,autG,FALLEN,.92,.2);
+for(let k=0;k<28;k++){const a=rnd()*6.3,d=Math.sqrt(rnd())*19;carpet(Math.cos(a)*d,Math.sin(a)*d,28,1.3)}
+leaves(litter,autG,FALLEN,1,.3);
 /* one or two floating on the pond */
 leaves(Array.from({length:15},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*(POND.r-.35);return[POND.x+Math.cos(a)*d,.07,POND.z+Math.sin(a)*d]}),autG,FALLEN,.9,0);
 
