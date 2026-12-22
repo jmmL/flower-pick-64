@@ -855,10 +855,10 @@ const rainbow=new T.Group();{const RC=[0xe06060,0xf09a50,0xf2d060,0x80c070,0x60a
 const SN=600,snP=new Float32Array(SN*3);for(let i=0;i<SN;i++){snP[i*3]=rand(-30,30);snP[i*3+1]=rand(0,22);snP[i*3+2]=rand(-30,30)}
 const snowGeo=new T.BufferGeometry();snowGeo.setAttribute('position',new T.BufferAttribute(snP,3));
 const snowPM=new T.PointsMaterial({size:.3,map:flakeT,transparent:true,depthWrite:false});const snow=wi(new T.Points(snowGeo,snowPM));snow.frustumCulled=false;scene.add(snow);
-const FF=60,ffP=new Float32Array(FF*3),ffO=[];for(let i=0;i<FF;i++)ffO.push({x:rand(-18,18),z:rand(-16,18),o:rand(0,9)});
+const FF=180,ffP=new Float32Array(FF*3),ffO=[];for(let i=0;i<FF;i++)ffO.push({x:rand(-32,32),z:rand(-32,32),o:rand(0,9)});
 const ffGeo=new T.BufferGeometry();ffGeo.setAttribute('position',new T.BufferAttribute(ffP,3));
 const ffM=new T.PointsMaterial({size:.45,map:glowT,color:0xf8f0a0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0});const ffly=su(new T.Points(ffGeo,ffM));ffly.frustumCulled=false;scene.add(ffly);
-const PO=90,poP=new Float32Array(PO*3),poO=[];for(let i=0;i<PO;i++)poO.push({x:rand(-20,20),y:rand(.5,5),z:rand(-18,20),o:rand(0,9)});
+const PO=240,poP=new Float32Array(PO*3),poO=[];for(let i=0;i<PO;i++)poO.push({x:rand(-32,32),y:rand(.5,5),z:rand(-32,32),o:rand(0,9)});
 const poGeo=new T.BufferGeometry();poGeo.setAttribute('position',new T.BufferAttribute(poP,3));const poM=new T.PointsMaterial({size:.12,map:glowT,color:0xfff2c0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.6});const pollen=new T.Points(poGeo,poM);pollen.frustumCulled=false;scene.add(pollen);
 /* butterflies (the clouds are painted in sky.js) */
 for(let i=0;i<10;i++){const n=4+(rnd()*4|0);for(let j=0;j<3*n+4;j++)rnd()} // as above: the old 3D clouds used these
@@ -1350,10 +1350,13 @@ g.restore()}
 let AC=null,master,revOut,revIn,musBus,sfxBus,noiseB,muted=false;try{muted=localStorage.getItem('fp64mute')==='1'}catch(e){}
 function impulse(sec,decay){const n=AC.sampleRate*sec|0,b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay)*(i<AC.sampleRate*.01?i/(AC.sampleRate*.01):1)}return b}
 /* iOS can leave the context suspended or interrupted (first touch, calls, screen lock). Restart it from a gesture,
-   playing one silent sample to unlock it. The phone's silent mode is deliberately left in charge. */
+   playing one silent sample to unlock it. */
+/* The game plays even when an iPhone is on silent (a deliberate choice); the Sound setting is what turns it off.
+   With sound off the session is 'ambient', so other apps' audio carries on. Safari 16.4+. */
+function audioSession(){try{if(navigator.audioSession)navigator.audioSession.type=muted?'ambient':'playback'}catch(e){}}
 function wakeAudio(){if(!AC||AC.state==='running'||document.hidden)return;try{const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0)}catch(e){}AC.resume().catch(()=>{})}
 ['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,wakeAudio,true));
-function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();
+function initAudio(){if(AC)return;audioSession();try{AC=new(window.AudioContext||window.webkitAudioContext)();
 const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.2;
 master=AC.createGain();master.gain.value=muted?0:.8;master.connect(comp);comp.connect(AC.destination);
 const rev=AC.createConvolver();rev.buffer=impulse(2.6,2.4);revIn=AC.createGain();revIn.connect(rev);revOut=AC.createGain();revOut.gain.value=.32;rev.connect(revOut);revOut.connect(master);
@@ -1437,7 +1440,7 @@ function chirp(){if(!AC)return;const t=AC.currentTime,base=rand(2200,3800),n=2+(
 function cricket(){if(!AC)return;const t=AC.currentTime,f=rand(4200,4800),p=rand(-.9,.9);for(let i=0;i<3;i++){const a=osc('sine',f,t+i*.06),g=gn(0.0001,t+i*.06);g.gain.linearRampToValueAtTime(.012,t+i*.06+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.06+.04);a.connect(g);panTo(g,p,sfxBus);a.start(t+i*.06);a.stop(t+i*.06+.05)}}
 /* voices: formant babble */
 const VOW=[[800,1150],[400,1700],[300,2300],[480,850],[350,1900]];
-const VOX={'Gus':[175,.9],'Magnús':[255,1],'Erika':[370,1.05],'Professor Hoot':[140,.8],'':[300,1]};
+const VOX={'Gus':[175,.9],'Magnús':[255,1],'Erika':[370,1.05],'Professor Hoot':[140,.8],'Duck':[520,.7],'':[300,1]};
 function voice(who){if(!AC)return;const[b,sp]=VOX[who]||VOX[''];const t=AC.currentTime,f0=b*rand(.9,1.25),vw=pickOne(VOW),o=osc('sawtooth',f0,t);o.frequency.linearRampToValueAtTime(f0*rand(.85,1.2),t+.07);if(who==='Gus')o.frequency.linearRampToValueAtTime(f0*1.35,t+.05);
 const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(.12,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.085*sp);
 vw.forEach((fr,i)=>{const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fr*(who==='Erika'?1.15:1);bp.Q.value=5;const bg=gn(i?.5:1,t);o.connect(bp);bp.connect(bg);bg.connect(g)});g.connect(sfxBus);o.start(t);o.stop(t+.12)}
@@ -1557,6 +1560,80 @@ for(const dir of[-1,1])for(let c=-4;c<=4;c++){let last=null;for(let i=0;i<=24;i+
 const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(pts,3));tail.add(new T.LineSegments(lg,new T.LineBasicMaterial({color:0x6e5648,depthWrite:false})));
 const walk=(ph,k)=>{const a=Math.sin(ph)*.45*k;bend({fl:[a,0,0],hr:[a,0,0],fr:[-a,0,0],hl:[-a,0,0]})};
 return{g,body,tail,walk}};
+
+/* ===== the loggerhead turtle ===== */
+/* mkTurtle() faces +z. swim(t) beats the flippers and moves the head.
+   A loggerhead has a reddish, heart-shaped shell that tapers to the tail, a big blunt head with a strong
+   beak, scaly brown skin edged with cream, a pale belly, long front flippers and short rounded back ones. */
+const mkTurtle=()=>{
+const {ball,limb,ss}=clay,C=h=>new T.Color(h),g=new T.Group();
+const BROWN=C(0x7a3c1e),CREAM=C(0xe4bc76),BELLY=C(0xf4e0a0);
+/* scales: the colour of a point is brown in the middle of a scale and cream in the seams between them */
+const hash=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
+const seam=(x,z,size)=>{const u=x/size,v=z/size;let a=9,b=9;for(let i=Math.floor(u)-1;i<=Math.floor(u)+1;i++)for(let j=Math.floor(v)-1;j<=Math.floor(v)+1;j++){const d=Math.hypot(u-i-.15-.7*hash(i,j),v-j-.15-.7*hash(j,i));if(d<a){b=a;a=d}else if(d<b)b=d}return 1-ss(.03,.15,b-a)};
+/* --- shell --- half width and height along its length, tail to neck */
+const Z0=-1.3,Z1=.98,W=[[-1.3,0],[-1.2,.16],[-1,.38],[-.7,.63],[-.35,.83],[.05,.95],[.4,.97],[.65,.9],[.82,.74],[.93,.5],[.98,.22]];
+const half=z=>{let i=1;while(i<W.length-1&&W[i][0]<z)i++;const[a,p]=W[i-1],[b,q]=W[i];return lerp(p,q,clamp((z-a)/(b-a),0,1))};
+const rise=z=>.43*Math.pow(Math.max(0,1-Math.pow((z-.05)/(z>.05?1.02:1.42),2)),.6);
+const uv=(x,z)=>[x/2.1+.5,(z-Z0)/(Z1-Z0)];
+function shell(sign,depth){const NZ=44,NX=28,pos=[],uvs=[],idx=[];for(let j=0;j<=NZ;j++){const z=lerp(Z0,Z1,j/NZ),w=half(z)*(1+(z<-.2?.045*Math.abs(Math.sin(z*17)):0));
+for(let i=0;i<=NX;i++){const a=i/NX*Math.PI-Math.PI/2,x=Math.sin(a)*w,y=sign*depth*rise(z)*Math.pow(Math.max(0,Math.cos(a)),.75);pos.push(x,y,z);uvs.push(...uv(x,z))}}
+for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+1,c=a+NX+1,d=c+1;sign>0?idx.push(a,c,b,b,c,d):idx.push(a,b,c,b,d,c)}
+const s=new T.BufferGeometry();s.setAttribute('position',new T.Float32BufferAttribute(pos,3));s.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));s.setIndex(idx);s.computeVertexNormals();return s}
+/* the plates: five down the spine, five each side of them, and a rim of small ones */
+const plates=ctex(256,288,(c,cw,ch)=>{const P=(x,z)=>{const[u,v]=uv(x,z);return[u*cw,(1-v)*ch]};
+const poly=(pts,fill,line=5)=>{c.beginPath();pts.forEach(([x,z],i)=>c[i?'lineTo':'moveTo'](...P(x,z)));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(line){c.strokeStyle='#4e2410';c.lineWidth=line;c.lineJoin='round';c.stroke()}};
+const glow=(x,z,r)=>{const[u,v]=P(x,z),k=c.createRadialGradient(u,v,0,u,v,r);k.addColorStop(0,'rgba(214,112,48,.85)');k.addColorStop(1,'rgba(214,112,48,0)');c.fillStyle=k;c.fillRect(u-r,v-r,r*2,r*2)};
+c.fillStyle='#b87436';c.fillRect(0,0,cw,ch);
+/* rim */
+const edge=[];for(let i=0;i<=40;i++){const z=lerp(Z0,Z1,i/40);edge.push([half(z),z])}
+const inner=edge.map(([x,z])=>[x*.8,z*.84-.02]),ring=[...inner,...inner.slice().reverse().map(([x,z])=>[-x,z])];
+for(const s of[-1,1])for(let i=2;i<40;i+=3){c.strokeStyle='#4e2410';c.lineWidth=4;c.beginPath();c.moveTo(...P(s*inner[i][0],inner[i][1]));c.lineTo(...P(s*edge[i][0]*1.15,edge[i][1]*1.06));c.stroke()}
+poly(ring,'#853a1a');
+/* spine */
+const cut=[.74,.42,.06,-.3,-.65,-.92],wide=[.17,.25,.27,.25,.19,.1];
+for(let i=0;i<5;i++){const a=cut[i],b=cut[i+1],m=(a+b)/2,w=(wide[i]+wide[i+1])/2;glow(0,m,30);poly([[-wide[i],a],[wide[i],a],[w+.08,m],[wide[i+1],b],[-wide[i+1],b],[-w-.08,m]])}
+/* sides */
+const atZ=z=>{let k=0;for(let i=1;i<inner.length;i++)if(Math.abs(inner[i][1]-z)<Math.abs(inner[k][1]-z))k=i;return inner[k][0]};
+for(const s of[-1,1])for(let i=0;i<5;i++){const m=(cut[i]+cut[i+1])/2,w=(wide[i]+wide[i+1])/2+.08,out=atZ(m*.92);glow(s*(w+out)/2,m,28);c.strokeStyle='#4e2410';c.lineWidth=5;c.beginPath();c.moveTo(...P(s*wide[i+1],cut[i+1]));c.lineTo(...P(s*atZ(cut[i+1]*.9-.06),cut[i+1]*.9-.06));c.stroke();if(!i){c.beginPath();c.moveTo(...P(s*wide[0],cut[0]));c.lineTo(...P(s*atZ(.72),.72));c.stroke()}}});
+plates.wrapS=plates.wrapT=T.ClampToEdgeWrapping;
+g.add(M(shell(1,1),L(0xffffff,{map:plates})),M(shell(-1,.45),L(BELLY.getHex())));
+/* --- the soft body under the shell: shoulders, hips and a little tail, so nothing floats --- */
+const B_=[ball([0,-.04,-.05],[.66,.17,.9],0xf4e0a0),ball([0,-.02,.72],[.34,.2,.28],0xf4e0a0,{k:.12}),limb([0,-.07,-1],[0,-.11,-1.5],.12,.025,0xd8b070,{k:.1})];
+for(const s of[-1,1])B_.push(ball([s*.66,-.07,.46],[.24,.14,.22],0xf4e0a0,{k:.12}),ball([s*.46,-.08,-.84],[.19,.12,.19],0xf4e0a0,{k:.1}));
+g.add(M(clay.mesh(B_,{cell:.04}),clay.skin));
+/* --- head and thick neck, on a pivot --- */
+const neck=new T.Group();neck.position.set(0,0,.82);g.add(neck);
+const H=[limb([0,0,0],[0,.08,.42],.29,.25,0x8a4c26,{k:.1}),ball([0,.13,.62],[.35,.29,.36],0x8a4c26,{k:.09}),
+ limb([0,.11,.76],[0,.085,.94],.25,.18,0x8a4c26,{k:.1}),limb([0,.06,.98],[0,.02,1.05],.09,.035,0x8a4c26,{k:.07})];
+for(const s of[-1,1])H.push(ball([s*.17,.03,.68],[.19,.17,.24],0x8a4c26,{k:.07}),ball([s*.2,.24,.74],[.11,.09,.12],0x8a4c26,{k:.05}));
+neck.add(M(clay.mesh(H,{cell:.018,paint:(c,x,y,z,nx,ny)=>{
+ const under=ss(.12,-.02,y-(z>.8?.03:0));c.copy(BROWN).lerp(CREAM,Math.max(seam(x+y*.6,z,.21),under));
+ c.lerp(C(0xb07c40),ss(.98,1.07,z)*ss(.14,.07,y));
+ /* the line of the mouth */
+ if(z>.66&&Math.abs(y-(.02-(z-.66)*.05))<.012)c.set(0x4e2410)}}),clay.skin));
+const HF=clay.field(H),eye=Ph(0x140c08,{shininess:120,specular:0x999999});
+for(const s of[-1,1]){const x=clay.reach(HF,0,.19,.8,s*Math.PI/2,0,.8)*s;
+const lid=M(new T.TorusGeometry(.085,.028,8,18),L(0xf0d696));lid.position.set(x,.19,.8);lid.rotation.y=s*Math.PI/2;
+const e=M(Sph(.08,12,10),eye);e.position.set(x-s*.015,.19,.8);const gl=M(Sph(.022,6,4),B(0xffffff));gl.position.set(x+s*.062,.215,.825);neck.add(lid,e,gl)}
+/* --- flippers: a flat blade lofted from its root, out along +x --- */
+function blade(len,chord,sweep,thick){const NS=30,NA=18,pos=[],col=[],idx=[],tmp=new T.Color();
+for(let i=0;i<=NS;i++){const s=i/NS,w=chord(s),mid=sweep(s),th=thick*(1-s*.8);for(let j=0;j<=NA;j++){const a=j/NA*Math.PI*2,x=s*len,z=mid+Math.cos(a)*w/2,y=Math.sin(a)*th/2*(i===NS?0:1);pos.push(x,y,z);
+if(Math.sin(a)<-.1)tmp.copy(BELLY);else{const rim=Math.max(ss(-.55,-.9,Math.cos(a)),ss(.9,1,Math.cos(a))*.5);tmp.copy(BROWN).lerp(CREAM,Math.max(seam(x,z,.17),rim))}col.push(tmp.r,tmp.g,tmp.b)}}
+for(let i=0;i<NS;i++)for(let j=0;j<NA;j++){const a=i*(NA+1)+j,b=a+1,c=a+NA+1,d=c+1;idx.push(a,c,b,b,c,d)}
+const s=new T.BufferGeometry();s.setAttribute('position',new T.Float32BufferAttribute(pos,3));s.setAttribute('color',new T.Float32BufferAttribute(col,3));s.setIndex(idx);s.computeVertexNormals();return s}
+const flat=L(0xffffff,{vertexColors:true,side:T.DoubleSide});
+const front=blade(1.55,s=>(.34+.22*Math.sin(Math.PI*Math.min(1,s*1.25)))*Math.sqrt(Math.max(0,1-Math.pow(s,4)))+.015,s=>.1*Math.sin(Math.PI*s)-.62*Math.pow(s,1.7),.13);
+const back=blade(.78,s=>(.22+.3*ss(0,.65,s))*Math.sqrt(Math.max(0,1-Math.pow(s,5)))+.02,s=>-.08*s,.1);
+const flip=[];
+for(const s of[-1,1])for(const[f,x,z,geo]of[[1,.66,.46,front],[0,.44,-.84,back]]){const j=new T.Group();j.position.set(s*x,-.06,z);
+const m=M(geo,flat);m.scale.x=s;j.add(m);
+if(f)for(const[cx,cz]of[[.5,.3],[.66,.27]]){const claw=M(new T.ConeGeometry(.035,.13,6),L(0xfff0c0));claw.position.set(s*cx,.015,cz);claw.rotation.x=Math.PI/2;claw.rotation.z=-s*.5;j.add(claw)}
+g.add(j);flip.push({j,s,front:f})}
+/* one long beat of the front flippers: up and forward, then down and back; the back pair steer */
+const swim=t=>{const p=t*2.3;flip.forEach(o=>{if(o.front){o.j.rotation.set(Math.cos(p)*.3,o.s*(.2-Math.cos(p)*.22),o.s*(Math.sin(p)*.42+.04))}else{const a=Math.sin(t*1.7+o.s);o.j.rotation.set(0,o.s*(.95+a*.14),o.s*a*.1)}});
+neck.rotation.set(Math.sin(p+1.2)*.06-.04,Math.sin(t*.7)*.22,0)};
+swim(0);return{g,swim}};
 
 /* ===== game state ===== */
 const pl={x:-24.6,z:-1.5,y:0,vy:0,vx:0,vz:0,ang:Math.PI,ph:0,gr:true,pose:''};
@@ -1762,7 +1839,7 @@ $('cgrade').textContent=`${GR[g][0]} specimen · ${f.size} cm`;$('cnote').textCo
 $('card').hidden=false;sfx.get(Math.max(1,s.r));burst(pl.x,pl.y+2.6,pl.z,[s.col,0xfff6d0],18,{spd:2.5,up:4});updHud();save(true)}
 function closeCard(){$('card').hidden=true;if(cardF){cardF.g.parent&&cardF.g.parent.remove(cardF.g);flowers=flowers.filter(f=>f!==cardF);cardF=null}mode='play';pl.pose='';
 if(pending()&&found()>=3&&!S.seen['p'+found()]){S.seen['p'+found()]=1;hint(found()===SP.length?'Every species found! Go and see Magnús and Erika!':'Magnús and Erika want to see you!',5)}}
-function placeDig(d){for(let k=0;k<20;k++){const s=meadowSpot(4);if(s){d.x=s[0];d.z=s[1];d.g.position.set(d.x,0,d.z);d.g.visible=true;d.on=true;return}}}
+function placeDig(d){for(let k=0;k<20;k++){const s=meadowSpot(30,46);/* out of sight, so it is not seen arriving */if(s){d.x=s[0];d.z=s[1];d.g.position.set(d.x,0,d.z);d.g.visible=true;d.on=true;return}}}
 const digM=L(0x9a7050),digs=[];
 for(let i=0;i<3;i++){const g=new T.Group(),m=M(new T.SphereGeometry(.55,16,8,0,Math.PI*2,0,Math.PI/2),digM);m.scale.y=.6;g.add(m);for(let k=0;k<4;k++){const c=M(Sph(.12,6,4),digM);c.position.set(Math.cos(k*1.7)*.6,.05,Math.sin(k*1.7)*.6);g.add(c)}shad(g,true);scene.add(g);g.visible=false;digs.push({g,x:0,z:0,on:false,t:i*8+3})}
 function doDig(d){mode='busy';pl.pose='dig';sfx.dig();d.on=false;
@@ -1797,7 +1874,7 @@ if(i===0){burst(sp.x,1.4,sp.z,0x9ad8ff,16,{spd:1,up:1.5,life:.9,sz:.7});if(sp.f)
 else if(i===1){S.garden=S.garden.filter(g=>g!==e);if(sp.f){sp.f.st='fade';sp.f.t=0}sp.f=null;S.satchel.push({id:e.id,g:e.g,cm:e.cm});sfx.dig();save(true)}}
 
 /* ===== clover, bunnies, bee, visitors ===== */
-function placeClover(c){const s=meadowSpot(3);if(!s)return;c.x=s[0];c.z=s[1];c.m.position.set(c.x,0,c.z);c.m.visible=true;c.on=true}
+function placeClover(c){const s=meadowSpot(30,46);if(!s)return;c.x=s[0];c.z=s[1];c.m.position.set(c.x,0,c.z);c.m.visible=true;c.on=true}
 const NOOKS=[[-36,-6],[14,26],[-33,16],[25,8],[-2,30],[34,-8],[-6,-22],[22,-30]];
 function pickNook(b){const ok=NOOKS.filter(([x,z])=>clearOf(x,z,.5)&&!HAB.some(h=>h.sp.id==='harebell'&&Math.hypot(h.x-x,h.z-z)<1)&&Math.hypot(x-b.x,z-b.z)>5);return ok.length?pickOne(ok):null}
 function feedBunny(b){clover--;updHud();b.st='munch';b.t=1.8;b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);sfx.munch();burst(b.x,1,b.z,0xff9ab0,6,{spd:.8,up:2,life:1});
@@ -2097,11 +2174,11 @@ function updWorld(dt){windU.value=now;waterT.offset.x+=dt*.025;waterT.offset.y+=
 puffs.forEach(p=>{p.t+=dt;if(p.t>4)p.t-=4;const k=p.t/4;{const q=cot(1.2+Math.sin(k*4+p.i)*.4*k,-.4-k*1.6);p.m.position.set(q.x,6.1+k*4.5,q.z)}p.m.scale.setScalar(.7+k*2.2);p.m.material.opacity=(1-k)*.55*Math.min(1,k*6)});
 const cvx=cam.position.x-pl.x,cvz=cam.position.z-pl.z,cl=Math.hypot(cvx,cvz)||1,qx=COT.x-pl.x,qz=COT.z-pl.z,tt=(qx*cvx+qz*cvz)/cl,pp=Math.abs(qx*cvz-qz*cvx)/cl,behind=tt>-1&&tt<cl&&pp<4.3&&mode!=='title'&&area==='top';cotMs.forEach(m=>{const o=lerp(m.opacity,behind?.18:1,Math.min(1,dt*6));m.transparent=o<.99;m.opacity=o});
 if(season!=='winter'){flies.forEach(f=>{if(Math.abs(f.cx-pl.x)>34||Math.abs(f.cz-pl.z)>34){const a=rand(0,6.3),d=rand(22,30);f.cx=pl.x+Math.cos(a)*d;f.cz=pl.z+Math.sin(a)*d}const a=now*.5+f.o;f.g.position.set(f.cx+Math.sin(a)*4,1.4+Math.sin(a*3)*.5,f.cz+Math.sin(a*1.3)*3);f.g.rotation.y=a;const w=Math.sin(now*18+f.o)*1.1;f.a.rotation.y=w;f.b.rotation.y=-w;f.g.visible=nf<.5&&WX.rain<.3});
-if(nf>0){const p=ffGeo.attributes.position.array;ffO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,18);o.z=wrapBy(o.z,pl.z,18);p[i*3]=o.x+Math.sin(now*.4+o.o)*2;p[i*3+1]=.6+Math.sin(now*1.3+o.o*2)*.5+.4;p[i*3+2]=o.z+Math.cos(now*.33+o.o)*2});ffGeo.attributes.position.needsUpdate=true}}
+if(nf>0){const p=ffGeo.attributes.position.array;ffO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,32);o.z=wrapBy(o.z,pl.z,32);p[i*3]=o.x+Math.sin(now*.4+o.o)*2;p[i*3+1]=.6+Math.sin(now*1.3+o.o*2)*.5+.4;p[i*3+2]=o.z+Math.cos(now*.33+o.o)*2});ffGeo.attributes.position.needsUpdate=true}}
 else{const p=snowGeo.attributes.position.array,sp=1+WX.heavy*1.2;for(let i=0;i<SN;i++){p[i*3+1]-=dt*(1.1+(i%5)*.18)*sp;p[i*3]+=Math.sin(now*.7+i)*dt*(.35+WX.heavy*.8);if(p[i*3+1]<0){p[i*3+1]=22;p[i*3]=pl.x+rand(-30,30);p[i*3+2]=pl.z+rand(-30,24)}}snowGeo.attributes.position.needsUpdate=true;
 const tw=Math.floor(now*2);bulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%3?b.userData.c:0xfff6e6));xstar.rotation.y+=dt}
 snow.visible=season==='winter'&&area==='top';
-pollen.visible=season!=='winter'&&nf<.5&&WX.rain<.3&&area==='top';if(pollen.visible){const p=poGeo.attributes.position.array;poO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,20);o.z=wrapBy(o.z,pl.z,20);p[i*3]=o.x+Math.sin(now*.2+o.o)*3;p[i*3+1]=o.y+Math.sin(now*.5+o.o)*.6;p[i*3+2]=o.z+Math.cos(now*.17+o.o)*3});poGeo.attributes.position.needsUpdate=true}
+pollen.visible=season!=='winter'&&nf<.5&&WX.rain<.3&&area==='top';if(pollen.visible){const p=poGeo.attributes.position.array;poO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,32);o.z=wrapBy(o.z,pl.z,32);p[i*3]=o.x+Math.sin(now*.2+o.o)*3;p[i*3+1]=o.y+Math.sin(now*.5+o.o)*.6;p[i*3+2]=o.z+Math.cos(now*.17+o.o)*3});poGeo.attributes.position.needsUpdate=true}
 if(area==='cave'){caveCrys.forEach((c,i)=>{c.position.y=Math.sin(now*1.3+i)*.05;c.rotation.y+=dt*.1});caveShrooms.forEach((s,i)=>s.children[1].scale.y=1+Math.sin(now*2+i)*.08);caveL1.intensity=.16+Math.sin(now*1.7)*.03;caveL2.intensity=.14+Math.sin(now*1.3+1)*.03;if(AC&&Math.random()<dt*.8)INST.glock(pickOne([96,98,103,105]),at(0),.1,.02,sfxBus,rand(-.8,.8))}
 if(owlMode!=='fair'){const nt=TREES[TREES.length-4];OWL.visible=isNight()&&area==='top'&&mode!=='title';if(OWL.visible){{const q=rvA(nt.x,nt.z,.2,.6);OWL.position.set(q.x,3.75,q.z)}OWL.rotation.y=CYAW+Math.sin(now*.4)*.6;hootT-=dt;if(hootT<=0){hootT=rand(9,18);if(Math.hypot(pl.x-nt.x,pl.z-nt.z)<14)sfx.hoot()}}}
 else{owlTalk=Math.max(0,owlTalk-dt);OWL.rotation.z=owlTalk>0?Math.sin(now*12)*.08:0;OWL.scale.setScalar(1+(owlTalk>0?Math.abs(Math.sin(now*10))*.04:0))}
@@ -2133,7 +2210,7 @@ const it=list[jSel];if(!it)return;
 const pic=document.createElement('canvas');pic.className='art';pic.width=pic.height=192;drawIcon(pic,it.s,jTab==='fl'&&!it.j);det.appendChild(pic);det.scrollTop=0;
 if(jTab==='fl'&&!it.j){const b=document.createElement('b');b.textContent='???';det.appendChild(b);det.appendChild(document.createElement('br'));det.append(`Not yet found. ${seasonNote(it.s)} Magnús and Erika sell hints.`);return}
 const b=document.createElement('b');b.textContent=it.s.name+' ';det.appendChild(b);const la=document.createElement('i');la.textContent=it.s.lat;det.appendChild(la);det.appendChild(document.createElement('br'));
-det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n}. Best: ${GR[it.j.best][0]}. Largest: ${it.j.cm} cm.`:''))}
+det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n}. Best: ${GR[it.j.best][0]}. Largest: ${it.j.cm} cm.`:'')+duckNote(it.s.id))}
 function renderClub(grid,det){const w=document.createElement('div');w.className='club';const r=RANKS[S.rank],nx=RANKS[S.rank+1];
 const h=document.createElement('h3');h.textContent=r.n;w.appendChild(h);const p=document.createElement('div');p.textContent=nx?`${found()} species found. ${nx.n} at ${nx.at}${rankDue()>S.rank?' — go and see Magnús and Erika!':'.'}`:'The highest rank there is. Well done, Grand Naturalist.';w.appendChild(p);
 const bs=document.createElement('div');bs.className='badges';const badge=(name,have,col)=>{const d=document.createElement('div');d.className='bd'+(have?'':' no');const i=document.createElement('i');i.style.background=col;d.appendChild(i);d.append(have?name:'???');bs.appendChild(d)};
@@ -3066,7 +3143,7 @@ const settle=q=>{Object.assign(q,near(),{y:0,st:'walk',t:rand(1,4),to:near()});q
 onSeason.push(()=>{birds.forEach(settle);berries.visible=drunk()});
 
 /* the wood pigeon's song: hoo HOOO hoo, hoo-hoo. Slurred when it has been at the berries. It goes through the
-   game's sound effects, so the Sound setting and the phone's silent switch apply to it as to everything else. */
+   game's sound effects, so the Sound setting applies to it as to everything else. */
 function coo(vol,slur){if(!AC)return;const k=slur?1.45:1;let d=0;for(let n=0;n<2;n++)for(const[len,f,v,gap]of[[.22,430,.55,.07],[.48,500,1,.12],[.3,450,.7,.22],[.18,440,.55,.08],[.22,425,.5,.45]]){const t=at(d),L2=len*k,o=osc('sine',f*.93,t),h=osc('triangle',f*.93,t),g=gn(.0001,t),hg=gn(.18,t),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
 for(const x of[o,h]){x.frequency.linearRampToValueAtTime(f*(slur?rand(.94,1.1):1.02),t+L2*.35);x.frequency.linearRampToValueAtTime(f*(slur?rand(.8,.95):.93),t+L2)}
 g.gain.linearRampToValueAtTime(vol*v,t+L2*.25);g.gain.linearRampToValueAtTime(vol*v*.7,t+L2*.75);g.gain.linearRampToValueAtTime(.0001,t+L2);o.connect(g);h.connect(hg);hg.connect(g);g.connect(lp);lp.connect(sfxBus);o.start(t);h.start(t);o.stop(t+L2+.05);h.stop(t+L2+.05);
@@ -3198,7 +3275,7 @@ spot({x:X,z:Z,r:2,label:'Freezer',on:()=>area==='top',act:look});
 /* moving the fruit in happens when the season has turned, including between one visit and the next */
 let hum=null;
 perFrame.push(()=>{const s=q4();if(mode==='play'&&s.kept!==season){const f=larder(),n=(s.picked||0)+(s.berries||0);if(s.kept&&n){f.apples+=s.picked||0;f.berries+=s.berries||0;s.picked=0;s.berries=0;hint('Your leftover fruit is safe in the freezer behind the cottage.',5)}s.kept=season;save()}
-/* a low hum, only when you are right beside it; it runs through the sound effects, so Sound Off and silent mode apply */
+/* a low hum, only when you are right beside it; it runs through the sound effects, so Sound Off applies */
 if(!AC)return;const d=Math.hypot(pl.x-X,pl.z-Z),vol=area==='top'&&mode!=='title'?.05*clamp((2.2-d)/.8,0,1):0;
 if(!hum){if(!vol)return;const t=AC.currentTime,g=gn(0,t),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;g.connect(lp);lp.connect(sfxBus);for(const[type,hz,v]of[['sine',100,1],['triangle',150,.5],['sine',201,.35]]){const o=osc(type,hz,t),og=gn(v,t);o.connect(og);og.connect(g);o.start(t)}hum=g}
 hum.gain.setTargetAtTime(vol,AC.currentTime,.25)})}
@@ -3452,13 +3529,7 @@ for(const s of[-1,1]){for(let i=0;i<4;i++){const l=prop(g,new T.CylinderGeometry
 const claw=prop(g,Sph(.15,8,6),sh,s*.36,.26,.38);claw.scale.set(.8,.6,1.3);
 prop(g,Sph(.06,8,6),B(0xfffaf0),s*.11,.47,.26);prop(g,Sph(.032,6,4),eyeM,s*.11,.48,.31)}
 g.scale.setScalar(1.15);shad(g);reefG.add(g);return{g,legs,hx:x,hz:z,x,z,t:0,v:0}});
-const turtle=new T.Group(),flip=[];
-{const shell=L(0xa85a2c),plate=L(0x8a4420),skin=L(0xe0b468);
-prop(turtle,Sph(1,24,16),shell,0,0,0).scale.set(.85,.36,1.1);prop(turtle,Sph(.98,20,12),skin,0,-.08,0).scale.set(.82,.26,1.02);
-for(let i=-2;i<=2;i++)for(const s of[-1,0,1]){if(Math.abs(i)===2&&s)continue;const x=s*.45,z=i*.38,y=.36*Math.sqrt(Math.max(0,1-x*x/.72-z*z/1.21));prop(turtle,Sph(.19,8,6),plate,x,y-.02,z).scale.set(1,.3,1)}
-prop(turtle,Sph(.34,16,12),skin,0,.04,1.36).scale.set(.95,.8,1.1);for(const s of[-1,1])prop(turtle,Sph(.05,8,6),eyeM,s*.24,.14,1.56);
-for(const s of[-1,1])for(const[z,l,a]of[[.62,1.25,.5],[-.8,.7,-.7]]){const f=new T.Group(),m=prop(f,Sph(.5,12,8),skin,s*l*.45,0,0);m.scale.set(l,.12,.42);f.position.set(s*.66,-.05,z);f.rotation.y=s*a*-1;turtle.add(f);flip.push({f,s,front:z>0})}
-turtle.scale.setScalar(1.25);shad(turtle);turtle.visible=false;reefG.add(turtle)}
+const TURTLE=mkTurtle(),turtle=TURTLE.g;turtle.scale.setScalar(1.2);shad(turtle);turtle.visible=false;reefG.add(turtle);
 let tur=null;
 function turtleVisit(){tur={t:0,seen:false};turtle.visible=true}
 
@@ -3532,11 +3603,144 @@ crabs.forEach((c,i)=>{const q0=rAt(c.x,c.z),close=Math.hypot(q0.x-pl.x,q0.z-pl.z
 if(close&&c.t<.4){c.t=1;c.v=(Math.hypot(c.x+1-c.hx,c.z-c.hz)<3?1:-1)*3}else if(c.t<=0){c.t=rand(1.5,4);c.v=c.v?0:(c.x>c.hx?-1:1)*.8}
 c.x=clamp(c.x+c.v*dt,c.hx-2.5,c.hx+2.5);const q=rAt(c.x,c.z);c.g.position.set(q.x,RF.floor,q.z);c.g.rotation.y=CYAW;
 c.legs.forEach((l,k)=>l.rotation.x=c.v&&c.t>0?Math.sin(now*22+k*1.7)*.4:0)});
-if(tur){tur.t+=dt/22;const k=tur.t,x=-13+k*26,z=1-Math.sin(k*Math.PI)*4,q=rAt(x,z);turtle.position.set(q.x,-1.9+Math.sin(k*9)*.3,q.z);turtle.rotation.y=CYAW+Math.PI/2+Math.cos(k*Math.PI)*.45;
-flip.forEach(o=>o.f.rotation.z=o.s*Math.sin(now*(o.front?2.2:3))*(o.front?.55:.2));
+if(tur){tur.t+=dt/22;const k=tur.t,x=-13+k*26,z=2.6-Math.sin(k*Math.PI)*1.6,q=rAt(x,z);turtle.position.set(q.x,-1.55+Math.sin(now*2.3+2)*.08,q.z);
+turtle.rotation.set(Math.sin(now*2.3)*.05,CYAW+Math.PI/2+Math.cos(k*Math.PI)*.19,0,'YXZ');TURTLE.swim(now);
 if(!tur.seen&&Math.abs(x)<6&&mode==='play'){tur.seen=true;if(!S.q.turtle){S.q.turtle=S.day;save(true);banner('A Sea Turtle!','Hardly anyone sees one');sfx.magic()}}
 if(k>=1){tur=null;turtle.visible=false}}});
 onSeason.push(()=>{if(dive){dive=null;mode='play'}});
+
+/* ===== the duck: lives on the pond, quacks a lot, eats duckweed, and tastes whatever you give it ===== */
+/* S.q.duck keeps the score (out of 5) for each thing it has tasted. A flower fed to it leaves the satchel,
+   but stays in the journal. */
+
+/* what it thinks of everything: [quacks out of 5, what it has to say] */
+const TASTE={
+ poppy:[3,'Papery. Like eating a very small red napkin. Quack.'],butter:[4,'Buttery! Well. Not really. But nearly!'],corn:[2,'Too frilly. It tickles on the way down.'],daisy:[3,'A good honest daisy. Crunchy middle.'],
+ fox:[1,'PTOO! Spotty AND bitter. No no no.'],thrift:[4,'Salty! Like a chip from the seaside.'],violet:[4,'Small but fancy. Tastes like a sweetie.'],edel:[2,'Woolly. I have eaten a sock. It was like that.'],
+ saxi:[2,'Tastes of rock. Tough little thing.'],moon:[5,'It GLOWS. My tummy is a lamp! QUACK!'],truffle:[4,'Muddy, nutty, lovely. A gopher grows good snacks.'],pansy:[5,'Fizzy! I saw a fairy. She was cross.'],
+ snowdrop:[2,'Cold. My beak has gone numb.'],aconite:[3,'Sunny in the middle, frosty outside.'],crocus:[3,'Purple flavour. A sound, sensible purple.'],xrose:[4,'Tastes like presents. And a bit like ribbon.'],
+ lotus:[5,'Crunchy ice and sweet petals. A pond pudding!'],yule:[5,'Warm all the way to my feet. My cold, cold feet.'],harebell:[4,'Sweet. Somewhere a bunny is upset with us.'],puddle:[5,'Puddle flavoured! My favourite flavour of wet.'],
+ rainbow:[5,'It tastes of ALL the colours. Even the hiding ones.'],mist:[1,'Did I eat it? Was there anything there?'],stardrop:[4,'Zingy! I am quacking sparkles.'],selene:[4,'Cool and quiet. I shall be quiet too. QUACK.'],
+ snowstar:[3,'A crunchy bit of sky.'],crystal:[1,'That is a ROCK. You gave a duck a rock.'],deepglow:[3,'Very bright. I can see my own insides.'],
+ primrose:[4,'Soft and mild. Tastes like the first warm day.'],tulip:[3,'A cup with nothing in it. Good chewy cup.'],bluebell:[3,'It rang on the way down.'],blossom:[5,'Pink snow! More pink snow, please!'],
+ dandelion:[2,'Pff! Fluff everywhere. Fluff up my nose.'],magnolia:[4,'So big. Lemony. I need a little sit down.'],michaelmas:[3,'A daisy in its autumn coat. Nice.'],saffron:[2,'Much too posh for a duck.'],
+ heather:[2,'Twiggy. Like eating a tiny broom.'],lantern:[3,'Pop! There was a berry hiding inside.'],toadlily:[1,'Tastes like it has been sat on by a toad.'],ghost:[4,'BOO! ...Sorry. It was in my throat.'],
+ lavender:[1,'Soap! I am clean on the inside. Yuck.'],sunflower:[5,'SEEDS! Hundreds of seeds! Best day ever!'],
+ padina:[3,'Wavy. Chewy. Tastes of holidays.'],wineglass:[4,'A little salty drink. Cheers!'],harpoon:[2,'Prickly. It argued with me.'],
+ apple:[4,'Crunch! Juicy! Some of it even went in my mouth.'],berry:[5,'Squish! Now my beak is purple. Worth it.'],crumble:[5,'HOT. CRUMBLY. FRUITY. I will never be the same duck.'],clover:[3,'Leafy. The bunnies can keep the rest.']};
+const duckNote=id=>{const n=S.q.duck&&S.q.duck[id];return n?` The duck gave it ${n} quack${n>1?'s':''} out of 5.`:''};
+
+/* --- the model: one skin from tail to crown, with a hinged bill --- */
+const duckG=new T.Group(),duckB=new T.Group(),duckNeck=new T.Group(),duckJaw=new T.Group(),duckFeet=new T.Group();
+let duckBend;
+{const{ball,limb}=clay,W=0xf8efda,V=(x,y,z)=>new T.Vector3(x,y,z),PIV=[0,.36,.24];
+const P=[ball([0,.2,-.07],[.34,.27,.47],W),ball([0,.24,.2],[.29,.26,.27],W,{k:.15}),limb([0,.25,-.38],[0,.5,-.64],.18,.035,W,{k:.1}),
+ limb([0,.34,.27],[0,.68,.38],.16,.12,W,{k:.11}),ball([0,.77,.42],[.19,.18,.195],W,{k:.06})];
+for(const s of[-1,1])P.push(ball([s*.29,.3,-.1],[.1,.17,.31],0xe6d6b6,{k:.025}),limb([s*.3,.32,-.28],[s*.19,.4,-.55],.07,.02,0xd8c6a4,{k:.03}));
+const geo=clay.mesh(P,{cell:.022});duckB.add(M(geo,clay.skin));
+duckBend=clay.rig(geo,{head:{at:PIV,w:(x,y,z)=>clay.ss(0,.32,(y-.38)+(z-.3)*.5)}});
+duckNeck.position.set(...PIV);duckB.add(duckNeck);const head=new T.Group();head.position.set(-PIV[0],-PIV[1],-PIV[2]);duckNeck.add(head);
+const bill=Ph(0xf29a28,{shininess:50}),dark=Ph(0x1a0f0a,{shininess:120,specular:0x999999});
+prop(head,Sph(1,16,10),bill,0,.745,.63).scale.set(.095,.042,.13);
+duckJaw.position.set(0,.715,.54);head.add(duckJaw);prop(duckJaw,Sph(1,12,8),Ph(0xd87a18),0,-.008,.08).scale.set(.072,.022,.095);
+for(const s of[-1,1]){prop(head,Sph(.034,12,10),dark,s*.14,.815,.545);prop(head,Sph(.01,6,5),B(0xffffff),s*.148,.828,.574)}
+/* feet only show when the pond is frozen and it has to stand about */
+for(const s of[-1,1]){prop(duckFeet,new T.CylinderGeometry(.03,.03,.2,6),bill,s*.13,-.05,0);prop(duckFeet,Sph(1,10,6),bill,s*.13,-.14,.07).scale.set(.09,.025,.14)}
+duckB.add(duckFeet);duckG.add(duckB);duckG.scale.setScalar(1.5);shad(duckG);scene.add(duckG)}
+
+/* --- duckweed: a few flat, quiet patches. It gets eaten and grows back --- */
+const weedM=L(0x93bd62,{depthWrite:false}),leafG=new T.CircleGeometry(.085,8).rotateX(-Math.PI/2);
+const weeds=[[.5,2.6],[1.9,1.9],[3.0,2.8],[4.3,2.3],[5.4,2.9]].map(([a,r])=>{const gs=[];for(let i=0;i<22;i++){const t=i*2.4,d=Math.sqrt(i/22)*.5;gs.push(leafG.clone().scale(1-i%3*.18,1,1-i%3*.18).translate(Math.cos(t)*d*1.3,0,Math.sin(t)*d))}
+const m=M(merge(gs),weedM);m.renderOrder=1;m.position.set(POND.x+Math.cos(a)*r,.047,POND.z+Math.sin(a)*r);m.rotation.y=a;scene.add(m);return{m,x:m.position.x,z:m.position.z,k:1}});
+
+/* --- its voice --- */
+function quackSound(d,v,p=0){if(!AC||v<=.002)return;const t=at(d),o=osc('sawtooth',rand(560,660),t),f=AC.createBiquadFilter(),g=gn(.0001,t);o.frequency.exponentialRampToValueAtTime(330,t+.15);f.type='bandpass';f.Q.value=3.5;f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1500,t+.05);f.frequency.linearRampToValueAtTime(950,t+.15);
+g.gain.linearRampToValueAtTime(v,t+.018);g.gain.setValueAtTime(v,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(f);f.connect(g);panTo(g,p,sfxBus);o.start(t);o.stop(t+.2)}
+/* the word floats up too, for anyone playing with the sound off */
+const quackWords=[0,1,2].map(()=>{const s=word('Quack!','#ffd866');s.scale.set(1.5,.75,1);s.visible=false;scene.add(s);return{s,t:0}});let quackN=0;
+const duck={x:POND.x+1.6,z:POND.z+1.2,ang:0,tx:POND.x-1,tz:POND.z+1.5,t:2,st:'swim',weed:null,call:1,open:0,queue:[],food:null,eat:0};
+function quack(n,loud){for(let i=0;i<n;i++)duck.queue.push({t:i*.24,v:loud})}
+function quackNow(v){const dx=duck.x-pl.x,dz=duck.z-pl.z;duck.open=.18;quackSound(0,v,clamp((dx*CYc-dz*CYs)/10,-.8,.8));
+const w=quackWords[quackN++%3];w.t=.9;w.s.visible=true;w.s.position.set(duck.x+rand(-.8,.8),1.9,duck.z+rand(-.2,.2))}
+
+/* --- feeding time --- */
+function duckFood(id){const g=new T.Group();
+if(SPI[id]){const s=SPI[id],h=M(s.hg,s.pm);h.rotation.x=.5;h.position.y=.08;g.add(h);g.scale.setScalar(.8)}
+else if(id==='apple'){prop(g,Sph(.17,14,10),Ph(0xd83a30,{shininess:80}),0,.13,0);prop(g,new T.CylinderGeometry(.015,.015,.09,5),L(0x5a3a1a),0,.31,0)}
+else if(id==='berry')[[0,.1,0],[.07,.08,.03],[-.06,.08,.04],[.01,.16,.02],[0,.08,-.07]].forEach(p=>prop(g,Sph(.065,8,6),Ph(0x3a1848,{shininess:90}),...p))
+else if(id==='crumble'){prop(g,new T.CylinderGeometry(.28,.22,.13,16),Ph(0x5a84b0,{shininess:70}),0,.07,0);const top=prop(g,lumpy(.25,2),L(0xd89a48),0,.13,0);top.scale.y=.45}
+else for(let i=0;i<3;i++){const a=i*2.09;prop(g,new T.CircleGeometry(.11,10).rotateX(-Math.PI/2),L(0x5fa04a),Math.cos(a)*.1,.06,Math.sin(a)*.1)}
+shad(g);scene.add(g);return g}
+function duckMenu(){const out=S.satchel.map(x=>({id:x.id,x,t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm'+(x.vis?' ★':''),icon:SPI[x.id]}));
+if(q4().crumble)out.push({id:'crumble',t:'Blackberry & apple crumble',r:'Still warm'});
+if(stock().apples)out.push({id:'apple',t:'An apple',r:'You have '+stock().apples});
+if(stock().berries)out.push({id:'berry',t:'A blackberry',r:'You have '+stock().berries});
+if(clover)out.push({id:'clover',t:'Some clover',r:'You have '+clover});
+return out}
+/* why someone might be sorry to see this go, or nothing if it is easy to get another */
+function duckPrecious(it){const x=it.x;
+if(it.id==='crumble')return'You baked it for somebody.';
+if((it.id==='apple'||it.id==='berry')&&crumbly())return'You might want it for a crumble.';
+if(!x)return'';
+if(S.q.crownAsk&&!S.q.crownDone&&CROWN[season].includes(x.id))return"It is one of the flowers for Erika's crown.";
+if(x.id===S.wish)return'Erika is wishing for one.';
+if(x.vis)return'It has a visitor, so it is worth double.';
+if(x.g==='S')return'It is a Perfect specimen.';
+if(SPI[x.id].r>=3)return'It is a rare one.';
+return''}
+function duckTake(it){
+if(it.x){const i=S.satchel.indexOf(it.x);if(i<0)return false;S.satchel.splice(i,1)}
+else if(it.id==='crumble'){if(!q4().crumble)return false;q4().crumble=0}
+else if(it.id==='clover'){if(!clover)return false;clover--}
+else{const k=it.id==='apple'?'apples':'berries',carried=it.id==='apple'?'picked':'berries';if(q4()[carried]>0)q4()[carried]--;else if(larder()[k]>0)larder()[k]--;else return false}
+return true}
+function duckFeed(it){if(!duckTake(it))return;const[n,line]=TASTE[it.id]||[3,'Quack.'];(S.q.duck||(S.q.duck={}))[it.id]=n;updHud();save(true);
+mode='busy';tgt=null;pl.vx=pl.vz=0;duck.st='eat';duck.eat=1.7;duck.food=duckFood(it.id);duck.col=SPI[it.id]?SPI[it.id].col:0xfff6d0;duck.ang=Math.atan2(pl.x-duck.x,pl.z-duck.z)+.9;
+quack(2,.14);after(.45,()=>sfx.munch());after(1.05,()=>sfx.munch());
+after(1.75,async()=>{if(n>3){confetti(duck.x,1.2,duck.z,n*7)}else if(n<2)burst(duck.x,1,duck.z,0x9ad8ff,14,{spd:2,up:3});
+quack(Math.max(1,n),.16);await say([['Duck',`${line} ${n} quack${n>1?'s':''} out of 5.`]]);endTalk();duck.st='swim';duck.t=0})}
+const duckSpot=spot({x:duck.x,z:duck.z,r:3.2,label:'Hello',on:()=>area==='top'&&duck.st!=='eat',act:async()=>{tgt=null;pl.vx=pl.vz=0;quack(2,.15);
+const list=duckMenu();if(!list.length){await narrate('The duck peers hopefully at your empty paws. Quack?');return}
+const opts=list.map(o=>({t:o.t,r:o.r,icon:o.icon}));opts.push('Never mind');
+const i=await ask('Duck','Quack? It is looking very hard at your satchel.',opts);endTalk();if(i>=list.length)return;
+const it=list[i],why=duckPrecious(it);if(!why){duckFeed(it);return}
+askSure(`Give away ${it.id==='apple'?'an apple':it.id==='berry'?'a blackberry':'your '+(it.x?SPI[it.id].name:'crumble')}?`,why+' Once it is eaten, it is gone.','Keep it','Give it to the duck',()=>duckFeed(it))}});
+
+onSeason.push(()=>{duck.st='swim';duck.t=0;weeds.forEach(w=>w.k=1)});
+perFrame.push(dt=>{const ice=season==='winter';
+weeds.forEach(w=>{if(duck.weed!==w)w.k=Math.min(1,w.k+dt/60);w.m.visible=!ice&&w.k>.05;w.m.scale.set(w.k,1,w.k)});
+quackWords.forEach(w=>{if(w.t<=0)return;w.t-=dt;w.s.position.y+=dt*.7;w.s.material.opacity=Math.min(1,w.t*3);if(w.t<=0)w.s.visible=false});
+for(let i=duck.queue.length;i--;){const q=duck.queue[i];q.t-=dt;if(q.t<=0){duck.queue.splice(i,1);quackNow(q.v)}}
+duck.open=Math.max(0,duck.open-dt);
+const px=pl.x-POND.x,pz=pl.z-POND.z,pd=Math.hypot(px,pz),dp=Math.hypot(duck.x-pl.x,duck.z-pl.z),company=area==='top'&&pd<POND.r+3.2&&mode!=='title';
+/* chatter: often by day, sleepily at night, and quieter the further off you are */
+if(mode==='play'&&area==='top'){duck.call-=dt;if(duck.call<=0){const sleepy=isNight();duck.call=sleepy?rand(9,15):rand(1.6,4.5);const loud=.15*Math.pow(clamp(1-dp/22,0,1),1.6)*(sleepy?.5:1);
+ if(dp<22){const n=sleepy?1:1+(Math.random()*Math.random()*4|0);quack(n,loud)}}}
+let dip=0,speed=ice?.5:.7;
+if(duck.st==='eat'){duck.eat-=dt;/* if the talk about it was lost, carry on */if(duck.eat<-3&&mode==='play')duck.st='swim';dip=.6+Math.sin(now*15)*.3;
+ const fx=duck.x+Math.sin(duck.ang)*1.05,fz=duck.z+Math.cos(duck.ang)*1.05;if(duck.food){duck.food.position.set(fx,.05,fz);const k=clamp(duck.eat/1.2,0,1);duck.food.scale.setScalar((duck.food.userData.s||(duck.food.userData.s=duck.food.scale.x))*k)
+  if(duck.eat<=0){scene.remove(duck.food);duck.food=null}else if(Math.random()<dt*14)burst(fx,.25,fz,duck.col,1,{spd:1.2,up:2,life:.5})}
+ if(duck.eat<=0)dip=0}
+else if(company){duck.weed=null;/* paddles over to the bank nearest you, hoping */
+ const r=clamp(pd-1.4,ice?1.3:0,POND.r-.8),a=Math.atan2(pz,px),/* a little to one side, so you are not standing in the way of it */
+  side=k=>Math.abs((POND.x+Math.cos(a+k)*r-pl.x)*CYc-(POND.z+Math.sin(a+k)*r-pl.z)*CYs);if(!duck.side||side(.6*duck.side)+.5<side(-.6*duck.side))duck.side=side(.6)>side(-.6)?1:-1;
+ duck.tx=POND.x+Math.cos(a+.6*duck.side)*r;duck.tz=POND.z+Math.sin(a+.6*duck.side)*r;speed=ice?1:1.6;duck.t=1}
+else{duck.t-=dt;
+ if(duck.st==='nibble'){const w=duck.weed;dip=.85+Math.sin(now*11)*.2;w.k=Math.max(.15,w.k-dt*.16);if(duck.t<=0){duck.st='swim';duck.weed=null;duck.t=0;quack(2,.1*clamp(1-dp/22,0,1))}}
+ else if(duck.t<=0){const full=ice?[]:weeds.filter(w=>w.k>.5);
+  if(full.length&&Math.random()<.65){duck.weed=pickOne(full);duck.tx=duck.weed.x;duck.tz=duck.weed.z}else{duck.weed=null;const a=rand(0,6.3),r=rand(1.3,2.9);duck.tx=POND.x+Math.cos(a)*r;duck.tz=POND.z+Math.sin(a)*r}duck.t=rand(5,9)}}
+let moving=false;
+if(duck.st!=='eat'){const dx=duck.tx-duck.x,dz=duck.tz-duck.z,d=Math.hypot(dx,dz),reach=duck.weed?.75:.12;
+ if(d>reach){const mv=Math.min(d-reach+.01,speed*dt);duck.x+=dx/d*mv;duck.z+=dz/d*mv;duck.ang=turn(duck.ang,Math.atan2(dx,dz),Math.min(1,dt*5));moving=true}
+ else if(duck.weed&&duck.st==='swim'){duck.st='nibble';duck.t=rand(2.5,4)}
+ else if(company)duck.ang=turn(duck.ang,turn(Math.atan2(pl.x-duck.x,pl.z-duck.z),CYAW,.55),Math.min(1,dt*3))
+ if(company&&duck.st==='nibble')duck.st='swim'}
+duckG.visible=area==='top';duckFeet.visible=ice;
+duckG.position.set(duck.x,ice?.22+(moving?Math.abs(Math.sin(now*9))*.05:0):.04+Math.sin(now*2.2)*.012,duck.z);duckG.rotation.y=duck.ang;
+duckB.rotation.z=moving?Math.sin(now*(ice?9:5))*(ice?.14:.04):0;duckB.rotation.x+=(dip*.2-duckB.rotation.x)*Math.min(1,dt*9);
+const a=duckNeck.rotation.x+(dip+(moving?Math.sin(now*6)*.08:0)-duckNeck.rotation.x)*Math.min(1,dt*9);duckNeck.rotation.x=a;duckBend({head:[a,0,0]});
+duckJaw.rotation.x=duck.open>0?Math.sin(duck.open/.18*Math.PI)*.55:duck.st!=='swim'?Math.abs(Math.sin(now*14))*.3:0;
+duckSpot.x=duck.x;duckSpot.z=duck.z});
 
 /* ===== autumn leaves: every broad-leaved crown turns to mixed browns, thins out and sheds ===== */
 {const PAL=[0x3f2a18,0x533420,0x673b22,0x6f4a28,0x825c34,0x8e7044,0x9e865a].map(c=>new T.Color(c));
@@ -4038,7 +4242,7 @@ function sureEnd(yes){/* a double tap must not answer before the question has be
 const sureAct=()=>sureEnd(sureSel);
 $('sureNo').addEventListener('click',()=>sureEnd(false));$('sureYes').addEventListener('click',()=>sureEnd(true));
 
-function toggleSound(){muted=!muted;if(master)master.gain.value=muted?0:.8;try{localStorage.setItem('fp64mute',muted?'1':'0')}catch(e){}}
+function toggleSound(){muted=!muted;audioSession();if(master)master.gain.value=muted?0:.8;try{localStorage.setItem('fp64mute',muted?'1':'0')}catch(e){}}
 
 function renderSettings(grid,det){const w=document.createElement('div');w.className='sets';
 const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',f);w.appendChild(b)};

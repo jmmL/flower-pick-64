@@ -280,10 +280,10 @@ const rainbow=new T.Group();{const RC=[0xe06060,0xf09a50,0xf2d060,0x80c070,0x60a
 const SN=600,snP=new Float32Array(SN*3);for(let i=0;i<SN;i++){snP[i*3]=rand(-30,30);snP[i*3+1]=rand(0,22);snP[i*3+2]=rand(-30,30)}
 const snowGeo=new T.BufferGeometry();snowGeo.setAttribute('position',new T.BufferAttribute(snP,3));
 const snowPM=new T.PointsMaterial({size:.3,map:flakeT,transparent:true,depthWrite:false});const snow=wi(new T.Points(snowGeo,snowPM));snow.frustumCulled=false;scene.add(snow);
-const FF=60,ffP=new Float32Array(FF*3),ffO=[];for(let i=0;i<FF;i++)ffO.push({x:rand(-18,18),z:rand(-16,18),o:rand(0,9)});
+const FF=180,ffP=new Float32Array(FF*3),ffO=[];for(let i=0;i<FF;i++)ffO.push({x:rand(-32,32),z:rand(-32,32),o:rand(0,9)});
 const ffGeo=new T.BufferGeometry();ffGeo.setAttribute('position',new T.BufferAttribute(ffP,3));
 const ffM=new T.PointsMaterial({size:.45,map:glowT,color:0xf8f0a0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0});const ffly=su(new T.Points(ffGeo,ffM));ffly.frustumCulled=false;scene.add(ffly);
-const PO=90,poP=new Float32Array(PO*3),poO=[];for(let i=0;i<PO;i++)poO.push({x:rand(-20,20),y:rand(.5,5),z:rand(-18,20),o:rand(0,9)});
+const PO=240,poP=new Float32Array(PO*3),poO=[];for(let i=0;i<PO;i++)poO.push({x:rand(-32,32),y:rand(.5,5),z:rand(-32,32),o:rand(0,9)});
 const poGeo=new T.BufferGeometry();poGeo.setAttribute('position',new T.BufferAttribute(poP,3));const poM=new T.PointsMaterial({size:.12,map:glowT,color:0xfff2c0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.6});const pollen=new T.Points(poGeo,poM);pollen.frustumCulled=false;scene.add(pollen);
 /* butterflies (the clouds are painted in sky.js) */
 for(let i=0;i<10;i++){const n=4+(rnd()*4|0);for(let j=0;j<3*n+4;j++)rnd()} // as above: the old 3D clouds used these
