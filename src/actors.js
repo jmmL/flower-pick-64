@@ -1,6 +1,6 @@
 /* ===== actors ===== */
 const furM=L(0xb67d4e),furL=L(0xc8925e),creamM=L(0xf4dfc0),eyeM=Ph(0x2a1c16,{shininess:100,specular:0xffffff});
-const HAT_LIST=[{id:'party',n:'Party Hat',p:25,d:'For celebrating a good deal.'},{id:'beret',n:'Beret',p:40,d:'Very artistic. Very French.'},{id:'pith',n:'Explorer Helmet',p:60,d:'Proper naturalist gear.'},{id:'prop',n:'Propeller Cap',p:80,d:'It spins when you run!'},{id:'top',n:'Top Hat',p:120,d:'For serious negotiations.'},{id:'wizard',n:'Wizard Hat',p:150,d:'Mysterious and pointy.'},{id:'crown',n:'Bargain Crown',p:300,d:'For the king of haggling.'}];
+const HAT_LIST=[{id:'party',n:'Party Hat',p:25,d:'For celebrating. Who else likes a party?'},{id:'beret',n:'Beret',p:40,d:'Very artistic. When did you last look at a view?'},{id:'pith',n:'Explorer Helmet',p:60,d:'Great-Uncle Digby swore it used to hum.'},{id:'prop',n:'Propeller Cap',p:80,d:'It spins when you run. Only when you run?'},{id:'top',n:'Top Hat',p:120,d:'For serious negotiations.'},{id:'wizard',n:'Wizard Hat',p:150,d:'Pointy. It has opinions about tomorrow.'},{id:'crown',n:'Bargain Crown',p:300,d:'For the king of haggling.'},{id:'bee',n:"Beekeeper's Hat",p:100,d:'Someone small and stripy might approve.'}];
 function mkGus(){const A={kind:'gus',name:'Gus'},g=new T.Group(),b=new T.Group();g.add(b);A.g=g;A.b=b;
 /* body, head, cheeks, ears and tail are one skin, so nothing sits on top of anything else */
 const{ball,limb}=clay,fur=0xb67d4e,cream=0xf4dfc0,P=[ball([0,.72,0],[.62,.635,.59],fur),ball([0,1.38,0],[.5,.5,.5],fur,{k:.1}),
