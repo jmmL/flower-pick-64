@@ -21,3 +21,13 @@ The game is a single page, `index.html`, built from the files in `src/`:
 ```
 
 Edit `src/`, run the build, and commit both. It loads Three.js r128 and a Google font from the web.
+
+## Visual tests
+
+The game is designed for phones first. `npm test` opens it at seven phone sizes (upright, sideways and with iPhone notch margins), in summer and winter, fails if text or controls collide or fall off the screen, and saves screenshots to `tests/shots/` to look over:
+
+```sh
+npm install
+npx playwright install chromium
+npm test
+```

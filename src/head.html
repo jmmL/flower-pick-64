@@ -14,12 +14,14 @@
    COLOUR and TYPE: honey, terracotta, sage, cocoa-brown text boxes with cream borders; winter swaps to cranberry and pine. Lilita One
    LAYOUT: full-bleed world; tiny counters and a sun dial in the corners; controller-style A, B and Start buttons; dialogue box at the foot */
 :root{color-scheme:light;--ink:#3a241a;--cream:#fbefd6;--honey:#f2c25c;--coral:#e8845f;--leaf:#86a85a;--box:rgba(58,36,26,.9);
---ol:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink),0 4px 0 var(--ink)}
+--ol:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink),0 4px 0 var(--ink);
+--ols:0 1px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink),0 -1px 0 var(--ink),1px 1px 0 var(--ink),-1px 1px 0 var(--ink),1px -1px 0 var(--ink),-1px -1px 0 var(--ink),0 2px 3px rgba(58,36,26,.6)}
 body.winter{--coral:#cf5148;--leaf:#4f8a62;--box:rgba(34,36,60,.9)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#f3e2c2;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;font:16px/1.3 'Lilita One',system-ui,sans-serif;color:var(--cream)}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .o{text-shadow:var(--ol)}
+#dayl.o,#ls.o,#saved.o,.lab.o{text-shadow:var(--ols)}
 button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
 button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 [hidden]{display:none!important}
@@ -50,7 +52,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 #la{right:0;bottom:86px;width:78px;text-align:center}
 #lb{right:88px;bottom:110px;width:60px;text-align:center}
 #hint{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 122px);transform:translateX(-50%);font-size:17px;padding:6px 14px;max-width:calc(100% - 24px);text-align:center;transition:opacity .5s}
-body:not(.mplay) #hint{opacity:0}
+body:not(.mplay) #hint,body:has(#banner) #hint{opacity:0}
 #banner{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:8;animation:bann 3.4s ease-in-out forwards;white-space:nowrap}
 #banner b{display:block;font-weight:400;font-size:clamp(32px,9vw,58px);color:#fff7e0;text-shadow:var(--ol),0 8px 18px rgba(0,0,0,.3);line-height:1.05}
 #banner small{display:inline-block;margin-top:6px;font-size:clamp(15px,4vw,20px);background:var(--coral);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 16px;text-shadow:0 1px 0 var(--ink)}
@@ -68,7 +70,7 @@ body.cine #hud .tl,body.cine #hud .tr{opacity:0}
 #dtext{min-height:2.7em;text-shadow:0 2px 0 rgba(0,0,0,.45)}
 #dmore{position:absolute;right:16px;bottom:8px;color:var(--honey);font-style:normal;animation:nudge .6s ease-in-out infinite alternate}
 #dopts{display:flex;flex-direction:column;gap:2px;margin-top:8px;max-height:min(240px,36vh);overflow-y:auto}
-#dopts button{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;border-radius:8px;padding:5px 10px 5px 28px;font-size:18px;position:relative;min-height:40px}
+#dopts button{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;border-radius:8px;padding:5px 10px 5px 28px;font-size:18px;position:relative;min-height:40px;flex:none}
 #dopts button.sel{background:rgba(251,239,214,.14)}
 #dopts button.sel::before{content:'';position:absolute;left:8px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid var(--honey);border-right:0}
 #dopts canvas{width:30px;height:30px;flex:none}
@@ -92,15 +94,16 @@ body.cine #hud .tl,body.cine #hud .tr{opacity:0}
 #cgrade{font-size:16px}
 #cnote{font-size:14px;color:var(--honey)}
 /* journal */
-#jour{position:fixed;inset:0;background:rgba(30,18,12,.55);display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));z-index:7}
-.jp{width:min(780px,100%);max-height:100%;display:flex;flex-direction:column;padding:16px;gap:10px;overflow:hidden}
+#jour{position:fixed;inset:0;background:rgba(30,18,12,.55);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:7}
+.jp{width:min(780px,100%);height:min(100%,760px);display:flex;flex-direction:column;padding:16px;gap:10px;overflow-y:auto}
+.jh,.jtabs,.jf,#jdet{flex:none}
 .jh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .jh h2{margin:0;font-weight:400;font-size:28px;color:var(--honey)}
 #jcount{font-size:15px}
 .jtabs{display:flex;gap:6px;flex-wrap:wrap}
 .jtabs button,.jf button{border:2px solid var(--cream);background:transparent;border-radius:10px;padding:6px 14px;font-size:16px;min-height:40px}
 .jtabs button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
-#jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;overflow-y:auto;padding:2px;flex:1 1 auto;min-height:120px}
+#jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;overflow-y:auto;padding:2px;flex:1 1 0;min-height:120px;grid-auto-rows:max-content;align-content:start}
 .jc{background:rgba(251,239,214,.08);border:2px solid rgba(251,239,214,.35);border-radius:10px;padding:6px;text-align:center;font-size:13px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:112px}
 .jc canvas{width:52px;height:52px}
 .jc .st{color:var(--honey);font-size:12px;letter-spacing:1px}
@@ -112,12 +115,12 @@ body.cine #hud .tl,body.cine #hud .tr{opacity:0}
 .bd{display:flex;align-items:center;gap:8px;border:2px solid rgba(251,239,214,.35);border-radius:10px;padding:6px 10px;font-size:14px}
 .bd i{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);flex:none}
 .bd.no{opacity:.4}
-#jdet{font-size:15px;line-height:1.35;min-height:3.2em;border-top:2px solid rgba(251,239,214,.25);padding-top:8px}
+#jdet{font-size:15px;line-height:1.35;min-height:3.2em;max-height:28vh;overflow-y:auto;border-top:2px solid rgba(251,239,214,.25);padding-top:8px}
 #jdet b{font-weight:400;color:var(--honey);font-size:18px}
 #jdet i{font-family:Georgia,serif;color:#e8d4b0}
 .jf{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 /* title */
-#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(14px,2vh);padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:linear-gradient(rgba(58,36,26,0) 40%,rgba(58,36,26,.55));overflow-y:auto}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:min(14px,2vh);padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:linear-gradient(rgba(58,36,26,0) 40%,rgba(58,36,26,.55));overflow-y:auto}
 #logo{width:min(94vw,580px,72vh);height:auto;overflow:visible;flex:none;filter:drop-shadow(0 10px 14px rgba(58,36,26,.35))}
 #logo .fl{animation:sway 3.2s ease-in-out infinite}
 #logo .gp{animation:peek 2.6s ease-in-out infinite}
@@ -129,10 +132,10 @@ body:not(.winter) #logo .wi,body.winter #logo .su{display:none}
 #tmenu button{background:transparent;border:0;text-align:left;font-size:21px;padding:8px 14px 8px 32px;border-radius:8px;position:relative;min-height:44px}
 #tmenu button.sel{background:rgba(251,239,214,.14)}
 #tmenu button.sel::before{content:'';position:absolute;left:10px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:10px solid var(--honey);border-right:0}
-.foot{font-size:13px;color:#fbefd6cc}
+.foot{font-size:13px;line-height:1.35;text-align:center;text-wrap:balance;max-width:100%;padding:5px 14px;border-radius:14px;background:var(--box);color:var(--cream)}
 /* credits */
 #credits{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:none;background:linear-gradient(rgba(18,10,6,.55),rgba(18,10,6,.2) 30%,rgba(18,10,6,.2) 70%,rgba(18,10,6,.55))}
-#croll{position:absolute;left:0;right:0;top:100%;text-align:center;font-size:20px;line-height:1.5;animation:roll 46s linear forwards}
+#croll{position:absolute;left:0;right:0;top:100%;text-align:center;font-size:20px;line-height:1.5;text-shadow:var(--ols);animation:roll 46s linear forwards}
 #croll h4{margin:34px 0 4px;font-weight:400;color:var(--honey);font-size:17px}
 #croll .big{font-size:44px;color:#fff7e0}
 @keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
@@ -144,6 +147,26 @@ body:not(.winter) #logo .wi,body.winter #logo .su{display:none}
 @keyframes drop{from{transform:translate(-50%,-30px);opacity:0}}
 @keyframes shine{0%,60%{transform:translateX(-120px)}100%{transform:translateX(420px)}}
 @media(max-width:600px){#dlg{font-size:17px}.pad{transform:scale(.9);transform-origin:100% 100%}}
+/* phones held sideways: controls stay bottom right with text beside them, and menus use two columns */
+@media(orientation:landscape) and (max-height:500px){
+#dlg{left:max(12px,env(safe-area-inset-left));transform:none;width:min(640px,calc(100% - 210px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+#dopts{max-height:min(240px,44vh)}
+#hud .pad{bottom:max(16px,env(safe-area-inset-bottom))}
+#title{flex-direction:row;flex-wrap:wrap;align-content:safe center;column-gap:24px}
+#logo{width:min(48vw,420px)}
+#tmenu button{font-size:19px;min-height:40px;padding-top:6px;padding-bottom:6px}
+.foot{flex-basis:100%;background:none;padding:0;text-shadow:var(--ols)}
+.jp{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;height:100%;padding:10px 12px;gap:6px 12px;overflow:hidden}
+.jh,.jtabs{grid-column:1/-1}
+.jh h2{font-size:22px}
+#jgrid{grid-area:3/1/5/2;min-height:0}
+#jdet{grid-area:3/2;min-height:0;max-height:none;border:0;padding:0}
+.jf{grid-area:4/2}}
+@media(max-width:420px){#dopts button{gap:8px;font-size:16px;padding-left:24px;padding-right:6px}#dopts small{font-size:13px}
+#dopts button:has(canvas){display:grid;grid-template-columns:30px minmax(0,1fr);row-gap:0}
+#dopts button:has(canvas) canvas{grid-row:span 2}
+#dopts button:has(canvas) small{grid-column:2;margin:0}}
+@media(orientation:portrait){#banner{top:max(26%,176px)}}
 @media(prefers-reduced-motion:reduce){#logo *,#press,#dmore{animation:none!important}}
 </style>
 </head>
@@ -190,7 +213,7 @@ body:not(.winter) #logo .wi,body.winter #logo .su{display:none}
 <div id="fade"></div>
 
 <div id="title">
-  <svg id="logo" viewBox="0 0 490 270" role="img" aria-label="Flower Pick 64">
+  <svg id="logo" viewBox="-30 0 520 270" role="img" aria-label="Flower Pick 64">
     <defs>
       <path id="arc" d="M30 140 Q200 18 370 140"/>
       <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#fbe7bf"/><stop offset="1" stop-color="#f2c25c"/></linearGradient>
@@ -216,7 +239,7 @@ body:not(.winter) #logo .wi,body.winter #logo .su{display:none}
     <text font-family="'Lilita One',system-ui,sans-serif" font-size="58" text-anchor="middle" fill="url(#tg)" stroke="#3a241a" stroke-width="12" stroke-linejoin="round" paint-order="stroke"><textPath href="#arc" startOffset="50%">Flower Pick</textPath></text>
     <g clip-path="url(#tclip)"><rect class="shine" x="0" y="0" width="70" height="200" fill="url(#sh)" transform="skewX(-20)"/></g>
     <g class="wi" fill="#fff" stroke="#3a241a" stroke-width="3">
-      <path d="M92 74 q10 -12 22 -4 q8 -10 18 -2 q-4 8 -20 9 q-14 2 -20 -3z"/><path d="M250 42 q10 -10 20 -3 q10 -8 20 2 q-10 7 -22 6 q-12 0 -18 -5z"/>
+      <path d="M92 60 q10 -12 22 -4 q8 -10 18 -2 q-4 8 -20 9 q-14 2 -20 -3z"/><path d="M250 34 q10 -10 20 -3 q10 -8 20 2 q-10 7 -22 6 q-12 0 -18 -5z"/>
     </g>
     <g transform="translate(410 130) scale(.72) rotate(8)"><g class="fl">
       <g class="su" fill="url(#pg)" stroke="#3a241a" stroke-width="6">
@@ -248,5 +271,5 @@ body:not(.winter) #logo .wi,body.winter #logo .su{display:none}
   </svg>
   <button id="press" class="o">Press Start</button>
   <div id="tmenu" class="box" hidden></div>
-  <div class="foot o">Touch &amp; hold to walk &middot; A to act &middot; B to jump &middot; Start for journal</div>
+  <div class="foot">Touch &amp; hold to walk&nbsp;&middot; A to act&nbsp;&middot; B to jump&nbsp;&middot; Start for journal</div>
 </div>
