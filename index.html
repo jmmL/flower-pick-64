@@ -2585,10 +2585,10 @@ const lamp=new T.Group();{const brass=Ph(0xc99a3c,{shininess:90,specular:0xfffff
 lamp.add(M(new T.CylinderGeometry(.12,.1,.12,14).rotateX(Math.PI/2),brass));
 const lens=M(new T.CircleGeometry(.095,14),B(0xfff4c0));lens.position.z=.064;lamp.add(lens);
 for(const s of[-1,1]){const st=M(new T.BoxGeometry(.2,.07,.04),strapM);st.position.set(s*.16,0,-.08);st.rotation.y=s*.5;lamp.add(st)}
-const glint=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xffe2a0,blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:.6}));glint.scale.setScalar(.55);glint.position.z=.12;lamp.add(glint)}
+const glint=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xffe2a0,blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:.45}));glint.scale.setScalar(.42);glint.position.z=.12;lamp.add(glint)}
 lamp.visible=false;
 /* where it clips on for each hat, as height and distance forward on Gus's head */
-const LAMP_ON={straw:[.5,.47],beanie:[.27,.53],top:[.5,.37],pith:[.33,.53],beret:[.39,.48],prop:[.36,.47],wizard:[.43,.45],party:[.33,.46],crown:[.39,.47],captain:[.45,.45]};
+const LAMP_ON={straw:[.5,.47],beanie:[.27,.53],top:[.5,.37],pith:[.33,.53],beret:[.39,.48],prop:[.36,.47],wizard:[.43,.45],party:[.33,.46],crown:[.39,.47],captain:[.44,.55]};
 
 const lampFwd=new T.Vector3(),lampAt=new T.Vector3();
 perFrame.push(()=>{const gus=HERO===GUS,head=gus?GUS.head:ERI.g.children[0].children.find(o=>o.position.y===1.62);
