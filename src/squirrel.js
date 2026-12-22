@@ -146,7 +146,7 @@ band((u,v,k)=>[y-.01+v*.02*(1-.3*over(k)),lerp(-wide(k),wide(k),u)],0,0,.029,fla
 for(const s of[-1,0,1]){const bt=add(Sph(s?.022:.019,12,10),black);bt.scale.z=.55;grow(bt,null);
 bt.userData.at=k=>{const pp=!s&&i===2&&over(k)>.9,a=s?s*wide(k):gape(y,k)+(pp?.3:.04),pop=i===2&&!s&&over(k)>.9;bt.position.copy(cloth(y,a,k,.036));if(pop)bt.position.y-=.05;bt.rotation.set(pop?.7:0,a,0)}}});
 /* a thread left dangling where the lowest button has popped */
-const thread=add(new T.CylinderGeometry(.0035,.0035,.05,4),black);grow(thread,null);thread.userData.at=k=>{thread.visible=over(k)>.9;thread.position.copy(cloth(.3,gape(.3,k)+.05,k,.036));thread.rotation.z=.25};
+const thread=add(new T.CylinderGeometry(.0035,.0035,.05,4),black);thread.userData.keep=true;grow(thread,null);thread.userData.at=k=>{thread.visible=over(k)>.9;thread.position.copy(cloth(.3,gape(.3,k)+.05,k,.036));thread.rotation.z=.25};
 /* belt: slung low and crooked in spring, digging in by late autumn */
 const beltY=(a,k)=>.19-.045*loose(k)+.028*loose(k)*Math.sin(a);
 band((u,v,k)=>{const a=open(.218,u,k);return[beltY(a,k)+v*.055*(1-.2*over(k)),a]},0,0,.034,flat(BLACK),56,1);
@@ -162,10 +162,13 @@ for(const s of[-1,1]){const ep=new T.Group();b.add(ep);grow(ep,null);ep.userData
 add(new T.BoxGeometry(.13,.028,.11),black,0,0,0,ep);add(new T.BoxGeometry(.085,.01,.07),L(0xb5332c),-s*.008,.018,0,ep);add(Sph(.016,10,8),black,-s*.035,.022,0,ep);
 for(let i=0;i<7;i++)add(new T.CylinderGeometry(.0085,.0085,.055,5),black,s*.064,-.028,-.048+i*.016,ep)}}
 
-let at=-1;
-const set=k=>{k=Math.round(clamp(k,-1,1)*20)/20;if(k===at)return;at=k;g.updateMatrixWorld(true);
+/* between changes of figure, each moving part is drawn as one piece */
+let at=-1,apart=[];
+const joinUp=()=>{shad(g);apart=[weld(b,[skinMesh,neck,tail,nut,...arms,...b.children.filter(c=>c.userData.keep)],true),weld(head,[...eyes,...ears],true),
+ ...[...eyes,...ears,...arms,nut].map(p=>weld(p,[],true))]};
+const set=k=>{k=Math.round(clamp(k,-1,1)*20)/20;if(k===at)return;at=k;apart.forEach(f=>f());g.updateMatrixWorld(true);
 for(const[m,fn]of fat){if(fn){m.geometry.dispose();m.geometry=fn(k)}else m.userData.at(k)}
-const bush=1+Math.min(k,0)*.3;tail.scale.set(bush,1,bush)};
+const bush=1+Math.min(k,0)*.3;tail.scale.set(bush,1,bush);joinUp()};
 set(0);
 /* breathing life into it: tail swish, ear flicks, blinks; digging pats the paws down */
 const live=(t,o,digging)=>{tail.rotation.x=Math.sin(t*2.1+o)*.05;tail.rotation.z=Math.sin(t*1.4+o*2)*.07;const nod=digging?.28:Math.sin(t*1.7+o)*.04,cock=digging?0:Math.sin(t*.9+o*3)*.09;neck.rotation.set(nod,0,cock);bend({head:[nod,0,cock]});

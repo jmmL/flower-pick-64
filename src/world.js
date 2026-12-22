@@ -10,7 +10,7 @@ const STREAM=[[-9.7,8.3],[-10,9.8],[-9,12],[-10,15.3],[-8,19],[-7,22],[-6.7,24.6
 const streamDist=(x,z)=>{let d=1e9;for(let i=1;i<STREAM.length;i++){const[ax,az]=STREAM[i-1],bx=STREAM[i][0]-ax,bz=STREAM[i][1]-az,t=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz),0,1);d=Math.min(d,Math.hypot(x-ax-bx*t,z-az-bz*t))}return d};
 const windU={value:0};
 const topM=L(0xffffff,{map:grassT}),sideM=L(0xffffff,{map:dirtT}),shoreM=L(0xffffff,{map:sandT}),shoreSideM=L(0xdcc28c);
-const seaU={sh:{value:new T.Color(0x5cbcb6)},dp:{value:new T.Color(0x2a6898)}},waterM=Ph(0xffffff,{map:waterT,shininess:70,specular:0x9fb8c8});
+recolours(shoreSideM);const seaU={sh:{value:new T.Color(0x5cbcb6)},dp:{value:new T.Color(0x2a6898)}},waterM=Ph(0xffffff,{map:waterT,shininess:70,specular:0x9fb8c8});
 waterM.onBeforeCompile=s=>{s.uniforms.uSh=seaU.sh;s.uniforms.uDp=seaU.dp;s.uniforms.uT=windU;
 s.vertexShader='varying vec2 vWP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xz;');
 s.fragmentShader='uniform vec3 uSh,uDp;uniform float uT;varying vec2 vWP;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat rr=length(vWP-vec2(0.,step(200.,vWP.y)*320.));float sw=.5+.5*sin(rr*1.3-uT*1.6);vec3 tint=mix(uSh,uDp,smoothstep(29.,60.,rr));tint=mix(tint,vec3(1.),(1.-smoothstep(29.5,33.,rr))*.25*sw);diffuseColor.rgb*=tint*1.18;')
@@ -49,6 +49,7 @@ const top=snow?[0,y+h,0,.72]:apex,under=[0,y+h*.32,0,.3];
 for(let i=0;i<n;i++){const[m0,o0]=ring(i),[m1,o1]=ring((i+1)%n);
 tri(top,m1,m0);tri(m0,m1,o1);tri(m0,o1,o0);if(!snow)tri(under,[o0[0],o0[1],o0[2],.42],[o1[0],o1[1],o1[2],.42])}
 return geo(pos,col)}
+recolours(...leafM,cedM);
 const fir=(tiers,snow)=>merge(tiers.map(([r,h,y],i)=>bough(r,h,y,i*.9,snow)));
 const CEDAR=[[1.62,1.3,.95],[1.36,1.25,1.6],[1.1,1.15,2.25],[.82,1.05,2.9],[.54,1,3.5]],cedG=fir(CEDAR),capG=fir(CEDAR,true);
 /* A leafy crown from overlapping clumps [x,y,z,radius]: shaded underneath and where clumps meet. */
@@ -84,7 +85,7 @@ for(let i=0;i<700;i++){const x=h(i)*128,y=h(i+.3)*128;g.strokeStyle=['#a87e34','
 const brickT=ctex(64,64,g=>{g.fillStyle='#e3cdb4';g.fillRect(0,0,64,64);for(let r=0;r<8;r++)for(let c=-1;c<4;c++){g.fillStyle=['#b4553c','#a94c36','#bd6045'][(r*5+c+7)%3];g.fillRect(c*16+(r%2)*8+1,r*8+1,14,6)}});
 const tileT=ctex(64,64,g=>{g.fillStyle='#8c4a3c';g.fillRect(0,0,64,64);for(let r=0;r<4;r++)for(let c=-1;c<5;c++){const x=c*16+(r%2)*8;g.fillStyle=['#a45a46','#97503f','#ae6650'][(r*3+c+9)%3];g.fillRect(x+1,r*16,14,13);g.fillStyle='#5e2e26';g.fillRect(x+1,r*16+13,14,3)}});
 const leadT=ctex(64,64,g=>{g.fillStyle='#ffedbe';g.fillRect(0,0,64,64);g.strokeStyle='#4a3a30';g.lineWidth=2.5;for(let i=-64;i<=128;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i+64,64);g.moveTo(i,0);g.lineTo(i-64,64);g.stroke()}g.lineWidth=7;g.strokeRect(0,0,64,64);g.fillStyle='#4a3a30';g.fillRect(30,0,4,64)});
-const roofM=L(0xffffff,{map:thatchT,vertexColors:true,side:T.DoubleSide}),winM=L(0xffffff,{map:leadT,emissiveMap:leadT,emissive:0x000000}),win60M=L(0xa9cfdc,{emissive:0x000000}),cotMs=[];
+const roofM=L(0xffffff,{map:thatchT,vertexColors:true,side:T.DoubleSide}),winM=L(0xffffff,{map:leadT,emissiveMap:leadT,emissive:0x000000}),win60M=L(0xa9cfdc,{emissive:0x000000}),cotMs=[];recolours(roofM,winM,win60M);
 {const h=new T.Group(),partM=L(0xffffff,{vertexColors:true}),brickM=L(0xffffff,{map:brickT}),tileM=L(0xffffff,{map:tileT}),roofSnowM=L(0xfbf8f2,{side:T.DoubleSide});cotMs.push(partM,brickM,tileM,roofM,roofSnowM,winM,win60M);
 const PLASTER=0xfbf3e2,BEAM=0x2e2420,WHITE=0xfff9ee,parts=[],glass=[],glass60=[];
 /* join geometries into one, keeping uv and colour where they have them */
@@ -150,28 +151,29 @@ const puffs=[];for(let i=0;i<8;i++){const m=new T.Sprite(new T.SpriteMaterial({m
 const pebM=L(0xffffff,{map:rockT});[[-16,3,.9],[15,4,.7],[-6,-14,.6]].forEach(([x,z,s])=>{const r=M(new T.DodecahedronGeometry(1,1),pebM);r.position.set(x,s*.4,z);r.scale.set(s,s*.8,s);r.rotation.set(rnd(),rnd()*6,rnd());shad(r);scene.add(r);ao(scene,x,z,s*1.5,s*1.5,.45);cols.push({x,z,r:s*.9})});
 /* fairy ring + loose mushrooms */
 {const cG=new T.SphereGeometry(.3,14,8,0,Math.PI*2,0,Math.PI/2),sG=new T.CylinderGeometry(.1,.13,.3,10).translate(0,.15,0);
-const mush=(x,z,s)=>{const g=su(new T.Group());g.add(M(sG,L(0xfff3dc)));const c=M(cG,L(0xd46c5c));c.position.y=.28;g.add(c);for(let i=0;i<4;i++){const d=M(Sph(.05,6,4),B(0xffffff));d.position.set(Math.cos(i*1.6)*.18,.46,Math.sin(i*1.6)*.18);g.add(d)}g.position.set(x,0,z);g.scale.setScalar(s);shad(g);ao(g,0,0,.42,.42,.4);scene.add(g)};
+const mush=(x,z,s)=>{const g=new T.Group();g.add(M(sG,L(0xfff3dc)));const c=M(cG,L(0xd46c5c));c.position.y=.28;g.add(c);for(let i=0;i<4;i++){const d=M(Sph(.05,6,4),B(0xffffff));d.position.set(Math.cos(i*1.6)*.18,.46,Math.sin(i*1.6)*.18);g.add(d)}g.position.set(x,0,z);g.scale.setScalar(s);shad(g);ao(g,0,0,.42,.42,.4);ring.add(g)};
+const ring=su(new T.Group());scene.add(ring);
 for(let i=0;i<10;i++){const a=i/10*Math.PI*2;mush(RING.x+Math.cos(a)*RING.r,RING.z+Math.sin(a)*RING.r,.8+rnd()*.4)}
-[[-17,-6],[14,9.5],[16,-11]].forEach(([x,z])=>mush(x,z,1))}
+[[-17,-6],[14,9.5],[16,-11]].forEach(([x,z])=>mush(x,z,1));weld(ring)}
 /* picnic blanket / sled */
 {const bl=su(M(new T.PlaneGeometry(2.8,2.2),L(0xffffff,{map:checkT})));bl.rotation.x=-Math.PI/2;bl.rotation.z=.2+CYAW;bl.position.set(BASE.x,.04,BASE.z);bl.receiveShadow=true;scene.add(bl);
 const bk=su(M(new T.CylinderGeometry(.3,.24,.32,12),L(0xb88f5e)));{const q=rvA(BASE.x,BASE.z,.9,-.5);bk.position.set(q.x,.18,q.z)}shad(bk);scene.add(bk);
 const jug=su(M(new T.CylinderGeometry(.13,.15,.38,12),Ph(0xf6d870,{transparent:true,opacity:.8,shininess:90})));{const q=rvA(BASE.x,BASE.z,.55,-.75);jug.position.set(q.x,.2,q.z)}scene.add(jug);
 const sl=wi(new T.Group()),slM=L(0xc4523f),rnM=L(0x8b6b4c);const seat=M(new T.BoxGeometry(1,.12,1.9),slM);seat.position.y=.32;sl.add(seat);
 for(const sx of[-.42,.42]){const rn=M(new T.BoxGeometry(.08,.08,2.1),rnM);rn.position.set(sx,.06,0);sl.add(rn);for(const sz of[-.6,.6]){const p=M(new T.BoxGeometry(.08,.28,.08),rnM);p.position.set(sx,.18,sz);sl.add(p)}}
-{const q=rvA(BASE.x,BASE.z,1.3,-.9);sl.position.set(q.x,0,q.z)}sl.rotation.y=.5+CYAW;shad(sl);scene.add(sl);cols.push({x:BASE.x,z:BASE.z,r:1.3,pass:1})}
+{const q=rvA(BASE.x,BASE.z,1.3,-.9);sl.position.set(q.x,0,q.z)}sl.rotation.y=.5+CYAW;shad(sl);scene.add(sl);cols.push({x:BASE.x,z:BASE.z,r:1.3,pass:1});weld(sl)}
 /* Christmas tree, presents, snowmen */
 let xstar;
 {const xt=wi(new T.Group()),xm=L(0x3f7656,{vertexColors:true}),XF=[0,1,2,3].map(i=>[2-i*.4,1.6,.95+i*.95]);xt.add(M(trunkG,trunkM));
 xt.add(leafy(M(fir(XF),xm)),leafy(M(fir(XF,true),boughSnowM)));
 for(let i=0;i<4;i++){for(let j=0;j<6;j++){const a=j/6*Math.PI*2+i,rr=(1.9-i*.4)*.76,col=[0xd8564f,0xf2c75a,0x8ab0e0,0xe9a0bd][(i+j)%4],b=M(Sph(.12,10,8),Ph(col,{emissive:col,emissiveIntensity:.25,shininess:90,specular:0xffffff}));b.position.set(Math.cos(a)*rr,1.4+i*.95,Math.sin(a)*rr);xt.add(b)}}
 xstar=M(new T.OctahedronGeometry(.38,0),B(0xfff0a0));xstar.scale.set(1,1.3,.5);xstar.position.y=5.65;xt.add(xstar);
-xt.position.set(XT.x,0,XT.z);shad(xt);xstar.castShadow=false;scene.add(xt);cols.push({x:XT.x,z:XT.z,r:1.3,s:'winter'});
-[[5,-10,0xcf5148,0xf2d27a],[7.4,-10.3,0x4f8a62,0xf2d27a],[6.3,-9.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);const bw=M(Sph(.1,8,6),rb);bw.scale.x=1.8;bw.position.y=s*.8+.05;g.add(bw);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g)});
+xt.position.set(XT.x,0,XT.z);shad(xt);xstar.castShadow=false;scene.add(xt);weld(xt,[xstar]);cols.push({x:XT.x,z:XT.z,r:1.3,s:'winter'});
+[[5,-10,0xcf5148,0xf2d27a],[7.4,-10.3,0x4f8a62,0xf2d27a],[6.3,-9.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);const bw=M(Sph(.1,8,6),rb);bw.scale.x=1.8;bw.position.y=s*.8+.05;g.add(bw);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g);weld(g)});
 [[-15.6,6.6],[15.2,9]].forEach(([x,z])=>{const g=wi(new T.Group());[[.6,.55],[.43,1.45],[.32,2.12]].forEach(([r,y])=>{const s=M(Sph(r,16,12),snowM);s.position.y=y;g.add(s)});
 const n=M(new T.ConeGeometry(.07,.4,8),L(0xe8844a));n.rotation.x=Math.PI/2;n.position.set(0,2.12,.48);g.add(n);for(const sx of[-1,1]){const e=M(Sph(.045,8,6),B(0x3b2c2a));e.position.set(sx*.11,2.22,.28);g.add(e);const ar=M(new T.CylinderGeometry(.03,.03,.8,5),trunkM);ar.rotation.z=sx;ar.position.set(sx*.65,1.6,0);g.add(ar)}
 const sc=M(new T.TorusGeometry(.33,.08,8,16),L(0xcf5148));sc.rotation.x=Math.PI/2;sc.position.y=1.82;g.add(sc);const ht=M(new T.CylinderGeometry(.2,.22,.3,12),L(0x3b2c2a));ht.position.y=2.45;g.add(ht);
-g.position.set(x,0,z);g.rotation.y=CYAW-x*.03;shad(g);scene.add(g);cols.push({x,z,r:.7,s:'winter'})})}
+g.position.set(x,0,z);g.rotation.y=CYAW-x*.03;shad(g);scene.add(g);weld(g);cols.push({x,z,r:.7,s:'winter'})})}
 cols.push({x:POND.x,z:POND.z,r:POND.r-.25,s:'summer'});
 /* Gus's garden */
 const gardenSpots=[];
@@ -182,7 +184,7 @@ g.add(M(merge(ps),fM));
 const sign=M(new T.PlaneGeometry(1.2,.5),L(0xffffff,{map:ctex(128,56,c=>{c.fillStyle='#c89a62';c.fillRect(0,0,128,56);c.strokeStyle='#7a5236';c.lineWidth=5;c.strokeRect(3,3,122,50);c.fillStyle='#3a241a';c.font='24px "Lilita One",sans-serif';c.textAlign='center';c.fillText("Gus's Garden",64,36,112)})}));sign.position.set(-1.3,.75,1.97);g.add(sign);
 const sp=M(new T.BoxGeometry(.08,.7,.08),L(0x8b6b4c));sp.position.set(-1.3,.35,1.95);g.add(sp);
 for(let i=0;i<3;i++)for(let j=0;j<3;j++){const x=(i-1)*1.05,z=(j-1)*1.05,m=M(new T.CylinderGeometry(.32,.36,.06,14),L(0x5e3f28));m.position.set(x,.13,z);g.add(m);{const q=rvA(GARDEN.x,GARDEN.z,x,z);gardenSpots.push({x:q.x,z:q.z,f:null})}}
-g.position.set(GARDEN.x,0,GARDEN.z);g.rotation.y=CYAW;shad(g,true);scene.add(g)}
+g.position.set(GARDEN.x,0,GARDEN.z);g.rotation.y=CYAW;shad(g,true);scene.add(g);weld(g)}
 /* hat stall */
 const stallHats=new T.Group();
 {const g=new T.Group(),wood=L(0xb88a5a),dark=L(0x8b6b4c);const ctr=M(new T.BoxGeometry(2.6,1,.9),wood);ctr.position.y=.5;g.add(ctr);
@@ -192,7 +194,7 @@ const awT=ctex(64,32,c=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbefd6':'#e8845f
 const aw=M(new T.PlaneGeometry(3,1.3,1,1),L(0xffffff,{map:awT,side:T.DoubleSide}));aw.position.set(0,2.45,.05);aw.rotation.x=-1.0;g.add(aw);
 const sg=M(new T.PlaneGeometry(1.4,.5),L(0xffffff,{map:ctex(128,48,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,128,48);c.strokeStyle='#3a241a';c.lineWidth=4;c.strokeRect(2,2,124,44);c.fillStyle='#c4523f';c.font='30px "Lilita One",sans-serif';c.textAlign='center';c.fillText('HATS',64,36,112)})}));sg.position.set(0,.55,.46);g.add(sg);
 stallHats.position.set(0,1.08,0);g.add(stallHats);
-g.position.set(STALL.x,0,STALL.z);g.rotation.y=CYAW+.35;shad(g,true);ao(g,0,0,1.8,.9,.4);scene.add(g);cols.push({x:STALL.x,z:STALL.z,r:1.4})}
+g.position.set(STALL.x,0,STALL.z);g.rotation.y=CYAW+.35;shad(g,true);ao(g,0,0,1.8,.9,.4);scene.add(g);cols.push({x:STALL.x,z:STALL.z,r:1.4});weld(g,[stallHats])}
 /* maypole */
 const maypole=new T.Group(),mpWrap=new T.Group();let mpWrapMesh;
 {const pole=M(new T.CylinderGeometry(.12,.16,5,12),L(0xfff6e6));pole.position.y=2.5;maypole.add(pole);
@@ -202,7 +204,7 @@ for(let i=0;i<8;i++){const f=M(Sph(.1,8,6),L([0xe0604c,0xf2c94c,0x6f94d6,0xeea0b
 const wT=stripeT(['#e8845f','#f2c25c','#6f94d6','#eea0b8'],64);wT.repeat.set(2,3);
 mpWrapMesh=M(new T.CylinderGeometry(.17,.19,4.2,14,1,true).translate(0,-2.1,0),L(0xffffff,{map:wT}));mpWrap.add(mpWrapMesh);mpWrap.position.y=4.7;mpWrap.scale.y=.001;maypole.add(mpWrap);
 const base=M(new T.CylinderGeometry(.5,.6,.2,14),L(0xcbbfa8));base.position.y=.1;maypole.add(base);
-maypole.position.set(MP.x,0,MP.z);maypole.visible=false;shad(maypole);scene.add(maypole)}
+maypole.position.set(MP.x,0,MP.z);maypole.visible=false;shad(maypole);scene.add(maypole);weld(maypole,[mpWrap])}
 const mpCol={x:MP.x,z:MP.z,r:.45,off:1};cols.push(mpCol);
 /* science fair props */
 const fair=new T.Group();
@@ -218,13 +220,13 @@ const banT=ctex(256,48,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,256,48);c.fillSt
 const ban=M(new T.PlaneGeometry(3.6,.68),L(0xffffff,{map:banT,side:T.DoubleSide}));ban.position.set(0,2.6,-.5);fair.add(ban);
 for(const sx of[-1.8,1.8]){const p=M(new T.CylinderGeometry(.05,.05,2.9,6),L(0x8b6b4c));p.position.set(sx,1.45,-.5);fair.add(p)}
 const stump=M(new T.CylinderGeometry(.35,.42,.6,12),trunkM);stump.position.set(2.4,.3,.3);fair.add(stump);
-{const q=rvA(BASE.x,BASE.z,.2,2.6);fair.position.set(q.x,0,q.z)}fair.rotation.y=CYAW;fair.visible=false;shad(fair);scene.add(fair)}
+{const q=rvA(BASE.x,BASE.z,.2,2.6);fair.position.set(q.x,0,q.z)}fair.rotation.y=CYAW;fair.visible=false;shad(fair);scene.add(fair);weld(fair,[fair.userData.slot])}
 /* tunnels */
 const TUN=[{id:'meadow',n:'The meadow',x:-.5,z:5.5},{id:'hill',n:'By the hill',x:-13.6,z:10.6},{id:'pond',n:'By the pond',x:12.9,z:10.2},{id:'beach',n:'The beach',x:2,z:23.6},{id:'home',n:'The cottage',x:-1.8,z:-7.8},{id:'cave',n:'Crystal cave',x:CAVE.x,z:CAVE.z+6.8}];
 {const hg=new T.CircleGeometry(.62,24),hm=B(0x1a100a),rg=new T.TorusGeometry(.66,.17,8,24),rm=L(0x8a6040);
 TUN.forEach(t=>{const g=new T.Group(),h=M(hg,hm);h.rotation.x=-Math.PI/2;h.position.y=.06;g.add(h);const r=M(rg,rm);r.rotation.x=-Math.PI/2;r.scale.z=.6;r.position.y=.07;g.add(r);t.rim=r;
 for(let i=0;i<5;i++){const c=M(Sph(.14,8,6),rm);const a=i*1.3;c.position.set(Math.cos(a)*.85,.06,Math.sin(a)*.85);c.scale.y=.6;g.add(c)}
-g.position.set(t.x,t.id==='beach'?-.9:0,t.z);shad(g,true);scene.add(g)})}
+g.position.set(t.x,t.id==='beach'?-.9:0,t.z);shad(g,true);scene.add(g);weld(g,[r])})}
 /* crystal cave */
 const caveGrp=new T.Group(),caveCrys=[],caveShrooms=[];
 {const fT=ctex(128,128,g=>{g.fillStyle='#3a3048';g.fillRect(0,0,128,128);blots(g,50,['rgba(80,66,100,.6)','rgba(44,36,58,.6)','rgba(70,90,110,.35)'],4,14,128)},4,4);
@@ -239,7 +241,9 @@ const ld=M(new T.CylinderGeometry(LEDGE.r,LEDGE.r+.4,LEDGE.top,10),L(0x5a4a6a));
 const crM=[0x9ad8ff,0xc8a0ff,0x80f0d0].map(c=>Ph(c,{emissive:c,emissiveIntensity:.55,shininess:120,specular:0xffffff,transparent:true,opacity:.9}));
 [[6.5,3],[-7,2],[3,-7.6],[-2,7.2],[7.6,-2],[-6.6,-6.2],[0,-8.6]].forEach(([x,z],i)=>{const g=new T.Group();for(let k=0;k<4;k++){const c=M(new T.OctahedronGeometry(.3,0),crM[(i+k)%3]);c.scale.set(.6,1.8+rnd(),.6);c.position.set(rand(-.3,.3),.4,rand(-.3,.3));c.rotation.set(rand(-.4,.4),rnd()*6,rand(-.4,.4));g.add(c)}g.position.set(x,0,z);caveGrp.add(g);caveCrys.push(g)});
 const shM=[0x60e0c0,0xb080ff,0x70c0ff].map(c=>L(c,{emissive:c,emissiveIntensity:.7}));
-for(let i=0;i<14;i++){const a=rnd()*Math.PI*2,r=4+rnd()*5,g=new T.Group(),s=.5+rnd()*.8;g.add(M(new T.CylinderGeometry(.06,.08,.35,6).translate(0,.17,0),L(0xd8d0e0)));const c=M(new T.SphereGeometry(.22,10,6,0,Math.PI*2,0,Math.PI/2),shM[i%3]);c.position.y=.32;g.add(c);g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.scale.setScalar(s);caveGrp.add(g);caveShrooms.push(g)}
+for(let i=0;i<14;i++){const a=rnd()*Math.PI*2,r=4+rnd()*5,g=new T.Group(),s=.5+rnd()*.8;g.add(M(new T.CylinderGeometry(.06,.08,.35,6).translate(0,.17,0),L(0xd8d0e0)));const c=M(new T.SphereGeometry(.22,10,6,0,Math.PI*2,0,Math.PI/2),shM[i%3]);c.position.y=.32;g.add(c);g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.scale.setScalar(s);shad(g,true);caveGrp.add(g);caveShrooms.push(g)}
+/* everything in the cave can take and throw the shadows of Gus' lamp */
+caveCrys.forEach(g=>shad(g));wall.receiveShadow=dome.receiveShadow=pool.receiveShadow=true;weld(caveGrp,[...caveCrys,...caveShrooms]);
 caveGrp.position.set(CAVE.x,0,CAVE.z);scene.add(caveGrp)}
 const caveL1=new T.PointLight(0xa080ff,1.3,20,1.5),caveL2=new T.PointLight(0x50e0d0,1.1,18,1.5);caveL1.position.set(CAVE.x+4,4,CAVE.z+2);caveL2.position.set(CAVE.x-4,3,CAVE.z-3);scene.add(caveL1,caveL2);
 /* weather: rain, puddles, rainbow, snow, fireflies, pollen */
