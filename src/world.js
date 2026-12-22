@@ -35,7 +35,9 @@ const foam=surfRing(SAND+1.6,SAND+3.2,0xfbf4e6,.5,-1.1),foam2=surfRing(SAND+2.6,
 {const pd=M(new T.CircleGeometry(POND.r,40),pondM);pd.rotation.x=-Math.PI/2;pd.position.set(POND.x,.035,POND.z);pd.receiveShadow=true;scene.add(pd);
 const pr=M(new T.TorusGeometry(POND.r+.15,.2,8,40),L(0xb9ab8f));pr.rotation.x=-Math.PI/2;pr.scale.z=.5;pr.position.set(POND.x,.05,POND.z);pr.receiveShadow=true;scene.add(pr);
 for(let i=0;i<5;i++){const a=i*1.4+.4,d=.7+i*.32,lp=su(M(new T.CircleGeometry(.42,16,.4,Math.PI*1.8),L(0x6f9a4c)));lp.rotation.x=-Math.PI/2;lp.rotation.z=a;lp.position.set(POND.x+Math.cos(a)*d,.05,POND.z+Math.sin(a)*d);scene.add(lp)}
-[[1,.4],[-1.4,.9]].forEach(([dx,dz])=>{const r=su(M(Sph(.1,8,6),L(0xf0d0e0)));r.position.set(POND.x+dx,.1,POND.z+dz);scene.add(r)})}
+/* water lilies: two rings of pointed petals round a yellow heart */
+{const petal=new T.SphereGeometry(1,8,6).scale(.04,.022,.11).translate(0,0,.1),ring=(n,tilt,turn)=>merge(Array.from({length:n},(_,i)=>petal.clone().rotateX(-tilt).rotateY(i/n*Math.PI*2+turn))),outer=ring(9,.4,0),inner=ring(7,.95,.3),pink=L(0xf4b8d0),pale=L(0xfdeef4),heart=L(0xf6cc3c);
+[[1,.4],[-1.4,.9]].forEach(([dx,dz])=>{const r=su(new T.Group());r.add(M(outer,pink),M(inner,pale),M(Sph(.045,8,6),heart));r.position.set(POND.x+dx,.085,POND.z+dz);r.scale.setScalar(1.15);scene.add(r)})}}
 /* hill */
 const hillG=new T.SphereGeometry(HILL.r,48,14,0,Math.PI*2,0,Math.PI/2);hillG.scale(1,.45,1);{const u=hillG.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*2,u.getY(i)*2)}const hill=M(hillG,topM);hill.position.set(HILL.x,0,HILL.z);hill.receiveShadow=true;hill.castShadow=true;scene.add(hill);
 /* tall rock */
@@ -183,8 +185,13 @@ for(let i=0;i<10;i++){const a=i/10*Math.PI*2;mush(RING.x+Math.cos(a)*RING.r,RING
 {const bl=su(M(new T.PlaneGeometry(2.8,2.2),L(0xffffff,{map:checkT})));bl.rotation.x=-Math.PI/2;bl.rotation.z=.2+CYAW;bl.position.set(BASE.x,.04,BASE.z);bl.receiveShadow=true;scene.add(bl);
 const bk=su(M(new T.CylinderGeometry(.3,.24,.32,12),L(0xb88f5e)));{const q=rvA(BASE.x,BASE.z,.9,-.5);bk.position.set(q.x,.18,q.z)}shad(bk);scene.add(bk);
 const jug=su(M(new T.CylinderGeometry(.13,.15,.38,12),Ph(0xf6d870,{transparent:true,opacity:.8,shininess:90})));{const q=rvA(BASE.x,BASE.z,.55,-.75);jug.position.set(q.x,.2,q.z)}scene.add(jug);
-const sl=wi(new T.Group()),slM=L(0xc4523f),rnM=L(0x8b6b4c);const seat=M(new T.BoxGeometry(1,.12,1.9),slM);seat.position.y=.32;sl.add(seat);
-for(const sx of[-.42,.42]){const rn=M(new T.BoxGeometry(.08,.08,2.1),rnM);rn.position.set(sx,.06,0);sl.add(rn);for(const sz of[-.6,.6]){const p=M(new T.BoxGeometry(.08,.28,.08),rnM);p.position.set(sx,.18,sz);sl.add(p)}}
+const sl=wi(new T.Group()),slM=L(0xc4523f),rnM=L(0x8b6b4c);/* a wooden toboggan: slats on two runners that curl up at the front, and a rope to pull it */
+const tube=(pts,r)=>M(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),24,r,7),rnM);
+for(const sx of[-.4,.4]){sl.add(tube([[sx,.06,-.95],[sx,.05,0],[sx,.06,.75],[sx,.16,1.08],[sx,.38,1.14],[sx,.44,.98]],.045));
+ for(const sz of[-.65,0,.6]){const p=M(new T.CylinderGeometry(.04,.04,.24,7),rnM);p.position.set(sx,.18,sz);sl.add(p)}}
+for(let i=0;i<4;i++){const sm=M(new T.BoxGeometry(.21,.07,1.7),slM);sm.position.set((i-1.5)*.25,.33,-.08);sl.add(sm)}
+for(const sz of[-.65,.6]){const c=M(new T.BoxGeometry(1,.06,.12),rnM);c.position.set(0,.285,sz);sl.add(c)}
+sl.add(tube([[-.4,.4,1.06],[-.25,.3,1.35],[0,.07,1.55],[.25,.3,1.35],[.4,.4,1.06]],.018));
 {const q=rvA(BASE.x,BASE.z,1.3,-.9);sl.position.set(q.x,0,q.z)}sl.rotation.y=.5+CYAW;shad(sl);scene.add(sl);cols.push({x:BASE.x,z:BASE.z,r:1.3,pass:1});weld(sl)}
 /* Christmas tree, presents, snowmen */
 let xstar;
@@ -193,10 +200,17 @@ xt.add(leafy(M(fir(XF),xm)),leafy(M(fir(XF,true),boughSnowM)));
 for(let i=0;i<4;i++){for(let j=0;j<6;j++){const a=j/6*Math.PI*2+i,rr=(1.9-i*.4)*.76,col=[0xd8564f,0xf2c75a,0x8ab0e0,0xe9a0bd][(i+j)%4],b=M(Sph(.12,10,8),Ph(col,{emissive:col,emissiveIntensity:.25,shininess:90,specular:0xffffff}));b.position.set(Math.cos(a)*rr,1.4+i*.95,Math.sin(a)*rr);xt.add(b)}}
 xstar=M(new T.OctahedronGeometry(.38,0),B(0xfff0a0));xstar.scale.set(1,1.3,.5);xstar.position.y=5.65;xt.add(xstar);
 xt.position.set(XT.x,0,XT.z);shad(xt);xstar.castShadow=false;scene.add(xt);weld(xt,[xstar]);cols.push({x:XT.x,z:XT.z,r:1.3,s:'winter'});
-[[-16,-5,0xcf5148,0xf2d27a],[-13.6,-5.3,0x4f8a62,0xf2d27a],[-14.7,-4.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);const bw=M(Sph(.1,8,6),rb);bw.scale.x=1.8;bw.position.y=s*.8+.05;g.add(bw);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g)});
+[[-16,-5,0xcf5148,0xf2d27a],[-13.6,-5.3,0x4f8a62,0xf2d27a],[-14.7,-4.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);for(const k of[-1,1]){const lp=M(new T.TorusGeometry(s*.14,s*.05,8,16),rb);lp.position.set(k*s*.14,s*.8+s*.1,0);lp.rotation.z=-k*.5;lp.scale.y=.7;g.add(lp)}const kn=M(Sph(s*.09,10,8),rb);kn.position.y=s*.84;g.add(kn);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g)});
 [[-30,2],[-12,12]].forEach(([x,z])=>{const g=wi(new T.Group());[[.6,.55],[.43,1.45],[.32,2.12]].forEach(([r,y])=>{const s=M(Sph(r,16,12),snowM);s.position.y=y;g.add(s)});
 const n=M(new T.ConeGeometry(.07,.4,8),L(0xe8844a));n.rotation.x=Math.PI/2;n.position.set(0,2.12,.48);g.add(n);for(const sx of[-1,1]){const e=M(Sph(.045,8,6),B(0x3b2c2a));e.position.set(sx*.11,2.22,.28);g.add(e);const ar=M(new T.CylinderGeometry(.03,.03,.8,5),trunkM);ar.rotation.z=sx;ar.position.set(sx*.65,1.6,0);g.add(ar)}
-const sc=M(new T.TorusGeometry(.33,.08,8,16),L(0xcf5148));sc.rotation.x=Math.PI/2;sc.position.y=1.82;g.add(sc);const ht=M(new T.CylinderGeometry(.2,.22,.3,12),L(0x3b2c2a));ht.position.y=2.45;g.add(ht);
+const red=L(0xcf5148),coal=B(0x3b2c2a),add=(geo,m,px,py,pz)=>{const o=M(geo,m);o.position.set(px,py,pz);g.add(o);return o};
+add(new T.TorusGeometry(.3,.085,8,18),red,0,1.82,0).rotation.x=Math.PI/2;add(new T.BoxGeometry(.17,.46,.07),red,.17,1.58,.37).rotation.set(-.22,0,.16);
+add(new T.CylinderGeometry(.2,.22,.3,14),L(0x3b2c2a),0,2.52,0);add(new T.CylinderGeometry(.31,.31,.045,18),L(0x3b2c2a),0,2.38,0);add(new T.CylinderGeometry(.215,.222,.07,14),red,0,2.43,0);
+for(const[y,pz]of[[1.62,.405],[1.42,.43],[1.22,.37]])add(Sph(.045,8,6),coal,0,y,pz);
+for(let i=-2;i<=2;i++)add(Sph(.02,6,4),coal,i*.055,2.0+i*i*.011,.3-i*i*.008);
+/* twig arms, each pushed into the middle snowball, with two fingers */
+const up=new T.Vector3(0,1,0),twig=(a,b,r)=>{const A=new T.Vector3(...a),d=new T.Vector3(...b).sub(A),o=add(new T.CylinderGeometry(r*.7,r,d.length(),5),trunkM,0,0,0);o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(up,d.normalize())};
+for(const s of[-1,1]){twig([s*.32,1.48,0],[s*.93,1.82,.05],.035);twig([s*.76,1.725,.036],[s*.86,1.98,.04],.022);twig([s*.86,1.78,.044],[s*1.08,1.76,.1],.02)}
 g.position.set(x,0,z);g.rotation.y=CYAW-x*.03;shad(g);scene.add(g);weld(g);cols.push({x,z,r:.7,s:'winter'})})}
 cols.push({x:POND.x,z:POND.z,r:POND.r-.25,s:'summer'});
 /* Gus's garden */

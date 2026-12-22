@@ -50,16 +50,25 @@ save(true);await storyEnd()}
 const fishG=new T.Group(),fishA=new T.Group(),FP=rvA(BASE.x,BASE.z,-2.35,.55),fishCol={x:FP.x,z:FP.z,r:.4,off:1};cols.push(fishCol);
 {prop(fishG,new T.BoxGeometry(.62,.62,.62),L(0xb88a5a),0,.31,0);for(const y of[.1,.52])prop(fishG,new T.BoxGeometry(.66,.07,.66),L(0x8b6b4c),0,y,0);
 const gold=Ph(0xff7a18,{shininess:90,emissive:0x602000});prop(fishA,Sph(.11,14,10),gold,0,0,0).scale.set(.7,.85,1.35);
-const tail=prop(fishA,new T.ConeGeometry(.1,.14,8),gold,0,0,-.19);tail.rotation.x=Math.PI/2;tail.scale.x=.3;
+/* a flowing forked tail, hinged where it joins him; then a back fin and two little side fins */
+const fin=(pts)=>{const sh=new T.Shape();sh.moveTo(...pts[0]);for(let i=1;i<pts.length;i+=2)sh.quadraticCurveTo(...pts[i],...pts[i+1]);return new T.ShapeGeometry(sh,8).rotateY(-Math.PI/2)};
+const finM=Ph(0xffa030,{shininess:90,emissive:0x602800,side:T.DoubleSide});
+prop(fishA,fin([[0,.025],[-.07,.13],[-.19,.13],[-.11,.05],[-.11,0],[-.11,-.05],[-.19,-.13],[-.07,-.13],[0,-.025]]),finM,0,0,-.11);
+prop(fishA,fin([[.07,0],[0,.11],[-.09,.09],[-.05,.04],[-.08,0]]),finM,0,.075,0);
+for(const s of[-1,1])prop(fishA,new T.CircleGeometry(.04,10),finM,s*.075,-.05,.02).rotation.set(-1,s*.9,0);
 for(const s of[-1,1]){prop(fishA,Sph(.03,8,6),B(0xffffff),s*.062,.03,.09);prop(fishA,Sph(.017,6,4),eyeM,s*.085,.03,.1)}
 fishG.add(fishA);
-prop(fishG,new T.SphereGeometry(.35,24,14,0,Math.PI*2,Math.PI*.36,Math.PI*.64),Ph(0x5ab4e4,{transparent:true,opacity:.36,depthWrite:false,shininess:100}),0,.95,0).renderOrder=2;
-prop(fishG,Sph(.38,24,18),Ph(0xc4e8fa,{transparent:true,opacity:.3,depthWrite:false,shininess:140,specular:0xffffff}),0,.97,0).renderOrder=3;
-prop(fishG,new T.TorusGeometry(.2,.028,8,24).rotateX(Math.PI/2),Ph(0xeaf8ff,{shininess:140}),0,1.3,0);
-for(let i=0;i<7;i++)prop(fishG,Sph(.05,6,4),L([0xd8c8a0,0x9a8a70,0x86a85a][i%3]),Math.cos(i*2.4)*.13,.67,Math.sin(i*2.4)*.13);
+/* gravel, water with its surface showing, and a glass bowl with a turned lip */
+prop(fishG,new T.SphereGeometry(.24,18,8,0,Math.PI*2,Math.PI*.5,Math.PI*.5),L(0xd8c8a0),0,.74,0).scale.y=.5;
+for(let i=0;i<9;i++)prop(fishG,Sph(.024,6,4),L([0xf0e4c0,0x9a8a70,0x86a85a][i%3]),Math.cos(i*2.4)*.06*Math.sqrt(i),.745,Math.sin(i*2.4)*.06*Math.sqrt(i));
+for(const[dx,h]of[[-.13,.26],[-.09,.18],[.15,.2]])prop(fishG,new T.ConeGeometry(.025,h,5),L(0x5fa04a),dx,.74+h/2,-.12);
+prop(fishG,new T.SphereGeometry(.35,28,16,0,Math.PI*2,Math.PI*.3,Math.PI*.7),Ph(0x6cc4ec,{transparent:true,opacity:.2,depthWrite:false,shininess:100}),0,.97,0).renderOrder=2;
+prop(fishG,new T.CircleGeometry(.283,28).rotateX(-Math.PI/2),Ph(0xd8f4ff,{transparent:true,opacity:.28,depthWrite:false,shininess:140}),0,1.176,0).renderOrder=2;
+prop(fishG,new T.SphereGeometry(.38,28,20,0,Math.PI*2,Math.PI*.19,Math.PI*.81),Ph(0xc4e8fa,{transparent:true,opacity:.17,depthWrite:false,shininess:160,specular:0xffffff}),0,.99,0).renderOrder=3;
+prop(fishG,new T.TorusGeometry(.215,.022,8,28).rotateX(Math.PI/2),Ph(0xeaf8ff,{shininess:140}),0,1.3,0);
 fishG.position.set(FP.x,0,FP.z);fishG.rotation.y=CYAW;shad(fishG,true);fishG.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});ao(fishG,0,0,.6,.6,.4);fishG.visible=false;scene.add(fishG)}
 let fishShow=false;/* true while the scene brings the bowl in */
-perFrame.push(()=>{const on=!!S.q.fish||fishShow;fishG.visible=on;fishCol.off=!on;if(!on)return;const a=now*1.1;fishA.position.set(Math.cos(a)*.14,.92+Math.sin(now*2.3)*.04,Math.sin(a)*.14);fishA.rotation.y=-a;fishA.children[1].rotation.z=Math.sin(now*9)*.3});
+perFrame.push(()=>{const on=!!S.q.fish||fishShow;fishG.visible=on;fishCol.off=!on;if(!on)return;const a=now*1.1;fishA.position.set(Math.cos(a)*.14,.92+Math.sin(now*2.3)*.04,Math.sin(a)*.14);fishA.rotation.y=-a;fishA.children[1].rotation.y=Math.sin(now*9)*.4});
 async function fishMoment(){
 await storyStart(FP.x,FP.z,[.35,3.1,3.9],[.05,.8,0],[[MAG,.8,-.75,-.4],[ERI,-.8,-.7,.45],[GUS,1.3,.35,-1.25]]);
 await say([[SM,'Gus. Gus! Close your eyes. No peeking.']]);

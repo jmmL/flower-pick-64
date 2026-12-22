@@ -119,7 +119,7 @@ rainWas=WX.rain;bowWas=WX.bow;fogWas=WX.fog;
 rain.material.opacity=WX.rain*.55*(area==='top'?1:0);if(WX.rain>.01&&area==='top'){const p=rainGeo.attributes.position.array;for(let i=0;i<RN;i++){const o=i*6;let y=p[o+1]-dt*24;if(y<0){y=18;p[o]=pl.x+rand(-22,22);p[o+2]=pl.z+rand(-22,18)}p[o+1]=y;p[o+4]=y+.7;p[o+3]=p[o]+.05;p[o+5]=p[o+2]}rainGeo.attributes.position.needsUpdate=true}
 rainbow.children.forEach(m=>m.material.opacity=WX.bow*.38);if(WX.bow<.01)rainbow.visible=false;
 const wet=Math.max(WX.rain,ty==='rain'&&t<.6&&t>.1?.6:0);puddles.forEach(p=>{const s=p.on?clamp(wet*1.3,.001,1):Math.max(.001,p.g.scale.x-dt);p.g.scale.setScalar(s);p.g.visible=s>.01;p.rp.forEach((r,i)=>{const k=(now*.8+i*.5+p.x)%1;r.scale.setScalar(.5+k*3);r.material.opacity=(1-k)*.6*WX.rain})});
-snails.forEach(s=>{s.g.visible=wet>.2&&area==='top'&&season!=='winter';if(s.g.visible){s.a+=Math.sin(now*.3+s.x)*dt*.3;s.x+=Math.sin(s.a)*dt*.12;s.z+=Math.cos(s.a)*dt*.12;s.g.position.set(s.x,groundAt(s.x,s.z,0),s.z);s.g.rotation.y=s.a;s.g.children[0].scale.z=2.2+Math.sin(now*3)*.2}});
+snails.forEach(s=>{s.g.visible=wet>.2&&area==='top'&&season!=='winter';if(s.g.visible){s.a+=Math.sin(now*.3+s.x)*dt*.3;s.x+=Math.sin(s.a)*dt*.12;s.z+=Math.cos(s.a)*dt*.12;s.g.position.set(s.x,groundAt(s.x,s.z,0),s.z);s.g.rotation.y=s.a;s.g.children[0].scale.z=1+Math.sin(now*3)*.07}});
 // shooting stars (drawn by the sky shader)
 if(ty==='stars'&&nf>.8&&area==='top'){WX.shoot-=dt;if(WX.shoot<=0){WX.shoot=rand(3,7);shootStar(!WX.landed&&tday>.78)}}
 if(meteor.t<1)meteor.t+=dt/1.1;

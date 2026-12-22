@@ -71,8 +71,8 @@ function fishGeo(len,deep,coat,tail,fin){const g=new T.SphereGeometry(.5,22,14).
 for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),u=.5-z,v=y*2/Math.max(.05,Math.sqrt(Math.max(0,1-4*z*z)));const k=u>.6?1-(u-.6)*1.7:1;p.setXYZ(i,x*deep*.42*len*k,y*deep*len*k,z*len);C.set(coat(u,clamp(v,-1,1)));col.push(C.r,C.g,C.b)}
 g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
 const flat=(pts,c)=>{const f=new T.BufferGeometry(),a=[];for(let i=1;i<pts.length-1;i++)for(const q of[pts[0],pts[i],pts[i+1]])a.push(0,q[1]*len,q[0]*len);f.setAttribute('position',new T.Float32BufferAttribute(a,3));f.computeVertexNormals();return tint(f,c)};
-const parts=[g,flat([[-.4,0],[-.7,deep*.55],[-.6,0],[-.7,-deep*.55]],tail),flat([[.18,deep*.44],[-.05,deep*.74],[-.32,deep*.3]],fin)];
-for(const s of[-1,1]){parts.push(tint(Sph(.055*len,8,6).translate(s*deep*.14*len,deep*.1*len,.32*len),0xfffaf0),tint(Sph(.032*len,6,4).translate(s*(deep*.14+.04)*len,deep*.1*len,.335*len),0x181008))}
+const parts=[g,flat([[-.42,0],[-.51,deep*.22],[-.62,deep*.46],[-.71,deep*.5],[-.68,deep*.28],[-.6,0],[-.68,-deep*.28],[-.71,-deep*.5],[-.62,-deep*.46],[-.51,-deep*.22]],tail),flat([[.18,deep*.44],[-.05,deep*.74],[-.32,deep*.3]],fin)];
+for(const s of[-1,1]){parts.push(tint(Sph(.04*len,8,6).translate(s*deep*.14*len,deep*.1*len,.32*len),0xfffaf0),tint(Sph(.027*len,8,6).translate(s*(deep*.14+.022)*len,deep*.1*len,.332*len),0x181008))}
 return merge(parts)}
 const fishM=L(0xffffff,{vertexColors:true,side:T.DoubleSide});
 const between=(u,a,b)=>u>a&&u<b;
@@ -109,11 +109,20 @@ dummy.position.set(wx,y,wz);dummy.rotation.set(0,(f.face||0)+Math.sin(now*9*k.sp
 if(d<nd){nd=d;near=k}});k.m.instanceMatrix.needsUpdate=true});return near}
 
 /* --- two crabs, and once in a long while a turtle --- */
-const crabs=[[-2,1.5],[5.5,-1]].map(([x,z],n)=>{const g=new T.Group(),sh=L(n?0x8a6a3a:0xd0562e),dark=L(0x5a2a1c);
-prop(g,Sph(.32,14,10),sh,0,.24,0).scale.set(1.3,.55,1);const legs=[];
-for(const s of[-1,1]){for(let i=0;i<4;i++){const l=prop(g,new T.CylinderGeometry(.035,.022,.46,5),dark,s*.5,.14,(i-1.6)*.17);l.rotation.z=s*1.1;legs.push(l)}
-const claw=prop(g,Sph(.15,8,6),sh,s*.36,.26,.38);claw.scale.set(.8,.6,1.3);
-prop(g,Sph(.06,8,6),B(0xfffaf0),s*.11,.47,.26);prop(g,Sph(.032,6,4),eyeM,s*.11,.48,.31)}
+const crabs=[[-2,1.5],[5.5,-1]].map(([x,z],n)=>{const g=new T.Group(),{ball,limb,ss}=clay,shell=n?0xa8804a:0xd8582e,pale=n?0xd8c090:0xf4b080,dk=n?0x6a4a28:0x8a2c1c;
+/* shell, arms, pincers and eye stalks are one skin */
+const P=[ball([0,.25,0],[.41,.17,.3],shell)];
+for(const s of[-1,1])P.push(limb([s*.27,.2,.18],[s*.47,.22,.34],.07,.06,shell,{k:.04}),ball([s*.45,.26,.44],[.11,.1,.13],shell,{k:.03}),
+ limb([s*.48,.3,.51],[s*.53,.38,.66],.058,.04,shell,{k:.025}),limb([s*.53,.38,.66],[s*.39,.37,.77],.04,.012,pale,{k:.02}),limb([s*.43,.2,.52],[s*.36,.2,.73],.046,.012,shell,{k:.02}),
+ limb([s*.1,.34,.22],[s*.13,.48,.28],.035,.03,shell,{k:.035}));
+const belly=new T.Color(pale),spot=new T.Color(dk);
+g.add(M(clay.mesh(P,{cell:.02,paint:(c,x,y,z)=>{if(z<.3){c.lerp(belly,ss(.19,.13,y));for(const[a,b,r]of[[0,-.08,.08],[.2,.04,.055],[-.22,0,.06],[.08,.13,.04]])if(y>.3)c.lerp(spot,.6*ss(1.1,.7,Math.hypot(x-a,z-b)/r))}}}),clay.skin));
+for(const s of[-1,1]){prop(g,Sph(.058,10,8),B(0xfffaf0),s*.135,.5,.29);prop(g,Sph(.033,8,6),eyeM,s*.14,.505,.335)}
+/* jointed legs, each hinged just inside the shell */
+const up=new T.Vector3(0,1,0),seg=(a,b,r0,r1)=>{const d=b.clone().sub(a),l=d.length(),c=new T.CylinderGeometry(r1,r0,l,6);return c.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(up,d.normalize()))).translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2)};
+const legs=[],legM=L(shell);
+for(const s of[-1,1])for(let i=0;i<3;i++){const reach=(i-1)*.13,o=new T.Vector3(),k=new T.Vector3(s*.27,.1,reach*.7),f=new T.Vector3(s*.4,-.2,reach*1.6),geo=merge([seg(o,k,.052,.038),Sph(.038,8,6).translate(k.x,k.y,k.z),seg(k,f,.036,.008)]);
+ legs.push(prop(g,geo,legM,s*.3,.21,(i-1.4)*.14))}
 g.scale.setScalar(1.15);shad(g);reefG.add(g);return{g,legs,hx:x,hz:z,x,z,t:0,v:0}});
 const TURTLE=mkTurtle(),turtle=TURTLE.g;turtle.scale.setScalar(1.2);shad(turtle);turtle.visible=false;reefG.add(turtle);
 let tur=null;
