@@ -47,8 +47,15 @@ if(Math.abs(x-GARDEN.x)<2.4&&Math.abs(z-GARDEN.z)<2.4)return false;if(TUN.some(t
 const HOMEAT={x:-21,z:0};
 function meadowSpot(minP,maxR=24){const c=area==='cave'?HOMEAT:pl;for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*maxR,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;
 if(shoreD(x,z)>-2.8||!clearOf(x,z,.9))continue;if(Math.hypot(pl.x-x,pl.z-z)<minP)continue;if(flowers.some(f=>Math.hypot(f.x-x,f.z-z)<1.1))continue;return[x,z]}return null}
-function spawnCommon(init){const pool=SP.filter(s=>s.common&&inSeason(s));const s=meadowSpot(init?2:4);if(!s)return;const sp=pickOne(pool),n=1+(Math.random()*4|0);
-for(let i=0;i<n;i++){const x=s[0]+rand(-1.3,1.3),z=s[1]+rand(-1.3,1.3);if(shoreD(x,z)>-2.5||!clearOf(x,z,.5)||flowers.some(f=>Math.hypot(f.x-x,f.z-z)<.9))continue;mkFlower(Math.random()<.8?sp:pickOne(pool),x,z,{delay:i*.08})}}
+/* Meadow flowers are planted over the whole island, so they are already there when Gus comes near. A new one
+   only comes up well away from him, except while the island is first being planted. */
+const MEADOW=135,UNSEEN=36;
+const commons=()=>flowers.reduce((n,f)=>n+(f.hab||f.garden||f.st==='held'?0:1),0);
+function islandSpot(minP){for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*51,x=Math.cos(a)*r,z=Math.sin(a)*r;
+if(shoreD(x,z)>-2.8||!clearOf(x,z,.9)||(area!=='cave'&&Math.hypot(pl.x-x,pl.z-z)<minP)||flowers.some(f=>Math.hypot(f.x-x,f.z-z)<1.1))continue;return[x,z]}return null}
+function plantMeadow(){for(let k=0;k<200&&commons()<MEADOW;k++)spawnCommon(true)}
+function spawnCommon(init){const pool=SP.filter(s=>s.common&&inSeason(s));const s=islandSpot(init?2:UNSEEN);if(!s)return;const sp=pickOne(pool),n=1+(Math.random()*4|0);
+for(let i=0;i<n;i++){const x=s[0]+rand(-1.3,1.3),z=s[1]+rand(-1.3,1.3);if(shoreD(x,z)>-2.5||!clearOf(x,z,.5)||flowers.some(f=>Math.hypot(f.x-x,f.z-z)<.9))continue;if(!init&&area!=='cave'&&Math.hypot(pl.x-x,pl.z-z)<UNSEEN)continue;mkFlower(Math.random()<.8?sp:pickOne(pool),x,z,{delay:i*.08})}}
 const HAB=[];const hab=(id,x,z,cond,chance,o)=>{const h=Object.assign({sp:SPI[id],x,z,cond:cond||(()=>true),chance:chance||1,f:null,t:rand(0,3)},o||{});HAB.push(h);return h};
 let nf=0;const isNight=()=>nf>.5;
 TREES.slice(-4).forEach((t,i)=>hab('fox',t.x+[1.5,-1.6,-1.3,1.4][i],t.z+[1.1,1.3,1.5,1.2][i],null,.6));
