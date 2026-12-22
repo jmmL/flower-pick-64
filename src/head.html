@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Flower Pick 64</title>
-<meta name="claude:search" content="Flower Pick 64 is a relaxed 3D exploration game styled after early-2000s home consoles, with soft real-time shadows, bloom and a reverb-soaked synth soundtrack. You play Gus the gopher, a naturalist and a famously ruthless haggler, hunting 41 rare flowers across a meadow island through days, nights, rain, rainbows, fog, shooting stars and full moons. Burrow through tunnels to a crystal cave, follow bees, feed bunnies clover, plant a garden, buy hats, earn club ranks from Magnús and Erika, make Erika a flower crown for a maypole dance and help Magnús win the science fair. Includes four seasons with their own flowers and games and plays with one finger on a phone.">
+<meta name="claude:search" content="Flower Pick 64 is a relaxed 3D exploration game styled after early-2000s home consoles, with soft real-time shadows, bloom and a reverb-soaked synth soundtrack. You play Gus the gopher, a naturalist and a famously ruthless haggler, hunting 44 rare flowers and seaweeds across a meadow island through days, nights, rain, rainbows, fog, shooting stars and full moons. Snorkel over a coral reef, burrow through tunnels to a crystal cave, follow bees, feed bunnies clover, plant a garden, buy hats, earn club ranks from Magnús and Erika, make Erika a flower crown for a maypole dance and help Magnús win the science fair. Includes four seasons with their own flowers and games and plays with one finger on a phone.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
@@ -217,11 +217,13 @@ body.cine #hud .tl,body.cine #hud .tr{opacity:0}
 
 <div id="jour" hidden><div class="jp box">
   <div class="jh"><h2>Flora Journal</h2><span id="jcount"></span></div>
-  <div class="jtabs"><button id="tFl" aria-pressed="true">Flowers</button><button id="tSa" aria-pressed="false">Satchel</button><button id="tCl" aria-pressed="false">Club</button></div>
+  <div class="jtabs"><button id="tFl" aria-pressed="true">Flowers</button><button id="tSa" aria-pressed="false">Satchel</button><button id="tMa" aria-pressed="false">Map</button><button id="tCl" aria-pressed="false">Club</button></div>
   <div id="jgrid"></div>
   <div id="jdet"></div>
-  <div class="jf"><button id="jSeason">Season: Summer</button><button id="jClose">Resume</button></div>
+  <div class="jf"><button id="jSet" aria-pressed="false">Settings</button><button id="jClose">Resume</button></div>
 </div></div>
+
+<div id="sure" hidden><div class="box"><h3 id="sureT"></h3><p id="sureP"></p><div class="sf"><button id="sureNo"></button><button id="sureYes"></button></div></div></div>
 
 <div id="mg" hidden><div class="mgp box">
   <h3 id="mgt"></h3><div id="mgs"></div>

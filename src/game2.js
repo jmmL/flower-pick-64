@@ -47,9 +47,9 @@ if(area==='cave'&&!S.seen.cave){S.seen.cave=1;banner('Crystal Cave','Deep under 
 /* ===== garden ===== */
 function gardenFlower(e){const sp=gardenSpots[e.i];const f=mkFlower(SPI[e.id],sp.x,sp.z,{bloom:e.g==='C'?.5:1,garden:e,y:.16});f.perfect=e.g==='S';f.size=e.cm;f.t=0;sp.f=f;return f}
 function spawnGarden(){gardenSpots.forEach(s=>s.f=null);S.garden.forEach(e=>{const f=gardenFlower(e);f.st='idle';f.g.scale.setScalar(f.sc)})}
-async function plantAt(k){if(!S.satchel.length){await narrate('Your satchel is empty. Take a sample first, then plant it here!');return}
-const opts=S.satchel.map(x=>({t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm',icon:SPI[x.id]}));opts.push('Never mind');const i=await ask('','Plant which sample?',opts);if(i>=S.satchel.length){endTalk();return}
-const x=S.satchel.splice(i,1)[0],e={i:k,id:x.id,g:x.g,cm:x.cm,day:S.day};S.garden.push(e);gardenFlower(e);sfx.magic();save(true);endTalk();burst(gardenSpots[k].x,.5,gardenSpots[k].z,[0xfff6d0,0x86a85a],14,{spd:1.5,up:3});
+async function plantAt(k){const dry=S.satchel.filter(x=>!SPI[x.id].sea);if(!dry.length){await narrate(S.satchel.length?'Seaweed will not grow in a flower bed. It needs the sea.':'Your satchel is empty. Take a sample first, then plant it here!');return}
+const opts=dry.map(x=>({t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm',icon:SPI[x.id]}));opts.push('Never mind');const i=await ask('','Plant which sample?',opts);if(i>=dry.length){endTalk();return}
+const x=S.satchel.splice(S.satchel.indexOf(dry[i]),1)[0],e={i:k,id:x.id,g:x.g,cm:x.cm,day:S.day};S.garden.push(e);gardenFlower(e);sfx.magic();save(true);endTalk();burst(gardenSpots[k].x,.5,gardenSpots[k].z,[0xfff6d0,0x86a85a],14,{spd:1.5,up:3});
 if(!S.seen.garden){S.seen.garden=1;hint('Planted! It will bloom in your garden in every season.',5)}}
 async function tendAt(k){const sp=gardenSpots[k],e=S.garden.find(g=>g.i===k);if(!e)return;const s=SPI[e.id];
 const i=await ask('',`Your ${GR[e.g][0].toLowerCase()} ${s.name}, ${e.cm} cm. Planted on day ${e.day}.`,['Water it','Dig it up (back to satchel)','Leave it']);endTalk();

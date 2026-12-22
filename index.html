@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Flower Pick 64</title>
-<meta name="claude:search" content="Flower Pick 64 is a relaxed 3D exploration game styled after early-2000s home consoles, with soft real-time shadows, bloom and a reverb-soaked synth soundtrack. You play Gus the gopher, a naturalist and a famously ruthless haggler, hunting 41 rare flowers across a meadow island through days, nights, rain, rainbows, fog, shooting stars and full moons. Burrow through tunnels to a crystal cave, follow bees, feed bunnies clover, plant a garden, buy hats, earn club ranks from Magnús and Erika, make Erika a flower crown for a maypole dance and help Magnús win the science fair. Includes four seasons with their own flowers and games and plays with one finger on a phone.">
+<meta name="claude:search" content="Flower Pick 64 is a relaxed 3D exploration game styled after early-2000s home consoles, with soft real-time shadows, bloom and a reverb-soaked synth soundtrack. You play Gus the gopher, a naturalist and a famously ruthless haggler, hunting 44 rare flowers and seaweeds across a meadow island through days, nights, rain, rainbows, fog, shooting stars and full moons. Snorkel over a coral reef, burrow through tunnels to a crystal cave, follow bees, feed bunnies clover, plant a garden, buy hats, earn club ranks from Magnús and Erika, make Erika a flower crown for a maypole dance and help Magnús win the science fair. Includes four seasons with their own flowers and games and plays with one finger on a phone.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
@@ -217,11 +217,13 @@ body.cine #hud .tl,body.cine #hud .tr{opacity:0}
 
 <div id="jour" hidden><div class="jp box">
   <div class="jh"><h2>Flora Journal</h2><span id="jcount"></span></div>
-  <div class="jtabs"><button id="tFl" aria-pressed="true">Flowers</button><button id="tSa" aria-pressed="false">Satchel</button><button id="tCl" aria-pressed="false">Club</button></div>
+  <div class="jtabs"><button id="tFl" aria-pressed="true">Flowers</button><button id="tSa" aria-pressed="false">Satchel</button><button id="tMa" aria-pressed="false">Map</button><button id="tCl" aria-pressed="false">Club</button></div>
   <div id="jgrid"></div>
   <div id="jdet"></div>
-  <div class="jf"><button id="jSeason">Season: Summer</button><button id="jClose">Resume</button></div>
+  <div class="jf"><button id="jSet" aria-pressed="false">Settings</button><button id="jClose">Resume</button></div>
 </div></div>
+
+<div id="sure" hidden><div class="box"><h3 id="sureT"></h3><p id="sureP"></p><div class="sf"><button id="sureNo"></button><button id="sureYes"></button></div></div></div>
 
 <div id="mg" hidden><div class="mgp box">
   <h3 id="mgt"></h3><div id="mgs"></div>
@@ -868,7 +870,8 @@ const cg=merge(arr),cm=L(0x5fa04a);for(let i=0;i<6;i++){const m=M(cg,cm);m.scale
 
 /* ground height */
 function inCaveXZ(x,z){return Math.abs(z-CAVE.z)<60}
-function groundAt(x,z,y){let h;if(inCaveXZ(x,z))h=0;else{const d=shoreD(x,z);h=d<0?0:d<1.5?-d/1.5*.9:-.9;
+const inReefXZ=(x,z)=>z>500;
+function groundAt(x,z,y){let h;if(inCaveXZ(x,z)||inReefXZ(x,z))h=0;else{const d=shoreD(x,z);h=d<0?0:d<1.5?-d/1.5*.9:-.9;
 const dh=Math.hypot(x-HILL.x,z-HILL.z);if(dh<HILL.r)h=Math.max(h,.45*Math.sqrt(HILL.r*HILL.r-dh*dh))}
 for(const p of PLATS)if(Math.hypot(x-p.x,z-p.z)<p.r&&y>=p.top-.3)h=Math.max(h,p.top);return h}
 
@@ -1224,6 +1227,17 @@ sunflower(){const R1=(n,len,w,lift,y,col,off)=>ring(n,()=>petal(len,w,col,{shape
 const head=[...R1(16,.32,.14,.03,0,(u)=>mix(0xf8a000,0xffd818,u),0),...R1(16,.25,.12,.09,.015,0xffe838,.5),paint(new T.CylinderGeometry(.22,.24,.08,18),0x4a2408).translate(0,.035,0)];
 for(let i=0;i<34;i++){const a=i*2.4,r=.205*Math.sqrt((i+.5)/34);head.push(ball(.024,r>.15?0xb86818:i%2?0x7a4010:0x32180a,Math.cos(a)*r,.085,Math.sin(a)*r))}
 return{hy:1.5,tilt:1.15,face:1,head,stem:[...stem(1.5,.06),...[[.24,0],[.46,3.1],[.7,.4],[.94,2.8],[1.14,.1]].map(([y,a])=>leaf(.46-y*.1,.3-y*.07,LEAF,0,y,0,a,.2,{shape:'heart',curl:-.14}))]}}
+,
+/* seaweeds: a clump of banded fans, a little stand of green parasols, and feathery pink tufts */
+padina(){/* each fan is a stack of arcs, pale and brown in turn, leaning back so you see its face */
+const fan=(x,z,s,yaw,lean)=>[[0,.13,0x7a5a28],[.13,.22,0xf6e8b0],[.22,.3,0xa87830],[.3,.39,0xfff4c8],[.39,.45,0xb88c40],[.45,.5,0xfffbe4]].map(([r0,r1,c])=>paint(new T.RingGeometry(r0,r1,14,1,Math.PI*.14,Math.PI*.72),c).rotateX(-lean).rotateY(yaw).scale(s,s,s).translate(x,0,z));
+return{hy:.06,face:1,head:[...fan(0,-.16,1.25,0,.35),...fan(-.27,.04,.95,.35,.6),...fan(.27,.05,1,-.3,.55),...fan(.02,.2,.8,.05,.85)],stem:stem(.08,.05,PALE)}},
+wineglass(){const head=[];[[0,.62,0,1.15],[-.24,.44,.08,.95],[.23,.5,.04,1],[.07,.34,.22,.8],[-.1,.3,-.18,.75]].forEach(([x,y,z,s])=>{head.push(...stalk([[x*.3,0,z*.3],[x,y,z]],.018,0xf4fff4));
+head.push(paint(new T.CylinderGeometry(.17*s,.03*s,.07*s,14),0x62e0a4).translate(x,y+.02,z),...ring(10,()=>ball(.022*s,0x5ac8a0,.15*s,.04*s,0,.6)).map(g=>g.translate(x,y,z)),ball(.03*s,0x3a9a78,x,y+.06*s,z,.6))});
+return{hy:.05,head,stem:stem(.05,.06,PALE)}},
+harpoon(){const head=[];[[0,.85,0],[-.3,.6,.1],[.32,.68,-.05],[.1,.45,.28],[-.14,.5,-.26]].forEach(([x,y,z],n)=>{head.push(...stalk([[0,0,0],[x*.5,y*.6,z*.5],[x,y,z]],.022,0xb82a60));
+for(let i=2;i<11;i++){const t=i/10,px=x*t,py=y*t,pz=z*t;for(const s of[-1,1])head.push(ball(.04+t*.015,i%3?0xff5a98:0xffb0cc,px+s*.07*(1.2-t*.6),py+.02,pz,.8))}head.push(ball(.06,0xffb0cc,x,y+.03,z))});
+return{hy:.05,head,stem:stem(.05,.06,DARK)}}
 };
 function ring3(f,len,wid,c,y){return[0,2.1,4.2].flatMap(a=>[-.5,0,.5].map(d=>f(len-Math.abs(d)*.1,wid*.6,c,0,y,0,a+d,.35,{tooth:.04})))}
 
@@ -1289,17 +1303,24 @@ const stemM=L(0x4e7f3c,{vertexColors:true,side:T.DoubleSide});
 let flowers=[];
 function mkFlower(sp,x,z,o={}){const g=new T.Group(),hd=new T.Group();g.add(M(sp.sg,stemM));
 hd.add(M(sp.hg,sp.pm));hd.position.y=sp.hy;hd.rotation.x=sp.tilt;g.add(hd);
-const y=o.y!=null?o.y:groundAt(x,z,99),sc=sp.r>=3?1.7:1.5;g.position.set(x,y,z);g.scale.setScalar(.001);g.rotation.y=sp.face?CYAW+rand(-.4,.4):rand(0,6);shad(g);ao(g,0,0,.36,.36,.5);scene.add(g);
+const y=o.y!=null?o.y:groundAt(x,z,99),sc=sp.sea?2:sp.r>=3?1.7:1.5;g.position.set(x,y,z);g.scale.setScalar(.001);g.rotation.y=sp.face?CYAW+rand(-.4,.4):rand(0,6);shad(g);ao(g,0,0,.36,.36,.5);scene.add(g);
 const f={sp,g,hd,x,z,y,st:'grow',t:-(o.delay||0),ph:Math.random()*9,sc,bloom:o.bloom!=null?o.bloom:rand(.15,1),perfect:Math.random()<(sp.r>=3?.25:.12),size:+(sp.cm*rand(.8,1.25)).toFixed(1),hab:o.hab||null,garden:o.garden||null};flowers.push(f);return f}
 function grade(f){return f.bloom<.6?'C':f.perfect&&f.bloom>=1?'S':f.size>=f.sp.cm*1.1?'A':'B'}
 function clearOf(x,z,pad){if(cols.some(o=>!o.off&&Math.hypot(o.x-x,o.z-z)<o.r+pad))return false;
 if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.8||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r*.5||Math.hypot(x-RING.x,z-RING.z)<RING.r+.6||Math.hypot(x-ROCK.x,z-ROCK.z)<ROCK.r+1)return false;
 if(Math.abs(x-GARDEN.x)<2.4&&Math.abs(z-GARDEN.z)<2.4)return false;if(TUN.some(t=>Math.hypot(t.x-x,t.z-z)<1.4))return false;if(maypole.visible&&Math.hypot(x-MP.x,z-MP.z)<3.3)return false;return true}
 const HOMEAT={x:-21,z:0};
-function meadowSpot(minP,maxR=24){const c=area==='cave'?HOMEAT:pl;for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*maxR,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;
+function meadowSpot(minP,maxR=24){const c=area!=='top'?HOMEAT:pl;for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*maxR,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;
 if(shoreD(x,z)>-2.8||!clearOf(x,z,.9))continue;if(Math.hypot(pl.x-x,pl.z-z)<minP)continue;if(flowers.some(f=>Math.hypot(f.x-x,f.z-z)<1.1))continue;return[x,z]}return null}
-function spawnCommon(init){const pool=SP.filter(s=>s.common&&inSeason(s));const s=meadowSpot(init?2:4);if(!s)return;const sp=pickOne(pool),n=1+(Math.random()*4|0);
-for(let i=0;i<n;i++){const x=s[0]+rand(-1.3,1.3),z=s[1]+rand(-1.3,1.3);if(shoreD(x,z)>-2.5||!clearOf(x,z,.5)||flowers.some(f=>Math.hypot(f.x-x,f.z-z)<.9))continue;mkFlower(Math.random()<.8?sp:pickOne(pool),x,z,{delay:i*.08})}}
+/* Meadow flowers are planted over the whole island, so they are already there when Gus comes near. A new one
+   only comes up well away from him, except while the island is first being planted. */
+const MEADOW=135,UNSEEN=36;
+const commons=()=>flowers.reduce((n,f)=>n+(f.hab||f.garden||f.st==='held'?0:1),0);
+function islandSpot(minP){for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*51,x=Math.cos(a)*r,z=Math.sin(a)*r;
+if(shoreD(x,z)>-2.8||!clearOf(x,z,.9)||(area==='top'&&Math.hypot(pl.x-x,pl.z-z)<minP)||flowers.some(f=>Math.hypot(f.x-x,f.z-z)<1.1))continue;return[x,z]}return null}
+function plantMeadow(){for(let k=0;k<200&&commons()<MEADOW;k++)spawnCommon(true)}
+function spawnCommon(init){const pool=SP.filter(s=>s.common&&inSeason(s));const s=islandSpot(init?2:UNSEEN);if(!s)return;const sp=pickOne(pool),n=1+(Math.random()*4|0);
+for(let i=0;i<n;i++){const x=s[0]+rand(-1.3,1.3),z=s[1]+rand(-1.3,1.3);if(shoreD(x,z)>-2.5||!clearOf(x,z,.5)||flowers.some(f=>Math.hypot(f.x-x,f.z-z)<.9))continue;if(!init&&area==='top'&&Math.hypot(pl.x-x,pl.z-z)<UNSEEN)continue;mkFlower(Math.random()<.8?sp:pickOne(pool),x,z,{delay:i*.08})}}
 const HAB=[];const hab=(id,x,z,cond,chance,o)=>{const h=Object.assign({sp:SPI[id],x,z,cond:cond||(()=>true),chance:chance||1,f:null,t:rand(0,3)},o||{});HAB.push(h);return h};
 let nf=0;const isNight=()=>nf>.5;
 TREES.slice(-4).forEach((t,i)=>hab('fox',t.x+[1.5,-1.6,-1.3,1.4][i],t.z+[1.1,1.3,1.5,1.2][i],null,.6));
@@ -1379,6 +1400,7 @@ const SONGS={
  maypole:{bpm:132,sw:0,ch:'D D G A D G A7 D',m:mel('a5 f#5 a5 d6 a5 f#5 a5 - | b5 a5 g5 f#5 e5 - - - | b5 g5 b5 d6 b5 g5 b5 - | c#6 b5 a5 g5 f#5 - e5 - | a5 f#5 a5 d6 a5 f#5 a5 - | b5 d6 b5 g5 e5 - g5 - | f#5 a5 g5 e5 c#5 - e5 - | d5 - f#5 - d5 - . .'),lead:'fl',sty:'maypole'},
  credits:{bpm:84,sw:.05,ch:'C Am7 Fmaj7 G Em7 Am7 Dm7 G7',lead:'fl',sty:'night'}};
 SONGS.credits.m=SONGS.day.m;
+SONGS.reef=Object.assign({},SONGS.rain,{bpm:70});
 Object.values(SONGS).forEach(s=>s.chs=s.ch.split(' ').map(chord));
 let song=null,songG=null,step=0,nextT=0,musicOn=false,want='day';
 function setSong(id){if(!AC)return;if(song===SONGS[id])return;const old=songG;if(old){old.gain.setTargetAtTime(0.0001,AC.currentTime,.35);setTimeout(()=>old.disconnect(),2500)}
@@ -1598,7 +1620,7 @@ function liftPad(){requestAnimationFrame(()=>{const d=$('dlg');document.document
 /* ===== conversations ===== */
 const SM='Magnús',SE='Erika',SG='Gus',SPH='Professor Hoot';
 const kidsHere=()=>!isNight()&&MAG.st==='base'&&area==='top';
-function wishFor(){const pool=SP.filter(s=>inSeason(s)&&s.r<=3&&!['moon','harebell','puddle','mist','crystal'].includes(s.id));const f=pool.filter(s=>S.journal[s.id]);return pickOne(f.length&&Math.random()<.6?f:pool).id}
+function wishFor(){const pool=SP.filter(s=>inSeason(s)&&!s.sea&&s.r<=3&&!['moon','harebell','puddle','mist','crystal'].includes(s.id));const f=pool.filter(s=>S.journal[s.id]);return pickOne(f.length&&Math.random()<.6?f:pool).id}
 function greet(){if(!S.wish||!inSeason(SPI[S.wish]))S.wish=wishFor();const hatId=S.hat!=='auto'?S.hat:null,hat=HAT_LIST.find(h=>h.id===hatId);
 const m=season==='winter'?['Brrr! Hi Gus! Found anything frosty?',"Oh no, it's Gus. Erika, hide the piggy bank!",'Gus! Did you see the Christmas tree? It has a star!',"Hi Gus. I've been practising my haggling. In the mirror."]
 :['Hi Gus! Find anything good?',"Oh no, it's Gus. Erika, hide the piggy bank!","Gus! We're having lemonade. No, you can't buy it.","Hey Gus! I've been practising my haggling. In the mirror."];
@@ -1630,7 +1652,7 @@ async function introTalk(){S.intro=true;save();await say([[SM,"Hi Gus! It's me, 
 async function askWish(){const s=SPI[S.wish];await say([[SE,`I really really want a ${s.name}!`],[SM,`If you bring her one, we'll pay extra. Please don't haggle too hard. It's for her.`],[SM,S.journal[s.id]?`Our book says: "${s.where}."`:"We haven't found one yet, so our book has an empty page."]])}
 const HINTS={fox:"Foxgloves like shade. Look right up against the tree trunks.",thrift:"Some flowers like to hear the waves.",violet:"Erika says tiny purple things hide where the trees crowd out the sun.",edel:"Something white likes to look down on everybody.",saxi:"Stone-breaker grows where no one can walk. Could anyone jump there?",moon:"Something by the water only wakes when we are asleep.",truffle:"Not every flower grows upwards to begin with. A gopher would know.",pansy:"Grandma says fairies like dancers.",snowdrop:"Snowdrops grow all over the snow. Look for little white bells.",aconite:"Little yellow cups pop up through the snow.",crocus:"There are purple crocuses in the snow somewhere, but not many.",xrose:"Some presents under the tree are not wrapped.",lotus:"When you can walk on the water, look in the middle.",yule:"One star fell. It likes high places and cold nights.",poppy:"Red poppies are everywhere in summer.",butter:"Yellow buttercups grow all over the meadow.",corn:"The blue frilly ones are cornflowers. They're all over.",daisy:"Daisies grow everywhere, even in winter!",
 harebell:"Somebody small and hoppy knows where something blue hides. But they only think about food.",puddle:"Some flowers only drink from the ground on the wettest days.",rainbow:"Grandpa says there is treasure where the colours end.",mist:"Something pale hides when you can hardly see your own nose.",stardrop:"Make a wish on a falling star. Then go and see where it went.",selene:"When the night is at its roundest, climb.",snowstar:"In the thickest snow, look for scraps of blue sky on the ground.",crystal:"Not every garden has a sky. Gophers know the way down.",deepglow:"It's very dark down in that cave. Dark, and ever so shiny."};
-async function buyHint(){const pool=SP.filter(s=>inSeason(s)&&!S.journal[s.id]);if(!pool.length){await say([[SM,"You've found every flower there is this season! You're a real naturalist, Gus."],[SE,'Try the other season! Ask the snow!']]);return}
+async function buyHint(){const pool=SP.filter(s=>inSeason(s)&&!S.journal[s.id]&&(!s.sea||hasMask()));if(!pool.length){await say([[SM,"You've found every flower there is this season! You're a real naturalist, Gus."],[SE,'Try the other season! Ask the snow!']]);return}
 if(S.coins<10){await say([[SM,'Hints cost ten coins. Club rules.'],[SG,'Five.'],[SM,"Ten. Don't start."]]);return}
 const s=pool.sort((a,b)=>a.r-b.r)[S.hintN%pool.length];S.hintN++;S.coins-=10;sfx.coin();updHud();save();
 await say([[SM,'Ten coins, thank you. Okay, lean in...'],[SM,HINTS[s.id]],[SE,"Shh! It's a secret!"]])}
@@ -1638,8 +1660,12 @@ async function sellFlow(){if(!S.satchel.length){await say([[SM,"Your satchel's e
 const opts=S.satchel.map(x=>({t:SPI[x.id].name+(x.id===S.wish?' (wish!)':''),r:GR[x.g][0]+' · '+x.cm+'cm'+(x.vis?' ★':''),icon:SPI[x.id]}));opts.push('Never mind');
 const i=await ask(SM,'Ooh, show us! Which one?',opts);if(i>=S.satchel.length)return;await haggle(i)}
 async function hatShop(){if(!S.seen.shop){S.seen.shop=1;await say([[SE,'Welcome to my hat stall! I made them all myself.'],[SM,'Mostly with glue.']])}
-for(;;){const h=S.hat==='auto'?(season==='winter'?'beanie':'straw'):null;const opts=[{t:season==='winter'?'Woolly beanie':'Straw hat',r:S.hat==='auto'?'Wearing':'Free',hat:season==='winter'?'party':'straw'}].concat(HAT_LIST.map(x=>({t:x.n,r:S.hat===x.id?'Wearing':S.hats.includes(x.id)?'Owned':x.p+' coins',hat:x.id})));opts[0].hat='straw';opts.push('Done');
+for(;;){const h=S.hat==='auto'?(season==='winter'?'beanie':'straw'):null;const opts=[{t:season==='winter'?'Woolly beanie':'Straw hat',r:S.hat==='auto'?'Wearing':'Free',hat:season==='winter'?'party':'straw'}].concat(HAT_LIST.map(x=>({t:x.n,r:S.hat===x.id?'Wearing':S.hats.includes(x.id)?'Owned':x.p+' coins',hat:x.id})));opts[0].hat='straw';const mask=S.q.reefSeen&&!S.q.snork;if(mask)opts.push({t:'Mask and snorkel',r:PRICE+' coins'});opts.push('Done');
 const i=await ask(SE,'Which one do you like?',opts);if(i===opts.length-1)return;
+if(mask&&i===opts.length-2){await say([[SE,'A mask and snorkel! So you can look at things with your face in the sea.']]);
+if(S.coins<PRICE){await say([[SE,`It is ${PRICE} coins. You need more!`]]);continue}
+if(await ask(SE,`That's ${PRICE} coins, please.`,['Buy it','Not today']))continue;
+S.coins-=PRICE;S.q.snork=1;sfx.deal();updHud();save(true);await say([[SE,'Breathe through the tube. Not the other way round.'],[SM,'And do not touch the spiky ones.']]);continue}
 if(i===0){S.hat='auto';applyLook();save();sfx.ok();continue}
 const x=HAT_LIST[i-1];if(S.hats.includes(x.id)){S.hat=x.id;applyLook();save();await say([[SE,pickOne(['Lovely!','So handsome!','Ooh la la!'])]]);continue}
 if(S.coins<x.p){await say([[SE,`The ${x.n} is ${x.p} coins. You need more!`]]);continue}
@@ -1761,9 +1787,9 @@ if(area==='cave'&&!S.seen.cave){S.seen.cave=1;banner('Crystal Cave','Deep under 
 /* ===== garden ===== */
 function gardenFlower(e){const sp=gardenSpots[e.i];const f=mkFlower(SPI[e.id],sp.x,sp.z,{bloom:e.g==='C'?.5:1,garden:e,y:.16});f.perfect=e.g==='S';f.size=e.cm;f.t=0;sp.f=f;return f}
 function spawnGarden(){gardenSpots.forEach(s=>s.f=null);S.garden.forEach(e=>{const f=gardenFlower(e);f.st='idle';f.g.scale.setScalar(f.sc)})}
-async function plantAt(k){if(!S.satchel.length){await narrate('Your satchel is empty. Take a sample first, then plant it here!');return}
-const opts=S.satchel.map(x=>({t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm',icon:SPI[x.id]}));opts.push('Never mind');const i=await ask('','Plant which sample?',opts);if(i>=S.satchel.length){endTalk();return}
-const x=S.satchel.splice(i,1)[0],e={i:k,id:x.id,g:x.g,cm:x.cm,day:S.day};S.garden.push(e);gardenFlower(e);sfx.magic();save(true);endTalk();burst(gardenSpots[k].x,.5,gardenSpots[k].z,[0xfff6d0,0x86a85a],14,{spd:1.5,up:3});
+async function plantAt(k){const dry=S.satchel.filter(x=>!SPI[x.id].sea);if(!dry.length){await narrate(S.satchel.length?'Seaweed will not grow in a flower bed. It needs the sea.':'Your satchel is empty. Take a sample first, then plant it here!');return}
+const opts=dry.map(x=>({t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm',icon:SPI[x.id]}));opts.push('Never mind');const i=await ask('','Plant which sample?',opts);if(i>=dry.length){endTalk();return}
+const x=S.satchel.splice(S.satchel.indexOf(dry[i]),1)[0],e={i:k,id:x.id,g:x.g,cm:x.cm,day:S.day};S.garden.push(e);gardenFlower(e);sfx.magic();save(true);endTalk();burst(gardenSpots[k].x,.5,gardenSpots[k].z,[0xfff6d0,0x86a85a],14,{spd:1.5,up:3});
 if(!S.seen.garden){S.seen.garden=1;hint('Planted! It will bloom in your garden in every season.',5)}}
 async function tendAt(k){const sp=gardenSpots[k],e=S.garden.find(g=>g.i===k);if(!e)return;const s=SPI[e.id];
 const i=await ask('',`Your ${GR[e.g][0].toLowerCase()} ${s.name}, ${e.cm} cm. Planted on day ${e.day}.`,['Water it','Dig it up (back to satchel)','Leave it']);endTalk();
@@ -1922,8 +1948,8 @@ topM.map=Q.ground;sideM.map=Q.side;shoreM.map=Q.shore;shoreSideM.color.setHex(Q.
 leafM.forEach((m,i)=>m.color.setHex(Q.leaf[i]));cedM.color.setHex(Q.ced);bunM.color.setHex(Q.bun);bunM.color.r/=bunBase.r;bunM.color.g/=bunBase.g;bunM.color.b/=bunBase.b;/* the season's coat, over the painted skin */roofM.color.setHex(Q.roof);stemM.color.setHex(Q.stem);capM.color.setHex(Q.cap);digM.color.setHex(Q.dig);mTop.color.setHex(Q.mTop);eTop.color.setHex(Q.eTop);mBot.color.setHex(Q.mBot);
 seaU.sh.value.setHex(s==="winter"?0xc8dce8:0x5cbcb6);seaU.dp.value.setHex(s==="winter"?0x6a8cae:0x2a6898);OCC.forEach(o=>o.g.traverse(m=>{const r=m.userData.src;if(r){m.material.color.copy(r.color);m.material.map=r.map;m.material.needsUpdate=true}}));SUM.forEach(o=>o.visible=s!=='winter');WIN.forEach(o=>o.visible=s==='winter');
 flowers.forEach(f=>{if(f.st!=='held')scene.remove(f.g)});flowers=flowers.filter(f=>f.st==='held');HAB.forEach(h=>{h.f=null;h.t=rand(0,2)});clearDyn(['harebell']);
-onSeason.forEach(f=>f(s));for(let i=0;i<16;i++)spawnCommon(true);spawnGarden();setupWeather();applyLook();
-$('jSeason').textContent='Season: '+SNAME[s];try{localStorage.setItem('fp64season',s)}catch(e){}updHud()}
+onSeason.forEach(f=>f(s));plantMeadow();spawnGarden();setupWeather();applyLook();
+try{localStorage.setItem('fp64season',s)}catch(e){}updHud()}
 function cyc(t){if(t<.6)return['day','day',0];if(t<.68)return['day','dusk',(t-.6)/.08];if(t<.74)return['dusk','night',(t-.68)/.06];if(t<.9)return['night','night',0];if(t<.95)return['night','dusk',(t-.9)/.05];return['dusk','day',(t-.95)/.05]}
 const tc1=new T.Color(),tc2=new T.Color(),tc3=new T.Color();let tday=.08;
 function applyTime(t){const[a,b,k]=cyc(t),P=PAL[season],A=P[a],Bp=P[b],rw=WX.rain*.8*(1-nf*.7);
@@ -1932,7 +1958,7 @@ nf=t<.68?0:t<.74?(t-.68)/.06:t<.9?1:t<.95?1-(t-.9)/.05:0;
 mix('fog',scene.fog.color);if(WX.fog>0)scene.fog.color.lerp(tc3.set(nf>.5?0x5a6480:0xe8e8e4),WX.fog*.7);
 mix('hs',hemi.color);mix('hg',hemi.groundColor);hemi.intensity=mixN('hi');mix('dc',dl.color);dl.intensity=mixN('di');fill.intensity=.22;
 scene.fog.near=lerp(lerp(34,18,WX.rain),5,WX.fog);scene.fog.far=lerp(lerp(95,70,WX.rain),34,WX.fog);
-const sa=clamp(t/.68,0,1);{const lp=rv(lerp(-30,26,sa),22),/* the shadows travel with the view */fx=area==='cave'?0:Math.round(look.x),fz=area==='cave'?0:Math.round(look.z);dl.position.set(lp.x+fx,34-Math.abs(sa-.5)*16,lp.z+fz);dl.target.position.set(fx,0,fz)}
+const sa=clamp(t/.68,0,1);{const lp=rv(lerp(-30,26,sa),22),/* the shadows travel with the view, reaching further ahead than behind */ax=look.x-cam.position.x,az=look.z-cam.position.z,al=Math.hypot(ax,az)||1,fx=area==='cave'?0:Math.round(look.x+ax/al*10),fz=area==='cave'?0:Math.round(look.z+az/al*10);dl.position.set(lp.x+fx,34-Math.abs(sa-.5)*16,lp.z+fz);dl.target.position.set(fx,0,fz)}
 skyColours(a,b,k,rw);
 setSky(t);ffM.opacity=nf*.9*(1-WX.rain);
 winM.emissive.setHex(0xe09040).multiplyScalar(.12+.9*Math.max(nf,WX.rain*.5));win60M.emissive.copy(winM.emissive);
@@ -1942,13 +1968,14 @@ skyGrp.visible=true;
 if(area==='cave'){scene.fog.color.setHex(0x07040d);scene.fog.near=7;scene.fog.far=34;hemi.color.setHex(0x7a6aaa);hemi.groundColor.setHex(0x201830);hemi.intensity=.24;dl.intensity=0;fill.intensity=.02;skyGrp.visible=false;brightM.uniforms.th.value=.78;compM.uniforms.k.value=.35;compM.uniforms.cave.value=.6}
 R.setClearColor(scene.fog.color)}
 const SEASON_SONG={spring:'spring',summer:'day',autumn:'autumn',winter:'win'};
-const autoSong=()=>area==='cave'?'cave':isNight()?'night':WX.rain>.3?'rain':SEASON_SONG[season];
+const autoSong=()=>area==='cave'?'cave':area==='reef'?'reef':isNight()?'night':WX.rain>.3?'rain':SEASON_SONG[season];
 
 /* ===== movement & animation ===== */
 const marker=M(new T.RingGeometry(.35,.55,24),B(0xfff6e6,{transparent:true,opacity:.8,depthWrite:false}));marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
 function pushOut(o,y=0){for(const c of cols){if(c.pass||c.off||(c.s&&c.s!==(season==='winter'?'winter':'summer')))continue;const ox=o.x-c.x,oz=o.z-c.z,od=Math.hypot(ox,oz),r=c.r+.45;if(od<r&&od>0){o.x=c.x+ox/od*r;o.z=c.z+oz/od*r}}
 for(const p of PLATS)if(y<p.top-.3){const ox=o.x-p.x,oz=o.z-p.z,od=Math.hypot(ox,oz),r=p.r+.5;if(od<r&&od>0){o.x=p.x+ox/od*r;o.z=p.z+oz/od*r}}
 if(inCaveXZ(o.x,o.z)){const dx=o.x-CAVE.x,dz=o.z-CAVE.z,d=Math.hypot(dx,dz),Rr=CAVE.r-.6;if(d>Rr){o.x=CAVE.x+dx/d*Rr;o.z=CAVE.z+dz/d*Rr}}
+else if(inReefXZ(o.x,o.z)){const dx=o.x-RF.x,dz=o.z-RF.z,d=Math.hypot(dx,dz);if(d>RF.r){o.x=RF.x+dx/d*RF.r;o.z=RF.z+dz/d*RF.r}}
 else{const pr=Math.hypot(o.x,o.z),lim=coastR(Math.atan2(o.z,o.x))+WALK;if(pr>lim){o.x*=lim/pr;o.z*=lim/pr}}}
 const turn=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k};
 let lastStep=0;
@@ -1957,7 +1984,7 @@ if(heroCut){A.x=pl.x;A.z=pl.z;A.y=groundAt(pl.x,pl.z,pl.y);A.ang=pl.ang;A.air=fa
 let dx=0,dz=0,sp=0;const kx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),kz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
 if(mode==='play'){if(kx||kz){const kv=rv(kx,kz);dx=kv.x;dz=kv.z;tgt=null;sp=1}else if(tgt){dx=tgt.x-pl.x;dz=tgt.z-pl.z;const d=Math.hypot(dx,dz);if(d<.2){if(!holding)tgt=null}else sp=Math.min(1,d/.8)}}
 else if(talkCam&&(mode==='dialog'||mode==='haggle')){dx=TALK.x-pl.x;dz=TALK.z-pl.z;const d=Math.hypot(dx,dz);sp=d>.1?Math.min(.6,d):0}
-const d=Math.hypot(dx,dz)||1,SPD=6.4;pl.vx+=(dx/d*SPD*sp-pl.vx)*Math.min(1,dt*11);pl.vz+=(dz/d*SPD*sp-pl.vz)*Math.min(1,dt*11);
+const d=Math.hypot(dx,dz)||1,SPD=area==='reef'?3.8:6.4;pl.vx+=(dx/d*SPD*sp-pl.vx)*Math.min(1,dt*11);pl.vz+=(dz/d*SPD*sp-pl.vz)*Math.min(1,dt*11);
 if(pl.pose==='dive'||pl.pose==='dig'||mode==='busy'&&pl.gr){pl.vx*=.8;pl.vz*=.8}
 const ox0=pl.x,oz0=pl.z;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pushOut(pl,pl.y);
 if(tgt&&!holding&&mode==='play'&&sp>.5){stuck=Math.hypot(pl.x-ox0,pl.z-oz0)<dt*1.5?stuck+dt:0;if(stuck>.35){tgt=null;stuck=0}}
@@ -1965,8 +1992,8 @@ const g=groundAt(pl.x,pl.z,pl.y);
 if(pl.pose==='dive'){pl.y-=dt*3.2;pl.vy=0}else{pl.vy-=28*dt;pl.y+=pl.vy*dt;
 if(pl.y<=g||(pl.gr&&pl.vy<=0&&pl.y-g<.45)){if(!pl.gr&&pl.y>g-.5){sfx.land();ringCheck();onLand.forEach(f=>f())}pl.y=g;pl.vy=0;pl.gr=true}else pl.gr=false}
 const s=Math.hypot(pl.vx,pl.vz);if(talkCam&&mode!=='play'&&s<.5)pl.ang=turn(pl.ang,turn(Math.atan2(MAG.x-pl.x,MAG.z-pl.z),CYAW,.5),Math.min(1,dt*8));else if(s>.6)pl.ang=turn(pl.ang,Math.atan2(pl.vx,pl.vz),Math.min(1,dt*14));
-pl.ph+=s*dt*2.6;const st=Math.floor(pl.ph/Math.PI);if(st!==lastStep&&pl.gr&&s>1){lastStep=st;sfx.step()}
-if(s>3&&pl.gr&&Math.random()<dt*6)burst(pl.x,pl.y+.1,pl.z,area==='cave'?0x6a5a7a:season==='winter'?0xffffff:0xd8c49a,1,{k:'dirt',spd:.6,up:1.2,life:.35,sz:.7});
+pl.ph+=s*dt*2.6;const st=Math.floor(pl.ph/Math.PI);if(st!==lastStep&&pl.gr&&s>1&&area!=='reef'){lastStep=st;sfx.step()}
+if(s>3&&pl.gr&&area!=='reef'&&Math.random()<dt*6)burst(pl.x,pl.y+.1,pl.z,area==='cave'?0x6a5a7a:season==='winter'?0xffffff:0xd8c49a,1,{k:'dirt',spd:.6,up:1.2,life:.35,sz:.7});
 A.x=pl.x;A.y=pl.y;A.z=pl.z;A.ang=pl.ang;A.mv=Math.min(1,s/SPD);A.ph=pl.ph;A.air=!pl.gr;A.pose=pl.pose;
 if(tgt&&mode==='play'){marker.visible=true;marker.position.set(tgt.x,groundAt(tgt.x,tgt.z,99)+.05,tgt.z);marker.scale.setScalar(1+Math.sin(now*10)*.15)}else marker.visible=false}
 function updNPCs(dt){const night=isNight();NPCS().forEach((k,i)=>{k.hop=Math.max(0,k.hop-dt);k.pout=Math.max(0,k.pout-dt);k.talk=Math.max(0,k.talk-dt);if(k.walkAway)k.walkAway=Math.max(0,k.walkAway-dt);
@@ -2014,9 +2041,10 @@ else if(f.st==='fade'){const k=Math.min(1,f.t/.5);g.scale.setScalar(f.sc*(1-k)+.
 const gone=flowers.filter(f=>f.st==='gone');if(gone.length){gone.forEach(f=>scene.remove(f.g));flowers=flowers.filter(f=>f.st!=='gone')}
 /* nothing sprouts during a set piece, or it comes up through whoever is standing there */
 if(!inCut&&(mode==='title'||mode==='play'||mode==='dialog'||mode==='busy')){habT-=dt;if(habT<=0){habT=.5;
-/* meadow flowers grow round wherever you are, and wither once you are far off */
-const c=area==='cave'?HOMEAT:pl;let near=0;flowers.forEach(f=>{if(f.hab||f.garden||f.st==='held')return;const d=Math.hypot(f.x-c.x,f.z-c.z);if(d<30)near++;else if(d>40&&f.st==='idle'){f.st='fade';f.t=0}});
-for(let k=0;k<3&&near+k*3<48;k++)spawnCommon(false);
+/* far flowers cast no shadow: too small to see at that range, and a third of what they cost to draw */
+flowers.forEach(f=>{const sh=Math.hypot(f.x-pl.x,f.z-pl.z)<28;if(f.sh!==sh){f.sh=sh;f.g.traverse(m=>{if(m.isMesh&&!m.userData.ao)m.castShadow=sh})}});
+/* keep the meadow full; what is picked comes up again somewhere out of sight */
+for(let k=0;k<3&&commons()<MEADOW;k++)spawnCommon(false);
 for(let i=HAB.length-1;i>=0;i--){const h=HAB[i],ok=inSeason(h.sp)&&h.cond();if(h.f&&h.f.st!=='idle'&&h.f.st!=='grow')h.f=null;
 if(!ok){if(h.f){h.f.st='fade';h.f.t=0;h.f=null}if(h.dyn){HAB.splice(i,1);continue}h.t=Math.max(h.t,2)}
 else if(!h.f){h.t-=.5;if(h.t<=0){if(Math.random()<h.chance)h.f=mkFlower(h.sp,h.x,h.z,{hab:h,y:h.y});else h.t=rand(15,30)}}}
@@ -2025,7 +2053,7 @@ if(Math.random()<dt*6){const d=pickOne(digs);if(d.on)burst(d.x+rand(-.3,.3),.5,d
 
 /* ===== near & labels ===== */
 function updNear(){near=null;if(mode!=='play')return setLabels();const c=[];const add=(k,d,r,o)=>{if(d<r)c.push(Object.assign({k,s:d/r},o))};
-for(const f of flowers){if(f.st!=='idle'&&f.st!=='grow')continue;if(f.garden)continue;add('flower',Math.hypot(f.x-pl.x,f.z-pl.z)+(Math.abs(f.y-pl.y)>1?9:0),1.4,{f})}
+for(const f of flowers){if(f.st!=='idle'&&f.st!=='grow')continue;if(f.garden)continue;add('flower',Math.hypot(f.x-pl.x,f.z-pl.z)+(Math.abs(f.y-pl.y)>1&&!f.sp.sea?9:0),f.sp.sea?1.9:1.4,{f})}
 for(const d of digs)if(d.on)add('dig',Math.hypot(d.x-pl.x,d.z-pl.z),1.3,{d});
 for(const t of TUN)add('tunnel',Math.hypot(t.x-pl.x,t.z-pl.z),1.1,{t});
 gardenSpots.forEach((s,i)=>add(S.garden.some(g=>g.i===i)?'tend':'plant',Math.hypot(s.x-pl.x,s.z-pl.z),.55,{i}));
@@ -2068,7 +2096,7 @@ function updWorld(dt){windU.value=now;waterT.offset.x+=dt*.025;waterT.offset.y+=
 
 puffs.forEach(p=>{p.t+=dt;if(p.t>4)p.t-=4;const k=p.t/4;{const q=cot(1.2+Math.sin(k*4+p.i)*.4*k,-.4-k*1.6);p.m.position.set(q.x,6.1+k*4.5,q.z)}p.m.scale.setScalar(.7+k*2.2);p.m.material.opacity=(1-k)*.55*Math.min(1,k*6)});
 const cvx=cam.position.x-pl.x,cvz=cam.position.z-pl.z,cl=Math.hypot(cvx,cvz)||1,qx=COT.x-pl.x,qz=COT.z-pl.z,tt=(qx*cvx+qz*cvz)/cl,pp=Math.abs(qx*cvz-qz*cvx)/cl,behind=tt>-1&&tt<cl&&pp<4.3&&mode!=='title'&&area==='top';cotMs.forEach(m=>{const o=lerp(m.opacity,behind?.18:1,Math.min(1,dt*6));m.transparent=o<.99;m.opacity=o});
-if(season!=='winter'){flies.forEach(f=>{if(Math.abs(f.cx-pl.x)>18||Math.abs(f.cz-pl.z)>18){f.cx=pl.x+rand(-12,12);f.cz=pl.z+rand(-10,10)}const a=now*.5+f.o;f.g.position.set(f.cx+Math.sin(a)*4,1.4+Math.sin(a*3)*.5,f.cz+Math.sin(a*1.3)*3);f.g.rotation.y=a;const w=Math.sin(now*18+f.o)*1.1;f.a.rotation.y=w;f.b.rotation.y=-w;f.g.visible=nf<.5&&WX.rain<.3});
+if(season!=='winter'){flies.forEach(f=>{if(Math.abs(f.cx-pl.x)>34||Math.abs(f.cz-pl.z)>34){const a=rand(0,6.3),d=rand(22,30);f.cx=pl.x+Math.cos(a)*d;f.cz=pl.z+Math.sin(a)*d}const a=now*.5+f.o;f.g.position.set(f.cx+Math.sin(a)*4,1.4+Math.sin(a*3)*.5,f.cz+Math.sin(a*1.3)*3);f.g.rotation.y=a;const w=Math.sin(now*18+f.o)*1.1;f.a.rotation.y=w;f.b.rotation.y=-w;f.g.visible=nf<.5&&WX.rain<.3});
 if(nf>0){const p=ffGeo.attributes.position.array;ffO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,18);o.z=wrapBy(o.z,pl.z,18);p[i*3]=o.x+Math.sin(now*.4+o.o)*2;p[i*3+1]=.6+Math.sin(now*1.3+o.o*2)*.5+.4;p[i*3+2]=o.z+Math.cos(now*.33+o.o)*2});ffGeo.attributes.position.needsUpdate=true}}
 else{const p=snowGeo.attributes.position.array,sp=1+WX.heavy*1.2;for(let i=0;i<SN;i++){p[i*3+1]-=dt*(1.1+(i%5)*.18)*sp;p[i*3]+=Math.sin(now*.7+i)*dt*(.35+WX.heavy*.8);if(p[i*3+1]<0){p[i*3+1]=22;p[i*3]=pl.x+rand(-30,30);p[i*3+2]=pl.z+rand(-30,24)}}snowGeo.attributes.position.needsUpdate=true;
 const tw=Math.floor(now*2);bulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%3?b.userData.c:0xfff6e6));xstar.rotation.y+=dt}
@@ -2090,44 +2118,47 @@ let jTab='fl',jSel=0;
 function openJournal(){mode='journal';sfx.open();$('jour').hidden=false;renderJournal()}
 function closeJournal(){$('jour').hidden=true;mode='play';sfx.close()}
 function renderJournal(){$('jcount').textContent=`${found()} of ${SP.length} species · ${S.coins} coins · Day ${S.day}`;
-['fl','sa','cl'].forEach(t=>$({fl:'tFl',sa:'tSa',cl:'tCl'}[t]).setAttribute('aria-pressed',jTab===t));const grid=$('jgrid');grid.innerHTML='';const det=$('jdet');det.innerHTML='';
+['fl','sa','ma','cl','se'].forEach(t=>$({fl:'tFl',sa:'tSa',ma:'tMa',cl:'tCl',se:'jSet'}[t]).setAttribute('aria-pressed',jTab===t));const grid=$('jgrid'),at=grid.dataset.tab===jTab?grid.scrollTop:0;grid.dataset.tab=jTab;grid.innerHTML='';const det=$('jdet');det.innerHTML='';det.hidden=jTab==='ma';
+if(jTab==='ma')return renderMap(grid);
+if(jTab==='se')return renderSettings(grid,det);
 if(jTab==='cl')return renderClub(grid,det);
 const list=jTab==='fl'?SP.map(s=>({s,j:S.journal[s.id]})):S.satchel.map(x=>({s:SPI[x.id],x}));
 if(!list.length){const e=document.createElement('div');e.className='jc';e.style.gridColumn='1/-1';e.style.minHeight='60px';e.textContent='Your satchel is empty. Samples you take go here until you sell or plant them.';grid.appendChild(e)}
 list.forEach((it,i)=>{const d=document.createElement('button');d.className='jc'+(i===jSel?' sel':'');const c=document.createElement('canvas');c.width=104;c.height=104;const show=jTab==='sa'||it.j;drawIcon(c,it.s,!show);d.appendChild(c);
 const nm=document.createElement('div');nm.textContent=show?it.s.name:'???';d.appendChild(nm);
 const st=document.createElement('div');st.className='st';st.textContent=jTab==='sa'?GR[it.x.g][0]+' · '+it.x.cm+'cm'+(it.x.vis?' ★':''):'★'.repeat(it.s.r);d.appendChild(st);
-const ss=document.createElement('div');ss.className='ss';ss.textContent=jTab==='sa'?'':seasonLabel(it.s)+(it.j?' · best '+GR[it.j.best][0]:'');d.appendChild(ss);
-d.addEventListener('click',()=>{jSel=i;renderJournal()});grid.appendChild(d)});
+const ss=document.createElement('div');ss.className='ss';ss.textContent=jTab==='sa'?'':seasonLabel(it.s);d.appendChild(ss);
+d.addEventListener('click',()=>{jSel=i;renderJournal()});grid.appendChild(d)});grid.scrollTop=at;/* choosing a flower leaves the page where it was */
 const it=list[jSel];if(!it)return;
 const pic=document.createElement('canvas');pic.className='art';pic.width=pic.height=192;drawIcon(pic,it.s,jTab==='fl'&&!it.j);det.appendChild(pic);det.scrollTop=0;
 if(jTab==='fl'&&!it.j){const b=document.createElement('b');b.textContent='???';det.appendChild(b);det.appendChild(document.createElement('br'));det.append(`Not yet found. ${seasonNote(it.s)} Magnús and Erika sell hints.`);return}
 const b=document.createElement('b');b.textContent=it.s.name+' ';det.appendChild(b);const la=document.createElement('i');la.textContent=it.s.lat;det.appendChild(la);det.appendChild(document.createElement('br'));
-det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n}. Largest: ${it.j.cm} cm.`:''))}
+det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n}. Best: ${GR[it.j.best][0]}. Largest: ${it.j.cm} cm.`:''))}
 function renderClub(grid,det){const w=document.createElement('div');w.className='club';const r=RANKS[S.rank],nx=RANKS[S.rank+1];
 const h=document.createElement('h3');h.textContent=r.n;w.appendChild(h);const p=document.createElement('div');p.textContent=nx?`${found()} species found. ${nx.n} at ${nx.at}${rankDue()>S.rank?' — go and see Magnús and Erika!':'.'}`:'The highest rank there is. Well done, Grand Naturalist.';w.appendChild(p);
 const bs=document.createElement('div');bs.className='badges';const badge=(name,have,col)=>{const d=document.createElement('div');d.className='bd'+(have?'':' no');const i=document.createElement('i');i.style.background=col;d.appendChild(i);d.append(have?name:'???');bs.appendChild(d)};
-RANKS.forEach((k,i)=>badge(k.n,S.rank>=i,hex(k.c)));badge('Golden Tooth',!!S.badges.tooth,'#f2c25c');badge('Science Fair Partner',!!S.q.fairDone,'#4a78d4');badge('Flower Crown',!!S.q.crownDone,'#eea0b8');badge('Opal Butterfly card',!!S.stats.vis['Opal Butterfly'],'#9ad8ff');badge('Robin card',!!S.stats.vis.Robin,'#d8583a');
+RANKS.forEach((k,i)=>badge(k.n,S.rank>=i,hex(k.c)));badge('Golden Tooth',!!S.badges.tooth,'#f2c25c');badge('Science Fair Partner',!!S.q.fairDone,'#4a78d4');badge('Sea Turtle',!!S.q.turtle,'#a85a2c');badge('Flower Crown',!!S.q.crownDone,'#eea0b8');badge('Opal Butterfly card',!!S.stats.vis['Opal Butterfly'],'#9ad8ff');badge('Robin card',!!S.stats.vis.Robin,'#d8583a');
 const bh=document.createElement('h3');bh.textContent='Badges';w.appendChild(bh);w.appendChild(bs);
 const sh=document.createElement('h3');sh.textContent='Records';w.appendChild(sh);const st=document.createElement('div');st.textContent=`Samples sold: ${S.stats.sold}. Best bargain: ${S.stats.best?S.stats.best.toFixed(2)+'× what it was worth':'none yet'}. Hats owned: ${S.hats.length} of ${HAT_LIST.length}. Garden: ${S.garden.length} of 9 beds planted.`;w.appendChild(st);
 grid.appendChild(w);det.textContent=S.q.crownAsk&&!S.q.crownDone?`Erika's crown needs: ${CROWN[season].map(id=>SPI[id].name).join(', ')}.`:S.q.fairAsk&&!S.q.fairDone?'Magnús needs a Perfect specimen of a 3★ or rarer flower for the science fair.':'Talk to Magnús and Erika at the picnic blanket.'}
 $('tFl').addEventListener('click',()=>{jTab='fl';jSel=0;renderJournal()});$('tSa').addEventListener('click',()=>{jTab='sa';jSel=0;renderJournal()});$('tCl').addEventListener('click',()=>{jTab='cl';jSel=0;renderJournal()});
-$('jClose').addEventListener('click',closeJournal);$('jSeason').addEventListener('click',()=>{applySeason(nextSeason());renderJournal()});
+$('tMa').addEventListener('click',()=>{jTab='ma';renderJournal()});$('jSet').addEventListener('click',()=>{jTab='se';renderJournal()});
+$('jClose').addEventListener('click',closeJournal);
 
 /* ===== input ===== */
-function act(){if(mode==='play'){if(!near)return;const n=near;
+function act(){if(sure)return sureAct();if(mode==='play'){if(!near)return;const n=near;
 if(n.k==='flower')takeSample(n.f);else if(n.k==='dig')doDig(n.d);else if(n.k==='talk')kidsTalk();else if(n.k==='tunnel')burrow(n.t);else if(n.k==='plant')plantAt(n.i);else if(n.k==='tend')tendAt(n.i);
 else if(n.k==='clover'){if(clover>=3){hint('Your paws are full of clover!',2);return}clover++;n.cl.on=false;n.cl.m.visible=false;n.cl.t=40;sfx.ok();burst(n.cl.x,.4,n.cl.z,0x5fa04a,6,{k:'petal',spd:1,up:2,life:1});updHud();if(!S.seen.clv){S.seen.clv=1;hint('Clover. I wonder if anything eats this?',4)}}
 else if(n.k==='feed')feedBunny(n.b);else if(n.k==='spot')n.sp.act()}
 else if(mode==='golf')golfA();else if(mode==='mg')MG.a()
 else if(mode==='dialog'){if(optOn)pickOpt(optIdx);else advance()}
 else if(mode==='haggle')hagTap();else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='credits')skipCredits()}
-function actB(){if(mode==='play'){if(pl.gr&&pl.pose===''){pl.vy=10.6;pl.gr=false;sfx.jump()}}
+function actB(){if(sure)return sureEnd(false);if(mode==='play'){if(pl.gr&&pl.pose===''){pl.vy=10.6;pl.gr=false;sfx.jump()}}
 else if(mode==='golf')golfStop();else if(mode==='mg')MG.b()
 else if(mode==='dialog'){if(optOn)pickOpt(dCur.o.length-1);else advance()}
 else if(mode==='haggle'){if(H&&!H.end&&H.lock<=0)deal()}
 else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='credits')skipCredits()}
-function actS(){if(mode==='play')openJournal();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='haggle')walkAway();else if(mode==='credits')skipCredits()}
+function actS(){if(sure)return sureEnd(false);if(mode==='play')openJournal();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='haggle')walkAway();else if(mode==='credits')skipCredits()}
 $('bA').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();initAudio();act()});
 $('bB').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();actB()});
 $('bS').addEventListener('click',e=>{e.stopPropagation();actS()});
@@ -2145,6 +2176,7 @@ cv.addEventListener('pointerdown',e=>{initAudio();if(mode==='dialog'){if(!optOn)
 cv.addEventListener('pointermove',e=>{if(!holding||mode!=='play')return;const g=ground(e);if(g)tgt=g});
 const up=()=>{holding=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys[k])return;keys[k]=1;initAudio();
+if(sure){e.preventDefault();if(k.startsWith('arrow')||'awsd'.includes(k))surePick(!sureSel);else if(k===' '||k==='z'||k==='enter')sureAct();else if(k==='escape'||k==='x'||k==='j')sureEnd(false);return}
 const ud=k==='arrowup'||k==='arrowdown'||k==='w'||k==='s',dir=k==='arrowup'||k==='w'?-1:1;
 if(mode==='title'&&!$('tmenu').hidden&&ud){tSel=(tSel+dir+tOpts.length)%tOpts.length;renderTitle();sfx.sel();return}
 if(optOn&&ud){const n=dCur.o.length;optIdx=(optIdx+dir+n)%n;markOpt();sfx.sel();e.preventDefault();return}
@@ -2157,9 +2189,9 @@ let tSel=0,tOpts=[];
 function renderTitle(){const m=$('tmenu');m.innerHTML='';tOpts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o.t();b.className=i===tSel?'sel':'';b.addEventListener('click',()=>{tSel=i;titleA()});b.addEventListener('pointerenter',()=>{tSel=i;[...m.children].forEach((c,j)=>c.className=j===i?'sel':'')});m.appendChild(b)})}
 function titleA(){initAudio();if(AC&&AC.state==='suspended')AC.resume();musicOn=true;want=SEASON_SONG[season];
 if($('tmenu').hidden){$('press').hidden=true;$('tmenu').hidden=false;sfx.ok();tSel=0;tOpts=[];const sv=hasSave();let unlocked=false;try{unlocked=!!JSON.parse(localStorage.getItem('fp64save')||'{}').erika}catch(e){}
-if(sv)tOpts.push({t:()=>'Continue',f:()=>begin(false)});tOpts.push({t:()=>sv?'New journal':'Start',f:()=>begin(true)});tOpts.push({t:()=>'Season: '+SNAME[season],f:()=>{applySeason(nextSeason());want=SEASON_SONG[season];renderTitle()}});
+if(sv)tOpts.push({t:()=>'Continue',f:()=>begin(false)});tOpts.push({t:()=>sv?'New journal':'Start',f:()=>sv?askSure('Start a new journal?','Your flowers, coins, hats and garden will be erased for good.','Keep my journal','Erase it',()=>begin(true)):begin(true)});tOpts.push({t:()=>'Season: '+SNAME[season],f:()=>{applySeason(nextSeason());want=SEASON_SONG[season];renderTitle()}});
 if(unlocked)tOpts.push({t:()=>'Play as: '+(playAs==='erika'?'Erika':'Gus'),f:()=>{playAs=playAs==='erika'?'gus':'erika';try{localStorage.setItem('fp64as',playAs)}catch(e){}renderTitle()}});
-tOpts.push({t:()=>'Sound: '+(muted?'Off':'On'),f:()=>{muted=!muted;if(master)master.gain.value=muted?0:.8;try{localStorage.setItem('fp64mute',muted?'1':'0')}catch(e){}renderTitle()}});renderTitle();return}
+tOpts.push({t:()=>'Sound: '+(muted?'Off':'On'),f:()=>{toggleSound();renderTitle()}});renderTitle();return}
 sfx.sel();tOpts[tSel].f()}
 $('press').addEventListener('click',titleA);
 function begin(isNew){const as=playAs;if(isNew||!load()){const keepE=S.erika;S=fresh();S.erika=keepE&&!isNew?keepE:false}playAs=as;setRoles();
@@ -3303,6 +3335,209 @@ for(let i=0;i<=80;i++){const p=curve.getPointAt(i/80);for(let j=0;j<=80;j++){con
 for(const u of[cross,.8]){const p=curve.getPointAt(u),t=curve.getTangentAt(u);for(let k=-2;k<=2;k++){const x=p.x+t.z*k*.9+(rnd()-.5)*.2,z=p.z-t.x*k*.9+(rnd()-.5)*.2,m=prop(g,flat,grey[(k+2)%3],x,groundAt(x,z,0)+.04,z);m.rotation.y=rnd()*6;m.scale.set(1,1,.85+rnd()*.3);m.receiveShadow=true}}
 scene.add(g);weld(g)}}
 
+/* ===== the coral reef: a bay off the meadow, seen with a mask and snorkel =====
+   The reef is its own place (area 'reef'), a long way from the island, so nothing of the island is drawn
+   while you swim and nothing of the reef is drawn while you walk. Gus floats at height 0 over a sandy
+   floor. Positions below are written as (x across the screen, z towards you). */
+const RF={x:0,z:640,r:13,floor:-3.2},rAt=(x,z)=>rvA(RF.x,RF.z,x,z);
+const BAY={x:23,z:44},SHORE=shoreAt(62.4,4),PRICE=60;
+const hasMask=()=>!!S.q.snork||playAs==='erika';
+
+/* --- three seaweeds to pick --- */
+[{id:'padina',name:"Peacock's Tail",lat:'Padina pavonica',r:1,s:'b',col:0xf0e2b4,cen:0x9a8a4a,cm:8,where:'On the floor of the coral reef',desc:'A seaweed rolled into little fans, striped like a peacock feather.'},
+{id:'wineglass',name:"Mermaid's Wineglass",lat:'Acetabularia acetabulum',r:2,s:'b',col:0xa8f4d0,cen:0x5ac8a0,cm:5,where:'In a sunny clearing of the reef',desc:'A tiny green parasol on a thin white stalk. The whole plant is one single cell.'},
+{id:'harpoon',name:'Harpoon Weed',lat:'Asparagopsis armata',r:3,s:'b',col:0xff5a98,cen:0xffb0cc,cm:14,where:'Tucked behind the far rocks of the reef',desc:'Feathery pink tufts with little hooks that catch on whatever swims past.'}
+].forEach(s=>{s.sea=1;SP.push(s);SPI[s.id]=s;buildFlora(s)});
+Object.assign(HINTS,{padina:'Peacocks would be jealous of something that lives under the sea.',wineglass:'Do mermaids have parties? Something down there looks ready for one.',harpoon:'Pink, feathery and shy. Have you looked behind all the rocks?'});
+
+const reefG=new T.Group();reefG.visible=false;scene.add(reefG);
+/* dry sand with a web of light on it, drifting */
+const caust=ctex(256,256,g=>{g.fillStyle='#d9cfa4';g.fillRect(0,0,256,256);let s=9;const r=()=>(s=s*16807%2147483647)/2147483647;
+g.strokeStyle='rgba(255,252,225,.55)';g.lineWidth=3;g.lineCap='round';for(let i=0;i<46;i++){const x=r()*256,y=r()*256,w=12+r()*16;for(const dx of[-256,0,256])for(const dy of[-256,0,256]){g.beginPath();for(let k=0;k<=6;k++){const a=k/6*Math.PI*2,q=w*(.7+.5*((i*7+k%6*3)%5)/5);k?g.quadraticCurveTo(x+dx+Math.cos(a-.5)*q*.8,y+dy+Math.sin(a-.5)*q*.8,x+dx+Math.cos(a)*q,y+dy+Math.sin(a)*q):g.moveTo(x+dx+q,y+dy)}g.stroke()}}},9,9);
+{const f=M(new T.PlaneGeometry(90,90,30,30).rotateX(-Math.PI/2),L(0x86b6b0,{map:caust}));f.position.set(RF.x,RF.floor,RF.z);f.receiveShadow=true;reefG.add(f)}
+/* the surface: a thin sheet of glints between you and everything below */
+const glintT=caust.clone();glintT.needsUpdate=true;glintT.repeat.set(4,4);
+{const f=M(new T.PlaneGeometry(60,60,20,20).rotateX(-Math.PI/2),B(0xbff4ff,{map:glintT,transparent:true,opacity:.06,depthWrite:false,blending:T.AdditiveBlending}));f.position.set(RF.x,-.25,RF.z);f.renderOrder=6;reefG.add(f)}
+
+/* --- rocks, corals, seagrass and urchins --- */
+const hab_=[];/* where the rocks are, so things can sit beside them */
+{const decor=new T.Group();reefG.add(decor);const rock=lumpy(1,2),stone=[0x4e6a68,0x625f58,0x4a5a68].map(c=>L(c)),crust=[0x9a4a78,0xc0604a,0x6a7a38,0x7a5aa0,0xb89048].map(c=>L(c));
+const put=(g,x,y,z)=>{const q=rAt(x,z);g.position.set(q.x,RF.floor+y,q.z);g.rotation.y+=CYAW;decor.add(g);return g};
+const boulder=(x,z,w,h,d,i)=>{const g=new T.Group(),m=prop(g,rock,stone[i%3],0,h*.45,0);m.scale.set(w,h,d);m.rotation.y=rnd()*6;m.receiveShadow=true;
+/* crusts of coloured growth hug each rock, so none of them is a bare grey lump */
+const up=new T.Vector3(0,1,0),nv=new T.Vector3();for(let k=0;k<11;k++){const a=k*2.4+rnd(),v=.2+rnd()*.75,s=Math.sqrt(1-v*v),px=Math.cos(a)*s*w,pz=Math.sin(a)*s*d,py=h*.45+v*h*.9,c=prop(g,rock,crust[(i+k)%5],px*.97,py*.97,pz*.97),q=.2+rnd()*.3;c.scale.set(q,q*.28,q*.8);c.quaternion.setFromUnitVectors(up,nv.set(px/(w*w),(py-h*.45)/(h*h),pz/(d*d)).normalize())}put(g,x,0,z);hab_.push({x,z,r:Math.max(w,d),h:h*1.3})};
+/* a horseshoe of rocks, open towards the shore */
+[[-9,-2,2.2,1.3,1.8],[-8,-7,2.6,2,2],[-3,-10,2.2,1.4,1.6],[3,-10.5,3,2.2,1.8],[8.5,-7,2.4,1.6,2.2],[9.5,-1,2,1.2,2],[-9.5,4,1.6,.9,1.4],[9,4.5,1.8,1,1.5],[-2.5,-3.5,1.3,.8,1.1],[4,.5,1.1,.7,1]].forEach((a,i)=>boulder(...a,i));
+const top=(x,z)=>hab_.find(h=>h.x===x&&h.z===z).h;
+const limb=(g,a,b,r,mat)=>{const d=new T.Vector3().subVectors(b,a),m=prop(g,new T.CylinderGeometry(r*.75,r,d.length(),6),mat,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())},V=(x,y,z)=>new T.Vector3(x,y,z);
+/* red coral: stubby forked branches with white polyps */
+const red=L(0xe0362c),white=L(0xfff0e8);
+const branch=(g,p,a,len,r,n)=>{const q=V(p.x+Math.sin(a)*len*.7,p.y+len*.75,p.z+(rnd()-.5)*len*.5);limb(g,p,q,r,red);if(!n){prop(g,Sph(r*1.3,6,4),white,q.x,q.y,q.z);return}branch(g,q,a-.5-rnd()*.3,len*.78,r*.75,n-1);branch(g,q,a+.5+rnd()*.3,len*.78,r*.75,n-1)};
+[[-8,-7,.3,.2],[8.5,-7,-.4,.2],[-2.5,-3.5,0,.2],[-9.5,4,.2,.1],[4,.5,.2,.1]].forEach(([x,z,dx,dz])=>{const g=new T.Group();branch(g,V(0,0,0),0,.68,.13,3);g.rotation.x=-.2;put(g,x+dx,top(x,z)-.25,z+dz)});
+/* sea fans: flat lacy fans, red-purple and yellow */
+const fan=(x,y,z,col,s)=>{const g=new T.Group(),m=L(col),twig=(p,a,len,r,n)=>{const q=V(p.x+Math.sin(a)*len,p.y+Math.cos(a)*len,p.z);limb(g,p,q,r,m);if(!n)return;twig(q,a-.42,len*.82,r*.78,n-1);twig(q,a+.42,len*.82,r*.78,n-1)};
+twig(V(0,0,0),0,.6,.09,4);g.scale.setScalar(s);g.rotation.x=-.35;put(g,x,y,z)};
+fan(3,top(3,-10.5)-.3,-10.2,0xb83a78,1.2);fan(-6.5,0,-8.6,0xd04868,1);fan(6,0,-9,0xf0c030,1.1);fan(-10,0,1,0x9a48b0,1);fan(10,0,2.5,0xd04868,.9);fan(-3,top(-3,-10)-.3,-9.6,0xf0c030,.9);fan(9.5,top(9.5,-1)-.3,-1,0xf0c030,.8);fan(-9,top(-9,-2)-.3,-2,0xb83a78,.85);
+/* orange cup coral: tight clusters of little suns */
+const orange=L(0xff8a14),yellow=L(0xffd838),cup=new T.CylinderGeometry(.17,.11,.3,9),lip=new T.TorusGeometry(.13,.045,6,10).rotateX(Math.PI/2);
+[[-8,-7,-1.2,.9,1.6],[8.5,-7,-.9,.8,1.6],[9.5,4,0,.1,-2],[-9,-2,.9,.9,.9],[3,-10.5,-1.6,1.2,1],[9,4.5,-.7,.6,.6],[-2.5,-3.5,.8,.4,.7],[4,.5,-.5,.35,.6]].forEach(([x,z,dx,y,dz])=>{const g=new T.Group();for(let i=0;i<9;i++){const a=i*2.4,r=.16*Math.sqrt(i),px=Math.cos(a)*r,pz=Math.sin(a)*r,h=.1+(8-i)*.025;prop(g,cup,orange,px,h,pz);prop(g,lip,yellow,px,h+.15,pz)}put(g,x+dx,y,z+dz)});
+/* cushion coral: a bumpy brown-green mound, and tube sponges */
+const cush=L(0xa88a4c),bud=L(0xd0b870),spo=L(0xf0b428),hole=L(0x6a4a10);
+[[-6,1.8,1],[6.5,-3,1.2],[-4.5,-7,.9],[.5,-10,1.4],[-9.8,-4.5,1.1],[10,.8,.9]].forEach(([x,z,s])=>{const g=new T.Group();const m=prop(g,Sph(.8,16,10),cush,0,.1,0);m.scale.y=.62;for(let i=0;i<34;i++){const a=i*2.4,v=Math.sqrt((i+.5)/34)*.74;prop(g,Sph(.13,6,4),bud,Math.cos(a)*v,.1+Math.sqrt(Math.max(0,.64-v*v))*.62,Math.sin(a)*v)}g.scale.setScalar(s);put(g,x,0,z)});
+[[8,1.8],[-8.6,1.2],[-5.8,-9],[9.4,-4],[-7.5,6.5]].forEach(([x,z])=>{const g=new T.Group();[[0,0,1],[.34,.2,.7],[-.3,.24,.55]].forEach(([a,b,h])=>{prop(g,new T.CylinderGeometry(.18,.13,h,9),spo,a,h/2,b);prop(g,new T.CircleGeometry(.12,9).rotateX(-Math.PI/2),hole,a,h+.01,b)});put(g,x,0,z)});
+/* snakelocks anemones: green tentacles tipped with violet */
+const green=L(0x8ccc58),violet=L(0xb060d8);
+[[6,-7.6],[-5.5,-3.8],[7,6],[-1,-8],[-8,-.5],[8.8,7]].forEach(([x,z])=>{const g=new T.Group();prop(g,Sph(.35,10,8),L(0x8a6a50),0,.1,0).scale.y=.5;for(let i=0;i<28;i++){const a=i*2.4,v=(i+1)/28,p=V(Math.cos(a)*v*.25,.2,Math.sin(a)*v*.25),q=V(Math.cos(a)*(.25+v*.55),.75-v*.4+rnd()*.15,Math.sin(a)*(.25+v*.55));limb(g,p,q,.045,green);prop(g,Sph(.055,6,4),violet,q.x,q.y,q.z)}put(g,x,0,z)});
+/* sea urchins in clusters */
+var urchins=[];{const um=[0x2e2036,0x4a2458,0x6a3020].map(c=>L(c)),spine=new T.ConeGeometry(.022,.34,4).translate(0,.17,0),up=new T.Vector3(0,1,0),d=new T.Vector3();
+[[-6.5,-1],[2,-7],[7.2,1.2],[-4,5.5]].forEach(([x,z],n)=>{const g=new T.Group();for(let k=0;k<6;k++){const a=k*2.4,r=.36*Math.sqrt(k),px=Math.cos(a)*r,pz=Math.sin(a)*r,s=.75+rnd()*.4,m=um[(n+k)%3];prop(g,Sph(.17*s,10,8),m,px,.14*s,pz).scale.y=.75;
+for(let i=0;i<34;i++){const v=1-i/34*1.25,h=Math.sqrt(Math.max(0,1-v*v)),t=i*2.4,sp=prop(g,spine,m,px,.14*s,pz);d.set(Math.cos(t)*h,v,Math.sin(t)*h);sp.quaternion.setFromUnitVectors(up,d);sp.scale.setScalar(s)}}put(g,x,0,z);urchins.push(rAt(x,z))})}
+decor.traverse(m=>{if(m.isMesh)m.receiveShadow=true});weld(decor);
+/* seagrass round the edges, swaying */
+const sway=L(0xffffff,{vertexColors:true,side:T.DoubleSide,opacity:.5/* the thin ink line */});sway.onBeforeCompile=grassM.onBeforeCompile;
+const blade=new T.ConeGeometry(.16,1,3,3).translate(0,.5,0),all=[];
+for(let i=0;i<70;i++){const a=rnd()*Math.PI*2,r=10+rnd()*7,x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>7&&Math.abs(x)<6)continue;const q=rAt(x,z);for(let k=0;k<7;k++){const g=blade.clone().scale(1,.8+rnd()*1.3,.3).rotateY(rnd()*3).translate(q.x+(rnd()-.5),0,q.z+(rnd()-.5));all.push(tint(g,[0x5aa848,0x78bc40,0x409460][k%3]))}}
+const sg=M(merge(all),sway);sg.position.y=RF.floor;reefG.add(sg)}
+
+/* --- where the seaweeds grow: open patches of sand, so they stand out from the corals --- */
+[['padina',-5,4.5],['padina',1.5,3],['padina',6,3.6],['padina',-.5,-6.5],['wineglass',-6.2,-4.6],['wineglass',5.6,-5.4],['harpoon',.8,-8.9]].forEach(([id,x,z])=>{const q=rAt(x,z);hab(id,q.x,q.z,null,1,{y:RF.floor})});
+
+/* --- fish: one shape and one painted coat per kind, drawn in batches --- */
+/* u runs from nose (0) to tail (1), v from belly (-1) to back (1) */
+function fishGeo(len,deep,coat,tail,fin){const g=new T.SphereGeometry(.5,22,14).rotateX(Math.PI/2),p=g.attributes.position,col=[],C=new T.Color();
+for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),u=.5-z,v=y*2/Math.max(.05,Math.sqrt(Math.max(0,1-4*z*z)));const k=u>.6?1-(u-.6)*1.7:1;p.setXYZ(i,x*deep*.42*len*k,y*deep*len*k,z*len);C.set(coat(u,clamp(v,-1,1)));col.push(C.r,C.g,C.b)}
+g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
+const flat=(pts,c)=>{const f=new T.BufferGeometry(),a=[];for(let i=1;i<pts.length-1;i++)for(const q of[pts[0],pts[i],pts[i+1]])a.push(0,q[1]*len,q[0]*len);f.setAttribute('position',new T.Float32BufferAttribute(a,3));f.computeVertexNormals();return tint(f,c)};
+const parts=[g,flat([[-.4,0],[-.7,deep*.55],[-.6,0],[-.7,-deep*.55]],tail),flat([[.18,deep*.44],[-.05,deep*.74],[-.32,deep*.3]],fin)];
+for(const s of[-1,1]){parts.push(tint(Sph(.055*len,8,6).translate(s*deep*.14*len,deep*.1*len,.32*len),0xfffaf0),tint(Sph(.032*len,6,4).translate(s*(deep*.14+.04)*len,deep*.1*len,.335*len),0x181008))}
+return merge(parts)}
+const fishM=L(0xffffff,{vertexColors:true,side:T.DoubleSide});
+const between=(u,a,b)=>u>a&&u<b;
+const FISH=[
+/* male ornate wrasse: green, a red head scribbled with blue, and a red-edged blue band behind the fin */
+{n:'Ornate wrasse',c:2,len:1.5,deep:.3,tail:0x20c8c8,fin:0x3a9a70,how:'roam',y:-2,sp:1.3,coat:(u,v)=>u<.27?(Math.sin(v*11+u*26)>.55?0x2a80f0:0xe0482c):between(u,.33,.37)?0xe03a30:between(u,.37,.43)?0x2a6af0:between(u,.43,.47)?0xe03a30:v<-.5?0x8ad8a0:(Math.floor(u*18)+Math.floor((v+1)*4))%2?0x20a060:0x2cb878},
+/* female: olive brown with five pale blue upright stripes */
+{n:'Ornate wrasse',c:3,len:1.15,deep:.28,tail:0x20c8c8,fin:0x8a8a50,how:'roam',y:-2.2,sp:1.1,coat:(u,v)=>u>.25&&u<.82&&Math.sin((u-.25)*55)>.62?0x70b8e8:v<-.5?0xe0d8a8:0x86904a},
+/* damselfish: dark brown, forked tail, hanging in a cloud; the little ones are electric blue */
+{n:'Damselfish',c:12,len:.6,deep:.46,tail:0x3a3048,fin:0x2a2438,how:'cloud',at:[-2,-7],y:-1.3,sp:.5,coat:(u,v)=>v>.55?0x2e2638:(Math.floor((v+1)*6))%2?0x54423c:0x6a5448},
+{n:'Young damselfish',c:7,len:.36,deep:.44,tail:0x60c0ff,fin:0x40a0ff,how:'cloud',at:[6,-6],y:-1.9,sp:.7,coat:()=>0x1e7cff},
+/* salema: a silver shoal with golden pinstripes */
+{n:'Salema',c:11,len:1,deep:.33,tail:0xc8b860,fin:0xd8c870,how:'shoal',y:-1.6,sp:1,coat:(u,v)=>v>.6?0x8aa0a8:Math.sin(v*14)>.45?0xf0c030:0xd8e4e8},
+/* saddled seabream: silver with a black spot ringed in white by the tail */
+{n:'Saddled seabream',c:5,len:.9,deep:.4,tail:0x8a98a0,fin:0x9aa8b0,how:'roam',y:-1.5,sp:.9,coat:(u,v)=>between(u,.7,.84)&&v>-.1?0x14101c:between(u,.66,.88)&&v>-.3?0xffffff:v>.5?0x7a92a8:0xc8d8e4},
+/* two-banded seabream: black collar and black tail band */
+{n:'Two-banded seabream',c:3,len:1,deep:.46,tail:0xe0c850,fin:0x6a6a60,how:'roam',y:-2.4,sp:.7,coat:(u,v)=>between(u,.25,.36)||between(u,.78,.9)?0x1c1a22:v>.55?0x9a9a88:0xdcdcd0},
+/* red mullet, nosing along the sand */
+{n:'Red mullet',c:2,len:.9,deep:.28,tail:0xf0a090,fin:0xe8c060,how:'floor',y:-2.95,sp:.6,coat:(u,v)=>v<-.4?0xfff0e0:Math.abs(v)<.14?0xf0d040:0xe06458}];
+const dummy=new T.Object3D();
+FISH.forEach((k,n)=>{k.m=new T.InstancedMesh(fishGeo(k.len*1.3,k.deep,k.coat,k.tail,k.fin),fishM,k.c);k.m.frustumCulled=false;reefG.add(k.m);
+k.f=Array.from({length:k.c},(_,i)=>{const a=rnd()*6.3,r=rnd();return{o:rnd()*6.3,x:Math.cos(a)*r*8,z:Math.sin(a)*r*7-1,y:k.y,a,tx:0,tz:0,t:0,px:0,pz:0}})});
+function swim(dt){const gq=HERO.g.position;let near=null,nd=2.6;
+FISH.forEach(k=>{k.f.forEach((f,i)=>{let x,y,z;
+if(k.how==='cloud'){const t=now*k.sp+f.o;x=k.at[0]+Math.sin(t*.7+i)*1.8+Math.sin(t*1.9)*.4;z=k.at[1]+Math.cos(t*.6+i*2.3)*1.3;y=k.y+Math.sin(t*1.1+i)*.5}
+else if(k.how==='shoal'){const t=now*.22*k.sp-i%4*.06;x=Math.sin(t)*7.5+((i*7)%5-2)*.45;z=Math.sin(t*2)*3.4-1.5+((i*3)%5-2)*.5;y=k.y+Math.sin(now+f.o)*.15+(i%3-1)*.35}
+else{f.t-=dt;if(f.t<=0||Math.hypot(f.tx-f.x,f.tz-f.z)<.4){f.t=rand(3,8);f.tx=rand(-8,8);f.tz=rand(-8,6)}
+const want=Math.atan2(f.tx-f.x,f.tz-f.z);f.a=turn(f.a,want,Math.min(1,dt*2));f.x+=Math.sin(f.a)*k.sp*dt;f.z+=Math.cos(f.a)*k.sp*dt;x=f.x;z=f.z;y=k.y+Math.sin(now*.8+f.o)*.25}
+const q=rAt(x,z);let wx=q.x,wz=q.z;
+/* they edge away from a swimmer */
+const dx=wx-gq.x,dz=wz-gq.z,d=Math.hypot(dx,dz),close=Math.max(0,1-d/2.4)*(deep>.5?1:.6);f.px+=((d?dx/d:0)*close*1.4-f.px)*Math.min(1,dt*3);f.pz+=((d?dz/d:0)*close*1.4-f.pz)*Math.min(1,dt*3);wx+=f.px;wz+=f.pz;
+const vx=wx-(f.lx??wx),vz=wz-(f.lz??wz);f.lx=wx;f.lz=wz;if(Math.hypot(vx,vz)>.002)f.face=Math.atan2(vx,vz);
+dummy.position.set(wx,y,wz);dummy.rotation.set(0,(f.face||0)+Math.sin(now*9*k.sp+f.o)*.12,0);dummy.updateMatrix();k.m.setMatrixAt(i,dummy.matrix);
+if(d<nd){nd=d;near=k}});k.m.instanceMatrix.needsUpdate=true});return near}
+
+/* --- two crabs, and once in a long while a turtle --- */
+const crabs=[[-2,1.5],[5.5,-1]].map(([x,z],n)=>{const g=new T.Group(),sh=L(n?0x8a6a3a:0xd0562e),dark=L(0x5a2a1c);
+prop(g,Sph(.32,14,10),sh,0,.24,0).scale.set(1.3,.55,1);const legs=[];
+for(const s of[-1,1]){for(let i=0;i<4;i++){const l=prop(g,new T.CylinderGeometry(.035,.022,.46,5),dark,s*.5,.14,(i-1.6)*.17);l.rotation.z=s*1.1;legs.push(l)}
+const claw=prop(g,Sph(.15,8,6),sh,s*.36,.26,.38);claw.scale.set(.8,.6,1.3);
+prop(g,Sph(.06,8,6),B(0xfffaf0),s*.11,.47,.26);prop(g,Sph(.032,6,4),eyeM,s*.11,.48,.31)}
+g.scale.setScalar(1.15);shad(g);reefG.add(g);return{g,legs,hx:x,hz:z,x,z,t:0,v:0}});
+const turtle=new T.Group(),flip=[];
+{const shell=L(0xa85a2c),plate=L(0x8a4420),skin=L(0xe0b468);
+prop(turtle,Sph(1,24,16),shell,0,0,0).scale.set(.85,.36,1.1);prop(turtle,Sph(.98,20,12),skin,0,-.08,0).scale.set(.82,.26,1.02);
+for(let i=-2;i<=2;i++)for(const s of[-1,0,1]){if(Math.abs(i)===2&&s)continue;const x=s*.45,z=i*.38,y=.36*Math.sqrt(Math.max(0,1-x*x/.72-z*z/1.21));prop(turtle,Sph(.19,8,6),plate,x,y-.02,z).scale.set(1,.3,1)}
+prop(turtle,Sph(.34,16,12),skin,0,.04,1.36).scale.set(.95,.8,1.1);for(const s of[-1,1])prop(turtle,Sph(.05,8,6),eyeM,s*.24,.14,1.56);
+for(const s of[-1,1])for(const[z,l,a]of[[.62,1.25,.5],[-.8,.7,-.7]]){const f=new T.Group(),m=prop(f,Sph(.5,12,8),skin,s*l*.45,0,0);m.scale.set(l,.12,.42);f.position.set(s*.66,-.05,z);f.rotation.y=s*a*-1;turtle.add(f);flip.push({f,s,front:z>0})}
+turtle.scale.setScalar(1.25);shad(turtle);turtle.visible=false;reefG.add(turtle)}
+let tur=null;
+function turtleVisit(){tur={t:0,seen:false};turtle.visible=true}
+
+/* --- the swimming gear --- */
+function gear(head,y,z,s){const g=new T.Group(),blue=Ph(0x2860d0,{shininess:90,specular:0xffffff}),glass=Ph(0xaee8ff,{transparent:true,opacity:.45,shininess:140,specular:0xffffff}),tube=Ph(0xffc820,{shininess:90});
+for(const k of[-1,1]){prop(g,new T.TorusGeometry(.13,.038,8,18),blue,k*.155,0,0);prop(g,new T.CircleGeometry(.125,16),glass,k*.155,0,0)}
+prop(g,new T.BoxGeometry(.08,.05,.04),blue,0,.02,0);prop(g,new T.TorusGeometry(.51,.055,6,28,Math.PI),blue,0,0,-.42).rotation.x=-Math.PI/2;
+prop(g,new T.CylinderGeometry(.065,.065,1.15,8),tube,.55,.18,-.55).rotation.x=-1.25;prop(g,new T.CylinderGeometry(.085,.085,.22,8),L(0xe04830),.55,.37,-1.16).rotation.x=-1.25;
+prop(g,new T.CylinderGeometry(.065,.065,.5,8),tube,.39,-.07,-.04).rotation.set(0,0,1.0);
+g.position.set(0,y,z);g.scale.setScalar(s);g.visible=false;head.add(g);return g}
+const gogG=gear(GUS.head,.1,.53,1),gogE=gear(ERI.hd,.03,.45,.85);
+
+/* --- getting in and out --- */
+let deep=0,dive=null,ouch=0,named={};
+async function goSwim(toReef){mode='busy';tgt=null;pl.vx=pl.vz=0;sfx.pop();burst(pl.x,pl.y+.3,pl.z,[0x9ad8ff,0xffffff],24,{spd:2.5,up:4});await fadeOut();
+if(toReef){S.q.dived=1;area='reef';const q=rAt(0,8);pl.x=q.x;pl.z=q.z;pl.y=0;pl.ang=CYAW+Math.PI;named={};
+flowers.forEach(f=>{if(f.st!=='held'&&!f.sp.sea&&!f.garden){f.st='fade';f.t=0;if(f.hab)f.hab.t=5}});
+if(Math.random()<.05)after(rand(6,20),()=>{if(area==='reef')turtleVisit()})}
+else{area='top';pl.x=SHORE.x;pl.z=SHORE.z;pl.y=groundAt(pl.x,pl.z,0);tur=null;turtle.visible=false}
+deep=0;dive=null;pl.pose='';reefG.visible=area==='reef';snapCam();await fadeIn();mode='play';
+if(toReef){banner('Coral Reef','Look, but leave the corals be');save()}}
+spot({x:SHORE.x,z:SHORE.z,r:2.4,label:'Look',on:()=>area==='top'&&!hasMask(),act:()=>{S.q.reefSeen=1;save();narrate(pickOne(['The water is very clear here. Something colourful is moving, deep down. If only you could look without getting water up your nose.','Was that a tail? Gophers can hold their breath, but not with their eyes open.']))}});
+spot({x:SHORE.x,z:SHORE.z,r:2.4,label:'Snorkel',on:()=>area==='top'&&hasMask(),act:()=>{if(isNight()){hint('Too dark to see anything down there. Come back in daylight.',4);return}goSwim(true)}});
+{const q=rAt(0,10.5);spot({x:q.x,z:q.z,r:2.6,label:'Get out',on:()=>area==='reef',act:()=>goSwim(false)})}
+/* from the shore: colours under the water, and now and then something jumps */
+{const blot=c=>ctex(64,64,g=>{const r=g.createRadialGradient(32,32,4,32,32,31);r.addColorStop(0,c);r.addColorStop(.6,c);r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.beginPath();for(let i=0;i<=20;i++){const a=i/20*Math.PI*2,d=24+4*Math.sin(a*3+1)+3*Math.sin(a*7);g.lineTo(32+Math.cos(a)*d,32+Math.sin(a)*d)}g.fill()});
+const tex=['#b8506a','#c8803c','#2c5a70','#2f6a58','#234c66'].map(blot),g=new T.Group();
+const lots=tex.map(()=>[]);for(let i=0;i<26;i++){const a=i*2.4,r=.7*Math.sqrt(i),q=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2).scale(1+(i%3)*.5,1,.8+(i%4)*.3).rotateY(i).translate(BAY.x+Math.cos(a)*r*1.2,-1.12+i*.001,BAY.z+Math.sin(a)*r);lots[i%5].push(q)}
+lots.forEach((list,n)=>{const pos=[],uv=[],idx=[];list.forEach((q,j)=>{pos.push(...q.attributes.position.array);uv.push(...q.attributes.uv.array);for(let k=0;k<q.index.count;k++)idx.push(q.index.getX(k)+j*4)});
+const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);const m=M(geo,B(0xffffff,{map:tex[n],transparent:true,opacity:.4,depthWrite:false}));m.renderOrder=2;g.add(m)});scene.add(g);
+let t=4;perFrame.push(dt=>{g.visible=area==='top';if(area!=='top'||Math.hypot(pl.x-BAY.x,pl.z-BAY.z)>14)return;t-=dt;if(t<=0){t=rand(2,5);burst(BAY.x+rand(-2,2),-1,BAY.z+rand(-2,2),[0x9ad8ff,0xffffff],9,{spd:1,up:3,life:.6,sz:.7})}})}
+
+/* --- diving to pick --- */
+function reefPick(f){mode='busy';tgt=null;pl.vx=pl.vz=0;pl.ang=Math.atan2(f.x-pl.x,f.z-pl.z)||pl.ang;sfx.pop();dive={t:0,len:1.1,f}}
+
+{const base=act;act=()=>{if(area==='reef'&&mode==='play'&&near&&near.k==='flower')return reefPick(near.f);base()}}
+{const base=actB;actB=()=>{if(area!=='reef'||mode!=='play')return base();if(!dive){dive={t:0,len:1.8};sfx.jump()}}}
+{const base=setLabels;setLabels=()=>{base();if(area!=='reef'||mode!=='play')return;const a=near&&near.k==='flower'?'Pick':labA,b='Dive';if($('la').textContent!==a)$('la').textContent=a;$('lb').textContent=b;labA=a;labB=b;$('lb').classList.remove('quiet')}}
+{const base=camTarget;camTarget=()=>{if(area!=='reef'||camOv||mode==='title')return base();
+const dx=pl.x-RF.x,dz=pl.z-RF.z,R_=rv(1,0),O=rv(0,1),a=(dx*R_.x+dz*R_.z)*.85,b=(dx*O.x+dz*O.z)*.85,h=(portrait?10.5:8.5)-deep*.9,back=portrait?8:7.5;
+const c=rAt(a,b+back),l=rAt(a,b-1.6);camT.set(c.x,h,c.z);lookT.set(l.x,-2.2,l.z)}}
+
+/* --- every frame under the sea: the light, the swimmer, the creatures --- */
+const SEA=new T.Color(0x2f9db0),SEAN=new T.Color(0x123a58);let was=false,bub=0;
+perFrame.push(dt=>{const on=area==='reef';
+if(on!==was){was=on;reefG.visible=on;gogG.visible=on&&HERO===GUS;gogE.visible=on&&HERO===ERI;
+if(!on){HERO.b.rotation.x=0;HERO.b.position.z=0;gogG.visible=gogE.visible=false;applyLook()}}
+if(!on)return;
+/* light: bright blue-green, fading to deeper blue at the edges */
+const n=clamp(nf,0,1);scene.fog.color.copy(SEA).lerp(SEAN,n);scene.fog.near=11;scene.fog.far=34;R.setClearColor(scene.fog.color);
+hemi.color.setHex(0xdcf6ff);hemi.groundColor.setHex(0x4a8088);hemi.intensity=lerp(.66,.4,n);dl.color.setHex(0xfff4dc);dl.intensity=lerp(.48,.2,n);fill.intensity=.1;
+brightM.uniforms.th.value=.95;compM.uniforms.k.value=.1;compM.uniforms.warm.value=0;skyGrp.visible=false;rain.visible=false;rainbow.visible=false;flies.forEach(f=>f.g.visible=false);
+caust.offset.set(Math.sin(now*.21)*.06+now*.008,Math.cos(now*.17)*.06);glintT.offset.set(-now*.014,Math.sin(now*.3)*.03);
+/* diving */
+let want=0;if(dive){dive.t+=dt;const k=dive.t/dive.len;want=Math.sin(Math.min(1,k)*Math.PI);
+if(dive.f&&k>=.5&&!dive.got){dive.got=1;const f=dive.f;dive=null;want=0;if(flowers.includes(f)&&f.st!=='held')takeSample(f);else mode='play'}
+else if(k>=1){dive=null;if(mode==='busy')mode='play'}}
+deep+=(want-deep)*Math.min(1,dt*7);
+ouch-=dt;if(deep>.6&&ouch<=0&&urchins.some(u=>Math.hypot(u.x-pl.x,u.z-pl.z)<1.3)){ouch=3;sfx.hmph();hint('Ouch! Prickly!',2);if(dive)dive={t:dive.len*.75,len:dive.len}}
+if(HERO===GUS){gogG.visible=true;Object.values(GUS.hats).forEach(h=>h.visible=false)}else{gogE.visible=true;HERO.hat&&(HERO.hat.visible=false)}
+/* stretched out flat on the water, legs kicking */
+const A=HERO,mv=Math.hypot(pl.vx,pl.vz)/4,kick=now*(5+mv*7),b=A.b,lie=pl.pose==='show'?.75:1.3+deep*.35;
+b.rotation.x=lie;b.position.set(0,-.3+Math.sin(now*2)*.05,-.9);A.g.position.y=-deep*(dive&&dive.f?2.5:1.9);A.g.visible=true;
+if(A===GUS){A.feet[0].position.set(-.27,.02+Math.max(0,Math.sin(kick))*.1,-.25+Math.sin(kick)*.3);A.feet[1].position.set(.27,.02+Math.max(0,-Math.sin(kick))*.1,-.25-Math.sin(kick)*.3);
+if(pl.pose!=='show')A.arms.forEach((a,i)=>{const s=i?1:-1;a.position.set(s*(.62+Math.sin(now*3+i)*.08*mv),1.3+Math.sin(now*3+i*3)*.25,.35)});A.reachArms();A.head.rotation.x=-.45;A.bend();A.shadow.visible=false}
+else{A.legs[0].rotation.x=Math.sin(kick)*.6;A.legs[1].rotation.x=-Math.sin(kick)*.6;if(pl.pose!=='show')A.arms.forEach((a,j)=>{a.rotation.x=-2.3+Math.sin(now*3+j*3)*.4;a.rotation.z=(j?1:-1)*.5});A.hd.rotation.x=-.6;A.shadow.visible=false}
+bub-=dt;if(bub<=0){bub=deep>.3?.08:.5;const q=A.g.position;burst(q.x+Math.sin(pl.ang)*.6,q.y+.3,q.z+Math.cos(pl.ang)*.6,0xdff8ff,deep>.3?3:1,{spd:.3,up:1.6,life:.7,g:-1,sz:.45})}
+/* creatures */
+const seen=swim(dt);if(seen&&deep>.6&&!named[seen.n]){named[seen.n]=1;hint(seen.n+'!',2.5)}
+crabs.forEach((c,i)=>{const q0=rAt(c.x,c.z),close=Math.hypot(q0.x-pl.x,q0.z-pl.z)<2.2;c.t-=dt;
+if(close&&c.t<.4){c.t=1;c.v=(Math.hypot(c.x+1-c.hx,c.z-c.hz)<3?1:-1)*3}else if(c.t<=0){c.t=rand(1.5,4);c.v=c.v?0:(c.x>c.hx?-1:1)*.8}
+c.x=clamp(c.x+c.v*dt,c.hx-2.5,c.hx+2.5);const q=rAt(c.x,c.z);c.g.position.set(q.x,RF.floor,q.z);c.g.rotation.y=CYAW;
+c.legs.forEach((l,k)=>l.rotation.x=c.v&&c.t>0?Math.sin(now*22+k*1.7)*.4:0)});
+if(tur){tur.t+=dt/22;const k=tur.t,x=-13+k*26,z=1-Math.sin(k*Math.PI)*4,q=rAt(x,z);turtle.position.set(q.x,-1.9+Math.sin(k*9)*.3,q.z);turtle.rotation.y=CYAW+Math.PI/2+Math.cos(k*Math.PI)*.45;
+flip.forEach(o=>o.f.rotation.z=o.s*Math.sin(now*(o.front?2.2:3))*(o.front?.55:.2));
+if(!tur.seen&&Math.abs(x)<6&&mode==='play'){tur.seen=true;if(!S.q.turtle){S.q.turtle=S.day;save(true);banner('A Sea Turtle!','Hardly anyone sees one');sfx.magic()}}
+if(k>=1){tur=null;turtle.visible=false}}});
+onSeason.push(()=>{if(dive){dive=null;mode='play'}});
+
 /* ===== autumn leaves: every broad-leaved crown turns to mixed browns, thins out and sheds ===== */
 {const PAL=[0x3f2a18,0x533420,0x673b22,0x6f4a28,0x825c34,0x8e7044,0x9e865a].map(c=>new T.Color(c));
 const hsh=n=>{const h=Math.sin(n*12.9898+4.137)*43758.5453;return h-Math.floor(h)},pal=i=>PAL[clamp(i,0,PAL.length-1)];
@@ -3563,7 +3798,7 @@ for(let i=0;i<=10;i++){const a=i/10*Math.PI*2,k=j*11+i;pos.setXYZ(k,p.x+(side.x*
 pos.needsUpdate=true;tube.geometry.computeVertexNormals();end.position.copy(pts[6])}
 perFrame.push(dt=>{const s=cat.scene;
 if(s){cat.x=s.x;cat.z=s.z;cat.ang=s.ang;cat.walk=0;cat.on=false}
-else{if(!S.q.cat||!ERI.g.visible||(ERI!==HERO&&area!=='top')||mode==='title'){catG.visible=false;cat.on=false;return}
+else{if(!S.q.cat||!ERI.g.visible||(ERI!==HERO&&area!=='top')||area==='reef'||mode==='title'){catG.visible=false;cat.on=false;return}
 const hero=ERI===HERO,ex=hero?pl.x:ERI.x,ez=hero?pl.z:ERI.z,moving=hero?Math.hypot(pl.vx,pl.vz)>.6:(ERI.mv||0)>0;
 let tx,tz;if(moving){tx=ex-Math.sin(ERI.ang)*.95;tz=ez-Math.cos(ERI.ang)*.95}else{const q=rvA(ex,ez,.82,.3);tx=q.x;tz=q.z}
 if(!cat.on||Math.hypot(tx-cat.x,tz-cat.z)>7){cat.x=tx;cat.z=tz;cat.on=true}
@@ -3792,6 +4027,110 @@ if(tScene)clearTitle();
 Object.assign(pl,{x:tSpot.x,z:tSpot.z,y:0,vx:0,vz:0,vy:0,ang:CYAW+.1,pose:''});HERO.x=pl.x;HERO.z=pl.z;HERO.y=0;HERO.ang=pl.ang;HERO.g.visible=true;
 const p=tAt(1.9,-1.6);Object.assign(PART,{x:p.x,z:p.z,y:0,ang:CYAW-.2,st:'cut',mv:0});PART.g.visible=true;MAG.st='cut';MAG.g.visible=false});
 drawLogo();
+
+/* ===== settings, "are you sure?", the scrapbook map and lists that scroll ===== */
+
+/* a question before anything that cannot be taken back. The safe answer is the one already chosen */
+let sure=null,sureSel=false,sureAt=0;
+function surePick(yes){sureSel=yes;$('sureYes').classList.toggle('sel',yes);$('sureNo').classList.toggle('sel',!yes)}
+function askSure(title,text,no,yes,f){sure=f;sureAt=performance.now();$('sureT').textContent=title;$('sureP').textContent=text;$('sureNo').textContent=no;$('sureYes').textContent=yes;surePick(false);$('sure').hidden=false}
+function sureEnd(yes){/* a double tap must not answer before the question has been read */if(yes&&performance.now()-sureAt<400)return;const f=sure;sure=null;$('sure').hidden=true;sfx[yes?'ok':'close']();if(yes&&f)f()}
+const sureAct=()=>sureEnd(sureSel);
+$('sureNo').addEventListener('click',()=>sureEnd(false));$('sureYes').addEventListener('click',()=>sureEnd(true));
+
+function toggleSound(){muted=!muted;if(master)master.gain.value=muted?0:.8;try{localStorage.setItem('fp64mute',muted?'1':'0')}catch(e){}}
+
+function renderSettings(grid,det){const w=document.createElement('div');w.className='sets';
+const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',f);w.appendChild(b)};
+add('Sound: '+(muted?'Off':'On'),()=>{toggleSound();sfx.ok();renderJournal()});
+{const next=nextSeason();add('Season: '+SNAME[season],()=>askSure(`Change to ${SNAME[next].toLowerCase()}?`,'The whole island changes, and so do its flowers. Your journal is kept.',`Stay in ${SNAME[season].toLowerCase()}`,'Change',()=>{applySeason(next);renderJournal()}))}
+add('Back to title screen',()=>{S.tday=tday;save();if(!hasSave()){det.textContent='This browser will not let the game save, so leaving now would lose your journal.';return}location.reload()});
+grid.appendChild(w);det.textContent='Your journal saves itself as you play.'}
+
+/* --- the map: a page that draws itself in as you walk about --- */
+/* S.q.map is one character for each square of ground, '1' once you have been near it */
+const MAP={cell:4,n:32,see:11},mapSeen=()=>{if(!S.q.map||S.q.map.length!==MAP.n*MAP.n){S.q.map='0'.repeat(MAP.n*MAP.n);
+ /* an older journal already knows its way to the burrows it has found */
+ mapReveal(BASE.x,BASE.z);TUN.forEach(t=>{if(t.id!=='cave'&&holeKnown(t))mapReveal(t.x,t.z)})}return S.q.map};
+const mapXZ=i=>(i+.5)*MAP.cell-MAP.n*MAP.cell/2,mapI=v=>clamp(Math.floor(v/MAP.cell+MAP.n/2),0,MAP.n-1);
+function mapReveal(x,z){const a=S.q.map.split(''),r=MAP.see;let changed=false;
+for(let i=mapI(x-r);i<=mapI(x+r);i++)for(let j=mapI(z-r);j<=mapI(z+r);j++){const k=j*MAP.n+i;if(a[k]==='0'&&Math.hypot(mapXZ(i)-x,mapXZ(j)-z)<=r){a[k]='1';changed=true}}
+if(changed)S.q.map=a.join('')}
+const mapKnows=(x,z)=>mapSeen()[mapI(z)*MAP.n+mapI(x)]==='1';
+{let last=null,book=null;perFrame.push(()=>{if(mode!=='play'||area!=='top')return;
+ /* the secret garden is only drawn once you have been inside its walls */
+ if(!S.q.walled&&Math.abs(pl.x-GARDENAT.x)<4.6&&Math.abs(pl.z-GARDENAT.z)<5.6)S.q.walled=1;
+ mapSeen();if(book===S&&last&&Math.hypot(pl.x-last.x,pl.z-last.z)<2)return;book=S;last={x:pl.x,z:pl.z};mapReveal(pl.x,pl.z)})}
+/* the map is turned the same way as the camera: up the page is ahead of you */
+const MAPW=720,MAPR=57,mapPt=(x,z)=>[(x*CYc-z*CYs)/MAPR*MAPW/2+MAPW/2,(x*CYs+z*CYc)/MAPR*MAPW/2+MAPW/2],mapS=d=>d/MAPR*MAPW/2;
+function drawMap(c){const g=c.getContext('2d'),ink='#6b4a34',winter=season==='winter';g.clearRect(0,0,MAPW,MAPW);g.lineJoin=g.lineCap='round';
+const path=(pts,close)=>{g.beginPath();pts.forEach(([x,z],i)=>g[i?'lineTo':'moveTo'](...mapPt(x,z)));if(close)g.closePath()};
+const coast=out=>Array.from({length:120},(_,i)=>{const a=i/120*Math.PI*2,r=coastR(a)+out;return[Math.cos(a)*r,Math.sin(a)*r]});
+const dot=(x,z,r,fill,line=2.5)=>{const[u,v]=mapPt(x,z);g.beginPath();g.arc(u,v,mapS(r),0,7);g.fillStyle=fill;g.fill();if(line){g.lineWidth=line;g.strokeStyle=ink;g.stroke()}};
+path(coast(SAND),true);g.fillStyle=winter?'#e8e6e0':'#efd9a4';g.fill();g.lineWidth=3;g.strokeStyle=ink;g.stroke();
+path(coast(0),true);g.fillStyle=winter?'#f7f4ee':'#b9d182';g.fill();g.lineWidth=2;g.stroke();
+dot(MOOR.x,MOOR.z,MOOR.r,winter?'#e6e0e4':'#c4a2b4',0);
+path(STREAM);g.lineWidth=mapS(2.6);g.strokeStyle=ink;g.stroke();g.lineWidth=mapS(2.6)-4;g.strokeStyle='#8fc4d4';g.stroke();
+dot(HILL.x,HILL.z,HILL.r,winter?'#ece8e0':'#a4c070');dot(HILL.x,HILL.z,HILL.r*.5,winter?'#f4f1ea':'#b4cc80',2);
+dot(POND.x,POND.z,POND.r,'#8fc4d4');
+[256,263,271,279,286].forEach(d=>{const p=shoreAt(d,3.4);dot(p.x,p.z,1.3,'#8fc4d4')});
+const walled=(x,z)=>Math.abs(x-GARDENAT.x)<13&&Math.abs(z-GARDENAT.z)<10;
+TREES.forEach(t=>{if(S.q.walled||!walled(t.x,t.z))dot(t.x,t.z,1.25,winter?'#8fae98':'#6f9a55',2)});
+if(S.q.walled){path([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[GARDENAT.x+a*5,GARDENAT.z+b*6]),true);g.fillStyle='#d8d0b8';g.fill();g.lineWidth=5;g.strokeStyle=ink;g.stroke();
+ [[-2,-2,'#d9776a'],[1,1,'#c8a0d0'],[2,-3,'#f2c25c'],[-1,3,'#fff6e0']].forEach(([x,z,f])=>dot(GARDENAT.x+x,GARDENAT.z+z,.7,f,1.5))}
+dot(OAK.x,OAK.z,3.4,winter?'#8fae98':'#5d8a45',3);
+dot(ROCK.x,ROCK.z,1.9,'#b5a994');
+/* little buildings */
+const house=(x,z,w,roof)=>{const[u,v]=mapPt(x,z),s=mapS(w);g.fillStyle='#fbefd6';g.strokeStyle=ink;g.lineWidth=2.5;g.fillRect(u-s/2,v-s*.2,s,s*.6);g.strokeRect(u-s/2,v-s*.2,s,s*.6);g.beginPath();g.moveTo(u-s*.65,v-s*.2);g.lineTo(u,v-s*.75);g.lineTo(u+s*.65,v-s*.2);g.closePath();g.fillStyle=roof;g.fill();g.stroke()};
+house(COT.x,COT.z,5,'#d8b260');house(STALL.x,STALL.z,2.2,'#e8845f');
+{const[u,v]=mapPt(BASE.x,BASE.z),s=mapS(2);g.fillStyle='#d9776a';g.fillRect(u-s/2,v-s/2,s,s);g.fillStyle='#f7e8cf';g.fillRect(u-s/2,v-s/2,s/2,s/2);g.fillRect(u,v,s/2,s/2);g.strokeRect(u-s/2,v-s/2,s,s)}
+path([[GARDEN.x-1.6,GARDEN.z-1.6],[GARDEN.x+1.6,GARDEN.z-1.6],[GARDEN.x+1.6,GARDEN.z+1.6],[GARDEN.x-1.6,GARDEN.z+1.6]],true);g.fillStyle='#a87b55';g.fill();g.stroke();
+TUN.forEach(t=>{if(t.id!=='cave'&&holeKnown(t))dot(t.x,t.z,.9,'#3a241a',0)});
+/* only the parts you have walked past stay on the page */
+const mask=document.createElement('canvas');mask.width=mask.height=MAPW;const m=mask.getContext('2d'),seen=mapSeen();
+for(let j=0;j<MAP.n;j++)for(let i=0;i<MAP.n;i++)if(seen[j*MAP.n+i]==='1'){const[u,v]=mapPt(mapXZ(i),mapXZ(j)),r=mapS(MAP.cell*1.15),q=m.createRadialGradient(u,v,r*.55,u,v,r);q.addColorStop(0,'#000');q.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=q;m.fillRect(u-r,v-r,r*2,r*2)}
+g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0);g.globalCompositeOperation='source-over';
+/* handwritten names, once you have been there */
+g.font=`700 30px ${STYLE.journal.hand},cursive`;g.textAlign='center';g.textBaseline='middle';
+const name=(t,x,z,dy=0,show=mapKnows(x,z))=>{if(!show)return;const[u,v]=mapPt(x,z);g.lineWidth=7;g.strokeStyle='rgba(255,248,231,.92)';g.strokeText(t,u,v+dy);g.fillStyle='#3a241a';g.fillText(t,u,v+dy)};
+name('Cottage',COT.x,COT.z,-34);name('Great Oak',OAK.x,OAK.z,42);name('Pond',POND.x,POND.z,38);name('The Hill',HILL.x,HILL.z);name('Oak Wood',4,-26);name('Orchard',-28,9,20);
+name('Far Rock',ROCK.x,ROCK.z,-28);name('Heather Moor',MOOR.x-3,MOOR.z-2);name('Rock Pools',shoreAt(271,0).x,shoreAt(271,0).z,mapS(6));name('The Cove',BEACH.x,BEACH.z,-24);
+name('Coral Reef',BAY.x,BAY.z,-20,!!S.q.dived);
+name('Secret Garden',GARDENAT.x,GARDENAT.z,-mapS(7),!!S.q.walled);
+if(area==='top'){const[u,v]=mapPt(pl.x,pl.z);g.beginPath();g.arc(u,v,13,0,7);g.fillStyle='#e8553c';g.fill();g.lineWidth=5;g.strokeStyle='#fffdf6';g.stroke();g.lineWidth=2;g.strokeStyle=ink;g.beginPath();g.arc(u,v,16,0,7);g.stroke()}}
+function renderMap(grid){const c=document.createElement('canvas');c.id='jmap';c.width=c.height=MAPW;drawMap(c);grid.appendChild(c);
+const p=document.createElement('p');p.className='mapnote';p.textContent=area==='top'?'The red dot is you. Walk about to draw more.':area==='reef'?'You are out swimming. The map shows the island.':'You are underground. The map shows the island above.';grid.appendChild(p)}
+
+/* lists that carry on past the bottom (or top) fade out there, so you know to scroll */
+{const lists=['dopts','jgrid','jdet','mgo'].map($);let t=0;const mark=el=>{const up=el.scrollTop>4,down=el.scrollHeight-el.scrollTop-el.clientHeight>4;el.classList.toggle('more-up',up);el.classList.toggle('more-down',down)};
+lists.forEach(el=>el.addEventListener('scroll',()=>mark(el),{passive:true}));
+perFrame.push(dt=>{t-=dt;if(t>0)return;t=.15;lists.forEach(el=>{if(el.clientHeight)mark(el)})})}
+
+document.head.appendChild(document.createElement('style')).textContent=`
+.more-down{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+.more-up{-webkit-mask-image:linear-gradient(transparent,#000 20px);mask-image:linear-gradient(transparent,#000 20px)}
+.more-up.more-down{-webkit-mask-image:linear-gradient(transparent,#000 30px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 30px,#000 calc(100% - 26px),transparent)}
+.jtabs{flex-wrap:nowrap;gap:5px}.jtabs button{flex:1 1 auto;padding-left:4px;padding-right:4px;white-space:nowrap}
+#jSet[aria-pressed=true]{background:var(--l-accent);color:#fff}
+.sets{grid-column:1/-1;display:flex;flex-direction:column;gap:12px;padding:4px 2px;font-family:var(--l-font)}
+.sets button{min-height:48px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
+#jmap{grid-column:1/-1;justify-self:center;width:min(100%,56vh);height:auto;aspect-ratio:1;background:var(--l-card);border-radius:4px;box-shadow:0 1px 1px rgba(58,36,26,.3),0 3px 7px rgba(58,36,26,.14)}
+.mapnote{grid-column:1/-1;margin:0;text-align:center;color:var(--l-ink);font:700 18px/1.1 ${STYLE.journal.hand},cursive}
+/* two rows of three flowers at a time on a phone */
+@media(max-width:600px),(max-height:500px){
+#jgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;min-height:272px}
+.jc{min-height:112px;padding:4px 2px;font-size:16px}.jc canvas{width:54px;height:54px}.jc .st{font-size:11px}.jc .ss{font-size:13px}}
+@media(max-width:600px) and (orientation:portrait){#jdet{height:auto;max-height:none;min-height:56px;flex:0 1 150px}#jdet .art{width:64px;height:64px}}
+@media(max-height:600px) and (orientation:portrait){#jgrid{min-height:232px}.jc{min-height:94px}.jc canvas{width:42px;height:42px}.jp.box{gap:5px}.jh h2{font-size:26px}.jtabs button,.jf button{min-height:36px;padding-top:3px;padding-bottom:3px}}
+@media(orientation:landscape) and (max-height:500px){#jgrid{min-height:0;gap:10px 8px}.jc{min-height:96px}.jc canvas{width:44px;height:44px}#jgrid[data-tab=ma]{grid-area:3/1/4/3}#jmap{width:min(100%,58vh)}.mapnote{font-size:16px}.jtabs button,.jf button{min-height:36px}}
+#sure{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:14px;background:rgba(30,18,12,.55)}
+#sure .box{width:min(360px,100%);padding:18px 20px;background:var(--l-paper);color:var(--l-ink);text-align:center}
+#sure h3{margin:0 0 8px;font-weight:800;font-size:21px;color:var(--l-heading)}
+#sure p{margin:0 0 16px;font-weight:700;font-size:16px}
+.sf{display:flex;flex-direction:column;gap:10px}
+.sf button{min-height:48px;border:2px solid var(--l-ink);border-radius:999px;background:#fff;color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
+#sureYes{color:var(--l-heading)}
+.sf button.sel{background:var(--l-accent);color:#fff}`;
 
 /* ===== boot ===== */
 let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
