@@ -46,6 +46,18 @@ const SEASON_SONG={spring:'spring',summer:'day',autumn:'autumn',winter:'win'};
 const autoSong=()=>area==='cave'?'cave':area==='reef'?'reef':isNight()?'night':WX.rain>.3?'rain':SEASON_SONG[season];
 
 /* ===== movement & animation ===== */
+/* rocks Gus can jump onto: a helping hand once he has jumped high enough, so it takes timing but not precision */
+const LIP=.25,plat=(x,z,pad)=>PLATS.find(p=>Math.hypot(x-p.x,z-p.z)<p.r+pad);
+let teeter=0,takeoff=0;
+function rockHelp(dt){if(pl.gr){takeoff=pl.y;return}
+const p=plat(pl.x,pl.z,.8);if(!p||pl.y<p.top-.3||takeoff>=p.top-.3)return;/* too low, or he is jumping off it */
+const ox=p.x-pl.x,oz=p.z-pl.z,d=Math.hypot(ox,oz);
+if(d>p.r*.6){if((Math.sin(pl.ang)*ox+Math.cos(pl.ang)*oz)/d>.5){pl.x+=ox/d*3*dt;pl.z+=oz/d*3*dt}}/* facing it: drift in */
+else{const k=Math.exp(-dt*9);pl.vx*=k;pl.vz*=k}}/* over the middle: don't sail past */
+/* on top he walks carefully, and teeters at the edge for a moment before stepping off */
+function rockEdge(dt,x0,z0){const p=pl.gr&&plat(x0,z0,LIP);if(!p||Math.abs(pl.y-p.top)>.05){teeter=0;return}
+const ox=pl.x-p.x,oz=pl.z-p.z,d=Math.hypot(ox,oz),r=p.r+LIP-.01;if(d<=r){teeter=0;return}
+if((teeter+=dt)<.45){pl.x=p.x+ox/d*r;pl.z=p.z+oz/d*r}}
 const marker=M(new T.RingGeometry(.35,.55,24),B(0xfff6e6,{transparent:true,opacity:.8,depthWrite:false}));marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
 function pushOut(o,y=0){for(const c of cols){if(c.pass||c.off||(c.s&&c.s!==(season==='winter'?'winter':'summer')))continue;const ox=o.x-c.x,oz=o.z-c.z,od=Math.hypot(ox,oz),r=c.r+.45;if(od<r&&od>0){o.x=c.x+ox/od*r;o.z=c.z+oz/od*r}}
 for(const p of PLATS)if(y<p.top-.3){const ox=o.x-p.x,oz=o.z-p.z,od=Math.hypot(ox,oz),r=p.r+.5;if(od<r&&od>0){o.x=p.x+ox/od*r;o.z=p.z+oz/od*r}}
@@ -60,9 +72,9 @@ if(heroCut){A.x=pl.x;A.z=pl.z;A.y=groundAt(pl.x,pl.z,pl.y);A.ang=pl.ang;A.air=fa
 let dx=0,dz=0,sp=0;const kx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),kz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
 if(mode==='play'){if(kx||kz){const kv=rv(kx,kz);dx=kv.x;dz=kv.z;tgt=null;sp=1}else if(tgt){dx=tgt.x-pl.x;dz=tgt.z-pl.z;const d=Math.hypot(dx,dz);if(d<.2){if(!holding)tgt=null}else sp=Math.min(1,d/.8)}}
 else if(talkCam&&(mode==='dialog'||mode==='haggle')){dx=TALK.x-pl.x;dz=TALK.z-pl.z;const d=Math.hypot(dx,dz);sp=d>.1?Math.min(.6,d):0}
-const d=Math.hypot(dx,dz)||1,SPD=area==='reef'?3.8:6.4;pl.vx+=(dx/d*SPD*sp-pl.vx)*Math.min(1,dt*11);pl.vz+=(dz/d*SPD*sp-pl.vz)*Math.min(1,dt*11);
+const d=Math.hypot(dx,dz)||1,SPD=area==='reef'?3.8:pl.gr&&pl.y>1&&plat(pl.x,pl.z,LIP)?3.5:6.4;pl.vx+=(dx/d*SPD*sp-pl.vx)*Math.min(1,dt*11);pl.vz+=(dz/d*SPD*sp-pl.vz)*Math.min(1,dt*11);
 if(pl.pose==='dive'||pl.pose==='dig'||mode==='busy'&&pl.gr){pl.vx*=.8;pl.vz*=.8}
-const ox0=pl.x,oz0=pl.z;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pushOut(pl,pl.y);
+const ox0=pl.x,oz0=pl.z;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pushOut(pl,pl.y);rockEdge(dt,ox0,oz0);rockHelp(dt);
 if(tgt&&!holding&&mode==='play'&&sp>.5){stuck=Math.hypot(pl.x-ox0,pl.z-oz0)<dt*1.5?stuck+dt:0;if(stuck>.35){tgt=null;stuck=0}}
 const g=groundAt(pl.x,pl.z,pl.y),prevY=pl.y;let landed=false;
 if(pl.pose==='dive'){pl.y-=dt*3.2;pl.vy=0}else{const fl=floating();pl.vy-=(fl&&pl.vy>0?17:28)*dt;if(fl&&pl.vy<-1.5)pl.vy=-1.5;pl.y+=pl.vy*dt;
