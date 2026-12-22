@@ -27,7 +27,7 @@ function problems(insets) {
   const apart = (a, b) => { if (hit(box(a), box(b))) out.push(`${a} overlaps ${b}`); };
   const onScreen = s => { const r = box(s); if (r && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) out.push(`${s} is off screen`); };
   const [t, r, b, l] = insets;
-  for (const s of ['#bS', '#bA', '#bB', '#dlg', '#card', '#hint', '#tmenu', '.jp', '#sc', '.mgp']) {
+  for (const s of ['#bS', '#bA', '#bB', '#dlg', '#card', '#sure .box', '#hint', '#tmenu', '.jp', '#sc', '.mgp']) {
     const e = box(s);
     if (e && (e.top < t - 1 || e.left < l - 1 || e.right > innerWidth - r + 1 || e.bottom > innerHeight - b + 1)) out.push(`${s} is under the notch or home bar`);
   }
@@ -61,7 +61,10 @@ const SCREENS = [
   ['journal-flowers', `$('banner')?.remove();hint('',0);openJournal()`],
   ['journal-satchel', `jTab='sa';renderJournal()`],
   ['journal-club', `jTab='cl';renderJournal()`],
-  ['specimen-card', `closeJournal();takeSample(mkFlower(SPI.rainbow,pl.x,pl.z,{bloom:1}))`],
+  ['journal-map', `jTab='ma';renderJournal()`],
+  ['journal-settings', `jTab='se';renderJournal()`],
+  ['are-you-sure', `askSure('Change to autumn?','The whole island changes, and so do its flowers. Your journal is kept.','Stay in summer','Change',()=>{})`],
+  ['specimen-card', `sureEnd(false);closeJournal();jTab='fl';takeSample(mkFlower(SPI.rainbow,pl.x,pl.z,{bloom:1}))`],
   ['sell', `closeCard();hint('',0);sellFlow();advance()`],
   ['haggle', `pickOpt(0);advance()`],
   ['hat-shop', `H=null;hagRes=null;endTalk();S.seen.shop=1;hatShop();advance()`],
@@ -85,7 +88,7 @@ const GAMES = {
   autumn: [
     ['apple-bob', `${AWAY};SPOTS.find(s=>s.label==='Bob').act()`],
     ['pumpkin', `${AWAY};SPOTS.find(s=>s.label==='Carve').act()`],
-    ['crumble', `${AWAY};q4().berries=3;q4().picked=2;q4().crumble=0;SPOTS.find(s=>s.label==='Bake').act()`],
+    ['crumble', `${AWAY};q4().berries=3;q4().picked=2;q4().crumble=0;SPOTS.find(s=>s.label==='Oven').act()`],
   ],
 };
 const screensFor = season => {
