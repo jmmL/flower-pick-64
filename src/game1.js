@@ -32,7 +32,7 @@ async function fadeOut(){$('fade').classList.add('on');await wait(.5)}
 async function fadeIn(){$('fade').classList.remove('on');await wait(.35)}
 const cine=on=>document.body.classList.toggle('cine',on);
 async function cutStart(){inCut=true;mode='cut';tgt=null;holding=false;pl.vx=pl.vz=0;$('dlg').hidden=true;await fadeOut();cine(true);talkCam=false}
-async function cutEnd(){await fadeOut();cine(false);camOv=null;NPCS().forEach(k=>{if(k.st==='cut'){k.st='base';k.x=k.bx;k.z=k.bz;k.pose=''}});buns.forEach(b=>{if(b.st==='cut')b.st='wander'});pl.pose='';HERO.pose='';
+async function cutEnd(){await fadeOut();cine(false);camOv=null;NPCS().forEach(k=>{if(k.st==='cut'){k.st='base';k.x=k.bx;k.z=k.bz;k.pose=''}});buns.forEach(b=>{if(b.st==='cut')b.st='wander'});pl.pose='';HERO.pose='';cat.scene=null;cat.on=false;
 inCut=false;mode='play';want=autoSong();snapCam();await fadeIn()}
 const kidTalkAnim=(w,t)=>{const A=[GUS,MAG,ERI].find(a=>a.name===w);if(A)A.talk=Math.min(2.4,t.length*.045)};
 
