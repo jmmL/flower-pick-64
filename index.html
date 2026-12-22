@@ -924,32 +924,56 @@ sl.add(tube([[-.4,.4,1.06],[-.25,.3,1.35],[0,.07,1.55],[.25,.3,1.35],[.4,.4,1.06
 /* Christmas tree, presents, snowmen */
 /* [material, its glow by day, how much more by night]: a little light of her own, so she shows after dark */
 const dancerGlow=[],lit=(m,day,more)=>{recolours(m);dancerGlow.push([m,day,more]);return m};
-/* the ballerina on top of it, up on one toe with her arms rounded over her head. She is modelled from
-   the tip of that toe, facing +z */
-function ballerina(){const g=new T.Group(),skin=0xf6c9a8,tights=0xfbe3e0,pink=0xf08cab,hair=0x7a4a2c;
-const{ball,limb}=clay,parts=[limb([0,.015,0],[0,.13,0],.028,.034,tights,{k:.03}),limb([0,.13,0],[0,.33,0],.034,.048,tights,{k:.03}),limb([0,.33,0],[0,.54,0],.048,.066,tights,{k:.03}),
-/* the other foot drawn up to her knee */
-limb([.04,.54,0],[.23,.41,.03],.062,.042,tights,{k:.03}),limb([.23,.41,.03],[.045,.31,.035],.042,.026,tights,{k:.02}),
-ball([0,.56,0],[.092,.075,.078],pink,{k:.05}),ball([0,.66,0],[.062,.085,.055],pink,{k:.05}),ball([0,.755,0],[.092,.085,.068],pink,{k:.05}),
-limb([0,.8,0],[0,.92,0],.033,.033,skin,{k:.03}),ball([0,1.025,.005],.132,skin,{k:.025}),ball([0,1.14,-.075],.068,hair,{k:.02}),
-...[-1,1].flatMap(s=>[limb([s*.075,.795,0],[s*.235,.95,.01],.036,.031,skin,{k:.025}),limb([s*.235,.95,.01],[s*.19,1.17,.03],.031,.027,skin,{k:.02}),limb([s*.19,1.17,.03],[s*.04,1.27,.04],.027,.027,skin,{k:.02})])];
-const C={tights:new T.Color(tights),pink:new T.Color(pink),hair:new T.Color(hair),skin:new T.Color(skin)};
-const geo=clay.mesh(parts,{cell:.014,paint:(c,x,y,z)=>{if(y<.12)c.copy(C.pink);else if(y>.5&&y<.8&&Math.abs(x)<.1)c.copy(C.pink);
- else if(Math.hypot(x,y-1.025,z-.005)<.15||y>1.13&&z<0){/* hair over the crown and the back of her head, parted above her face */
-  if(Math.abs(x)<.16&&(z<-.025||y-1.025>.085-Math.abs(x)*.35))c.copy(C.hair)}}});
-g.add(M(geo,lit(L(0xffffff,{vertexColors:true,emissive:0x2a1a18}),1,2.4)));
-/* two frilled layers of tutu */
-const frill=(r,y,drop,col,turn)=>{const n=48,pos=[],idx=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2+turn,w=i%4<2?1:.88,s=Math.sin(a),c=Math.cos(a);pos.push(s*.06,y,c*.06,s*r*w,y-drop+(i%4<2?0:.012),c*r*w)}
- for(let i=0;i<n;i++){const a=i*2,b=(i+1)%n*2;idx.push(a,a+1,b+1,a,b+1,b)}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(pos,3));q.setIndex(idx);q.computeVertexNormals();
- return M(q,lit(L(col,{side:T.DoubleSide,emissive:col,emissiveIntensity:.18}),.18,.2))};
-g.add(frill(.31,.605,.085,0xf4a6bf,0),frill(.27,.635,.06,0xfdd9e4,.13));
-for(const s of[-1,1]){const e=M(Sph(.017,8,6),B(0x3b2c2a));e.position.set(s*.045,1.02,.134);g.add(e);const k=M(Sph(.022,8,6),L(0xee9a92));k.scale.z=.4;k.position.set(s*.077,.983,.118);g.add(k)}
+/* the ballerina on top of it, all in white, up on one toe with her arms rounded over her head. She is
+   modelled from the tip of that toe, facing +z */
+function ballerina(){const g=new T.Group(),{ball,limb}=clay,V=a=>new T.Vector3(...a);
+const skin=0xffe4d8,white=0xffffff,tights=0xf6f4fa,hair=0x74462a,C={skin:new T.Color(skin),white:new T.Color(white),hair:new T.Color(hair)};
+/* a smooth limb along a curve, its thickness read off [r at start, ..., r at end] */
+const curve=(pts,rs,col,n=14)=>{const c=new T.CatmullRomCurve3(pts.map(V)),r=t=>{const a=t*(rs.length-1),i=Math.min(rs.length-2,a|0);return lerp(rs[i],rs[i+1],a-i)};
+ return Array.from({length:n},(_,i)=>limb(c.getPoint(i/n).toArray(),c.getPoint((i+1)/n).toArray(),r(i/n),r((i+1)/n),col,{k:.008}))};
+const lm=glow=>lit(L(0xffffff,{vertexColors:true,emissive:glow}),1,2),
+ add=(parts,cell,paint,glow=0x2c2830)=>g.add(M(clay.mesh(parts,{cell,paint}),lm(glow)));
+add([/* the leg she stands on: thigh, knee, calf, ankle and a pointed foot */
+...curve([[0,.012,.012],[0,.075,.004],[0,.19,-.008],[0,.32,.004],[.008,.45,0],[.026,.6,0]],[.012,.022,.042,.031,.046,.056],tights,20),
+/* the other foot drawn up to her knee, toe pointed */
+...curve([[.045,.6,0],[.13,.49,.012],[.215,.395,.025]],[.054,.043,.031],tights),...curve([[.215,.395,.025],[.13,.355,.032],[.072,.33,.034]],[.031,.037,.021],tights),
+...curve([[.072,.33,.034],[.042,.305,.04],[.022,.275,.042]],[.021,.018,.01],tights,6),
+ball([0,.615,0],[.078,.06,.062],white,{k:.04}),ball([0,.7,0],[.047,.085,.042],white,{k:.05}),ball([0,.785,.004],[.074,.07,.052],white,{k:.05}),
+limb([-.07,.825,0],[.07,.825,0],.028,.028,white,{k:.035}),limb([0,.83,0],[0,.975,.004],.027,.025,skin,{k:.022}),
+/* arms in one long curve each, a little space between her hands */
+...[-1,1].flatMap(s=>[...curve([[s*.078,.832,0],[s*.175,.885,.006],[s*.215,.995,.018],[s*.196,1.13,.028],[s*.125,1.228,.036],[s*.052,1.262,.042]],[.029,.023,.021,.018,.017,.013],skin,22),
+ ball([s*.038,1.263,.043],[.024,.013,.015],skin,{k:.012})])],.0095,
+/* a sweetheart neckline, thin straps, then the white of bodice, tights and slippers */
+(c,x,y,z)=>{const ax=Math.abs(x),neck=.822+(z>0?.018*Math.sin(Math.min(1,ax/.062)*Math.PI):0);
+ if(y>.56&&ax<.1)c.copy(C.white);if(y>.74)c.lerp(C.skin,ax>=.1?1:clay.ss(neck-.005,neck+.005,y))});
+/* her head, hair drawn back from a soft middle parting into a bun */
+const HY=1.062;
+add([ball([0,HY,.004],[.098,.108,.098],skin,{k:.02}),ball([0,HY-.042,.028],[.062,.06,.062],skin,{k:.04}),ball([0,HY+.022,-.022],[.108,.104,.102],hair,{k:.012}),
+ ball([0,HY+.092,-.074],.052,hair,{k:.012})],.0075,
+(c,x,y,z)=>{const dy=y-HY,ax=Math.abs(x),edge=Math.min(.066-x*x*9-ax*.12-dy,z+.012-Math.max(0,dy)*.25,.093-ax);
+ c.copy(C.hair).lerp(C.skin,clay.ss(-.004,.004,edge))},0x261c1e);/* a touch warmer, so her hair stays brown at night */
+/* ears, and a white ribbon round her bun */
+for(const s of[-1,1]){const ear=M(Sph(.018,10,8),L(skin,{emissive:0x2c2830}));ear.scale.set(.6,1.1,.85);ear.position.set(s*.099,HY-.012,.002);g.add(ear)}
+{const band=M(new T.TorusGeometry(.043,.009,6,18),L(white,{emissive:0x383844}));band.position.set(0,HY+.078,-.062);band.rotation.x=Math.PI/2-.68;g.add(band)}
+/* three gathered layers of tulle, each a little shorter than the one under it */
+const frill=(r,y,drop,col,turn)=>{const n=72,pos=[],idx=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2+turn,q=i%6,w=[1,.985,.95,.91,.95,.985][q],s=Math.sin(a),c=Math.cos(a),lift=q<3?.007:-.007;
+  pos.push(s*.048,y,c*.048, s*r*.62,y-drop*.25+lift*.5,c*r*.62, s*r*w,y-drop+lift,c*r*w)}
+ for(let i=0;i<n;i++){const a=i*3,b=(i+1)%n*3;for(const k of[0,1])idx.push(a+k,a+k+1,b+k+1,a+k,b+k+1,b+k)}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+ return M(geo,lit(L(col,{side:T.DoubleSide,emissive:col,emissiveIntensity:.14}),.14,.16))};
+g.add(frill(.3,.665,.085,0xdfe4f4,0),frill(.275,.682,.07,0xeef0fa,.09),frill(.235,.7,.055,white,.04));
+/* satin ribbons crossed at her ankle */
+for(const t of[.45,-.45]){const r=M(new T.TorusGeometry(.0235,.0045,5,16),L(0xc9d0ee,{emissive:0x303040}));r.position.set(0,.092,.001);r.rotation.set(Math.PI/2,t,0);g.add(r)}
+for(const s of[-1,1]){const e=M(Sph(.012,10,8),B(0x3b2c2a));e.scale.set(1,1.25,.6);e.position.set(s*.033,HY-.002,.101);g.add(e);
+ const brow=M(new T.TorusGeometry(.017,.0028,5,10,Math.PI*.7),B(0x6a4028));brow.rotation.z=Math.PI*.15;brow.position.set(s*.034,HY+.012,.1);g.add(brow);
+ const k=M(Sph(.015,8,6),L(0xffc4bc,{emissive:0x3a2020}));k.scale.z=.3;k.position.set(s*.054,HY-.033,.087);g.add(k)}
+const lip=M(Sph(.01,8,6),L(0xd9707c,{emissive:0x30181c}));lip.scale.set(1.35,.6,.5);lip.position.set(0,HY-.052,.092);g.add(lip);
 shad(g);weld(g);return g}
 let dancer;
 {const xt=wi(new T.Group()),xm=L(0x3f7656,{vertexColors:true}),XF=[0,1,2,3].map(i=>[2-i*.4,1.6,.95+i*.95]);xt.add(M(trunkG,trunkM));
 xt.add(leafy(M(fir(XF),xm)),leafy(M(fir(XF,true),boughSnowM)));
 for(let i=0;i<4;i++){for(let j=0;j<6;j++){const a=j/6*Math.PI*2+i,rr=(1.9-i*.4)*.76,col=[0xd8564f,0xf2c75a,0x8ab0e0,0xe9a0bd][(i+j)%4],b=M(Sph(.12,10,8),Ph(col,{emissive:col,emissiveIntensity:.25,shininess:90,specular:0xffffff}));b.position.set(Math.cos(a)*rr,1.4+i*.95,Math.sin(a)*rr);xt.add(b)}}
-dancer=ballerina();dancer.scale.setScalar(1.15);dancer.position.y=5.3;dancer.rotation.y=CYAW;
+dancer=ballerina();dancer.scale.setScalar(1.18);dancer.position.y=5.37;dancer.rotation.y=CYAW;
 xt.position.set(XT.x,0,XT.z);shad(xt);xt.add(dancer);scene.add(xt);weld(xt,[dancer]);cols.push({x:XT.x,z:XT.z,r:1.3,s:'winter'});
 [[-16,-5,0xcf5148,0xf2d27a],[-13.6,-5.3,0x4f8a62,0xf2d27a],[-14.7,-4.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);for(const k of[-1,1]){const lp=M(new T.TorusGeometry(s*.14,s*.05,8,16),rb);lp.position.set(k*s*.14,s*.8+s*.1,0);lp.rotation.z=-k*.5;lp.scale.y=.7;g.add(lp)}const kn=M(Sph(s*.09,10,8),rb);kn.position.y=s*.84;g.add(kn);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g)});
 [[-30,2],[-12,12]].forEach(([x,z])=>{const g=wi(new T.Group());[[.6,.55],[.43,1.45],[.32,2.12]].forEach(([r,y])=>{const s=M(Sph(r,16,12),snowM);s.position.y=y;g.add(s)});
