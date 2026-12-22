@@ -149,6 +149,7 @@ spot({x:-24.9,z:-3.6,r:1.5,label:'Thread?',on:()=>autumn()&&!!st().ask&&!st().th
 
 /* --- wood pigeons, all year round. Autumn and winter berries ferment, so then they are too tiddly to fly: they
    only waddle, very slowly, and will not get out of anyone's way. In spring and summer they clatter off. --- */
+let pigeonry;
 {const P={x:-21,z:15},flock=new T.Group(),berries=new T.Group(),bm=L(0x8a94a8),wm=L(0x6a7488),nm=Ph(0x5a9a80,{shininess:90}),white=L(0xf4f2ec),birds=[],berry=Ph(0xc81830,{shininess:90}),bg=Sph(.085,8,6);scene.add(flock);flock.add(berries);
 for(let i=0;i<20;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*1.9;prop(berries,bg,berry,P.x+Math.cos(a)*d,.09,P.z+Math.sin(a)*d)}
 weld(berries);
@@ -191,6 +192,7 @@ q.wings.forEach((w,j)=>{const s=j?1:-1;w.rotation.z=flap?s*(1.1+Math.sin(now*28)
 q.hic.visible=boozy&&!peck&&(now*1.3+q.o)%2<.7;q.hic.position.y=1.1+((now*1.3+q.o)%2)*.25;
 q.col.x=q.x;q.col.z=q.z;q.col.off=!(boozy&&q.st==='walk'&&area==='top');if(q.st==='walk')closest=Math.min(closest,pd)});
 cooT-=dt;if(cooT<=0){cooT=rand(11,22);if(closest<14&&area==='top'&&mode==='play'&&!isNight())coo(.2*clamp(1.25-closest/14,.2,1),boozy)}});
+pigeonry={birds,coo};
 spot({x:P.x,z:P.z,r:2,label:'Look',on:()=>drunk()&&area==='top',act:()=>{coo(.2,true);return tell(pickOne(winter()?['These berries have been in the cold for weeks. One sniff and your whiskers go fizzy.','"Hoo HOOO hoo," says a pigeon, to a snowball. It thinks you are two gophers.','A pigeon tries to take off, thinks better of it, and sits on your foot. It is staying there.']:['The berries are just starting to turn fizzy. One pigeon hiccups and sits down.','A pigeon eats one more berry. "Just the one," it says. It has said that all morning.','You ask the pigeon to budge. The pigeon considers this very slowly, and does not.']))}})}
 
 /* --- the firethorn trained flat against the extension, under its window: white in spring, green berries
