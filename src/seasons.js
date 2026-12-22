@@ -2,6 +2,8 @@
 const SNAME={spring:'Spring',summer:'Summer',autumn:'Autumn',winter:'Winter'},SORDER=['spring','summer','autumn','winter'];
 const nextSeason=()=>SORDER[(SORDER.indexOf(season)+1)%4];
 const SPOTS=[],perFrame=[],onSeason=[],onLand=[];
+/* the word under the clock is not "Sunny" after dark */
+{let was=false;perFrame.push(()=>{const n=isNight();if(n!==was){was=n;updHud()}})}
 /* state added by this update, kept inside the save */
 const q4=()=>S.q4||(S.q4={apples:0,berries:0,crumbles:0,acorns:0});
 
@@ -52,6 +54,6 @@ SONGS.spring=Object.assign({},SONGS.day,{bpm:112,lead:'fl'});SONGS.autumn=Object
 /* --- drifting petals and leaves, plus scenery that belongs to one season --- */
 const sprG=new T.Group(),autG=new T.Group();scene.add(sprG,autG);
 const drift=[],driftM=[0,1,2].map(i=>B(0xffffff,{side:T.DoubleSide}));
-{const g=new T.PlaneGeometry(.2,.13);for(let i=0;i<60;i++){const m=M(g,driftM[i%3]);scene.add(m);drift.push({m,x:rand(-12,12),y:rand(0,7),z:rand(-12,12),o:rand(0,9)})}}
+{for(let i=0;i<60;i++){const m=M(petalG,driftM[i%3]);scene.add(m);drift.push({m,x:rand(-12,12),y:rand(0,7),z:rand(-12,12),o:rand(0,9)})}}
 onSeason.push(s=>{sprG.visible=s==='spring';autG.visible=s==='autumn';const c=s==='spring'?[0xffd8e6,0xfff4f8,0xf8b0cc]:[0xd8642e,0xe39a2f,0xb2402c];driftM.forEach((m,i)=>m.color.setHex(c[i]));drift.forEach(d=>d.m.visible=s==='spring'||s==='autumn');grassM.color.setHex(s==='spring'?0xd8f4b8:s==='autumn'?0xffca78:0xffffff)});
-perFrame.push(dt=>{if(blossomCD>0)blossomCD-=dt;if(season!=='spring'&&season!=='autumn')return;const leaf=season==='autumn'?1.5:1;drift.forEach(d=>{d.y-=dt*(.5+d.o%1*.4);d.x+=dt*(.5+Math.sin(now+d.o)*.6);if(d.y<0){d.y=rand(5,7);d.x=rand(-14,8);d.z=rand(-12,12)}d.m.visible=area==='top';d.m.position.set(pl.x+d.x,d.y,pl.z+d.z);d.m.rotation.set(now*2+d.o,now+d.o,d.o);d.m.scale.setScalar(leaf)})});
+perFrame.push(dt=>{if(blossomCD>0)blossomCD-=dt;if(season!=='spring'&&season!=='autumn')return;const leaf=season==='autumn'?1.5:1;drift.forEach(d=>{d.y-=dt*(.5+d.o%1*.4);d.x+=dt*(.5+Math.sin(now+d.o)*.6);if(d.y<0){d.y=rand(5,7);d.x=rand(-14,8);d.z=rand(-12,12)}d.m.visible=area==='top';d.m.position.set(pl.x+d.x,d.y,pl.z+d.z);d.m.rotation.set(now*2+d.o,now+d.o,d.o);d.m.scale.setScalar(leaf*lensFade(d.m.position))})});

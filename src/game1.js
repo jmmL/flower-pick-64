@@ -18,7 +18,7 @@ const rankDue=()=>{let r=0;RANKS.forEach((k,i)=>{if(found()>=k.at)r=i});return r
 const CROWN={spring:['primrose','tulip','bluebell','daisy','violet'],autumn:['michaelmas','saffron','heather','daisy','thrift'],summer:['poppy','butter','corn','daisy','fox'],winter:['snowdrop','aconite','crocus','daisy','xrose']};
 const pending=()=>!S.intro||rankDue()>S.rank||(!S.q.crownAsk&&found()>=5)||(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1)||storyDue();
 function updHud(){$('sc').textContent=S.coins;$('spc').textContent=found()+'/'+SP.length;$('clvw').hidden=!clover;$('clvn').textContent=clover;
-const w={clear:season==='winter'?'Crisp':'Sunny',rain:'Rainy',fog:'Foggy',stars:'Starry',fullmoon:'Full moon',snow:'Snowy'}[S.wx]||'';$('dayl').textContent='Day '+S.day+(w?' · '+w:'')}
+const w={clear:season==='winter'?'Crisp':isNight()?'Clear':'Sunny',rain:'Rainy',fog:'Foggy',stars:'Starry',fullmoon:'Full moon',snow:'Snowy'}[S.wx]||'';$('dayl').textContent='Day '+S.day+(w?' · '+w:'')}
 let hintT=0;function hint(t,d=4){$('hint').textContent=t;$('hint').hidden=!t;hintT=d}
 function banner(big,small){const old=$('banner');if(old)old.remove();const d=document.createElement('div');d.id='banner';const b=document.createElement('b');b.textContent=big;d.appendChild(b);if(small){const s=document.createElement('small');s.textContent=small;d.appendChild(s)}document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 function applyLook(){const h=S.hat==='auto'?(season==='winter'?'beanie':'straw'):S.hat;Object.entries(GUS.hats).forEach(([k,o])=>o.visible=k===h);

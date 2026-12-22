@@ -5,6 +5,10 @@
 const font=document.createElement('link');font.rel='stylesheet';font.href=`https://fonts.googleapis.com/css2?family=${STYLE.font.load}&display=swap`;document.head.appendChild(font);
 const hand=font.cloneNode();hand.href=`https://fonts.googleapis.com/css2?family=${STYLE.journal.load}&display=swap`;document.head.appendChild(hand);
 const vars=o=>Object.entries(o).map(([k,v])=>`--l-${k}:${v}`).join(';');
+/* the journal button's open book, and the cross that takes its place, drawn so they sit dead centre */
+const SVG=b=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke="${C.ink}" stroke-linejoin="round" stroke-linecap="round">${b}</svg>`,
+BOOK=SVG('<path d="M3 11Q14 6 24 12Q34 6 45 11V39Q34 35 24 41Q14 35 3 39Z" fill="#c9554a" stroke-width="3"/><path d="M7 11Q16 8 24 14V36Q16 31 7 33ZM41 11Q32 8 24 14V36Q32 31 41 33Z" fill="'+C.paper+'" stroke-width="2.2"/><path d="M11 17q5-1 9 2M11 23q5-1 9 2" fill="none" stroke="#b79a72" stroke-width="2"/><g fill="#f2a93c" stroke="none"><circle cx="33" cy="17.500" r="2.600"/><circle cx="36.300" cy="20" r="2.600"/><circle cx="35" cy="23.800" r="2.600"/><circle cx="31" cy="23.800" r="2.600"/><circle cx="29.700" cy="20" r="2.600"/></g><circle cx="33" cy="21" r="2" fill="#8a4a24" stroke="none"/>'),
+CROSS=SVG('<path d="M16 16L32 32M32 16L16 32" stroke-width="5"/>');
 const css=document.createElement('style');document.head.appendChild(css);
 css.textContent=`
 body{--l-font:${STYLE.font.family},sans-serif}
@@ -25,10 +29,12 @@ html,body{font-family:${STYLE.font.family},system-ui,sans-serif;font-weight:800}
 #clock{width:40px;height:40px;border-width:2px;box-shadow:0 0 0 2px var(--ink)}
 #hand{height:16px}
 #dayl{font-size:12px}
-#bS{font-size:0;width:44px;height:44px;border-radius:50%;background:var(--l-paper);color:var(--l-ink);box-shadow:0 3px 0 var(--l-ink);text-shadow:none}
-#bS::after{content:'';position:absolute;left:10px;top:11px;width:20px;height:17px;border-radius:3px;background:linear-gradient(90deg,#c9675e 0 46%,var(--ink) 46% 54%,#c9675e 54%);border:2px solid var(--ink)}
+#bS{font-size:0;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;text-shadow:none}
+#bS::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,${encodeURIComponent(BOOK)}") center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(58,36,26,.55))}
+#bS:active{transform:translateY(2px)}
 /* while haggling the same button walks away */
-.tr:has(#ls:not(:empty)) #bS::after{content:'\\2715';left:0;top:0;width:100%;height:100%;border:0;background:none;font-size:22px;line-height:40px;text-align:center}
+.tr:has(#ls:not(:empty)) #bS{width:44px;height:44px;border-radius:50%;background:var(--l-paper);box-shadow:0 0 0 2px var(--l-ink),0 4px 0 2px var(--l-ink)}
+.tr:has(#ls:not(:empty)) #bS::after{filter:none;background-image:url("data:image/svg+xml,${encodeURIComponent(CROSS)}")}
 /* A and B */
 .pad{transform:scale(${STYLE.buttons.scale});transform-origin:100% 100%}
 .btn{color:var(--l-ink);text-shadow:none;font-weight:800;border:var(--l-ring) solid}
