@@ -113,8 +113,17 @@ blob(.45,0,0,g);shad(g);scene.add(g);weld(b,[rib,nz]);buns.push({g,b,bend,nose:n
 
 /* bee */
 const bee={g:new T.Group(),on:false,x:0,y:2,z:0,tgt:null,t:30,st:'off',wing:[]};
-{const b=bee.g;const bd=M(Sph(.16,14,10),L(0xf2c94c));bd.scale.set(1,.9,1.3);b.add(bd);for(const z of[-.06,.1]){const s=M(new T.TorusGeometry(.14,.035,6,16),L(0x3a241a));s.position.z=z;s.scale.set(1,.9,1);b.add(s)}
-const h=M(Sph(.1,10,8),L(0x3a241a));h.position.z=.22;b.add(h);for(const s of[-1,1]){const w=M(Sph(.12,10,6),Ph(0xeef6ff,{transparent:true,opacity:.6,shininess:100,specular:0xffffff}));w.scale.set(1,.15,.6);w.position.set(s*.12,.13,0);b.add(w);bee.wing.push(w)}
+{const b=bee.g,{ball,limb,ss}=clay,gold=0xf4c438,dark=0x3a241a,P=[ball([0,.02,.07],[.125,.125,.11],0xc88a30),ball([0,.01,-.15],[.15,.14,.19],gold,{k:.025}),ball([0,.015,.21],[.115,.11,.095],0xd8a040,{k:.02}),limb([0,0,-.3],[0,-.02,-.38],.04,.006,dark,{k:.03})];
+for(const s of[-1,1]){P.push(limb([s*.04,.09,.25],[s*.1,.21,.33],.014,.012,dark,{k:.02}),ball([s*.1,.215,.335],.028,dark,{k:.01}));
+ for(const z of[.13,.02,-.1])P.push(limb([s*.08,-.07,z],[s*.14,-.17,z-.02],.022,.016,dark,{k:.02}))}
+const brown=new T.Color(dark);
+b.add(M(clay.mesh(P,{cell:.011,paint:(c,x,y,z)=>{if(y>-.12&&z<.04)c.lerp(brown,Math.max(ss(.02,.005,Math.abs(z+.09)-.028),ss(.02,.005,Math.abs(z+.23)-.028)))}}),clay.skin));
+for(const s of[-1,1]){const e=M(Sph(.058,12,10),eyeM);e.scale.set(.8,1.15,.85);e.position.set(s*.07,.035,.282);b.add(e);const gl=M(Sph(.014,6,4),B(0xffffff));gl.position.set(s*.092,.066,.327);b.add(gl)}
+/* two rounded wings a side, swinging from where they join the back */
+const wm=Ph(0xeef6ff,{transparent:true,opacity:.78,shininess:100,specular:0xffffff,emissive:0x222c38,side:T.DoubleSide,depthWrite:false});
+for(const s of[-1,1]){const w=new T.Group();w.position.set(s*.05,.12,.03);
+ for(const[x,z,l,wd,a]of[[.19,.01,.21,.11,.25],[.14,-.11,.14,.08,.65]]){const m=M(new T.CircleGeometry(1,14).rotateX(-Math.PI/2).scale(l,1,wd),wm);m.position.set(s*x,.004,z);m.rotation.y=s*a;w.add(m)}
+ b.add(w);bee.wing.push(w)}
 b.visible=false;scene.add(b)}
 /* visitors: Opal butterfly (summer) and robin (winter) */
 const vis={on:false,st:'off',t:20,f:null,x:0,y:3,z:0};
@@ -125,7 +134,7 @@ for(const s of[-1,1])P.push(ball([s*.14,.005,-.05],[.05,.095,.16],0x6e4e3a,{k:.0
 const red=new T.Color(0xe0582e),F=clay.field(P);robin.add(M(clay.mesh(P,{cell:.014,paint:(c,x,y,z)=>{c.lerp(red,clay.ss(.04,.08,z)*clay.ss(.15,.11,y)*clay.ss(.15,.11,Math.abs(x)))}}),clay.skin));
 const bk=M(new T.ConeGeometry(.032,.095,8),L(0xe8b040));bk.rotation.x=Math.PI/2;bk.position.set(0,.11,clay.reach(F,0,.11,0,0)+.035);robin.add(bk);
 for(const s of[-1,1]){const x=clay.reach(F,0,.145,.17,s*Math.PI/2),e=M(Sph(.022,8,6),eyeM);e.position.set(s*(x-.006),.145,.17);robin.add(e);const gl=M(Sph(.007,6,4),B(0xffffff));gl.position.set(s*(x+.006),.153,.186);robin.add(gl);
- const leg=M(new T.CylinderGeometry(.012,.012,.11,5),L(0x5a3c2c));leg.position.set(s*.06,-.19,.02);robin.add(leg);const foot=M(new T.BoxGeometry(.045,.018,.09),L(0x5a3c2c));foot.position.set(s*.06,-.243,.035);robin.add(foot)}
+ const leg=M(new T.CylinderGeometry(.012,.012,.11,5),L(0x5a3c2c));leg.position.set(s*.06,-.19,.02);robin.add(leg);for(const[a,l]of[[-.6,.07],[0,.08],[.6,.07],[Math.PI,.045]]){const toe=M(new T.CylinderGeometry(.005,.01,l,5).rotateX(Math.PI/2).translate(0,0,l/2),L(0x5a3c2c));toe.position.set(s*.06,-.243,.02);toe.rotation.y=a;robin.add(toe)}}
 robin.visible=false;scene.add(robin)}
 /* Professor Hoot */
 /* mkOwl() gives a Hoot: g is the owl, live(dt,talking) moves him */
@@ -157,5 +166,14 @@ const s=1+Math.sin(now*2.2)*.012+puff*.05;g.children[0].scale.set(s,1+Math.sin(n
 return{g,live}};
 const HOOT=mkOwl(),OWL=HOOT.g;OWL.visible=false;scene.add(OWL);
 /* snails */
-const snails=[];{const shT=ctex(64,64,g=>{g.fillStyle='#c89a62';g.fillRect(0,0,64,64);g.strokeStyle='#8a5a32';g.lineWidth=5;g.beginPath();for(let a=0;a<18;a+=.2){const r=a*1.7;g.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r)}g.stroke()});
-for(let i=0;i<3;i++){const g=new T.Group(),bd=M(Sph(.12,10,8),L(0xb8c890));bd.scale.set(.8,.5,2.2);bd.position.y=.06;g.add(bd);const sh=M(Sph(.18,14,10),L(0xffffff,{map:shT}));sh.position.set(0,.2,-.05);sh.scale.z=.7;sh.rotation.y=Math.PI/2;g.add(sh);for(const s of[-1,1]){const st=M(new T.CylinderGeometry(.012,.012,.16,4),L(0xb8c890));st.position.set(s*.04,.16,.24);st.rotation.x=.4;g.add(st);const e=M(Sph(.025,6,4),eyeM);e.position.set(s*.04,.23,.27);g.add(e)}g.visible=false;shad(g);scene.add(g);snails.push({g,x:0,z:0,a:0})}}
+const snails=[];{const{ball,limb}=clay,skin=0xc4cc90,P=[ball([0,.055,.02],[.095,.06,.2],skin),limb([0,.05,-.1],[0,.022,-.34],.055,.012,skin,{k:.05}),limb([0,.06,.13],[0,.14,.25],.07,.058,skin,{k:.05})];
+for(const s of[-1,1])P.push(limb([s*.03,.17,.26],[s*.085,.31,.31],.018,.014,skin,{k:.025}),ball([s*.085,.315,.312],.03,skin,{k:.012}),limb([s*.025,.12,.3],[s*.06,.1,.37],.014,.01,skin,{k:.02}));
+const body=clay.mesh(P,{cell:.011});
+/* the shell is one coiled tube, getting thinner as it winds in */
+const shell=(()=>{const N=110,K=14,pos=[],col=[],idx=[],a0=new T.Color(0xd8a05c),a1=new T.Color(0x8a5428),c=new T.Color();
+for(let i=0;i<=N;i++){const t=i/N*Math.PI*5.2,f=Math.exp(-.16*t),R=.14*f,r=.098*f,an=-Math.PI/2-t,sn=Math.sin(an),cs=Math.cos(an),x=.045*(1-f),cy=.235-.01*(1-f),cz=-.07;
+ for(let k=0;k<=K;k++){const q=k/K*Math.PI*2,o=Math.cos(q)*r;pos.push(x+Math.sin(q)*r*.95,cy+sn*(R+o),cz+cs*(R+o));
+  c.copy(a0).lerp(a1,clay.ss(.55,.9,Math.abs(Math.sin(t*3.2+Math.cos(q)))));if(Math.cos(q)<-.7)c.lerp(a1,.6);col.push(c.r,c.g,c.b)}}
+for(let i=0;i<N;i++)for(let k=0;k<K;k++){const a=i*(K+1)+k,b=a+K+1;idx.push(a,a+1,b,a+1,b+1,b)}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g})();
+for(let i=0;i<3;i++){const g=new T.Group();g.add(M(body,clay.skin),M(shell,clay.skin));for(const s of[-1,1]){const e=M(Sph(.017,8,6),eyeM);e.position.set(s*.09,.33,.33);g.add(e)}g.visible=false;shad(g);scene.add(g);snails.push({g,x:0,z:0,a:0})}}

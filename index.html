@@ -729,7 +729,9 @@ const foam=surfRing(SAND+1.6,SAND+3.2,0xfbf4e6,.5,-1.1),foam2=surfRing(SAND+2.6,
 {const pd=M(new T.CircleGeometry(POND.r,40),pondM);pd.rotation.x=-Math.PI/2;pd.position.set(POND.x,.035,POND.z);pd.receiveShadow=true;scene.add(pd);
 const pr=M(new T.TorusGeometry(POND.r+.15,.2,8,40),L(0xb9ab8f));pr.rotation.x=-Math.PI/2;pr.scale.z=.5;pr.position.set(POND.x,.05,POND.z);pr.receiveShadow=true;scene.add(pr);
 for(let i=0;i<5;i++){const a=i*1.4+.4,d=.7+i*.32,lp=su(M(new T.CircleGeometry(.42,16,.4,Math.PI*1.8),L(0x6f9a4c)));lp.rotation.x=-Math.PI/2;lp.rotation.z=a;lp.position.set(POND.x+Math.cos(a)*d,.05,POND.z+Math.sin(a)*d);scene.add(lp)}
-[[1,.4],[-1.4,.9]].forEach(([dx,dz])=>{const r=su(M(Sph(.1,8,6),L(0xf0d0e0)));r.position.set(POND.x+dx,.1,POND.z+dz);scene.add(r)})}
+/* water lilies: two rings of pointed petals round a yellow heart */
+{const petal=new T.SphereGeometry(1,8,6).scale(.04,.022,.11).translate(0,0,.1),ring=(n,tilt,turn)=>merge(Array.from({length:n},(_,i)=>petal.clone().rotateX(-tilt).rotateY(i/n*Math.PI*2+turn))),outer=ring(9,.4,0),inner=ring(7,.95,.3),pink=L(0xf4b8d0),pale=L(0xfdeef4),heart=L(0xf6cc3c);
+[[1,.4],[-1.4,.9]].forEach(([dx,dz])=>{const r=su(new T.Group());r.add(M(outer,pink),M(inner,pale),M(Sph(.045,8,6),heart));r.position.set(POND.x+dx,.085,POND.z+dz);r.scale.setScalar(1.15);scene.add(r)})}}
 /* hill */
 const hillG=new T.SphereGeometry(HILL.r,48,14,0,Math.PI*2,0,Math.PI/2);hillG.scale(1,.45,1);{const u=hillG.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*2,u.getY(i)*2)}const hill=M(hillG,topM);hill.position.set(HILL.x,0,HILL.z);hill.receiveShadow=true;hill.castShadow=true;scene.add(hill);
 /* tall rock */
@@ -877,8 +879,13 @@ for(let i=0;i<10;i++){const a=i/10*Math.PI*2;mush(RING.x+Math.cos(a)*RING.r,RING
 {const bl=su(M(new T.PlaneGeometry(2.8,2.2),L(0xffffff,{map:checkT})));bl.rotation.x=-Math.PI/2;bl.rotation.z=.2+CYAW;bl.position.set(BASE.x,.04,BASE.z);bl.receiveShadow=true;scene.add(bl);
 const bk=su(M(new T.CylinderGeometry(.3,.24,.32,12),L(0xb88f5e)));{const q=rvA(BASE.x,BASE.z,.9,-.5);bk.position.set(q.x,.18,q.z)}shad(bk);scene.add(bk);
 const jug=su(M(new T.CylinderGeometry(.13,.15,.38,12),Ph(0xf6d870,{transparent:true,opacity:.8,shininess:90})));{const q=rvA(BASE.x,BASE.z,.55,-.75);jug.position.set(q.x,.2,q.z)}scene.add(jug);
-const sl=wi(new T.Group()),slM=L(0xc4523f),rnM=L(0x8b6b4c);const seat=M(new T.BoxGeometry(1,.12,1.9),slM);seat.position.y=.32;sl.add(seat);
-for(const sx of[-.42,.42]){const rn=M(new T.BoxGeometry(.08,.08,2.1),rnM);rn.position.set(sx,.06,0);sl.add(rn);for(const sz of[-.6,.6]){const p=M(new T.BoxGeometry(.08,.28,.08),rnM);p.position.set(sx,.18,sz);sl.add(p)}}
+const sl=wi(new T.Group()),slM=L(0xc4523f),rnM=L(0x8b6b4c);/* a wooden toboggan: slats on two runners that curl up at the front, and a rope to pull it */
+const tube=(pts,r)=>M(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),24,r,7),rnM);
+for(const sx of[-.4,.4]){sl.add(tube([[sx,.06,-.95],[sx,.05,0],[sx,.06,.75],[sx,.16,1.08],[sx,.38,1.14],[sx,.44,.98]],.045));
+ for(const sz of[-.65,0,.6]){const p=M(new T.CylinderGeometry(.04,.04,.24,7),rnM);p.position.set(sx,.18,sz);sl.add(p)}}
+for(let i=0;i<4;i++){const sm=M(new T.BoxGeometry(.21,.07,1.7),slM);sm.position.set((i-1.5)*.25,.33,-.08);sl.add(sm)}
+for(const sz of[-.65,.6]){const c=M(new T.BoxGeometry(1,.06,.12),rnM);c.position.set(0,.285,sz);sl.add(c)}
+sl.add(tube([[-.4,.4,1.06],[-.25,.3,1.35],[0,.07,1.55],[.25,.3,1.35],[.4,.4,1.06]],.018));
 {const q=rvA(BASE.x,BASE.z,1.3,-.9);sl.position.set(q.x,0,q.z)}sl.rotation.y=.5+CYAW;shad(sl);scene.add(sl);cols.push({x:BASE.x,z:BASE.z,r:1.3,pass:1});weld(sl)}
 /* Christmas tree, presents, snowmen */
 let xstar;
@@ -887,10 +894,17 @@ xt.add(leafy(M(fir(XF),xm)),leafy(M(fir(XF,true),boughSnowM)));
 for(let i=0;i<4;i++){for(let j=0;j<6;j++){const a=j/6*Math.PI*2+i,rr=(1.9-i*.4)*.76,col=[0xd8564f,0xf2c75a,0x8ab0e0,0xe9a0bd][(i+j)%4],b=M(Sph(.12,10,8),Ph(col,{emissive:col,emissiveIntensity:.25,shininess:90,specular:0xffffff}));b.position.set(Math.cos(a)*rr,1.4+i*.95,Math.sin(a)*rr);xt.add(b)}}
 xstar=M(new T.OctahedronGeometry(.38,0),B(0xfff0a0));xstar.scale.set(1,1.3,.5);xstar.position.y=5.65;xt.add(xstar);
 xt.position.set(XT.x,0,XT.z);shad(xt);xstar.castShadow=false;scene.add(xt);weld(xt,[xstar]);cols.push({x:XT.x,z:XT.z,r:1.3,s:'winter'});
-[[-16,-5,0xcf5148,0xf2d27a],[-13.6,-5.3,0x4f8a62,0xf2d27a],[-14.7,-4.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);const bw=M(Sph(.1,8,6),rb);bw.scale.x=1.8;bw.position.y=s*.8+.05;g.add(bw);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g)});
+[[-16,-5,0xcf5148,0xf2d27a],[-13.6,-5.3,0x4f8a62,0xf2d27a],[-14.7,-4.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);for(const k of[-1,1]){const lp=M(new T.TorusGeometry(s*.14,s*.05,8,16),rb);lp.position.set(k*s*.14,s*.8+s*.1,0);lp.rotation.z=-k*.5;lp.scale.y=.7;g.add(lp)}const kn=M(Sph(s*.09,10,8),rb);kn.position.y=s*.84;g.add(kn);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g)});
 [[-30,2],[-12,12]].forEach(([x,z])=>{const g=wi(new T.Group());[[.6,.55],[.43,1.45],[.32,2.12]].forEach(([r,y])=>{const s=M(Sph(r,16,12),snowM);s.position.y=y;g.add(s)});
 const n=M(new T.ConeGeometry(.07,.4,8),L(0xe8844a));n.rotation.x=Math.PI/2;n.position.set(0,2.12,.48);g.add(n);for(const sx of[-1,1]){const e=M(Sph(.045,8,6),B(0x3b2c2a));e.position.set(sx*.11,2.22,.28);g.add(e);const ar=M(new T.CylinderGeometry(.03,.03,.8,5),trunkM);ar.rotation.z=sx;ar.position.set(sx*.65,1.6,0);g.add(ar)}
-const sc=M(new T.TorusGeometry(.33,.08,8,16),L(0xcf5148));sc.rotation.x=Math.PI/2;sc.position.y=1.82;g.add(sc);const ht=M(new T.CylinderGeometry(.2,.22,.3,12),L(0x3b2c2a));ht.position.y=2.45;g.add(ht);
+const red=L(0xcf5148),coal=B(0x3b2c2a),add=(geo,m,px,py,pz)=>{const o=M(geo,m);o.position.set(px,py,pz);g.add(o);return o};
+add(new T.TorusGeometry(.3,.085,8,18),red,0,1.82,0).rotation.x=Math.PI/2;add(new T.BoxGeometry(.17,.46,.07),red,.17,1.58,.37).rotation.set(-.22,0,.16);
+add(new T.CylinderGeometry(.2,.22,.3,14),L(0x3b2c2a),0,2.52,0);add(new T.CylinderGeometry(.31,.31,.045,18),L(0x3b2c2a),0,2.38,0);add(new T.CylinderGeometry(.215,.222,.07,14),red,0,2.43,0);
+for(const[y,pz]of[[1.62,.405],[1.42,.43],[1.22,.37]])add(Sph(.045,8,6),coal,0,y,pz);
+for(let i=-2;i<=2;i++)add(Sph(.02,6,4),coal,i*.055,2.0+i*i*.011,.3-i*i*.008);
+/* twig arms, each pushed into the middle snowball, with two fingers */
+const up=new T.Vector3(0,1,0),twig=(a,b,r)=>{const A=new T.Vector3(...a),d=new T.Vector3(...b).sub(A),o=add(new T.CylinderGeometry(r*.7,r,d.length(),5),trunkM,0,0,0);o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(up,d.normalize())};
+for(const s of[-1,1]){twig([s*.32,1.48,0],[s*.93,1.82,.05],.035);twig([s*.76,1.725,.036],[s*.86,1.98,.04],.022);twig([s*.86,1.78,.044],[s*1.08,1.76,.1],.02)}
 g.position.set(x,0,z);g.rotation.y=CYAW-x*.03;shad(g);scene.add(g);weld(g);cols.push({x,z,r:.7,s:'winter'})})}
 cols.push({x:POND.x,z:POND.z,r:POND.r-.25,s:'summer'});
 /* Gus's garden */
@@ -1109,8 +1123,17 @@ blob(.45,0,0,g);shad(g);scene.add(g);weld(b,[rib,nz]);buns.push({g,b,bend,nose:n
 
 /* bee */
 const bee={g:new T.Group(),on:false,x:0,y:2,z:0,tgt:null,t:30,st:'off',wing:[]};
-{const b=bee.g;const bd=M(Sph(.16,14,10),L(0xf2c94c));bd.scale.set(1,.9,1.3);b.add(bd);for(const z of[-.06,.1]){const s=M(new T.TorusGeometry(.14,.035,6,16),L(0x3a241a));s.position.z=z;s.scale.set(1,.9,1);b.add(s)}
-const h=M(Sph(.1,10,8),L(0x3a241a));h.position.z=.22;b.add(h);for(const s of[-1,1]){const w=M(Sph(.12,10,6),Ph(0xeef6ff,{transparent:true,opacity:.6,shininess:100,specular:0xffffff}));w.scale.set(1,.15,.6);w.position.set(s*.12,.13,0);b.add(w);bee.wing.push(w)}
+{const b=bee.g,{ball,limb,ss}=clay,gold=0xf4c438,dark=0x3a241a,P=[ball([0,.02,.07],[.125,.125,.11],0xc88a30),ball([0,.01,-.15],[.15,.14,.19],gold,{k:.025}),ball([0,.015,.21],[.115,.11,.095],0xd8a040,{k:.02}),limb([0,0,-.3],[0,-.02,-.38],.04,.006,dark,{k:.03})];
+for(const s of[-1,1]){P.push(limb([s*.04,.09,.25],[s*.1,.21,.33],.014,.012,dark,{k:.02}),ball([s*.1,.215,.335],.028,dark,{k:.01}));
+ for(const z of[.13,.02,-.1])P.push(limb([s*.08,-.07,z],[s*.14,-.17,z-.02],.022,.016,dark,{k:.02}))}
+const brown=new T.Color(dark);
+b.add(M(clay.mesh(P,{cell:.011,paint:(c,x,y,z)=>{if(y>-.12&&z<.04)c.lerp(brown,Math.max(ss(.02,.005,Math.abs(z+.09)-.028),ss(.02,.005,Math.abs(z+.23)-.028)))}}),clay.skin));
+for(const s of[-1,1]){const e=M(Sph(.058,12,10),eyeM);e.scale.set(.8,1.15,.85);e.position.set(s*.07,.035,.282);b.add(e);const gl=M(Sph(.014,6,4),B(0xffffff));gl.position.set(s*.092,.066,.327);b.add(gl)}
+/* two rounded wings a side, swinging from where they join the back */
+const wm=Ph(0xeef6ff,{transparent:true,opacity:.78,shininess:100,specular:0xffffff,emissive:0x222c38,side:T.DoubleSide,depthWrite:false});
+for(const s of[-1,1]){const w=new T.Group();w.position.set(s*.05,.12,.03);
+ for(const[x,z,l,wd,a]of[[.19,.01,.21,.11,.25],[.14,-.11,.14,.08,.65]]){const m=M(new T.CircleGeometry(1,14).rotateX(-Math.PI/2).scale(l,1,wd),wm);m.position.set(s*x,.004,z);m.rotation.y=s*a;w.add(m)}
+ b.add(w);bee.wing.push(w)}
 b.visible=false;scene.add(b)}
 /* visitors: Opal butterfly (summer) and robin (winter) */
 const vis={on:false,st:'off',t:20,f:null,x:0,y:3,z:0};
@@ -1121,7 +1144,7 @@ for(const s of[-1,1])P.push(ball([s*.14,.005,-.05],[.05,.095,.16],0x6e4e3a,{k:.0
 const red=new T.Color(0xe0582e),F=clay.field(P);robin.add(M(clay.mesh(P,{cell:.014,paint:(c,x,y,z)=>{c.lerp(red,clay.ss(.04,.08,z)*clay.ss(.15,.11,y)*clay.ss(.15,.11,Math.abs(x)))}}),clay.skin));
 const bk=M(new T.ConeGeometry(.032,.095,8),L(0xe8b040));bk.rotation.x=Math.PI/2;bk.position.set(0,.11,clay.reach(F,0,.11,0,0)+.035);robin.add(bk);
 for(const s of[-1,1]){const x=clay.reach(F,0,.145,.17,s*Math.PI/2),e=M(Sph(.022,8,6),eyeM);e.position.set(s*(x-.006),.145,.17);robin.add(e);const gl=M(Sph(.007,6,4),B(0xffffff));gl.position.set(s*(x+.006),.153,.186);robin.add(gl);
- const leg=M(new T.CylinderGeometry(.012,.012,.11,5),L(0x5a3c2c));leg.position.set(s*.06,-.19,.02);robin.add(leg);const foot=M(new T.BoxGeometry(.045,.018,.09),L(0x5a3c2c));foot.position.set(s*.06,-.243,.035);robin.add(foot)}
+ const leg=M(new T.CylinderGeometry(.012,.012,.11,5),L(0x5a3c2c));leg.position.set(s*.06,-.19,.02);robin.add(leg);for(const[a,l]of[[-.6,.07],[0,.08],[.6,.07],[Math.PI,.045]]){const toe=M(new T.CylinderGeometry(.005,.01,l,5).rotateX(Math.PI/2).translate(0,0,l/2),L(0x5a3c2c));toe.position.set(s*.06,-.243,.02);toe.rotation.y=a;robin.add(toe)}}
 robin.visible=false;scene.add(robin)}
 /* Professor Hoot */
 /* mkOwl() gives a Hoot: g is the owl, live(dt,talking) moves him */
@@ -1153,8 +1176,17 @@ const s=1+Math.sin(now*2.2)*.012+puff*.05;g.children[0].scale.set(s,1+Math.sin(n
 return{g,live}};
 const HOOT=mkOwl(),OWL=HOOT.g;OWL.visible=false;scene.add(OWL);
 /* snails */
-const snails=[];{const shT=ctex(64,64,g=>{g.fillStyle='#c89a62';g.fillRect(0,0,64,64);g.strokeStyle='#8a5a32';g.lineWidth=5;g.beginPath();for(let a=0;a<18;a+=.2){const r=a*1.7;g.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r)}g.stroke()});
-for(let i=0;i<3;i++){const g=new T.Group(),bd=M(Sph(.12,10,8),L(0xb8c890));bd.scale.set(.8,.5,2.2);bd.position.y=.06;g.add(bd);const sh=M(Sph(.18,14,10),L(0xffffff,{map:shT}));sh.position.set(0,.2,-.05);sh.scale.z=.7;sh.rotation.y=Math.PI/2;g.add(sh);for(const s of[-1,1]){const st=M(new T.CylinderGeometry(.012,.012,.16,4),L(0xb8c890));st.position.set(s*.04,.16,.24);st.rotation.x=.4;g.add(st);const e=M(Sph(.025,6,4),eyeM);e.position.set(s*.04,.23,.27);g.add(e)}g.visible=false;shad(g);scene.add(g);snails.push({g,x:0,z:0,a:0})}}
+const snails=[];{const{ball,limb}=clay,skin=0xc4cc90,P=[ball([0,.055,.02],[.095,.06,.2],skin),limb([0,.05,-.1],[0,.022,-.34],.055,.012,skin,{k:.05}),limb([0,.06,.13],[0,.14,.25],.07,.058,skin,{k:.05})];
+for(const s of[-1,1])P.push(limb([s*.03,.17,.26],[s*.085,.31,.31],.018,.014,skin,{k:.025}),ball([s*.085,.315,.312],.03,skin,{k:.012}),limb([s*.025,.12,.3],[s*.06,.1,.37],.014,.01,skin,{k:.02}));
+const body=clay.mesh(P,{cell:.011});
+/* the shell is one coiled tube, getting thinner as it winds in */
+const shell=(()=>{const N=110,K=14,pos=[],col=[],idx=[],a0=new T.Color(0xd8a05c),a1=new T.Color(0x8a5428),c=new T.Color();
+for(let i=0;i<=N;i++){const t=i/N*Math.PI*5.2,f=Math.exp(-.16*t),R=.14*f,r=.098*f,an=-Math.PI/2-t,sn=Math.sin(an),cs=Math.cos(an),x=.045*(1-f),cy=.235-.01*(1-f),cz=-.07;
+ for(let k=0;k<=K;k++){const q=k/K*Math.PI*2,o=Math.cos(q)*r;pos.push(x+Math.sin(q)*r*.95,cy+sn*(R+o),cz+cs*(R+o));
+  c.copy(a0).lerp(a1,clay.ss(.55,.9,Math.abs(Math.sin(t*3.2+Math.cos(q)))));if(Math.cos(q)<-.7)c.lerp(a1,.6);col.push(c.r,c.g,c.b)}}
+for(let i=0;i<N;i++)for(let k=0;k<K;k++){const a=i*(K+1)+k,b=a+K+1;idx.push(a,a+1,b,a+1,b+1,b)}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g})();
+for(let i=0;i<3;i++){const g=new T.Group();g.add(M(body,clay.skin),M(shell,clay.skin));for(const s of[-1,1]){const e=M(Sph(.017,8,6),eyeM);e.position.set(s*.09,.33,.33);g.add(e)}g.visible=false;shad(g);scene.add(g);snails.push({g,x:0,z:0,a:0})}}
 
 /* ===== flora: one hand-built plant per species =====
    Every entry returns hy (height of the head pivot), head (coloured, sways and opens with the bloom) and
@@ -2136,7 +2168,7 @@ rainWas=WX.rain;bowWas=WX.bow;fogWas=WX.fog;
 rain.material.opacity=WX.rain*.55*(area==='top'?1:0);if(WX.rain>.01&&area==='top'){const p=rainGeo.attributes.position.array;for(let i=0;i<RN;i++){const o=i*6;let y=p[o+1]-dt*24;if(y<0){y=18;p[o]=pl.x+rand(-22,22);p[o+2]=pl.z+rand(-22,18)}p[o+1]=y;p[o+4]=y+.7;p[o+3]=p[o]+.05;p[o+5]=p[o+2]}rainGeo.attributes.position.needsUpdate=true}
 rainbow.children.forEach(m=>m.material.opacity=WX.bow*.38);if(WX.bow<.01)rainbow.visible=false;
 const wet=Math.max(WX.rain,ty==='rain'&&t<.6&&t>.1?.6:0);puddles.forEach(p=>{const s=p.on?clamp(wet*1.3,.001,1):Math.max(.001,p.g.scale.x-dt);p.g.scale.setScalar(s);p.g.visible=s>.01;p.rp.forEach((r,i)=>{const k=(now*.8+i*.5+p.x)%1;r.scale.setScalar(.5+k*3);r.material.opacity=(1-k)*.6*WX.rain})});
-snails.forEach(s=>{s.g.visible=wet>.2&&area==='top'&&season!=='winter';if(s.g.visible){s.a+=Math.sin(now*.3+s.x)*dt*.3;s.x+=Math.sin(s.a)*dt*.12;s.z+=Math.cos(s.a)*dt*.12;s.g.position.set(s.x,groundAt(s.x,s.z,0),s.z);s.g.rotation.y=s.a;s.g.children[0].scale.z=2.2+Math.sin(now*3)*.2}});
+snails.forEach(s=>{s.g.visible=wet>.2&&area==='top'&&season!=='winter';if(s.g.visible){s.a+=Math.sin(now*.3+s.x)*dt*.3;s.x+=Math.sin(s.a)*dt*.12;s.z+=Math.cos(s.a)*dt*.12;s.g.position.set(s.x,groundAt(s.x,s.z,0),s.z);s.g.rotation.y=s.a;s.g.children[0].scale.z=1+Math.sin(now*3)*.07}});
 // shooting stars (drawn by the sky shader)
 if(ty==='stars'&&nf>.8&&area==='top'){WX.shoot-=dt;if(WX.shoot<=0){WX.shoot=rand(3,7);shootStar(!WX.landed&&tday>.78)}}
 if(meteor.t<1)meteor.t+=dt/1.1;
@@ -3825,8 +3857,8 @@ function fishGeo(len,deep,coat,tail,fin){const g=new T.SphereGeometry(.5,22,14).
 for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),u=.5-z,v=y*2/Math.max(.05,Math.sqrt(Math.max(0,1-4*z*z)));const k=u>.6?1-(u-.6)*1.7:1;p.setXYZ(i,x*deep*.42*len*k,y*deep*len*k,z*len);C.set(coat(u,clamp(v,-1,1)));col.push(C.r,C.g,C.b)}
 g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
 const flat=(pts,c)=>{const f=new T.BufferGeometry(),a=[];for(let i=1;i<pts.length-1;i++)for(const q of[pts[0],pts[i],pts[i+1]])a.push(0,q[1]*len,q[0]*len);f.setAttribute('position',new T.Float32BufferAttribute(a,3));f.computeVertexNormals();return tint(f,c)};
-const parts=[g,flat([[-.4,0],[-.7,deep*.55],[-.6,0],[-.7,-deep*.55]],tail),flat([[.18,deep*.44],[-.05,deep*.74],[-.32,deep*.3]],fin)];
-for(const s of[-1,1]){parts.push(tint(Sph(.055*len,8,6).translate(s*deep*.14*len,deep*.1*len,.32*len),0xfffaf0),tint(Sph(.032*len,6,4).translate(s*(deep*.14+.04)*len,deep*.1*len,.335*len),0x181008))}
+const parts=[g,flat([[-.42,0],[-.51,deep*.22],[-.62,deep*.46],[-.71,deep*.5],[-.68,deep*.28],[-.6,0],[-.68,-deep*.28],[-.71,-deep*.5],[-.62,-deep*.46],[-.51,-deep*.22]],tail),flat([[.18,deep*.44],[-.05,deep*.74],[-.32,deep*.3]],fin)];
+for(const s of[-1,1]){parts.push(tint(Sph(.04*len,8,6).translate(s*deep*.14*len,deep*.1*len,.32*len),0xfffaf0),tint(Sph(.027*len,8,6).translate(s*(deep*.14+.022)*len,deep*.1*len,.332*len),0x181008))}
 return merge(parts)}
 const fishM=L(0xffffff,{vertexColors:true,side:T.DoubleSide});
 const between=(u,a,b)=>u>a&&u<b;
@@ -3863,11 +3895,20 @@ dummy.position.set(wx,y,wz);dummy.rotation.set(0,(f.face||0)+Math.sin(now*9*k.sp
 if(d<nd){nd=d;near=k}});k.m.instanceMatrix.needsUpdate=true});return near}
 
 /* --- two crabs, and once in a long while a turtle --- */
-const crabs=[[-2,1.5],[5.5,-1]].map(([x,z],n)=>{const g=new T.Group(),sh=L(n?0x8a6a3a:0xd0562e),dark=L(0x5a2a1c);
-prop(g,Sph(.32,14,10),sh,0,.24,0).scale.set(1.3,.55,1);const legs=[];
-for(const s of[-1,1]){for(let i=0;i<4;i++){const l=prop(g,new T.CylinderGeometry(.035,.022,.46,5),dark,s*.5,.14,(i-1.6)*.17);l.rotation.z=s*1.1;legs.push(l)}
-const claw=prop(g,Sph(.15,8,6),sh,s*.36,.26,.38);claw.scale.set(.8,.6,1.3);
-prop(g,Sph(.06,8,6),B(0xfffaf0),s*.11,.47,.26);prop(g,Sph(.032,6,4),eyeM,s*.11,.48,.31)}
+const crabs=[[-2,1.5],[5.5,-1]].map(([x,z],n)=>{const g=new T.Group(),{ball,limb,ss}=clay,shell=n?0xa8804a:0xd8582e,pale=n?0xd8c090:0xf4b080,dk=n?0x6a4a28:0x8a2c1c;
+/* shell, arms, pincers and eye stalks are one skin */
+const P=[ball([0,.25,0],[.41,.17,.3],shell)];
+for(const s of[-1,1])P.push(limb([s*.27,.2,.18],[s*.47,.22,.34],.07,.06,shell,{k:.04}),ball([s*.45,.26,.44],[.11,.1,.13],shell,{k:.03}),
+ limb([s*.48,.3,.51],[s*.53,.38,.66],.058,.04,shell,{k:.025}),limb([s*.53,.38,.66],[s*.39,.37,.77],.04,.012,pale,{k:.02}),limb([s*.43,.2,.52],[s*.36,.2,.73],.046,.012,shell,{k:.02}),
+ limb([s*.1,.34,.22],[s*.13,.48,.28],.035,.03,shell,{k:.035}));
+const belly=new T.Color(pale),spot=new T.Color(dk);
+g.add(M(clay.mesh(P,{cell:.02,paint:(c,x,y,z)=>{if(z<.3){c.lerp(belly,ss(.19,.13,y));for(const[a,b,r]of[[0,-.08,.08],[.2,.04,.055],[-.22,0,.06],[.08,.13,.04]])if(y>.3)c.lerp(spot,.6*ss(1.1,.7,Math.hypot(x-a,z-b)/r))}}}),clay.skin));
+for(const s of[-1,1]){prop(g,Sph(.058,10,8),B(0xfffaf0),s*.135,.5,.29);prop(g,Sph(.033,8,6),eyeM,s*.14,.505,.335)}
+/* jointed legs, each hinged just inside the shell */
+const up=new T.Vector3(0,1,0),seg=(a,b,r0,r1)=>{const d=b.clone().sub(a),l=d.length(),c=new T.CylinderGeometry(r1,r0,l,6);return c.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(up,d.normalize()))).translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2)};
+const legs=[],legM=L(shell);
+for(const s of[-1,1])for(let i=0;i<3;i++){const reach=(i-1)*.13,o=new T.Vector3(),k=new T.Vector3(s*.27,.1,reach*.7),f=new T.Vector3(s*.4,-.2,reach*1.6),geo=merge([seg(o,k,.052,.038),Sph(.038,8,6).translate(k.x,k.y,k.z),seg(k,f,.036,.008)]);
+ legs.push(prop(g,geo,legM,s*.3,.21,(i-1.4)*.14))}
 g.scale.setScalar(1.15);shad(g);reefG.add(g);return{g,legs,hx:x,hz:z,x,z,t:0,v:0}});
 const TURTLE=mkTurtle(),turtle=TURTLE.g;turtle.scale.setScalar(1.2);shad(turtle);turtle.visible=false;reefG.add(turtle);
 let tur=null;
@@ -4295,16 +4336,25 @@ save(true);await storyEnd()}
 const fishG=new T.Group(),fishA=new T.Group(),FP=rvA(BASE.x,BASE.z,-2.35,.55),fishCol={x:FP.x,z:FP.z,r:.4,off:1};cols.push(fishCol);
 {prop(fishG,new T.BoxGeometry(.62,.62,.62),L(0xb88a5a),0,.31,0);for(const y of[.1,.52])prop(fishG,new T.BoxGeometry(.66,.07,.66),L(0x8b6b4c),0,y,0);
 const gold=Ph(0xff7a18,{shininess:90,emissive:0x602000});prop(fishA,Sph(.11,14,10),gold,0,0,0).scale.set(.7,.85,1.35);
-const tail=prop(fishA,new T.ConeGeometry(.1,.14,8),gold,0,0,-.19);tail.rotation.x=Math.PI/2;tail.scale.x=.3;
+/* a flowing forked tail, hinged where it joins him; then a back fin and two little side fins */
+const fin=(pts)=>{const sh=new T.Shape();sh.moveTo(...pts[0]);for(let i=1;i<pts.length;i+=2)sh.quadraticCurveTo(...pts[i],...pts[i+1]);return new T.ShapeGeometry(sh,8).rotateY(-Math.PI/2)};
+const finM=Ph(0xffa030,{shininess:90,emissive:0x602800,side:T.DoubleSide});
+prop(fishA,fin([[0,.025],[-.07,.13],[-.19,.13],[-.11,.05],[-.11,0],[-.11,-.05],[-.19,-.13],[-.07,-.13],[0,-.025]]),finM,0,0,-.11);
+prop(fishA,fin([[.07,0],[0,.11],[-.09,.09],[-.05,.04],[-.08,0]]),finM,0,.075,0);
+for(const s of[-1,1])prop(fishA,new T.CircleGeometry(.04,10),finM,s*.075,-.05,.02).rotation.set(-1,s*.9,0);
 for(const s of[-1,1]){prop(fishA,Sph(.03,8,6),B(0xffffff),s*.062,.03,.09);prop(fishA,Sph(.017,6,4),eyeM,s*.085,.03,.1)}
 fishG.add(fishA);
-prop(fishG,new T.SphereGeometry(.35,24,14,0,Math.PI*2,Math.PI*.36,Math.PI*.64),Ph(0x5ab4e4,{transparent:true,opacity:.36,depthWrite:false,shininess:100}),0,.95,0).renderOrder=2;
-prop(fishG,Sph(.38,24,18),Ph(0xc4e8fa,{transparent:true,opacity:.3,depthWrite:false,shininess:140,specular:0xffffff}),0,.97,0).renderOrder=3;
-prop(fishG,new T.TorusGeometry(.2,.028,8,24).rotateX(Math.PI/2),Ph(0xeaf8ff,{shininess:140}),0,1.3,0);
-for(let i=0;i<7;i++)prop(fishG,Sph(.05,6,4),L([0xd8c8a0,0x9a8a70,0x86a85a][i%3]),Math.cos(i*2.4)*.13,.67,Math.sin(i*2.4)*.13);
+/* gravel, water with its surface showing, and a glass bowl with a turned lip */
+prop(fishG,new T.SphereGeometry(.24,18,8,0,Math.PI*2,Math.PI*.5,Math.PI*.5),L(0xd8c8a0),0,.74,0).scale.y=.5;
+for(let i=0;i<9;i++)prop(fishG,Sph(.024,6,4),L([0xf0e4c0,0x9a8a70,0x86a85a][i%3]),Math.cos(i*2.4)*.06*Math.sqrt(i),.745,Math.sin(i*2.4)*.06*Math.sqrt(i));
+for(const[dx,h]of[[-.13,.26],[-.09,.18],[.15,.2]])prop(fishG,new T.ConeGeometry(.025,h,5),L(0x5fa04a),dx,.74+h/2,-.12);
+prop(fishG,new T.SphereGeometry(.35,28,16,0,Math.PI*2,Math.PI*.3,Math.PI*.7),Ph(0x6cc4ec,{transparent:true,opacity:.2,depthWrite:false,shininess:100}),0,.97,0).renderOrder=2;
+prop(fishG,new T.CircleGeometry(.283,28).rotateX(-Math.PI/2),Ph(0xd8f4ff,{transparent:true,opacity:.28,depthWrite:false,shininess:140}),0,1.176,0).renderOrder=2;
+prop(fishG,new T.SphereGeometry(.38,28,20,0,Math.PI*2,Math.PI*.19,Math.PI*.81),Ph(0xc4e8fa,{transparent:true,opacity:.17,depthWrite:false,shininess:160,specular:0xffffff}),0,.99,0).renderOrder=3;
+prop(fishG,new T.TorusGeometry(.215,.022,8,28).rotateX(Math.PI/2),Ph(0xeaf8ff,{shininess:140}),0,1.3,0);
 fishG.position.set(FP.x,0,FP.z);fishG.rotation.y=CYAW;shad(fishG,true);fishG.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});ao(fishG,0,0,.6,.6,.4);fishG.visible=false;scene.add(fishG)}
 let fishShow=false;/* true while the scene brings the bowl in */
-perFrame.push(()=>{const on=!!S.q.fish||fishShow;fishG.visible=on;fishCol.off=!on;if(!on)return;const a=now*1.1;fishA.position.set(Math.cos(a)*.14,.92+Math.sin(now*2.3)*.04,Math.sin(a)*.14);fishA.rotation.y=-a;fishA.children[1].rotation.z=Math.sin(now*9)*.3});
+perFrame.push(()=>{const on=!!S.q.fish||fishShow;fishG.visible=on;fishCol.off=!on;if(!on)return;const a=now*1.1;fishA.position.set(Math.cos(a)*.14,.92+Math.sin(now*2.3)*.04,Math.sin(a)*.14);fishA.rotation.y=-a;fishA.children[1].rotation.y=Math.sin(now*9)*.4});
 async function fishMoment(){
 await storyStart(FP.x,FP.z,[.35,3.1,3.9],[.05,.8,0],[[MAG,.8,-.75,-.4],[ERI,-.8,-.7,.45],[GUS,1.3,.35,-1.25]]);
 await say([[SM,'Gus. Gus! Close your eyes. No peeking.']]);
