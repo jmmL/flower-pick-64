@@ -22,7 +22,7 @@ $('cgrade').textContent=`${GR[g][0]} specimen · ${f.size} cm`;$('cnote').textCo
 $('card').hidden=false;sfx.get(Math.max(1,s.r));burst(pl.x,pl.y+2.6,pl.z,[s.col,0xfff6d0],18,{spd:2.5,up:4});updHud();save(true)}
 function closeCard(){$('card').hidden=true;if(cardF){cardF.g.parent&&cardF.g.parent.remove(cardF.g);flowers=flowers.filter(f=>f!==cardF);cardF=null}mode='play';pl.pose='';
 if(pending()&&found()>=3&&!S.seen['p'+found()]){S.seen['p'+found()]=1;hint(found()===SP.length?'Every species found! Go and see Magnús and Erika!':'Magnús and Erika want to see you!',5)}}
-function placeDig(d){for(let k=0;k<20;k++){const s=meadowSpot(4);if(s){d.x=s[0];d.z=s[1];d.g.position.set(d.x,0,d.z);d.g.visible=true;d.on=true;return}}}
+function placeDig(d){for(let k=0;k<20;k++){const s=meadowSpot(30,46);/* out of sight, so it is not seen arriving */if(s){d.x=s[0];d.z=s[1];d.g.position.set(d.x,0,d.z);d.g.visible=true;d.on=true;return}}}
 const digM=L(0x9a7050),digs=[];
 for(let i=0;i<3;i++){const g=new T.Group(),m=M(new T.SphereGeometry(.55,16,8,0,Math.PI*2,0,Math.PI/2),digM);m.scale.y=.6;g.add(m);for(let k=0;k<4;k++){const c=M(Sph(.12,6,4),digM);c.position.set(Math.cos(k*1.7)*.6,.05,Math.sin(k*1.7)*.6);g.add(c)}shad(g,true);scene.add(g);g.visible=false;digs.push({g,x:0,z:0,on:false,t:i*8+3})}
 function doDig(d){mode='busy';pl.pose='dig';sfx.dig();d.on=false;
@@ -57,7 +57,7 @@ if(i===0){burst(sp.x,1.4,sp.z,0x9ad8ff,16,{spd:1,up:1.5,life:.9,sz:.7});if(sp.f)
 else if(i===1){S.garden=S.garden.filter(g=>g!==e);if(sp.f){sp.f.st='fade';sp.f.t=0}sp.f=null;S.satchel.push({id:e.id,g:e.g,cm:e.cm});sfx.dig();save(true)}}
 
 /* ===== clover, bunnies, bee, visitors ===== */
-function placeClover(c){const s=meadowSpot(3);if(!s)return;c.x=s[0];c.z=s[1];c.m.position.set(c.x,0,c.z);c.m.visible=true;c.on=true}
+function placeClover(c){const s=meadowSpot(30,46);if(!s)return;c.x=s[0];c.z=s[1];c.m.position.set(c.x,0,c.z);c.m.visible=true;c.on=true}
 const NOOKS=[[-36,-6],[14,26],[-33,16],[25,8],[-2,30],[34,-8],[-6,-22],[22,-30]];
 function pickNook(b){const ok=NOOKS.filter(([x,z])=>clearOf(x,z,.5)&&!HAB.some(h=>h.sp.id==='harebell'&&Math.hypot(h.x-x,h.z-z)<1)&&Math.hypot(x-b.x,z-b.z)>5);return ok.length?pickOne(ok):null}
 function feedBunny(b){clover--;updHud();b.st='munch';b.t=1.8;b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);sfx.munch();burst(b.x,1,b.z,0xff9ab0,6,{spd:.8,up:2,life:1});
