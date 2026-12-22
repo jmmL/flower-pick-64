@@ -100,7 +100,7 @@ if(V===opal){const w=fly?Math.sin(now*16)*1.1:Math.sin(now*2)*.5+.6;opal.userDat
 const WX={type:'clear',rain:0,fog:0,bow:0,heavy:0,shoot:0,landed:false};
 let rainWas=0,bowWas=0,fogWas=0;
 function pickW(list){let t=list.reduce((a,b)=>a+b[1],0)*Math.random();for(const [k,w] of list){if((t-=w)<=0)return k}return list[0][0]}
-function rollWeather(){let w;if(season==='winter')w=!S.firstSnow?'snow':pickW([['clear',45],['snow',20],['fog',15],['stars',10],['fullmoon',10]]);else w=pickW({spring:[['clear',34],['rain',36],['fog',10],['stars',10],['fullmoon',10]],summer:[['clear',42],['rain',24],['fog',14],['stars',10],['fullmoon',10]],autumn:[['clear',36],['rain',18],['fog',26],['stars',10],['fullmoon',10]]}[season]);
+function rollWeather(){let w;if(season==='winter')w=!S.firstSnow?'snow':moonAge(S.day)?pickW([['clear',45],['snow',20],['fog',15],['stars',10]]):'fullmoon';else w=!moonAge(S.day)?'fullmoon':pickW({spring:[['clear',34],['rain',36],['fog',10],['stars',10]],summer:[['clear',42],['rain',24],['fog',14],['stars',10]],autumn:[['clear',36],['rain',18],['fog',26],['stars',10]]}[season]);
 if(w==='snow'&&!S.firstSnow){S.firstSnow=true;WX.first=true}else WX.first=false;S.wx=w;setupWeather()}
 function setupWeather(){if(season==='winter'&&S.wx==='rain')S.wx='snow';if(season!=='winter'&&S.wx==='snow')S.wx='rain';WX.type=S.wx;WX.landed=false;
 clearDyn(['puddle','rainbow','mist','stardrop','snowstar']);puddles.forEach(p=>{p.on=false});

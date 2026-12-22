@@ -492,11 +492,11 @@ g.beginPath();g.moveTo(-9,114);g.lineTo(-6,82);g.lineTo(6,82);g.lineTo(9,114);g.
 g.fillStyle=far;g.fillRect(-8,79,16,3);g.fillStyle='#50ff00';g.fillRect(-5,71,10,8);g.fillStyle=far;g.beginPath();g.moveTo(-8,72);g.lineTo(0,63);g.lineTo(8,72);g.fill()})});
 
 const col=()=>({value:new T.Color()}),num=v=>({value:v});
-const skyU={top:col(),mid:col(),hor:col(),cl:col(),cs:col(),land:col(),haze:col(),hz:num(0),th:num(.5),asp:num(1),psi:num(0),time:num(0),
+const skyU={glow:num(0),glowC:col(),sunP:{value:new T.Vector2()},top:col(),mid:col(),hor:col(),cl:col(),cs:col(),land:col(),haze:col(),hz:num(0),th:num(.5),asp:num(1),psi:num(0),time:num(0),
  night:num(0),over:num(0),fog:num(0),wint:num(0),clouds:{value:cloudT},landT:{value:landT},met:{value:new T.Vector4(0,0,1,1)}};
 const skyMesh=M(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:skyU,depthWrite:false,
 vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=vec4(position.xy,.99999,1.);}',
-fragmentShader:`uniform vec3 top,mid,hor,cl,cs,land,haze;uniform float hz,th,asp,psi,time,night,over,fog,wint;uniform sampler2D clouds,landT;uniform vec4 met;varying vec2 vP;
+fragmentShader:`uniform vec3 top,mid,hor,cl,cs,land,haze,glowC;uniform float glow;uniform vec2 sunP;uniform float hz,th,asp,psi,time,night,over,fog,wint;uniform sampler2D clouds,landT;uniform vec4 met;varying vec2 vP;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 /* value noise that repeats every per cells across, so there is no seam all the way round */
 float noise(vec2 p,float per){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.x,per),b=mod(i.x+1.,per);
@@ -525,6 +525,7 @@ if(night>0.){
 if(met.w<1.){vec2 p=vec2(u/th,y),dir=normalize(vec2(met.z,-.38)),head=vec2(met.x/th,met.y)+dir*met.w*.55,q=p-head;
  float along=-dot(q,dir),side=abs(q.x*dir.y-q.y*dir.x),life=sin(clamp(met.w,0.,1.)*3.14159);
  c+=vec3(1.,.95,.8)*life*(smoothstep(.007,0.,side)*step(0.,along)*max(0.,1.-along/.3)+smoothstep(.022,0.,length(q)));}
+if(glow>0.){vec2 g=vec2((vP.x-sunP.x)*asp/.55,(y-sunP.y)/.22);c=mix(c,glowC,glow*exp(-dot(g,g)));}
 /* clouds: a near bank, a high thin one for tall skies, and a heavy deck in bad weather */
 float drift=time*.0016;
 vec4 h=texture2D(clouds,vec2(x*1.15+.31-drift*.6,(y-.42)/.54));
@@ -545,13 +546,19 @@ gl_FragColor=vec4(c,1.);}`}));
 skyMesh.frustumCulled=false;skyMesh.renderOrder=100;skyGrp.add(skyMesh);
 
 const sunT=ctex(128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64,62);r.addColorStop(0,'#fff0b4');r.addColorStop(.62,'#f9dc80');r.addColorStop(.7,'rgba(249,220,128,.35)');r.addColorStop(1,'rgba(249,220,128,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
-const moonT=ctex(128,128,g=>{g.translate(64,64);g.fillStyle='#fbefc4';g.beginPath();g.arc(0,0,44,0,7);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(24,-16,38,0,7);g.fill();g.globalCompositeOperation='source-over';g.strokeStyle='#3a241a';g.lineWidth=4;g.lineCap='round';g.beginPath();g.arc(-22,-4,7,.2,Math.PI-.2);g.stroke();g.fillStyle='#eda2a0';g.beginPath();g.ellipse(-30,14,6,3.5,0,0,7);g.fill()});
+/* The moon goes through its phases every CYCLE days, and is full on the 4th, 14th, 24th and so on. */
+const CYCLE=10,FULL_ON=4,moonAge=day=>((day-FULL_ON)%CYCLE+CYCLE)%CYCLE;
+/* age 0 is full; then it wanes (lit on the left) to a sliver and waxes again (lit on the right) */
+const moonTs=Array.from({length:CYCLE},(_,age)=>ctex(128,128,g=>{if(!age)return;g.fillStyle='rgba(130,150,200,.28)';g.beginPath();g.arc(64,64,44,0,7);g.fill();const R=44,c=Math.cos(age/CYCLE*Math.PI*2),lit=Math.max(.14,(1+c)/2),w=R*Math.abs(1-2*lit),side=age<=CYCLE/2?-1:1;
+g.translate(64,64);g.scale(side,1);g.fillStyle='#fbefc4';g.beginPath();g.arc(0,0,R,-Math.PI/2,Math.PI/2);
+g.ellipse(0,0,Math.max(.1,w),R,0,Math.PI/2,-Math.PI/2,lit<.5);g.fill();g.scale(side,1);
+if(lit<.2)return;const x=side*R*(1-lit)*.95;g.strokeStyle='#3a241a';g.lineWidth=4;g.lineCap='round';g.beginPath();g.arc(x,-4,7,.2,Math.PI-.2);g.stroke();g.fillStyle='#eda2a0';g.beginPath();g.ellipse(x-4,14,6,3.5,0,0,7);g.fill()}));
 const fullMoonT=ctex(128,128,g=>{g.translate(64,64);const r=g.createRadialGradient(-8,-8,4,0,0,46);r.addColorStop(0,'#fffbe6');r.addColorStop(1,'#efe2b8');g.fillStyle=r;g.beginPath();g.arc(0,0,46,0,7);g.fill();g.fillStyle='rgba(200,186,150,.5)';[[-14,-12,8],[12,10,10],[16,-16,5],[-10,18,6]].forEach(([x,y,s])=>{g.beginPath();g.arc(x,y,s,0,7);g.fill()})});
 const spr=(o)=>new T.Sprite(new T.SpriteMaterial(Object.assign({fog:false,transparent:true,depthWrite:false},o)));
-const sun=spr({map:sunT}),sunGlow=spr({map:glowT,color:0xffe0a0,blending:T.AdditiveBlending}),moon=spr({map:moonT}),moonGlow=spr({map:glowT,color:0xb8c8ff,blending:T.AdditiveBlending,opacity:0});
+const sun=spr({map:sunT}),sunGlow=spr({map:glowT,color:0xffe0a0,blending:T.AdditiveBlending}),moon=spr({map:moonTs[3]}),moonGlow=spr({map:glowT,color:0xb8c8ff,blending:T.AdditiveBlending,opacity:0});
 skyGrp.add(sunGlow,sun,moonGlow,moon);
 const meteor={t:1,u:0,y:.4,dir:1};
-let sunU=0,sunY=.3;
+let sunX=0,sunY=.3,moonX=.11,moonY=.3;
 /* Each season's colours. Each time of day lists, in order: zenith, middle, horizon, lit cloud, shaded cloud.
    A season missing from here gets summer's sky. wint: northern lights. harvest: a big orange moon.
    The far lighthouse takes the same colour all year, so it never seems to change. */
@@ -566,15 +573,51 @@ const RAINSKY=tones('68768a 8a96a6 b6bec4 b0b8c2 6c7788 647478'),skyTmp=new T.Co
 const skyOf=()=>SKYS[season]||SKYS.summer;
 /* Blend from time of day a to b by k, then towards rain cloud by rw. */
 function skyColours(a,b,k,rw){const K=skyOf();KEYS.forEach((key,i)=>{const c=skyU[key].value.copy(K[a][i]).lerp(skyTmp.copy(K[b][i]),k);if(rw>0)c.lerp(RAINSKY[i],rw)})}
+/* ---------- the sun's day ----------
+   It rises out of the sea in the east (screen right, as on the island map) at .93 of a day, when the new day
+   is announced, and sets in the west at .72. k runs 0 to 1 while it is up and on to SUNDARK while it is down. */
+const RISE=.93,UPFOR=.79,SUNDARK=1/UPFOR;
+const sunK=t=>((t-RISE+1)%1)/UPFOR;
+/* Each season's path, with the day the same length all year. wide: how far apart it rises and sets on screen.
+   peak: how high it climbs in the sky band. noon: the light's height at midday (low means long shadows).
+   lean: how far round to the camera's side the light comes (more in winter, when the sun is southerly). */
+const PATH={spring:{wide:.62,peak:.28,noon:1.15,lean:.45},summer:{wide:.72,peak:.33,noon:1.35,lean:.42},
+ autumn:{wide:.58,peak:.26,noon:1,lean:.55},winter:{wide:.48,peak:.22,noon:.72,lean:.75}};
+const pathOf=()=>PATH[season]||PATH.summer;
+/* Where the light comes from: [east, up, south]. East to west follows the sun in the sky; it always leans a
+   little to the camera's side, so faces are not left in shadow. Overnight it swings back as moonlight. */
+function lightFrom(k){const P=pathOf(),SUNSET=[-1,.5,P.lean],MOON=[.25,1.1,.45],SUNRISE=[1,.5,P.lean];
+if(k<=1){const a=Math.PI*k;return[Math.cos(a),.5+(P.noon-.5)*Math.sin(a),P.lean]}
+const m=(k-1)/(SUNDARK-1),[p,q,w]=m<.5?[SUNSET,MOON,m/.4]:[MOON,SUNRISE,(m-.6)/.4],e=clamp(w,0,1),f=e*e*(3-2*e);return p.map((v,i)=>lerp(v,q[i],f))}
+const sunAt=new T.Vector3(),sunSide=new T.Vector3(),sunTop=new T.Vector3(),sunMid=new T.Vector3(),dawnC=new T.Color(0xffa766);
+/* Point the sun's light and its shadows. The angle moves in half-degree steps and the shadow map slides by
+   whole texels, so shadow edges hold still between steps instead of crawling. */
+function aimSun(t){const k=sunK(t),[e,up,s]=lightFrom(Math.round(k*360)/360),h=rv(e,s);sunAt.set(h.x,up,h.z).normalize();
+/* a low sun skims the ground, so it is turned up to keep mornings and evenings as bright as before */
+dl.intensity*=lerp(1,.75/sunAt.y,.65);
+if(k<=1&&nf<1)dl.color.lerp(dawnC,.45*(1-nf)*clamp(1-Math.sin(Math.PI*k)/.6,0,1));
+/* the shadows travel with the view, reaching further ahead than behind */
+const ax=look.x-cam.position.x,az=look.z-cam.position.z,al=Math.hypot(ax,az)||1;
+sunMid.set(area==='cave'?0:look.x+ax/al*10,0,area==='cave'?0:look.z+az/al*10);
+sunSide.set(0,1,0).cross(sunAt).normalize();sunTop.copy(sunAt).cross(sunSide);
+const texel=60/dl.shadow.mapSize.x;for(const v of[sunSide,sunTop]){const d=sunMid.dot(v);sunMid.addScaledVector(v,Math.round(d/texel)*texel-d)}
+dl.target.position.copy(sunMid);dl.position.copy(sunAt).multiplyScalar(45).add(sunMid)}
+
 /* Weather and time of day; applyTime has already mixed the colours. */
 function setSky(t){const full=WX.type==='fullmoon',snowing=season==='winter'?WX.heavy:0,over=Math.max(WX.rain,snowing*.7),clear=(1-WX.rain)*(1-snowing*.8);
 skyU.night.value=nf;skyU.over.value=over;skyU.fog.value=WX.fog;const K=skyOf();skyU.wint.value=K.wint;skyU.haze.value.copy(scene.fog.color);
-/* the sun crosses from left to right and sets into the sea; it comes back up before dawn ends */
-const k=(t>.87?t-1:t)/.7;sunU=lerp(-.17,.19,clamp(k,-.2,1.1));sunY=.04+.27*Math.sin(Math.PI*clamp(k*.94+.03,-.2,1.2));
+/* across the sky from right to left; below the horizon the sea hides it */
+const k=sunK(t),up=k<=1,P=pathOf();sunX=P.wide*(1-2*(up?k:k<(1+SUNDARK)/2?1:0));/* it clears the far hills soon after rising and lingers above them in the evening */
+sunY=up?-.02+P.peak*Math.pow(Math.max(0,Math.sin(Math.PI*k)),.55):-.12;
+/* the moon takes the night shift, east to west as well */
+const m=clamp((k-1)/(SUNDARK-1),0,1);moonX=up&&k<.5?.55:lerp(.55,-.55,up?1:m);moonY=.14+.18*Math.sin(Math.PI*m);
 const low=clamp(1-sunY/.2,0,1);sun.material.color.setRGB(1,1-low*.22,1-low*.4);sunGlow.material.color.setRGB(1,.86-low*.3,.6-low*.35);
-moon.material.map=full?fullMoonT:moonT;moon.material.color.setHex(K.harvest?0xe89448:full?0xd8d8d8:0xffffff);moonGlow.material.color.setHex(K.harvest?0xff9040:0xb8c8ff);
+/* the sky brightens round the sun, warmest when it is low, and less so over snow */
+skyU.glow.value=up?(.12+low*.3)*(season==='winter'?.5:1)*(1-nf)*clear*(1-WX.fog):0;skyU.glowC.value.setRGB(1,.85-low*.3,.6-low*.3);
+/* a full moon night is always full; an old save can be mid-night on a day the cycle calls full, so show just past it */
+const age=full?0:moonAge(S.day)||1,bright=(1+Math.cos(age/CYCLE*Math.PI*2))/2;moon.material.map=age?moonTs[age]:fullMoonT;moon.material.color.setHex(K.harvest?0xe89448:0xd8d8d8);moonGlow.material.color.setHex(K.harvest?0xff9040:0xb8c8ff);
 sun.material.opacity=(1-nf)*clear*(1-WX.fog*.5);sunGlow.material.opacity=(.1+low*.3)*(1-nf)*clear*(1-WX.fog);
-moon.material.opacity=nf*clear;moonGlow.material.opacity=nf*(full?.35:.25)*clear}
+moon.material.opacity=nf*clear;moonGlow.material.opacity=nf*(full?.35:.1+.15*bright)*clear}
 /* Fit the sky to where the camera is pointing. Call after the camera moves. */
 const skyF=new T.Vector3(),skyR=new T.Vector3(),skyUp=new T.Vector3(),PSI0=Math.atan2(-CYs,-CYc);
 function skyPlace(o,u,y,size){const a=u+skyU.psi.value;o.visible=Math.abs(a)<1.2;if(!o.visible)return;
@@ -587,8 +630,9 @@ skyU.th.value=h;skyU.asp.value=cam.aspect;
 skyU.hz.value=(-skyF.y/cp-2*Math.sqrt(BEND*H/cp))/h;
 const d=Math.atan2(skyF.x,skyF.z)-PSI0;skyU.psi.value=Math.atan2(Math.sin(d),Math.cos(d));skyU.time.value=now%3600;
 skyU.met.value.set(meteor.u,meteor.y,meteor.dir,meteor.t);
-skyPlace(sun,sunU,sunY,.13);skyPlace(sunGlow,sunU,sunY,.36);
-const full=WX.type==='fullmoon',hv=skyOf().harvest,y=hv?.25:.3,s=hv?1.3:1;skyPlace(moon,.11,y,(full?.19:.15)*s);skyPlace(moonGlow,.11,y,(full?.55:.4)*s)}
+const sunU=Math.atan(sunX*h*cam.aspect);skyPlace(sun,sunU,sunY,.13);skyPlace(sunGlow,sunU,sunY,.36);
+skyU.sunP.value.set(Math.tan(clamp(sunU+skyU.psi.value,-1.3,1.3))/(h*cam.aspect),sunY);
+const full=WX.type==='fullmoon',hv=skyOf().harvest,y=moonY-(hv?.04:0),s=hv?1.3:1,mu=Math.atan(moonX*h*cam.aspect);skyPlace(moon,mu,y,(full?.19:.15)*s);skyPlace(moonGlow,mu,y,(full?.55:.4)*s)}
 
 /* ===== world ===== */
 const POND={x:29,z:-19,r:3.8},HILL={x:18,z:-1,r:9},ROCK={x:39,z:25,r:1.25,top:1.55},RING={x:2.5,z:-28,r:1.7},BASE={x:-26.9,z:-5.4};
@@ -1950,7 +1994,7 @@ if(V===opal){const w=fly?Math.sin(now*16)*1.1:Math.sin(now*2)*.5+.6;opal.userDat
 const WX={type:'clear',rain:0,fog:0,bow:0,heavy:0,shoot:0,landed:false};
 let rainWas=0,bowWas=0,fogWas=0;
 function pickW(list){let t=list.reduce((a,b)=>a+b[1],0)*Math.random();for(const [k,w] of list){if((t-=w)<=0)return k}return list[0][0]}
-function rollWeather(){let w;if(season==='winter')w=!S.firstSnow?'snow':pickW([['clear',45],['snow',20],['fog',15],['stars',10],['fullmoon',10]]);else w=pickW({spring:[['clear',34],['rain',36],['fog',10],['stars',10],['fullmoon',10]],summer:[['clear',42],['rain',24],['fog',14],['stars',10],['fullmoon',10]],autumn:[['clear',36],['rain',18],['fog',26],['stars',10],['fullmoon',10]]}[season]);
+function rollWeather(){let w;if(season==='winter')w=!S.firstSnow?'snow':moonAge(S.day)?pickW([['clear',45],['snow',20],['fog',15],['stars',10]]):'fullmoon';else w=!moonAge(S.day)?'fullmoon':pickW({spring:[['clear',34],['rain',36],['fog',10],['stars',10]],summer:[['clear',42],['rain',24],['fog',14],['stars',10]],autumn:[['clear',36],['rain',18],['fog',26],['stars',10]]}[season]);
 if(w==='snow'&&!S.firstSnow){S.firstSnow=true;WX.first=true}else WX.first=false;S.wx=w;setupWeather()}
 function setupWeather(){if(season==='winter'&&S.wx==='rain')S.wx='snow';if(season!=='winter'&&S.wx==='snow')S.wx='rain';WX.type=S.wx;WX.landed=false;
 clearDyn(['puddle','rainbow','mist','stardrop','snowstar']);puddles.forEach(p=>{p.on=false});
@@ -2071,7 +2115,7 @@ nf=t<.68?0:t<.74?(t-.68)/.06:t<.9?1:t<.95?1-(t-.9)/.05:0;
 mix('fog',scene.fog.color);if(WX.fog>0)scene.fog.color.lerp(tc3.set(nf>.5?0x5a6480:0xe8e8e4),WX.fog*.7);
 mix('hs',hemi.color);mix('hg',hemi.groundColor);hemi.intensity=mixN('hi');mix('dc',dl.color);dl.intensity=mixN('di');fill.intensity=.22;
 scene.fog.near=lerp(lerp(34,18,WX.rain),5,WX.fog);scene.fog.far=lerp(lerp(95,70,WX.rain),34,WX.fog);
-const sa=clamp(t/.68,0,1);{const lp=rv(lerp(-30,26,sa),22),/* the shadows travel with the view, reaching further ahead than behind */ax=look.x-cam.position.x,az=look.z-cam.position.z,al=Math.hypot(ax,az)||1,fx=area==='cave'?0:Math.round(look.x+ax/al*10),fz=area==='cave'?0:Math.round(look.z+az/al*10);dl.position.set(lp.x+fx,34-Math.abs(sa-.5)*16,lp.z+fz);dl.target.position.set(fx,0,fz)}
+aimSun(t);
 skyColours(a,b,k,rw);
 setSky(t);ffM.opacity=nf*.9*(1-WX.rain);
 winM.emissive.setHex(0xe09040).multiplyScalar(.12+.9*Math.max(nf,WX.rain*.5));win60M.emissive.copy(winM.emissive);
