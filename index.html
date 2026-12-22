@@ -2043,11 +2043,11 @@ if(H.gb){showLine(SE,"Then I'll sell it to Magnús instead!");after(1,()=>{if(!H
 showLine(SG,pickOne(["Well. I suppose I'll take it elsewhere.","Gus sighs, and slowly turns to leave..."]));GUS.walkAway=1.5;
 after(1.15,()=>{if(!H)return;H.offer=Math.min(H.max,H.offer+Math.round(H.V*.25));sfx.coin();NPCS().forEach(k=>k.hop=.5);showLine(SM,pickOne([`WAIT! Come back! ${H.offer} coins!`,`Okay okay okay! ${H.offer}! Don't go!`]));renderHag()})}
 async function deal(){if(!H||H.done)return;H.done=1;H.end=1;const x=S.satchel.splice(H.i,1)[0],s=SPI[x.id];S.coins+=H.offer;S.stats.sold++;sfx.deal();updHud();
-const ratio=H.offer/H.V;if(ratio>S.stats.best)S.stats.best=+ratio.toFixed(2);const wasW=H.isW,gb=H.gb,amt=H.offer,V=H.V;if(wasW)S.wish=wishFor();save(true);
+const ratio=H.offer/H.V;if(ratio>S.stats.best)S.stats.best=+ratio.toFixed(2);const wasW=H.isW,gb=H.gb,amt=H.offer,V=H.V;if(wasW){keepWish(x.id);S.wish=wishFor()}save(true);
 NPCS().forEach(k=>k.hop=1.2);const f=mkFlowerModel(s);const holder=gb?MAG.hold:ERI.hold;holder.add(f);after(4,()=>holder.remove(f));
 H=null;$('hag').hidden=true;mode='dialog';want=autoSong();
 if(gb)await say([[SG,`${amt} coins. Pleasure doing business. Mostly mine.`],[SM,'Erika, you did really well!']]);
-else{await say([[SM,amt>=V*2?`${amt} coins. That's... more than double what it's worth.`:amt>V*1.3?`${amt} coins. You drive a hard bargain, Gus!`:pickOne([`Deal! ${amt} coins.`,`Pleasure doing business! ${amt} coins.`])],[SE,wasW?`My ${s.name}! I'm going to keep it forever!`:pickOne(['Yaaay! Flowers!','Thank you, Mr Gopher!','I love it!'])]]);
+else{await say([[SM,amt>=V*2?`${amt} coins. That's... more than double what it's worth.`:amt>V*1.3?`${amt} coins. You drive a hard bargain, Gus!`:pickOne([`Deal! ${amt} coins.`,`Pleasure doing business! ${amt} coins.`])],[SE,wasW?`My ${s.name}! I'm going to keep it forever, in a jam jar by the cottage!`:pickOne(['Yaaay! Flowers!','Thank you, Mr Gopher!','I love it!'])]]);
 if(amt>=V*2&&!S.badges.tooth)await toothCeremony()}
 const r=hagRes;hagRes=null;if(r)r()}
 function mkFlowerModel(s){const g=new T.Group(),hd=new T.Group();g.add(M(s.sg,stemM));hd.add(M(s.hg,s.pm));hd.position.y=s.hy;hd.rotation.x=s.tilt;g.add(hd);g.scale.setScalar(.9);g.position.y=-.35;return g}
@@ -3876,6 +3876,45 @@ const b=prop(g,new T.BoxGeometry(.09,.09,.62),dark,s*.57,Y-.04,.6);b.rotation.y=
 solid(g,q.x,q.z,1.35,scene);weld(g);
 for(const[x,z,r]of[[0,0,.9],[0,.85,.6],[-.85,.55,.5],[.85,.55,.5]])cols.push({x:q.x+x,z:q.z+z,r})}
 
+/* ===== Erika's jam jars: each wish Gus grants is kept, in a jar on a shelf at the corner of the cottage.
+   S.q.wishes counts them all; S.q.jars holds the newest few, oldest first, which are the ones on show.
+   Nothing is there until the first wish, so the shelf arrives with its first jar. ===== */
+const JARS=6;
+function keepWish(id){S.q.wishes=(S.q.wishes||0)+1;S.q.jars=[...(S.q.jars||[]),id].slice(-JARS)}
+{const g=new T.Group(),held=new T.Group(),snow=new T.Group(),wood=L(0x8a5a36),dark=L(0x6a4228),white=L(0xfbf8f2);
+recolours(wood,dark,white);
+/* a shelf under the eaves, along the front wall above the door and windows. x runs along the wall and z
+   stands out from it, in the cottage's own measurements */
+const Y=1.99,Z=1.98,GAP=.4,W=JARS*GAP+.1,q=cot(0,Z);
+prop(g,new T.BoxGeometry(W,.07,.34),wood,0,Y,0);
+for(const x of[-W/2+.06,-.6,.6,W/2-.06])prop(g,new T.BoxGeometry(.07,.16,.2),dark,x,Y-.1,-.07);
+prop(snow,new T.BoxGeometry(W,.035,.1),white,0,Y+.05,.12);
+const glass=L(0xbfe6ee,{transparent:true,opacity:.42,depthWrite:false}),water=L(0x7cc4d8,{transparent:true,opacity:.5,depthWrite:false}),
+ band=L(0xfff3dc),tie=L(0xe9a0bd);
+const jarG=new T.CylinderGeometry(.12,.12,.26,12).translate(0,.13,0),neckG=new T.CylinderGeometry(.095,.12,.05,12).translate(0,.285,0),
+ waterG=new T.CylinderGeometry(.11,.11,.14,12).translate(0,.08,0),tieG=new T.TorusGeometry(.1,.022,6,14).rotateX(Math.PI/2).translate(0,.3,0),
+ labelG=new T.CylinderGeometry(.123,.123,.07,12,1,true,-.8,1.6).translate(0,.11,0);
+g.add(held,snow);g.position.set(q.x,0,q.z);g.rotation.y=CYAW;g.visible=false;shad(g,true);scene.add(g);
+/* these fade with the cottage when Gus is behind it; the glass keeps its own see-through */
+cotMs.push(wood,dark,white,band,tie);
+const fill=ids=>{held.clear();ids.forEach((id,i)=>{const s=SPI[id];if(!s)return;const j=new T.Group();
+j.position.set((i-(JARS-1)/2)*GAP,Y+.035,0);
+/* every kind is cut down to the same size of posy, however tall or wide it grows */
+const f=mkFlowerModel(s);f.scale.setScalar(1);f.position.y=0;const b=new T.Box3().setFromObject(f),
+k=Math.min(.66/Math.max(.01,b.max.y),.38/Math.max(.01,b.max.x-b.min.x,b.max.z-b.min.z));f.scale.setScalar(k);
+/* and lifted, if it is a short one, until its head clears the neck of the jar */
+f.position.y=Math.max(.02,.54-b.max.y*k);j.add(f);
+for(const[geo,m]of[[waterG,water],[jarG,glass],[neckG,glass],[tieG,tie],[labelG,band]])j.add(M(geo,m));
+j.traverse(o=>{if(o.isMesh)o.castShadow=!o.material.transparent});held.add(j)})};
+let shown='';
+perFrame.push(()=>{const ids=S.q.jars||[],key=ids.join();if(key!==shown){shown=key;g.visible=!!ids.length;fill(ids)}});
+onSeason.push(s=>{snow.visible=s==='winter'});
+/* looked at from under the right-hand window, clear of the door, where the autumn oven is */
+const at=cot(1.5,2.9);
+spot({x:at.x,z:at.z,r:1.3,label:'Look',on:()=>g.visible&&area==='top',act:()=>{const ids=S.q.jars||[],n=S.q.wishes||ids.length,
+ names=ids.map(id=>SPI[id].name),list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
+ return tell(`Erika's jam jars. ${n===1?'One wish':n+' wishes'} granted so far. ${n>ids.length?'The newest':'In the jar'+(ids.length>1?'s':'')}: ${list}.`)}})}
+
 /* ===== heather moor, rock pools and stepping stones ===== */
 const rockPools=[],inRockPool=(x,z)=>rockPools.some(p=>Math.hypot(p.x-x,p.z-z)<p.r);
 {const rough=new T.DodecahedronGeometry(1,0),grey=[0x8f8b80,0xa29d8e,0x7b776e].map(c=>L(c));
@@ -5041,7 +5080,7 @@ document.head.appendChild(document.createElement('style')).textContent=`
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:2,
+ VERSION:3,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -5091,6 +5130,8 @@ function makeCode(s,seasonNow){let bits='';
   if(group(sue.ask)){put(sue.eye?1:0,1);put(sue.fluff||0,3);put(sue.thread?1:0,1);put(sue.done?1:0,1)}put(spell,3)}
  if(group(s.stats.sold||s.stats.best)){num(s.stats.sold);num(Math.round((s.stats.best||0)*20))}
  if(group(s.garden.length))for(let bed=0;bed<9;bed++){const e=s.garden.find(g=>g.i===bed),k=e?CODE.flowers.indexOf(e.id):-1;if(group(k>=0)){put(k,6);put(e.g==='S'?1:0,1)}}
+ /* from version 3: wishes granted, and the flowers in Erika's jam jars */
+ if(group(q.wishes)){const jars=(q.jars||[]).map(id=>CODE.flowers.indexOf(id)).filter(k=>k>=0);num(q.wishes);put(jars.length,3);jars.forEach(k=>put(k,6))}
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -5109,7 +5150,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
  const bits=toBig(body,abc).toString(2).slice(1);let at=0;
  const get=k=>{if(at+k>bits.length)throw 0;const v=parseInt(bits.slice(at,at+k),2)||0;at+=k;return v};
  const num=()=>{let v=0,m=1,more=1;while(more){more=get(1);v+=get(4)*m;m*=16;if(m>1e9)throw 0}return v};
- try{const version=get(old?4:3);if(version>CODE.VERSION)return 'This code is from a newer game. Refresh the page and try again.';if(version!==(old?1:2))throw 0;
+ try{const version=get(old?4:3);if(version>CODE.VERSION)return 'This code is from a newer game. Refresh the page and try again.';if(old?version!==1:version<2)throw 0;
   const season=SORDER[get(2)],s=fresh(),q=s.q,f=s.q4={apples:0,berries:0,crumbles:0,acorns:0};
   const list=n=>{const out=[];for(let i=0,k=get(n);i<k;i++)if(get(1))out.push(i);return out},group=()=>old||get(1);
   const flower=(id,perfect)=>{if(SPI[id])s.journal[id]={n:1,best:perfect?'S':'B',cm:SPI[id].cm,day:1}};
@@ -5132,6 +5173,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(old)spell();
   if(group()){s.stats.sold=num();s.stats.best=num()/20}
   if(get(1))for(let bed=0;bed<9;bed++)if(get(1)){const id=CODE.flowers[get(old?7:6)],g=get(1)?'S':'B';if(SPI[id])s.garden.push({i:bed,id,g,cm:SPI[id].cm,day:s.day})}
+  if(version>=3&&get(1)){q.wishes=num();q.jars=[];for(let i=0,k=get(3);i<k;i++){const id=CODE.flowers[get(6)];if(SPI[id])q.jars.push(id)}}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
