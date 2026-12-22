@@ -2390,6 +2390,11 @@ if(opening>=0){opening+=dt;lid.rotation.x=-1.9*Math.min(1,Math.max(0,opening-.2)
 /* ===== autumn: apples, squirrels, Sue, pigeons, blackberries, crumble, pumpkins ===== */
 const fallen=(x,z,n,r,col)=>{for(let i=0;i<n;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*r;prop(autG,Sph(.07,8,6),Ph(col,{shininess:60}),x+Math.cos(a)*d,.08,z+Math.sin(a)*d)}};
 const tell=t=>narrate(t);
+/* fruit for the kitchen: what Gus is carrying, plus what is in the freezer */
+const larder=()=>q4().freezer||(q4().freezer={apples:0,berries:0});
+const stock=()=>({apples:(q4().picked||0)+larder().apples,berries:(q4().berries||0)+larder().berries});
+/* use the frozen fruit first, then what is in the satchel */
+const useFruit=(kind,carried,n)=>{const f=larder(),k=Math.min(n,f[kind]);f[kind]-=k;q4()[carried]-=n-k};
 
 const winter=()=>season==='winter';
 /* a little word that floats over someone's head */
@@ -2413,7 +2418,7 @@ c.fillStyle='#6aa8c8';c.fillRect(18,238,564,180);c.strokeStyle='rgba(255,255,255
 const hy=92+Math.sin(dunk*Math.PI)*182;head(c,hy);if(held){apple(c,held,300,hy+84,38);if(held.worm)worm(c,314,hy+90,1.3)}
 A.forEach((a,i)=>{if(a.gone)return;const y=336+Math.sin(t*4+i*1.7)*12;apple(c,a,a.x,y,48);if(a.worm&&Math.sin(t*2.6+i*2)>.2)worm(c,a.x+20,y+5,1)});
 splash.forEach(d=>auDisc(c,d.x,d.y,d.r,'#d8f0fa',0));label(c,msg,300,460,34);label(c,`Bites ${'●'.repeat(tries)}${'○'.repeat(5-tries)}`,300,524,30)};
-const finish=()=>{over=true;msg=got?`${got} good apple${got===1?'':'s'}!`:'Not one! Try again?';MG.al='Again';MG.bl='Done';$('mgA').textContent='Again';$('mgB').textContent='Done';mgNote(`Apples in your satchel: ${q4().apples}`);if(got>2)sfx.fanfare()};
+const finish=()=>{over=true;msg=got?`${got} good apple${got===1?'':'s'}!`:'Not one! Try again?';MG.al='Again';MG.bl='Done';$('mgA').textContent='Again';$('mgB').textContent='Done';mgNote('Munch! Crumble apples are a different thing: pick those from the tree in summer.');if(got>2)sfx.fanfare()};
 const resolve=()=>{bitten=true;const a=A.find(a=>!a.gone&&Math.abs(a.x-300)<62);for(let i=0;i<14;i++)splash.push({x:300+rand(-60,60),y:300,vx:rand(-130,130),vy:rand(-330,-90),r:rand(4,10)});
 if(!a){msg='Splash! Only water.';sfx.hmph();return}a.gone=true;held=a;sfx.pop();if(a.worm){msg='Eww! A worm waved at you!';sfx.hmph()}else{got++;q4().apples++;msg='Crunch! A good one.';sfx.munch();save()}};
 const bite=()=>{if(over||dunk>0||!tries)return;tries--;dunk=.001;bitten=false;held=null;msg='';sfx.jump()};
@@ -2535,15 +2540,16 @@ if(step===2){c.fillStyle='#3a241a';c.fillRect(56,66,488,44);c.fillStyle='#f4ecd4
 else label(c,step?`Rub and sprinkle ${rub} of 8`:`Fruit ${fruit} of ${bits.length}`,300,90,38);
 if(step===3)label(c,['','A bit pale, but warm.','Perfectly golden!','Crispy round the edges.'][q],300,560,36)};
 const set=(al,n)=>{MG.al=al;$('mgA').textContent=al;mgNote(n)};
-const done=()=>{const s=q4();const k=t/6;q=k<.55?1:k<.8?2:3;step=3;s.berries-=need.b;s.apples-=need.a;s.crumble=q;save(true);sfx.magic();set('Lovely!','Take it to Professor Hoot, on the stump past the garden.');MG.bl='Done';$('mgB').textContent='Done';draw()};
+const done=()=>{const s=q4();const k=t/6;q=k<.55?1:k<.8?2:3;step=3;useFruit('berries','berries',need.b);useFruit('apples','picked',need.a);s.crumble=q;save(true);sfx.magic();set('Lovely!','Take it to Professor Hoot, on the stump past the garden.');MG.bl='Done';$('mgB').textContent='Done';draw()};
 const go=()=>{if(wait>0)return;if(step===0){fruit++;sfx.pop();if(fruit===bits.length){step=1;wait=.4;set('Rub!','Tap, tap, tap: flour and butter into crumbs.')}}
 else if(step===1){rub++;for(let i=0;i<14;i++){const x=rand(110,490);crumbs.push({x,y:rand(318,372)+Math.abs(x-300)*.04,r:rand(8,17)})}sfx.step();if(rub===8){step=2;wait=.8;set('Take it out!','Take it out while the needle is in the green.')}}
 else if(step===2)done();else closeMg();draw()};
 openMg({title:'Blackberry & apple crumble',note:'Tap to drop the fruit into the dish.',al:'Add fruit',bl:'Stop',a:go,tap:()=>{if(step<3)go()},tick:dt=>{wait-=dt;if(step===2){t+=dt;if(t>6.5){t=6.5;done()}}draw()}});draw()}
 spot({x:D.x,z:D.z,r:1.8,label:'Bake',on:here('autumn'),act:async()=>{const q=q4();if(q.crumble){await tell('The crumble is made. Professor Hoot is waiting on his stump, past the garden.');return}
-if(q.berries<need.b||q.apples<need.a){await tell(`Blackberry and apple crumble needs ${need.b} blackberries and ${need.a} apples. You have ${q.berries} and ${q.apples}.`);return}bake()}});
+const{apples:a,berries:b}=stock();if(a<need.a){await tell(`A crumble needs ${need.a} apples picked in summer and put by. You have ${a}. The apple tree stands near the bobbing barrel.`);return}
+if(b<need.b){await tell(`Your ${a} summer apples are ready. Now you need ${need.b} blackberries from the brambles. You have ${b}.`);return}bake()}});
 const stump=new T.Group();prop(stump,new T.CylinderGeometry(.42,.5,.6,12),trunkM,0,.3,0);const hoot=OWL.clone();hoot.visible=true;hoot.position.set(0,.6,0);hoot.rotation.y=CYAW;stump.add(hoot);solid(stump,H0.x,H0.z,.7,autG);
-spot({x:H0.x,z:H0.z+1.1,r:1.7,label:'Hoot',on:here('autumn'),act:async()=>{const q=q4();sfx.hoot();if(!q.crumble){await say([[SPH,'Hoo. It is crumble weather. Blackberries from the brambles, apples from the barrel, and the oven at the cottage door. That is all I shall say. Hoo.']]);endTalk();return}
+spot({x:H0.x,z:H0.z+1.1,r:1.7,label:'Hoot',on:here('autumn'),act:async()=>{const q=q4();sfx.hoot();if(!q.crumble){await say(stock().apples<need.a?[[SPH,'Hoo. It is crumble weather, and yet I see no apples about you.'],[SPH,'A proper crumble wants summer apples, picked from the tree by the barrel and put by. Bobbed ones go to mush.'],[SPH,'Come summer, gather two. You may turn the season from your journal. I can wait. Not happily.']]:[[SPH,'Hoo. You put summer apples by! Sensible. Now blackberries from the brambles, and the oven at the cottage door. Hoo.']]);endTalk();return}
 const how=q.crumble;q.crumble=0;q.crumbles++;const pay=(q.crumbles===1?40:15)+(how===2?10:0);S.coins+=pay;updHud();save(true);sfx.fanfare();confetti(H0.x,2,H0.z,30);
 await say([[SPH,'Is that... blackberry AND apple? With the crunchy bits?'],[SPH,how===2?'Hoo-HOO! Golden! First class. Highest marks. No worms that I can detect.':how===1?'Hoo. A touch pale. I shall eat every bit regardless.':'Hoo. Somewhat... smoky. I shall call it caramelised.'],[SPH,`Take ${pay} coins for your trouble.`]]);endTalk()}})}
 
@@ -2582,6 +2588,42 @@ scrape=cut;
 openMg({title:'Carve a pumpkin',al:'Cut for me',bl:'Back',tap:cut,a:()=>{if(done){const l=q4().pumpkins||(q4().pumpkins=[]);l.push(sel);if(l.length>3)l.shift();show();save(true);closeMg();sfx.fanfare();hint(`Your ${CARVE[sel].name.toLowerCase()} pumpkin is on the cottage doorstep.`,4);return}const p=left[0];if(p)cut(p.x,p.y)}});
 mgChips(CARVE,(c,it)=>facePath(c,CARVE.indexOf(it),48,48,.4),(it,i)=>reset(i));reset(0)}
 spot({x:8.4,z:-9.2,r:1.9,label:'Carve',on:here('autumn'),act:carve})}
+
+/* ===== the apple tree: pick in summer, put by for the autumn crumble ===== */
+{const X=-6,Z=-1.2,S0=1.05,g=new T.Group(),mat=L(0x6f9a4c,{vertexColors:true});g.add(leafy(M(trunkG,trunkM)));
+const top=leafy(M(crown([[0,2.55,0,1.25],[.95,2.35,.2,.85],[-.9,2.45,-.25,.82],[.1,2.3,.95,.75],[-.15,2.35,-.95,.75],[.2,3.35,0,.8]]),mat));g.add(top);
+/* apples hang round the outside of the crown, where they can be seen */
+const red=Ph(0xd8302a,{shininess:90,specular:0x886666}),gold=Ph(0xe8a830,{shininess:90}),ag=Sph(.14,12,10),stem=new T.CylinderGeometry(.012,.012,.1,4);
+const fruit=Array.from({length:12},(_,i)=>{const f=new T.Group(),a=i*2.39,y=1.75+(i%4)*.34,r=1.45+(i%3)*.14;prop(f,ag,i%5?red:gold,0,0,0).scale.y=.92;prop(f,stem,trunkM,0,.16,0);f.position.set(Math.cos(a)*r,y,Math.sin(a)*r);g.add(f);return f});
+g.position.set(X,0,Z);g.scale.setScalar(S0);shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,X,Z,1.7*S0);scene.add(g);cols.push({x:X,z:Z,r:.6});TREES.push({x:X,z:Z,g,s:S0});
+let left=6,back=0,told=false;const ripe=()=>season==='summer',hang=()=>fruit.forEach((f,i)=>f.visible=ripe()&&i<left*2);
+const TINT={spring:0xf6d2dc,summer:0x6f9a4c,autumn:0xb8702c,winter:0x6f9a4c};
+onSeason.push(s=>{left=6;back=0;told=false;top.visible=s!=='winter';top.material.color.setHex(TINT[s]);hang()});
+perFrame.push(dt=>{if(!ripe())return;if(back>0){back-=dt;if(back<=0){left=6;hang()}}
+if(!told&&mode==='play'&&area==='top'&&Math.hypot(pl.x-X,pl.z-Z)<4.5){told=true;hint('Ripe apples! Pick a few now: an autumn crumble will want them.',5)}});
+spot({x:X,z:Z,r:2.3,label:'Pick apple',on:()=>ripe()&&area==='top'&&left>0,act:()=>{left--;hang();if(!left)back=90;const q=q4();q.picked=(q.picked||0)+1;save();sfx.pop();burst(X,2.2,Z,0x6f9a4c,10,{k:'petal',spd:1.5,up:2,life:1});
+const n=stock().apples;hint(n<2?'One apple put by. A crumble needs two.':`${n} apples put by for the autumn crumble.`,3.5)}})}
+
+/* ===== the outside freezer: fruit not used by the end of a season is kept here, for next season or next year ===== */
+{const q=cot(-3.6,2.8),X=q.x,Z=q.z,g=new T.Group(),white=Ph(0xeef2f4,{shininess:60}),grey=L(0x9aa4ac);
+prop(g,new T.BoxGeometry(1.5,.82,.85),white,0,.5,0);prop(g,new T.BoxGeometry(1.58,.14,.93),white,0,.98,0);prop(g,new T.BoxGeometry(.5,.06,.06),grey,0,.93,.49);prop(g,new T.BoxGeometry(1.52,.12,.87),grey,0,.06,0);
+prop(g,Sph(.045,8,6),B(0x58e868),.58,.74,.43);for(let i=0;i<5;i++)prop(g,new T.BoxGeometry(.06,.3,.02),grey,-.62+i*.11,.36,.43);
+/* a snowflake on the front, so it is plain what it is */
+for(let i=0;i<3;i++)prop(g,new T.BoxGeometry(.34,.045,.02),L(0x4a8ac8),.18,.48,.44).rotation.z=i*Math.PI/3;
+g.rotation.y=CYAW;solid(g,X,Z,1,scene);cols.push({x:X,z:Z,r:.65});
+function look(){const f=larder();const draw=()=>{const c=mgx;c.clearRect(0,0,600,600);c.fillStyle='#dcebf2';c.strokeStyle='#3a241a';c.lineWidth=10;c.fillRect(30,30,540,540);c.strokeRect(30,30,540,540);c.fillStyle='#b8d4e2';c.fillRect(30,292,540,16);
+const shelf=(n,y,name,fruit)=>{label(c,`${name}: ${n}`,300,y,40);for(let i=0;i<Math.min(n,10);i++)fruit(90+(i%5)*105,y+55+Math.floor(i/5)*88);if(!n)label(c,'none yet',300,y+110,30)};
+shelf(f.apples,88,'Apples',(x,y)=>{auDisc(c,x,y,36,'#d8302a');c.fillStyle='#6a4a20';c.fillRect(x-3,y-52,7,18)});
+shelf(f.berries,352,'Blackberries',(x,y)=>{for(const[dx,dy]of[[0,0],[19,4],[-19,4],[10,-17],[-10,-17],[9,20],[-9,20]])auDisc(c,x+dx,y+dy,14,'#3a1848',3)})};
+openMg({title:'The freezer',note:'Fruit you have not used by the end of a season waits here, as long as you like.',al:'Close',bl:'Back',a:closeMg});draw()}
+spot({x:X,z:Z,r:2,label:'Freezer',on:()=>area==='top',act:look});
+/* moving the fruit in happens when the season has turned, including between one visit and the next */
+let hum=null;
+perFrame.push(()=>{const s=q4();if(mode==='play'&&s.kept!==season){const f=larder(),n=(s.picked||0)+(s.berries||0);if(s.kept&&n){f.apples+=s.picked||0;f.berries+=s.berries||0;s.picked=0;s.berries=0;hint('Your leftover fruit is safe in the freezer outside the cottage.',5)}s.kept=season;save()}
+/* a low hum, only when you are right beside it; it runs through the sound effects, so Sound Off and silent mode apply */
+if(!AC)return;const d=Math.hypot(pl.x-X,pl.z-Z),vol=area==='top'&&mode!=='title'?.05*clamp((2.2-d)/.8,0,1):0;
+if(!hum){if(!vol)return;const t=AC.currentTime,g=gn(0,t),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;g.connect(lp);lp.connect(sfxBus);for(const[type,hz,v]of[['sine',100,1],['triangle',150,.5],['sine',201,.35]]){const o=osc(type,hz,t),og=gn(v,t);o.connect(og);og.connect(g);o.start(t)}hum=g}
+hum.gain.setTargetAtTime(vol,AC.currentTime,.25)})}
 
 /* ===== the feel of autumn: faded ground, leaf fall underfoot, toadstools, gusts and morning mist ===== */
 {const LEAVES=[0x6b4226,0x8a5428,0xa86a2c,0xc08a34,0x7a3a22,0x9c4a24,0xb89a52,0x5a3a24,0x8c6a34];
