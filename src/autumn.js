@@ -5,7 +5,7 @@ const tell=t=>narrate(t);
 const larder=()=>q4().freezer||(q4().freezer={apples:0,berries:0});
 const stock=()=>({apples:(q4().picked||0)+larder().apples,berries:(q4().berries||0)+larder().berries});
 /* use the frozen fruit first, then what is in the satchel */
-const useFruit=(kind,carried,n)=>{const f=larder(),k=Math.min(n,f[kind]);f[kind]-=k;q4()[carried]-=n-k};
+const useFruit=(kind,carried,n)=>{const f=larder(),k=Math.min(n,f[kind]);f[kind]-=k;q4()[carried]=(q4()[carried]||0)-(n-k)};
 
 const winter=()=>season==='winter';
 /* a little word that floats over someone's head */
