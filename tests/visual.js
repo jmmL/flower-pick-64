@@ -96,7 +96,8 @@ const SCREENS = [
   ['kids-menu', `endTalk();S.seen.disc=1;S.satchel=[];kidsTalk();advance()`],
   ['tunnel', `endTalk();burrow(TUN[0]);advance()`],
   ['plant', `endTalk();mode='play';S.satchel=SP.slice(0,8).map(s=>({id:s.id,g:'S',cm:33}));plantAt(0);advance()`],
-  ['intro-talk', `endTalk();talkCam=true;mode='play';snapCam();say([['Erika','Some flowers are super duper rare! They hide in funny places. And some only come out in rain, or fog, or at night!']]);talkCam=true;advance();snapCam()`],
+  ['sitting', `endTalk();mode='play';area='top';sitDown(SEATS[1])`],
+  ['intro-talk', `sit.t=9;standUp();endTalk();talkCam=true;mode='play';snapCam();say([['Erika','Some flowers are super duper rare! They hide in funny places. And some only come out in rain, or fog, or at night!']]);talkCam=true;advance();snapCam()`],
   ['cave', `endTalk();area='cave';pl.x=CAVE.x;pl.z=CAVE.z;snapCam();banner('Crystal Cave','Deep under the island')`],
   ['science-fair', `$('banner')?.remove();area='top';endTalk();scienceFair({id:'thrift',g:'S',cm:30})`, 'dlg'],
   ['maypole', `timers.length=0;heroCut=false;inCut=false;camOv=null;fair.visible=false;OWL.visible=false;owlMode='';endTalk();cine(false);S.q.crownDone=1;maypoleDance(true)`, 'dlg'],
@@ -136,6 +137,7 @@ const screensFor = season => {
     await page.addInitScript(s => localStorage.setItem('fp64season', s), season);
     await page.goto('http://game/');
     await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() => window.__t); // the island is built after the loading screen has painted
     for (const p of await page.evaluate(c => __t(c), CODES)) { console.log(`FAIL ${season} ${phone}: ${p}`); failed++; }
     for (const [name, setup, until] of screensFor(season)) {
       await page.evaluate(c => { __t(c); }, setup);

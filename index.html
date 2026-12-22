@@ -2429,7 +2429,7 @@ if((f.sp.r>=3||f.perfect&&f.bloom>=1)&&!f.garden&&Math.random()<dt*(f.sp.r>=3?3:
 else if(f.st==='fade'){const k=Math.min(1,f.t/.5);g.scale.setScalar(f.sc*(1-k)+.001);if(k>=1)f.st='gone'}}
 const gone=flowers.filter(f=>f.st==='gone');if(gone.length){gone.forEach(f=>scene.remove(f.g));flowers=flowers.filter(f=>f.st!=='gone')}
 /* nothing sprouts during a set piece, or it comes up through whoever is standing there */
-if(!inCut&&(mode==='title'||mode==='play'||mode==='dialog'||mode==='busy')){habT-=dt;if(habT<=0){habT=.5;
+if(!inCut&&(mode==='title'||mode==='play'||mode==='sit'||mode==='dialog'||mode==='busy')){habT-=dt;if(habT<=0){habT=.5;
 /* far flowers cast no shadow: too small to see at that range, and a third of what they cost to draw */
 flowers.forEach(f=>{const sh=Math.hypot(f.x-pl.x,f.z-pl.z)<28;if(f.sh!==sh){f.sh=sh;f.g.traverse(m=>{if(m.isMesh&&!m.userData.ao)m.castShadow=sh})}});
 /* keep the meadow full; what is picked comes up again somewhere out of sight */
@@ -2456,7 +2456,7 @@ function setLabels(){let a='',b='',s='';
 if(mode==='play'){a=near?{flower:'Sample',dig:'Dig',talk:'Talk',tunnel:'Burrow',plant:'Plant',tend:'Tend',clover:'Pick',feed:'Feed',spot:near.sp&&near.sp.label}[near.k]:'';b='Jump'}
 else if(mode==='dialog'){a=optOn?'Choose':'Next';b=optOn?'Back':''}
 else if(mode==='haggle'){a='Haggle';b=H&&!H.end?'Deal':'';s=H&&!H.walk&&!H.end?'Walk away':''}
-else if(mode==='card')a='OK';else if(mode==='golf'){a=golfLabel();b='Stop'}else if(mode==='mg'){a=MG.al;b=MG.bl}else if(mode==='credits')a=creditsT>4?'Skip':'';
+else if(mode==='card')a='OK';else if(mode==='golf'){a=golfLabel();b='Stop'}else if(mode==='mg'){a=MG.al;b=MG.bl}else if(mode==='sit')a='Get up';else if(mode==='credits')a=creditsT>4?'Skip':'';
 if(a!==labA){labA=a;$('la').textContent=a;$('bA').classList.toggle('dim',!a)}if(b!==labB){labB=b;$('lb').textContent=b;$('bB').classList.toggle('dim',!b)}if(s!==labS){labS=s;$('ls').textContent=s}}
 
 /* ===== haggle meter ===== */
@@ -2472,7 +2472,7 @@ if(talkCam&&(mode==='dialog'||mode==='haggle')){const mx=(TALK.x+BASE.x)/2,mz=(T
 const cv=area==='cave',cx=cv?CAVE.x:0,cz=cv?CAVE.z:0,off=cv?(portrait?[0,8.5,9.5,-2.5]:[0,7,9,-2.5]):portrait?[0,13,12.5,-3.5]:[0,10,11.5,-3];
 const R=rv(1,0),O=rv(0,1),rx=pl.x-cx,rz=pl.z-cz,a=rx*R.x+rz*R.z,b=rx*O.x+rz*O.z,cb=b*(cv?.85:1);
 const fa=cv?.85:1,fl=cv?.9:1;camT.set(cx+R.x*a*fa+O.x*(cb+off[2]),off[1]+pl.y*.7,cz+R.z*a*fa+O.z*(cb+off[2]));lookT.set(cx+R.x*a*fl+O.x*(b+off[3]),1+pl.y*.7,cz+R.z*a*fl+O.z*(b+off[3]))}
-function updCam(dt){camTarget();const k=Math.min(1,dt*(mode==='title'||mode==='credits'?2:3.5));camP.lerp(camT,k);look.lerp(lookT,k);cam.position.copy(camP);cam.lookAt(look);updSky()}
+function updCam(dt){camTarget();const k=Math.min(1,dt*(mode==='sit'?1.6:mode==='title'||mode==='credits'?2:3.5));camP.lerp(camT,k);look.lerp(lookT,k);cam.position.copy(camP);cam.lookAt(look);updSky()}
 function snapCam(){camTarget();camP.copy(camT);look.copy(lookT);cam.position.copy(camP);cam.lookAt(look)}
 
 /* ===== world animation ===== */
@@ -2599,8 +2599,8 @@ let last=performance.now(),saveT=0;const DAYLEN=300;
 const WXNAME={clear:'A fine day',rain:'Rain on the way',fog:'A foggy morning',stars:'Clear skies tonight',fullmoon:'Full moon tonight',snow:'Snowy day'};
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;now+=dt;
 for(let i=timers.length-1;i>=0;i--){const x=timers[i];x.t-=dt;if(x.t<=0){timers.splice(i,1);x.r()}}
-if(['play','dialog','haggle','busy','card'].includes(mode)){const pt=tday;tday+=dt/DAYLEN;if(tday>=1)tday-=1;S.tday=tday;
-if(pt<.93&&tday>=.93){S.day++;rollWeather();save();if(mode==='play'&&area==='top')banner('Day '+S.day,WX.first?'First snow!':WXNAME[S.wx])}}
+if(['play','dialog','haggle','busy','card','sit'].includes(mode)){const pt=tday;tday+=dt/DAYLEN*sitPace();if(tday>=1)tday-=1;S.tday=tday;
+if(pt<.93&&tday>=.93){S.day++;rollWeather();save();if((mode==='play'||mode==='sit')&&area==='top')banner('Day '+S.day,WX.first?'First snow!':WXNAME[S.wx])}}
 if(mode==='credits')creditsT+=dt;
 if(mode!=='title'){updWeather(dt)}
 applyTime(mode==='title'?.3:tday);updWorld(dt);
@@ -4246,7 +4246,7 @@ for(let i=duck.queue.length;i--;){const q=duck.queue[i];q.t-=dt;if(q.t<=0){duck.
 duck.open=Math.max(0,duck.open-dt);
 const px=pl.x-POND.x,pz=pl.z-POND.z,pd=Math.hypot(px,pz),dp=Math.hypot(duck.x-pl.x,duck.z-pl.z),company=area==='top'&&pd<POND.r+3.2&&mode!=='title';
 /* chatter: often by day, sleepily at night, and quieter the further off you are */
-if(mode==='play'&&area==='top'){duck.call-=dt;if(duck.call<=0){const sleepy=isNight();duck.call=sleepy?rand(9,15):rand(1.6,4.5);const loud=.15*Math.pow(clamp(1-dp/22,0,1),1.6)*(sleepy?.5:1);
+if((mode==='play'||mode==='sit')&&area==='top'){duck.call-=dt;if(duck.call<=0){const sleepy=isNight();duck.call=sleepy?rand(9,15):rand(1.6,4.5);const loud=.15*Math.pow(clamp(1-dp/22,0,1),1.6)*(sleepy?.5:1);
  if(dp<22){const n=sleepy?1:1+(Math.random()*Math.random()*4|0);quack(n,loud)}}}
 let dip=0,speed=ice?.5:.7;
 if(duck.st==='eat'){duck.eat-=dt;/* if the talk about it was lost, carry on */if(duck.eat<-3&&mode==='play')duck.st='swim';dip=.6+Math.sin(now*15)*.3;
@@ -5478,6 +5478,162 @@ document.head.appendChild(document.createElement('style')).textContent=`
 #codeMsg:empty{display:none}
 .cf{display:flex;gap:10px}.cf button{flex:1;min-height:46px;border:2px solid var(--l-ink);border-radius:999px;background:#fff;color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
 #codeGo{background:var(--l-accent);color:#fff}`;
+
+/* ===== what Magnús and Erika remember =====
+   When something happens to Gus it is noted here with the day, and the next time he says hello one of the two may
+   bring it up. Every line is said once and never again, so it is always news. With nothing to say they fall back
+   on greet() in game1.js. Kept in the save: S.q.mem is what they could mention, S.q.told how far through the
+   lines for each thing they have got. */
+const memBook=()=>S.q.mem||(S.q.mem={}),toldBook=()=>S.q.told||(S.q.told={});
+function noteMemory(k,o={}){if(HERO!==GUS&&k!=='season')return;memBook()[k]=Object.assign({d:S.day},o)}
+const flowerName=id=>SPI[id]?SPI[id].name:'flower',aFlower=id=>(/^[AEIOU]/.test(flowerName(id))?'an ':'a ')+flowerName(id);
+const ago=m=>S.day-m.d<=0?'today':S.day-m.d===1?'yesterday':'the other day',Ago=m=>{const s=ago(m);return s[0].toUpperCase()+s.slice(1)};
+/* In order: the first that applies is the one they say. from and to: how many days after it can come up.
+   Never give away how a secret is done; they only know what Gus has already managed. */
+const MEMORIES=[
+{k:'back',from:0,to:1,say:[()=>[[SE,'GUS! You came back!'],[SM,'She saved you a biscuit. It has been a very brave biscuit.']],
+ ()=>[[SM,'There you are! We kept your place on the blanket.'],[SE,'I only sat in it a bit.']]]},
+{k:'turtle',from:0,to:4,say:[()=>[[SE,'Gus. GUS. Is it true? A real TURTLE?'],[SM,'I have been to the beach every day of my life and I have seen one crab.']]]},
+{k:'chest',from:0,to:4,say:[()=>[[SM,'A captain\'s hat, out of a chest, on our beach. Nothing like that ever happens to me.'],[SE,'Do we have to call you Captain now?'],[SG,'I would not object.']]]},
+{k:'nest',from:0,to:4,say:[()=>[[SE,'We saw you on top of the tall stone! You were THIS big!'],[SM,'I covered my eyes. Then I uncovered one.']]]},
+{k:'fair',from:1,to:6,say:[()=>[[SM,'I wore the ribbon to breakfast.'],[SE,'He wore it to BED.']]]},
+{k:'crown',from:1,to:6,say:[()=>[[SE,'I am still wearing my crown! Look!'],[SM,'There is a beetle living in it. She has named him.']]]},
+{k:'golf',from:0,to:3,say:[()=>[[SM,'You beat a giant rabbit at egg golf.'],[SE,'Was he sad? Did you shake his paw?']],()=>[[SE,'You won the egg golf AGAIN!'],[SM,'I hope somebody is eating all these eggs.']]]},
+{k:'crumble',from:0,to:3,say:[()=>[[SE,'Professor Hoot had crumble on his beak. He said it was "research".'],[SM,'He did not offer us any research.']]]},
+{k:'sue',from:0,to:4,say:[()=>[[SE,'You mended Sue! She told me. She said it only tickled.'],[SM,'You did very neat stitches, Gus. For someone with claws.']]]},
+{k:'jam',from:0,to:3,say:[()=>[[SM,'The stream has gone back to being a stream. Was that you?'],[SE,'Did you say sorry to the beaver?']]]},
+{k:'frogs',from:0,to:3,say:[()=>[[SE,'I heard the frogs! They did a SONG!'],[SM,'She has been croaking ever since. Please find her a different hobby.']]]},
+{k:'dived',from:0,to:3,say:[()=>[[SE,'Your ears are all wet! Did you see any fish?'],[SM,S.q.fish?`Did you tell them ${S.q.fish} says hello?`:'Did they look surprised? I would be surprised.']]]},
+{k:'walled',from:0,to:3,say:[()=>[[SE,'You smell of old roses and moss. Where have you BEEN?'],[SG,'Out.'],[SM,'He is not going to tell us, Erika.']]]},
+{k:'cave',from:0,to:3,say:[()=>[[SM,'You have got something sparkly on your nose.'],[SE,'It suits you! Leave it on.']]]},
+{k:'wish',from:1,to:3,say:[m=>[[SE,`I said good night to my ${flowerName(m.id)}. It did not say it back.`],[SM,'She waited quite a long time.']],
+ m=>[[SM,`You brought her ${aFlower(m.id)} ${ago(m)}. She has told everybody. She told the postman.`],[SE,'He was very pleased for me.']],
+ ()=>[[SE,'You always remember what I wish for.'],[SM,'And you always remember to charge for it.']]]},
+{k:'rare',from:0,to:2,say:[m=>[[SM,`We peeked in your journal. You found ${aFlower(m.id)}!`],[SE,'I drew it. That is the petals and that is you being surprised.']],
+ m=>[[SE,`${flowerName(m.id)}! I practised saying it all through lunch.`],[SM,'ALL through lunch.']],
+ m=>[[SM,`${Ago(m)} I looked up your ${flowerName(m.id)}. My book just says "good luck".`],[SE,'You had good luck!']],
+ m=>[[SE,`If I was a flower I would be ${aFlower(m.id)}, like yours.`],[SM,'You would be a daisy with jam on it.']]]},
+{k:'bargain',from:1,to:3,say:[m=>[[SM,`${m.c} coins. For one ${flowerName(m.id)}. I have been lying awake.`],[SG,'I slept beautifully.']],
+ m=>[[SE,`Magnús practised his "no" on ${S.q.cat||'a tree'} after you sold us that ${flowerName(m.id)}.`],[SM,`I still lost.`]],
+ ()=>[[SM,'I have made a chart of how much you have cost us.'],[SE,'It goes up! That is good, isn\'t it?']]]},
+{k:'sat',from:0,to:1,say:[m=>[[SE,`We saw you sitting ${m.at}! You were there for AGES.`],[SM,'Were you thinking?'],[SG,'I was thinking about sitting.']],
+ m=>[[SM,`Was it nice ${m.at}?`],[SG,'It was very nice.'],[SE,'I can sit for four whole seconds. Watch. ...There.']],
+ m=>[[SE,`Did anybody come and sit with you ${m.at}?`],[SG,'One or two.'],[SM,'I think they like you best when you keep still.']]]},
+{k:'duck',from:0,to:2,say:[m=>[[SE,'The duck says thank you for its dinner.'],[SM,'Ducks can\'t talk, Erika.'],[SE,'Not to YOU.']]]},
+{k:'bunny',from:0,to:2,say:[()=>[[SE,'I saw a bunny following you! Or were you following the bunny?'],[SG,'We took turns.']]]},
+{k:'guest',from:0,to:2,say:[()=>[[SE,'Somebody came to visit your garden! I saw their bottom going behind a flower.'],[SM,'She means that in a scientific way.']],
+ ()=>[[SM,'Your garden gets more visitors than we do.'],[SE,'We should be more flowery.']]]},
+{k:'plant',from:1,to:5,say:[m=>[[SE,`I said hello to the ${flowerName(m.id)} in your garden.`],[SM,'She introduced herself first. It was all very polite.']],
+ m=>[[SM,`Your ${flowerName(m.id)} has settled in nicely. I walked past twice to check.`],[SE,'THREE times.']]]},
+{k:'season',from:0,to:2,say:[()=>({spring:[[SE,'It\'s SPRING! I took one sock off!'],[SM,'She is taking it slowly.']],summer:[[SM,'It\'s summer! We are having our lemonade outside.'],[SE,'We always have it outside. But now it\'s WARM.']],
+ autumn:[[SE,'All the leaves went orange! I didn\'t touch them!'],[SM,'Nobody is blaming you, Erika.']],winter:[[SE,'Everything went WHITE!'],[SM,'I had only just put my shorts on.']]}[season])],key:()=>'season-'+season},
+{k:'sky',from:1,to:1,say:[m=>({rain:[[SM,'It rained on our sandwiches yesterday.'],[SE,'I had soup instead. It was the same sandwich.']],fog:[[SE,'Yesterday was so foggy I said good morning to a bush!'],[SM,'It was a very well-mannered bush.']],
+ stars:[[SM,'Did you see the stars last night? I got up to forty.'],[SE,'I got up to eleventy!']],fullmoon:[[SE,'The moon was looking in my window last night. ALL of it.'],[SM,'I drew the curtains. It is rude to stare.']],
+ snow:[[SE,'I caught a snowflake on my tongue yesterday! It tasted of cold.'],[SM,'I caught one in my ear.']]}[m.w])],key:m=>'sky-'+m.w}];
+
+/* the line they would say now, or nothing. Saying it uses it up */
+function recall(){const mem=memBook(),told=toldBook();
+for(const M_ of MEMORIES){const m=mem[M_.k];if(!m)continue;const age=S.day-m.d;if(age>M_.to||age<0){delete mem[M_.k];continue}if(age<M_.from)continue;
+ const key=M_.key?M_.key(m):M_.k,n=told[key]||0,line=M_.say[n]&&M_.say[n](m);delete mem[M_.k];if(!line)continue;told[key]=n+1;return line}
+return null}
+{const before=greet;greet=()=>{const usual=before();/* it also picks Erika's next wish */const line=recall();if(line)save();return line||usual}}
+
+/* --- noticing things --- */
+/* sums that go up when something happens. A journal that has just been opened is only read, not remarked on */
+const NOTICE={turtle:()=>S.q.turtle?1:0,chest:()=>q4().chest===2?1:0,nest:()=>S.q.nest?1:0,fair:()=>S.q.fairDone?1:0,crown:()=>S.q.crownDone?1:0,golf:()=>q4().golfWins||0,crumble:()=>q4().crumbles||0,
+ sue:()=>q4().sue&&q4().sue.done?1:0,jam:()=>q4().jamPaid?1:0,frogs:()=>q4().frogsMet?1:0,dived:()=>S.q.dived?1:0,walled:()=>S.q.walled?1:0,cave:()=>S.seen.cave?1:0,bunny:()=>S.seen.bun2?1:0,
+ guest:()=>Object.keys(S.q.guests||{}).length,duck:()=>Object.keys(S.q.duck||{}).length};
+let noticed=null;
+perFrame.push(()=>{if(mode==='title')return;
+ if(!noticed||noticed.S!==S){noticed={S,n:{},day:S.day,wx:S.wx,season,beds:S.garden.length,t:0};for(const k in NOTICE)noticed.n[k]=NOTICE[k]();
+  /* a few days away from the game, by the real clock: pleased to see him, never cross */
+  if(S.intro&&S.q.seenAt&&Date.now()-S.q.seenAt>3*864e5)noteMemory('back')}
+ const p=noticed;for(const k in NOTICE){const v=NOTICE[k]();if(v>p.n[k])noteMemory(k);p.n[k]=v}
+ if(S.day!==p.day){if(S.day===p.day+1)noteMemory('sky',{w:p.wx,d:p.day});p.day=S.day}p.wx=S.wx;
+ if(season!==p.season){p.season=season;noteMemory('season')}
+ if(S.garden.length>p.beds)noteMemory('plant',{id:S.garden[S.garden.length-1].id});p.beds=S.garden.length;
+ S.q.seenAt=Date.now()});
+{const before=takeSample;takeSample=f=>{const first=!S.journal[f.sp.id];before(f);if(first&&f.sp.r>=3)noteMemory('rare',{id:f.sp.id})}}
+{const before=haggle;haggle=async i=>{const x=S.satchel[i],coins=S.coins,wish=x.id===S.wish,out=await before(i),c=S.coins-coins;
+ if(HERO===GUS){if(wish)noteMemory('wish',{id:x.id});else if(c>=40&&c>=VAL[SPI[x.id].r]*GR[x.g][1]*1.6)noteMemory('bargain',{id:x.id,c})}return out}}
+
+/* ===== places to sit =====
+   Four seats with something to look at. Sitting, the buttons fade, the camera drifts back, the day goes by a
+   little faster and whoever is about comes to keep you company. There is nothing to win: any tap gets you up. */
+/* f is the way you face (0 looks along +z); back and up are where the camera ends, to the side it stands off */
+const SEATS=[
+ {id:'hill',n:'on the hill',x:HILL.x-5.2,z:HILL.z-.5,f:-1.7,h:.4,back:6.6,up:2.6,side:-2},
+ {id:'pond',n:'by the pond',x:POND.x-5.6,z:POND.z+1.2,f:1.78,h:.42,back:6.4,up:2.7,side:1.9},
+ {id:'oak',n:'under the big oak',x:OAK.x-.4,z:OAK.z+4.3,f:-1.62,h:.34,back:6.2,up:2.5,side:-1.5},
+ {id:'shore',n:'by the sea',...shoreAt(158,2.6),f:0,h:.36,back:6.6,up:2.4,side:-2}];
+{const s=SEATS[3];s.f=Math.atan2(s.x,s.z)}
+const sit={on:null,t:0,guests:[],out:0};
+/* how much faster the clock runs: not at all to begin with, then more the longer you stay */
+function sitPace(){return mode==='sit'?1+4*clamp((sit.t-3)/5,0,1):1}
+
+{const wood=L(0xa47a4e),dark=L(0x7a5838),bark=L(0x8b6b4c,{map:barkT}),cut=L(0xd8b888),pale=L(0xb4a690),stone=L(0xa29d8e);
+const bench=g=>{for(const z of[-.2,.06])prop(g,new T.BoxGeometry(1.9,.08,.23),wood,0,.4,z);for(const y of[.72,.95])prop(g,new T.BoxGeometry(1.9,.16,.06),wood,0,y,-.36-(y-.72)*.2).rotation.x=-.16;
+ for(const x of[-.76,.76]){prop(g,new T.BoxGeometry(.1,.4,.5),dark,x,.2,-.08);prop(g,new T.BoxGeometry(.1,.72,.08),dark,x,.7,-.42).rotation.x=-.16}};
+const log=(g,m,r)=>{prop(g,new T.CylinderGeometry(r,r*1.08,2.1,14),m,0,r*.86,-.05).rotation.z=Math.PI/2;for(const x of[-1.06,1.06])prop(g,new T.CylinderGeometry(r*.86,r*.86,.02,14),cut,x,r*.86,-.05).rotation.z=Math.PI/2;
+ const knot=prop(g,new T.CylinderGeometry(.06,.09,.3,8),m,.72,r*1.7,-.12);knot.rotation.z=-.5};
+const slab=g=>{const d=new T.DodecahedronGeometry(1,1);for(const[x,s]of[[-.55,.3],[.55,.27]])prop(g,d,stone,x,.14,-.05).scale.set(s,.24,.3);prop(g,new T.CylinderGeometry(1,1.04,.15,9),stone,0,.36,-.05).scale.set(1.02,1,.44)};
+SEATS.splice(0).forEach(s=>{const g=new T.Group();s.id==='pond'?bench(g):s.id==='hill'?slab(g):log(g,s.id==='shore'?pale:bark,.21);
+ addSeat(s,[-.6,0,.6]);g.position.set(s.x,s.y,s.z);g.rotation.y=s.f;shad(g,true);ao(g,0,-.05,1.3,.6,.4);scene.add(g);weld(g);})}
+/* Makes a seat of something already drawn: addSeat({id,n:'by the well',x,z,f,h:.4,back:6,up:2.5,side:1.5}).
+   n finishes "We saw you sitting ...". solids: how far along the seat, to either side of its middle, to put
+   something solid that lets go while he sits; leave it out for one in the middle, or give [] for none. If the
+   seat already has its own entries in cols, give them as s.cols instead. on: when it can be used, if not always.
+   off: how far forward he steps to get up, less than nothing to step off the back. eye and look: a fixed view as
+   [x,y,z], in place of back, up and side. settle: where company waits, as [x,z] places, if not in front.
+   Call it from a file that build.sh puts after sit. */
+function addSeat(s,solids=[0]){s.y=groundAt(s.x,s.z,0);s.dx=Math.sin(s.f);s.dz=Math.cos(s.f);/* the way it faces; to its right is (-dz,dx) */
+ if(!s.cols)s.cols=solids.map(k=>{const c={x:s.x-s.dz*k-s.dx*.05,z:s.z+s.dx*k-s.dz*.05,r:.32};cols.push(c);return c});
+ SEATS.push(s);s.spot=spot({x:s.x,z:s.z,r:s.r||1.7,label:'Sit',on:()=>area==='top'&&!sit.on&&(!s.on||s.on()),act:()=>sitDown(s)});return s}
+
+/* the four benches round the well face the table, so he steps off the back of them, and one view does for all */
+for(let k=0;k<4;k++){const a=WELL_TURN+k*Math.PI/2,x=WELL.x+Math.cos(a)*1.86,z=WELL.z-Math.sin(a)*1.86;
+ addSeat({id:'well'+k,n:'by the well',x,z,f:Math.atan2(WELL.x-x,WELL.z-z),h:.51,r:1.15,off:-1.05,cols:cols.filter(c=>Math.hypot(c.x-WELL.x,c.z-WELL.z)<.01||Math.hypot(c.x-x,c.z-z)<.9),
+  eye:[WELL.x-4.5,3.5,WELL.z+6.1],look:[WELL.x+.1,1.4,WELL.z-.2],settle:[[-2,-.55],[-2.2,.5],[-3.4,.1]].map(([d,t])=>[WELL.x+Math.cos(-2.21+t)*(2+Math.abs(d)*.5),WELL.z-Math.sin(-2.21+t)*(2+Math.abs(d)*.5)])})}
+
+function sitDown(s){sit.on=s;sit.t=0;sit.out=0;tgt=null;holding=false;mode='sit';pl.vx=pl.vz=pl.vy=0;pl.pose='sit';pl.ang=s.f;pl.x=s.x+s.dx*.12;pl.z=s.z+s.dz*.12;pl.y=s.y;pl.gr=true;s.cols.forEach(c=>c.off=true);sfx.land(footSurface(),.3);
+ camOv={p:new T.Vector3(),l:new T.Vector3()};
+ /* the two nearest bunnies and squirrels. One a long way off sets out from just behind the camera instead */
+ const near=l=>l.map(o=>({o,d:Math.hypot(o.x-pl.x,o.z-pl.z)})).sort((a,b)=>a.d-b.d);
+ sit.guests=near(buns.filter(b=>b.st==='wander')).slice(0,2).concat(near(SQUIRRELS.filter(q=>q.g.visible&&q.st!=='tree')).filter(q=>q.d<14).slice(0,1)).map(({o,d})=>{
+  if(d>15){o.x=s.x-s.dx*13+s.dz*3*(o===buns[0]?1:-1);o.z=s.z-s.dz*13-s.dx*3*(o===buns[0]?1:-1)}return o});
+ sitFrame(0);$('hint').hidden=true;if(!S.seen.sit){S.seen.sit=1;hint('Tap anywhere to get up',3.5)}}
+function standUp(){const s=sit.on;if(!s||sit.t<.4)return;/* the tap that sat him down must not get him up */
+ s.cols.forEach(c=>c.off=false);if(sit.t>=20&&HERO===GUS)noteMemory('sat',{at:s.n});
+ const off=s.off||.95;pl.x=s.x+s.dx*off;pl.z=s.z+s.dz*off;pl.y=groundAt(pl.x,pl.z,s.y);pl.pose='';sit.on=null;sit.guests=[];camOv=null;mode='play';flowers.forEach(f=>f.g.visible=true);sfx.ok()}
+/* where a guest settles: either side of the seat and a little in front, where the camera can see them */
+const SETTLE=[[1.75,.9],[-1.6,1.15],[.7,2.3]];
+{const before=partyTarget;partyTarget=o=>{const i=sit.on?sit.guests.indexOf(o):-1;if(i<0)return before(o);
+ const s=sit.on,[a,b]=SETTLE[i],wait=sit.t<2+i*2.5,[gx,gz]=s.settle?s.settle[i]:[s.x-s.dz*a+s.dx*b,s.z+s.dx*a+s.dz*b],x=wait?o.x:gx,z=wait?o.z:gz,d=Math.hypot(x-o.x,z-o.z);return{x,z,d,dance:false,sp:Math.min(2.6,.8+d*.6)}}}
+/* the camera starts close behind and eases slowly back, looking past him at the view */
+function sitFrame(t){const s=sit.on,k=.62+.38*(1-Math.exp(-t/7)),b=s.back*k,y=pl.y;
+ camOv.p.set(s.x-s.dx*b-s.dz*s.side*k,y+s.up*k+.3,s.z-s.dz*b+s.dx*s.side*k);camOv.l.set(s.x+s.dx*7,y+2.5,s.z+s.dz*7);
+ if(s.eye){camOv.l.set(...s.look);camOv.p.set(...s.eye).sub(camOv.l).multiplyScalar(k).add(camOv.l)}
+ /* nothing in bloom right in front of the lens */
+ flowers.forEach(f=>f.g.visible=Math.hypot(f.x-cam.position.x,f.z-cam.position.z)>4.6)}
+perFrame.push(dt=>{const on=mode==='sit'&&!!sit.on;document.body.classList.toggle('sitting',on);
+ if(!on){/* anything that takes over from under him, such as a new game */if(sit.on&&mode!=='sit'){sit.on.cols.forEach(c=>c.off=false);sit.on=null;sit.guests=[];flowers.forEach(f=>f.g.visible=true);if(pl.pose==='sit')pl.pose='';if(!inCut)camOv=null}return}
+ const s=sit.on;sit.t+=dt;sitFrame(sit.t);document.body.classList.toggle('settled',sit.t>2.5);
+ const A=HERO,b=A.b,slow=Math.sin(now*.35),nod=isNight()?.16+Math.sin(now*1.2)*.04:0;A.g.position.y=s.y+s.h;A.shadow.position.y=s.y+s.h+.04;
+ b.position.y=0;b.rotation.set(-.05,0,Math.sin(now*.9)*.02);
+ if(A.kind==='gus'){A.feet.forEach((f,i)=>{f.position.set(i?.24:-.24,.1,.5);f.rotation.x=-1.05+Math.sin(now*1.7+i*1.3)*.16});
+  A.arms.forEach((a,i)=>a.position.set((i?1:-1)*.42,.6,.42));A.reachArms();A.head.rotation.y=slow*.45;A.head.rotation.x=nod-.06;A.held.visible=false}
+ else{A.g.position.y=s.y+s.h-.42;A.legs.forEach((l,i)=>{l.rotation.x=-1.45;A.knees[i].rotation.x=1.15+Math.sin(now*2.2+i*1.6)*.3;A.shoes[i].rotation.x=0});
+  A.arms.forEach((a,j)=>{a.rotation.x=-.5;a.rotation.z=(j?1:-1)*.12;A.elbows[j].rotation.set(-.5,0,0)});A.hd.rotation.y=slow*.45;A.hd.rotation.x=nod}
+ if(keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright||keys.w||keys.a||keys.s||keys.d)standUp()});
+
+{const a=act,b=actB,c=actS,or=f=>()=>mode==='sit'?standUp():f();act=or(a);actB=or(b);actS=or(c)}
+cv.addEventListener('pointerdown',e=>{if(mode==='sit'){e.preventDefault();standUp()}});
+document.head.appendChild(document.createElement('style')).textContent=`
+#hud .tl,#hud .pad,#bS,#hud .tr{transition:opacity 1.2s,bottom .2s}
+body.sitting.settled #hud .tl,body.sitting.settled #hud .pad,body.sitting.settled #bS{opacity:0}
+body.sitting.settled #hud button{pointer-events:none}
+body.sitting.settled #hud .tr{opacity:.7}
+body.sitting:not(.settled) #hint{opacity:1}`;
 
 /* ===== boot ===== */
 let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}

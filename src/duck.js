@@ -103,7 +103,7 @@ for(let i=duck.queue.length;i--;){const q=duck.queue[i];q.t-=dt;if(q.t<=0){duck.
 duck.open=Math.max(0,duck.open-dt);
 const px=pl.x-POND.x,pz=pl.z-POND.z,pd=Math.hypot(px,pz),dp=Math.hypot(duck.x-pl.x,duck.z-pl.z),company=area==='top'&&pd<POND.r+3.2&&mode!=='title';
 /* chatter: often by day, sleepily at night, and quieter the further off you are */
-if(mode==='play'&&area==='top'){duck.call-=dt;if(duck.call<=0){const sleepy=isNight();duck.call=sleepy?rand(9,15):rand(1.6,4.5);const loud=.15*Math.pow(clamp(1-dp/22,0,1),1.6)*(sleepy?.5:1);
+if((mode==='play'||mode==='sit')&&area==='top'){duck.call-=dt;if(duck.call<=0){const sleepy=isNight();duck.call=sleepy?rand(9,15):rand(1.6,4.5);const loud=.15*Math.pow(clamp(1-dp/22,0,1),1.6)*(sleepy?.5:1);
  if(dp<22){const n=sleepy?1:1+(Math.random()*Math.random()*4|0);quack(n,loud)}}}
 let dip=0,speed=ice?.5:.7;
 if(duck.st==='eat'){duck.eat-=dt;/* if the talk about it was lost, carry on */if(duck.eat<-3&&mode==='play')duck.st='swim';dip=.6+Math.sin(now*15)*.3;
