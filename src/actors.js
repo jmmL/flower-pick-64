@@ -88,7 +88,7 @@ b.add(M(bunGeo,bunM));
 for(const s of[-1,1]){const x=clay.reach(bunF,0,.75,.42,s*Math.PI/2);const e=M(Sph(.038,10,8),eyeM);e.position.set(s*(x-.012),.75,.42);b.add(e);const gl=M(Sph(.011,6,4),B(0xffffff));gl.position.set(s*(x+.022),.766,.435);b.add(gl)}
 const nz=M(Sph(.042,10,8),B(0xe99aa0));nz.scale.set(1.2,.85,.7);nz.position.set(0,.67,clay.reach(bunF,0,.67,0,0));b.add(nz);
 const rib=new T.Group();b.add(rib);
-blob(.45,0,0,g);shad(g);scene.add(g);weld(b,[rib]);buns.push({g,b,x:n?12:-14,z:n?-12:12,tx:0,tz:0,t:0,ph:0,run:0,st:'wander',ang:0})}
+blob(.45,0,0,g);shad(g);scene.add(g);weld(b,[rib]);buns.push({g,b,x:n?12:-16,z:n?20:6,tx:0,tz:0,t:0,ph:0,run:0,st:'wander',ang:0})}
 
 /* bee */
 const bee={g:new T.Group(),on:false,x:0,y:2,z:0,tgt:null,t:30,st:'off',wing:[]};

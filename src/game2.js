@@ -35,7 +35,9 @@ function ringCheck(){if(season==='winter'||pansyCD>0||area!=='top')return;if(Mat
 pansyCD=60;sfx.magic();burst(RING.x,.6,RING.z,[0xf6d36a,0xd8b8ff,0xffffff],40,{spd:3,up:6,life:1.4});const f=mkFlower(SPI.pansy,RING.x+.6,RING.z+.5,{delay:.8,bloom:rand(.7,1)});f.perfect=Math.random()<.5}
 
 /* ===== tunnels ===== */
-async function burrow(from){const opts=TUN.filter(t=>t!==from);const i=await ask('',playAs==='erika'&&!S.seen.etun?"Erika isn't a gopher... but she's very small. Where to?":'Where shall we burrow to?',opts.map(t=>({t:t.n})).concat(['Stay here']));S.seen.etun=1;
+/* you can travel to the cottage, the cave, and any burrow you have come across on foot */
+const holeKnown=t=>t.id==='home'||t.id==='cave'||!!(S.q.holes&&S.q.holes[t.id]);
+async function burrow(from){const opts=TUN.filter(t=>t!==from&&holeKnown(t));const i=await ask('',playAs==='erika'&&!S.seen.etun?"Erika isn't a gopher... but she's very small. Where to?":'Where shall we burrow to?',opts.map(t=>({t:t.n})).concat(['Stay here']));S.seen.etun=1;
 if(i>=opts.length){endTalk();return}const to=opts[i];endTalk();mode='busy';tgt=null;
 sfx.tunnel();burst(from.x,.3,from.z,season==='winter'&&from.id!=='cave'?0xffffff:0x8a6040,12,{k:'dirt',spd:2,up:5});pl.x=from.x;pl.z=from.z;pl.pose='dive';await wait(.45);await fadeOut();
 pl.x=to.x;pl.z=to.z+.05;pl.y=-1.2;pl.vy=0;area=to.id==='cave'?'cave':'top';want=autoSong();snapCam();await wait(.25);
@@ -56,7 +58,7 @@ else if(i===1){S.garden=S.garden.filter(g=>g!==e);if(sp.f){sp.f.st='fade';sp.f.t
 
 /* ===== clover, bunnies, bee, visitors ===== */
 function placeClover(c){const s=meadowSpot(3);if(!s)return;c.x=s[0];c.z=s[1];c.m.position.set(c.x,0,c.z);c.m.visible=true;c.on=true}
-const NOOKS=[[-18.2,4.5],[16.8,-8.5],[-15.5,-13],[10.5,15.8],[-6,17.5],[17.5,3.5],[-12,-15.5],[7,17.8]];
+const NOOKS=[[-36,-6],[14,26],[-33,16],[25,8],[-2,30],[34,-8],[-6,-22],[22,-30]];
 function pickNook(b){const ok=NOOKS.filter(([x,z])=>clearOf(x,z,.5)&&!HAB.some(h=>h.sp.id==='harebell'&&Math.hypot(h.x-x,h.z-z)<1)&&Math.hypot(x-b.x,z-b.z)>5);return ok.length?pickOne(ok):null}
 function feedBunny(b){clover--;updHud();b.st='munch';b.t=1.8;b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);sfx.munch();burst(b.x,1,b.z,0xff9ab0,6,{spd:.8,up:2,life:1});
 const n=pickNook(b);b.nook=n;if(!S.seen.bun){S.seen.bun=1;after(.5,()=>hint('The bunny wants you to follow it!',4))}}
@@ -160,7 +162,7 @@ await say([[SM,'WE WON! Gus! Half this ribbon is yours!'],[SG,"I'll take my half
 S.coins+=30;sfx.coin();updHud();save(true);await say([[SE,'I helped! I held the jar!']]);endTalk();
 heroCut=false;await cutEnd();fair.visible=false;fair.userData.slot.remove(fm);OWL.visible=false;owlMode='';MAG.pose='';PART.pose=''}
 let owlMode='',owlTalk=0,creditsRes=null,creditsT=0;
-async function rollCredits(){await cutStart();mode='credits';want='credits';area='top';camOv={orbit:{x:0,z:0},r:30,h:15,ly:0,sp:.12};snapCam();
+async function rollCredits(){await cutStart();mode='credits';want='credits';area='top';camOv={orbit:{x:-16,z:-4},r:30,h:15,ly:0,sp:.12};snapCam();
 const cr=$('croll');cr.innerHTML='';const add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;cr.appendChild(e)};
 add('div','Flower Pick 64','big');add('h4','Starring');add('div','Gus the Gopher');add('h4','Co-starring');add('div','Magnús');add('div','Erika');add('h4','Special guest judge');add('div','Professor Hoot');
 add('h4','Featuring');['The Bunnies','A Very Helpful Bee','An Opal Butterfly','A Robin','Three Snails'].forEach(t=>add('div',t));add('h4','The Flora');SP.forEach(s=>add('div',s.name));

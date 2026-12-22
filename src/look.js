@@ -139,8 +139,7 @@ if(O.on&&post){
  iconArt=s=>{mark(1);try{return icon(s)}finally{mark(.5)}};mark(.5)}
 
 /* ---------- softer, shorter grass, flat ground, and two clear tones of light ---------- */
-const grassMesh=scene.children.find(o=>o.material===grassM);
-if(grassMesh){grassMesh.scale.y=STYLE.grass.height;grassMesh.renderOrder=8}
+scene.children.filter(o=>o.material===grassM).forEach(m=>{m.scale.y=STYLE.grass.height;m.renderOrder=8});
 R.shadowMap.type=T.PCFShadowMap;dl.shadow.radius=1;
 /* one colour with a few clean tufts instead of speckle */
 const tufts=([base,dark,lite])=>ctex(256,256,g=>{g.fillStyle=base;g.fillRect(0,0,256,256);let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;

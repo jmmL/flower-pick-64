@@ -6,9 +6,9 @@ const SP=[
 {id:'daisy',name:'Ox-eye Daisy',lat:'Leucanthemum bovis',r:1,s:'b',col:0xffffff,cen:0xffc400,cm:7,common:1,where:'Open meadow, even in snow',desc:'The cheerful one. Hardy enough to peep through winter snow.'},
 {id:'fox',name:'Foxglove',lat:'Digitalis vulpina',r:2,s:'s',col:0xc0329a,cen:0xffd8f0,cm:30,where:'In the shade beside trees',desc:'Tall spires of speckled bells. Likes a tree to lean on.'},
 {id:'thrift',name:'Sea Thrift',lat:'Armeria maritima',r:3,s:'s',col:0xff7ab0,cen:0xffd0e4,cm:10,where:'Down on the sandy shore',desc:'Pink pom-poms that grow where salt spray falls.'},
-{id:'violet',name:'Shade Violet',lat:'Viola umbrosa',r:3,s:'s',col:0x6a22c8,cen:0xffa000,cm:5,where:'Hidden behind the cottage',desc:'Shy and small. Never seen where the sun can reach it.'},
-{id:'edel',name:'Hilltop Edelweiss',lat:'Leontopodium colli',r:3,s:'b',col:0xfbf8ec,cen:0xc8b820,cm:6,where:'Top of the little hill',desc:'Woolly white stars that only grow up high.'},
-{id:'saxi',name:'Cliff Saxifrage',lat:'Saxifraga rupestris',r:3,s:'s',col:0xf04080,cen:0xffd030,cm:5,where:'On top of the tall rock',desc:'"Stone-breaker". Grows where nobody can step on it.'},
+{id:'violet',name:'Shade Violet',lat:'Viola umbrosa',r:3,s:'s',col:0x6a22c8,cen:0xffa000,cm:5,where:'In a shady hollow of Oak Wood',desc:'Shy and small. Never seen where the sun can reach it.'},
+{id:'edel',name:'Hilltop Edelweiss',lat:'Leontopodium colli',r:3,s:'b',col:0xfbf8ec,cen:0xc8b820,cm:6,where:'Top of Stony Hill',desc:'Woolly white stars that only grow up high.'},
+{id:'saxi',name:'Cliff Saxifrage',lat:'Saxifraga rupestris',r:3,s:'s',col:0xf04080,cen:0xffd030,cm:5,where:'On top of Far Rock',desc:'"Stone-breaker". Grows where nobody can step on it.'},
 {id:'moon',name:'Moonbell',lat:'Campanula lunaris',r:3,s:'b',col:0xb8e4ff,cen:0xfff2a0,cm:12,glow:1.1,where:'Around the pond, only at night',desc:'Glows softly after dark. Closes up and hides by morning.'},
 {id:'truffle',name:'Truffle Lily',lat:'Lilium subterraneum',r:3,s:'b',col:0xff7a10,cen:0x6a1c08,cm:14,where:'Dug up from sparkling soil',desc:'Its bulb grows deep underground. A gopher speciality!'},
 {id:'pansy',name:'Fairy Pansy',lat:'Viola mystica',r:4,s:'s',col:0x7a38c0,cen:0xffd818,cm:6,where:'Inside the mushroom ring',desc:'Appears in a fairy ring when somebody dances in it.'},
@@ -17,7 +17,7 @@ const SP=[
 {id:'crocus',name:'Frost Crocus',lat:'Crocus glacialis',r:2,s:'w',col:0xa070e8,cen:0xff7000,cm:8,common:1,where:'Open meadow in winter',desc:'Purple goblets that open on bright frosty days.'},
 {id:'xrose',name:'Christmas Rose',lat:'Helleborus natalis',r:3,s:'w',col:0xfff0ea,cen:0xffc800,cm:8,where:'Beneath the Christmas tree',desc:'Blooms in the deepest winter, right on time for presents.'},
 {id:'lotus',name:'Frost Lotus',lat:'Nymphaea crystallina',r:4,s:'w',col:0x90d0ff,cen:0xffe870,cm:16,glow:.35,where:'Middle of the frozen pond',desc:'Grows up through the ice. Only reachable once the pond freezes.'},
-{id:'yule',name:'Star of Yule',lat:'Stella hiemalis',r:4,s:'w',col:0xffc820,cen:0xfff0a0,cm:7,glow:.8,where:'On the tall rock, on winter nights',desc:'Some say it is a star that fell to look at the snow.'},
+{id:'yule',name:'Star of Yule',lat:'Stella hiemalis',r:4,s:'w',col:0xffc820,cen:0xfff0a0,cm:7,glow:.8,where:'On Far Rock, on winter nights',desc:'Some say it is a star that fell to look at the snow.'},
 {id:'harebell',name:'Harebell',lat:'Campanula leporis',r:3,s:'b',col:0x6878f0,cen:0xffffff,cm:10,where:'Where a well-fed bunny leads you',desc:'Bunnies keep its hiding places secret. Clover loosens their lips.'},
 {id:'puddle',name:'Puddle Lily',lat:'Nymphaea pluvia',r:3,s:'s',col:0xff70a0,cen:0xffd020,cm:7,where:'In puddles, on rainy days',desc:'Pops up in puddles and vanishes when they dry.'},
 {id:'rainbow',name:'Rainbow Iris',lat:'Iris arcuata',r:4,s:'s',col:0xe0a0e0,cen:0xfff6d0,cm:11,glow:.15,where:"At the rainbow's end, after rain",desc:'Grows exactly where a rainbow touches the ground. Never twice in the same place.'},
@@ -42,17 +42,18 @@ const y=o.y!=null?o.y:groundAt(x,z,99),sc=sp.r>=3?1.7:1.5;g.position.set(x,y,z);
 const f={sp,g,hd,x,z,y,st:'grow',t:-(o.delay||0),ph:Math.random()*9,sc,bloom:o.bloom!=null?o.bloom:rand(.15,1),perfect:Math.random()<(sp.r>=3?.25:.12),size:+(sp.cm*rand(.8,1.25)).toFixed(1),hab:o.hab||null,garden:o.garden||null};flowers.push(f);return f}
 function grade(f){return f.bloom<.6?'C':f.perfect&&f.bloom>=1?'S':f.size>=f.sp.cm*1.1?'A':'B'}
 function clearOf(x,z,pad){if(cols.some(o=>!o.off&&Math.hypot(o.x-x,o.z-z)<o.r+pad))return false;
-if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.8||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r+.3||Math.hypot(x-RING.x,z-RING.z)<RING.r+.6||Math.hypot(x-ROCK.x,z-ROCK.z)<ROCK.r+1)return false;
+if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.8||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r*.5||Math.hypot(x-RING.x,z-RING.z)<RING.r+.6||Math.hypot(x-ROCK.x,z-ROCK.z)<ROCK.r+1)return false;
 if(Math.abs(x-GARDEN.x)<2.4&&Math.abs(z-GARDEN.z)<2.4)return false;if(TUN.some(t=>Math.hypot(t.x-x,t.z-z)<1.4))return false;if(maypole.visible&&Math.hypot(x-MP.x,z-MP.z)<3.3)return false;return true}
-function meadowSpot(minP,maxR=19.2){for(let k=0;k<20;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*maxR,x=Math.cos(a)*r,z=Math.sin(a)*r;
-if(!clearOf(x,z,.9))continue;if(Math.hypot(pl.x-x,pl.z-z)<minP)continue;if(flowers.some(f=>Math.hypot(f.x-x,f.z-z)<1.1))continue;return[x,z]}return null}
+const HOMEAT={x:-21,z:0};
+function meadowSpot(minP,maxR=24){const c=area==='cave'?HOMEAT:pl;for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*maxR,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;
+if(shoreD(x,z)>-2.8||!clearOf(x,z,.9))continue;if(Math.hypot(pl.x-x,pl.z-z)<minP)continue;if(flowers.some(f=>Math.hypot(f.x-x,f.z-z)<1.1))continue;return[x,z]}return null}
 function spawnCommon(init){const pool=SP.filter(s=>s.common&&inSeason(s));const s=meadowSpot(init?2:4);if(!s)return;const sp=pickOne(pool),n=1+(Math.random()*4|0);
-for(let i=0;i<n;i++){const x=s[0]+rand(-1.3,1.3),z=s[1]+rand(-1.3,1.3);if(Math.hypot(x,z)>19.5||!clearOf(x,z,.5)||flowers.some(f=>Math.hypot(f.x-x,f.z-z)<.9))continue;mkFlower(Math.random()<.8?sp:pickOne(pool),x,z,{delay:i*.08})}}
+for(let i=0;i<n;i++){const x=s[0]+rand(-1.3,1.3),z=s[1]+rand(-1.3,1.3);if(shoreD(x,z)>-2.5||!clearOf(x,z,.5)||flowers.some(f=>Math.hypot(f.x-x,f.z-z)<.9))continue;mkFlower(Math.random()<.8?sp:pickOne(pool),x,z,{delay:i*.08})}}
 const HAB=[];const hab=(id,x,z,cond,chance,o)=>{const h=Object.assign({sp:SPI[id],x,z,cond:cond||(()=>true),chance:chance||1,f:null,t:rand(0,3)},o||{});HAB.push(h);return h};
 let nf=0;const isNight=()=>nf>.5;
 TREES.slice(-4).forEach((t,i)=>hab('fox',t.x+[1.5,-1.6,-1.3,1.4][i],t.z+[1.1,1.3,1.5,1.2][i],null,.6));
-for(let i=0;i<7;i++){const a=i/7*Math.PI*2+.3;hab('thrift',Math.cos(a)*25,Math.sin(a)*25,null,.5)}
-[[-1.4,-3.2],[1.3,-3.6],[0,-4.4]].forEach(([x,z])=>{const q=cot(x,z);hab('violet',q.x,q.z,null,.7)});
+for(let i=0;i<10;i++){const p=shoreAt(i*36+17,3);hab('thrift',p.x,p.z,null,.5)}
+[[12,-36],[13.5,-38],[10.5,-38]].forEach(([x,z])=>hab('violet',x,z,null,.7));
 hab('edel',HILL.x,HILL.z);hab('saxi',ROCK.x,ROCK.z);hab('yule',ROCK.x+.2,ROCK.z-.2,()=>isNight());
 for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.5;hab('moon',POND.x+Math.cos(a)*(POND.r+.9),POND.z+Math.sin(a)*(POND.r+.9),()=>isNight())}
 hab('xrose',XT.x-1.7,XT.z-.6);hab('xrose',XT.x+1.8,XT.z-.4,null,.6);hab('lotus',POND.x,POND.z);

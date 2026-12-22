@@ -19,22 +19,22 @@ const seasonNote=s=>s.s==='r'?'Rare: it needs a special sky.':s.s.length===1&&s.
 {id:'magnolia',name:'Dawn Magnolia',lat:'Magnolia aurorae',r:4,s:'p',col:0xf890c0,cen:0xd8c050,cm:15,glow:.3,where:'On the hill at first light in spring',desc:'Opens with the sunrise and closes before breakfast.'},
 {id:'michaelmas',name:'Michaelmas Daisy',lat:'Aster autumnalis',r:1,s:'a',col:0x9038d8,cen:0xffc020,cm:8,common:1,where:'Open meadow in autumn',desc:'A shaggy purple star for the end of September.'},
 {id:'saffron',name:'Meadow Saffron',lat:'Colchicum pratense',r:1,s:'a',col:0xf090d0,cen:0xf89010,cm:9,common:1,where:'Open meadow in autumn',desc:'Comes up bare, without any leaves to hide behind.'},
-{id:'heather',name:'Heather',lat:'Calluna collina',r:2,s:'a',col:0xb83498,cen:0xe890d0,cm:25,where:'On the slopes of the little hill in autumn',desc:'Springy purple sprigs. The whole hill smells of honey.'},
+{id:'heather',name:'Heather',lat:'Calluna collina',r:2,s:'a',col:0xb83498,cen:0xe890d0,cm:25,where:'On Heather Moor in autumn',desc:'Springy purple sprigs. The whole moor smells of honey.'},
 {id:'lantern',name:'Chinese Lantern',lat:'Alkekengi lucerna',r:3,s:'a',col:0xff7a08,cen:0xe84000,cm:9,glow:.5,where:'Among the pumpkins in autumn',desc:'A papery orange lamp that glows at dusk.'},
 {id:'toadlily',name:'Toad Lily',lat:'Tricyrtis bufonis',r:3,s:'a',col:0xecdcf8,cen:0x78108a,cm:7,where:'Beside the pond in autumn',desc:'Freckled all over, like the toad it is named for.'},
 {id:'ghost',name:'Ghost Orchid',lat:'Dendrophylax umbrae',r:4,s:'a',col:0xd0ffe8,cen:0xf8ffc0,cm:9,glow:1,where:'Behind the cottage, in autumn fog or after dark',desc:'Pale and shy. Some say it floats.'},
 {id:'lavender',name:'Lavender',lat:'Lavandula aestiva',r:1,s:'s',col:0x7a64e4,cen:0xb8a8ff,cm:30,common:1,where:'Open meadow in summer',desc:'Rub a leaf and your paws smell lovely all day.'},
 {id:'sunflower',name:'Sunflower',lat:'Helianthus gopheri',r:3,s:'s',col:0xffc810,cen:0x4a2408,cm:35,where:'Beside the garden in summer',desc:'Taller than a gopher, and very pleased about it.'}
 ].forEach(s=>{SP.push(s);SPI[s.id]=s;buildFlora(s)});
-Object.assign(HINTS,{primrose:'Primroses are all over the spring meadow. Pale yellow!',tulip:'Red tulips, standing up straight. You cannot miss them.',bluebell:'Look under the trees for blue bells.',blossom:'Stand by a tree and jump. Then jump again! Something might fall down.',dandelion:'The fluffy white balls pop up all over in spring.',magnolia:'Be on top of the little hill as the sun comes up.',michaelmas:'Purple shaggy daisies, everywhere in autumn.',saffron:'Pink goblets with no leaves. All over the meadow.',heather:'The hill goes purple in autumn. Go and see!',lantern:'Something orange hides by the pumpkins, and it is not a pumpkin.',toadlily:'Spotty flowers by the pond. Toads not included.',ghost:'Behind the cottage, when it is foggy or dark. Do not be scared.',lavender:'Purple spikes in the summer meadow. Follow your nose.',sunflower:'It is next to the garden. It is BIG.'});
+Object.assign(HINTS,{primrose:'Primroses are all over the spring meadow. Pale yellow!',tulip:'Red tulips, standing up straight. You cannot miss them.',bluebell:'Look under the trees for blue bells.',blossom:'Stand by a tree and jump. Then jump again! Something might fall down.',dandelion:'The fluffy white balls pop up all over in spring.',magnolia:'Be on top of the little hill as the sun comes up.',michaelmas:'Purple shaggy daisies, everywhere in autumn.',saffron:'Pink goblets with no leaves. All over the meadow.',heather:'The moor out by Far Rock goes purple in autumn. Go and see!',lantern:'Something orange hides by the pumpkins, and it is not a pumpkin.',toadlily:'Spotty flowers by the pond. Toads not included.',ghost:'Behind the cottage, when it is foggy or dark. Do not be scared.',lavender:'Purple spikes in the summer meadow. Follow your nose.',sunflower:'It is next to the garden. It is BIG.'});
 
 /* --- where the special ones grow --- */
 const spring=()=>season==='spring',autumn=()=>season==='autumn';
-[[-10,-3],[11,-8],[15,1],[-14,-9]].forEach(([x,z],i)=>{hab('bluebell',x+1.4,z+.9,null,.8);hab('bluebell',x-1.2,z+1.3,null,.6)});
-for(let i=0;i<4;i++){const a=i*1.45+.4;hab('heather',HILL.x+Math.cos(a)*2.7,HILL.z+Math.sin(a)*2.7,null,.8)}
-for(let i=0;i<3;i++){const a=i*2.1+3;hab('dandelion',Math.cos(a)*11,Math.sin(a)*9,null,.7)}
+[[0,-20],[14,-19],[17,-32],[-2,-37]].forEach(([x,z],i)=>{hab('bluebell',x+1.4,z+.9,null,.8);hab('bluebell',x-1.2,z+1.3,null,.6)});
+for(let i=0;i<4;i++){const a=i*1.45+.4;hab('heather',MOOR.x+Math.cos(a)*4,MOOR.z+Math.sin(a)*4,null,.8)}
+for(let i=0;i<3;i++){const a=i*2.1+3;hab('dandelion',Math.cos(a)*11-6,Math.sin(a)*9+8,null,.7)}
 hab('magnolia',HILL.x-.8,HILL.z+.6,()=>tday>=.93||tday<.14);
-hab('lantern',8.2,-10.6,null,.6);hab('toadlily',POND.x+3.6,POND.z-1.4,null,.6);
+hab('lantern',-30.5,21,null,.6);hab('toadlily',POND.x+3.6,POND.z-1.4,null,.6);
 {const q=cot(2.6,-3.4);hab('ghost',q.x,q.z,()=>isNight()||WX.fog>.3,.7)}
 hab('sunflower',GARDEN.x+3,GARDEN.z-.5,null,.8);
 let blossomCD=0;

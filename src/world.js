@@ -1,34 +1,43 @@
 /* ===== world ===== */
-const POND={x:9,z:7,r:2.7},HILL={x:-10,z:6,r:4.2},ROCK={x:14.5,z:-4.5,r:1.25,top:1.55},RING={x:-3,z:10.5,r:1.7},BASE={x:-5.9,z:-10.4};
-const XT={x:6.2,z:-11.6},GARDEN={x:4,z:-6},STALL={x:-9.6,z:-12.6},MP={x:2.5,z:2.5},CAVE={x:0,z:320,r:10};
-const COT={x:0,z:-16},cot=(x,z)=>rvA(COT.x,COT.z,x,z);STALL.x=-2.0;STALL.z=-12.05;
+const POND={x:29,z:-19,r:3.8},HILL={x:18,z:-1,r:9},ROCK={x:39,z:25,r:1.25,top:1.55},RING={x:2.5,z:-28,r:1.7},BASE={x:-26.9,z:-5.4};
+const XT={x:-14.8,z:-6.6},GARDEN={x:-17,z:-1},STALL={x:-23,z:-7.05},MP={x:-18.5,z:7.5},CAVE={x:0,z:320,r:10};
+const MOOR={x:28,z:25,r:8},GARDENAT={x:-11,z:-30},COT={x:-21,z:-11},cot=(x,z)=>rvA(COT.x,COT.z,x,z);
 const OCC=[],occ=(g,x,z,r)=>{g.traverse(m=>{if(m.isMesh&&!m.userData.ao){m.userData.src=m.material;m.material=m.material.clone()}});OCC.push({x,z,r,g,o:1})};
 const LEDGE={x:CAVE.x+5,z:CAVE.z-4.6,r:1.3,top:1.35};
 const PLATS=[ROCK,LEDGE];
 /* the stream: from a spring on the hill down to the beach (src/stream.js draws it) */
-const STREAM=[[-9.7,8.3],[-10,9.8],[-9,12],[-10,15.3],[-8,19],[-7,22],[-6.7,24.6],[-6.6,27.3]];
+const STREAM=[[17,2],[9,5],[3,10],[-5,12],[-10,19],[-9,28],[-13,35],[-17,42],[-19.5,47]];
 const streamDist=(x,z)=>{let d=1e9;for(let i=1;i<STREAM.length;i++){const[ax,az]=STREAM[i-1],bx=STREAM[i][0]-ax,bz=STREAM[i][1]-az,t=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz),0,1);d=Math.min(d,Math.hypot(x-ax-bx*t,z-az-bz*t))}return d};
 const windU={value:0};
 const topM=L(0xffffff,{map:grassT}),sideM=L(0xffffff,{map:dirtT}),shoreM=L(0xffffff,{map:sandT}),shoreSideM=L(0xdcc28c);
 recolours(shoreSideM);const seaU={sh:{value:new T.Color(0x5cbcb6)},dp:{value:new T.Color(0x2a6898)}},waterM=Ph(0xffffff,{map:waterT,shininess:70,specular:0x9fb8c8});
 waterM.onBeforeCompile=s=>{s.uniforms.uSh=seaU.sh;s.uniforms.uDp=seaU.dp;s.uniforms.uT=windU;
-s.vertexShader='varying vec2 vWP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xz;');
-s.fragmentShader='uniform vec3 uSh,uDp;uniform float uT;varying vec2 vWP;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat rr=length(vWP-vec2(0.,step(200.,vWP.y)*320.));float sw=.5+.5*sin(rr*1.3-uT*1.6);vec3 tint=mix(uSh,uDp,smoothstep(29.,60.,rr));tint=mix(tint,vec3(1.),(1.-smoothstep(29.5,33.,rr))*.25*sw);diffuseColor.rgb*=tint*1.18;')
+s.vertexShader='attribute float aShore;varying float vShore;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvShore=aShore;');
+s.fragmentShader='uniform vec3 uSh,uDp;uniform float uT;varying float vShore;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat rr=max(0.,vShore+22.);float sw=.5+.5*sin(rr*1.3-uT*1.6);vec3 tint=mix(uSh,uDp,smoothstep(29.,60.,rr));tint=mix(tint,vec3(1.),(1.-smoothstep(29.5,33.,rr))*.25*sw);diffuseColor.rgb*=tint*1.18;')
  .replace('#include <fog_fragment>','#ifdef USE_FOG\nfloat fogF=smoothstep(fogNear*1.4,fogFar*1.7,fogDepth)*.85;gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogF);\n#endif')};
 const pondM=Ph(0xffffff,{map:pondT,shininess:80,specular:0xaabbcc});
-{const isl=M(new T.CylinderGeometry(22,23.5,3,72),[sideM,topM,L(0x6e5640)]);isl.position.y=-1.5;isl.receiveShadow=true;scene.add(isl);
-const bank=M(new T.CylinderGeometry(22.02,23.6,.92,72,1,true),sideM);bank.position.y=-.45;scene.add(bank);
-const bch=M(new T.CylinderGeometry(27,29,2,72),[shoreSideM,shoreM,L(0)]);bch.position.y=-1.9;bch.receiveShadow=true;scene.add(bch)}
-const water=M(new T.PlaneGeometry(600,600,120,120),waterM);water.rotation.x=-Math.PI/2;water.position.y=-1.15;scene.add(water);
-const foam=M(new T.RingGeometry(28.6,30.2,72),B(0xfbf4e6,{transparent:true,opacity:.5,depthWrite:false}));foam.rotation.x=-Math.PI/2;foam.position.y=-1.1;scene.add(foam);
-const foam2=M(new T.RingGeometry(29.6,30.4,72),B(0xffffff,{transparent:true,opacity:.25,depthWrite:false}));foam2.rotation.x=-Math.PI/2;foam2.position.y=-1.09;scene.add(foam2);
+/* Rings of triangles that follow the coast. Many of them, because the world curves vertex by vertex. */
+function coastMesh(rows,mat,uv,up){const N=160,pos=[],uvs=[],nor=[],idx=[],n=rows.length;
+for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,C=coastR(a);rows.forEach((f,j)=>{const[r,y]=f(C),x=Math.cos(a)*r,z=Math.sin(a)*r;pos.push(x,y,z);uvs.push(...uv(x,z,i/N,j/(n-1)));nor.push(0,1,0)})}
+for(let i=0;i<N;i++)for(let j=0;j<n-1;j++){const k=i*n+j;idx.push(k,k+n,k+1,k+n,k+n+1,k+1)}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setIndex(idx);if(!up)g.computeVertexNormals();
+const m=M(g,mat);scene.add(m);return m}
+const out=(d,y)=>C=>[C+d,y];
+{coastMesh(Array.from({length:15},(_,j)=>C=>[C*j/14,0]),topM,(x,z)=>[z/44+.5,x/44+.5],true).receiveShadow=true;
+coastMesh([out(0,0),out(.75,-.45),out(1.55,-.95)],sideM,(x,z,u,v)=>[u*2,1-v]).receiveShadow=true;
+coastMesh([out(1,-.9),out(3,-.9),out(SAND,-.9)],shoreM,(x,z)=>[z/54+.5,x/54+.5],true).receiveShadow=true;
+coastMesh([out(SAND,-.9),out(SAND+2,-2.9)],shoreSideM,(x,z,u,v)=>[u*2,1-v])}
+const water=M(new T.PlaneGeometry(600,600,150,150),waterM);water.rotation.x=-Math.PI/2;water.position.y=-1.15;scene.add(water);
+{const p=water.geometry.attributes.position,a=new Float32Array(p.count);for(let i=0;i<p.count;i++)a[i]=shoreD(p.getX(i),-p.getY(i));water.geometry.setAttribute('aShore',new T.BufferAttribute(a,1))}
+const surfRing=(d0,d1,col,op,y)=>{const m=coastMesh([out(d0,0),out(d1,0)],B(col,{transparent:true,opacity:op,depthWrite:false}),()=>[0,0],true);m.position.y=y;return m};
+const foam=surfRing(SAND+1.6,SAND+3.2,0xfbf4e6,.5,-1.1),foam2=surfRing(SAND+2.6,SAND+3.4,0xffffff,.25,-1.09);
 /* pond */
 {const pd=M(new T.CircleGeometry(POND.r,40),pondM);pd.rotation.x=-Math.PI/2;pd.position.set(POND.x,.035,POND.z);pd.receiveShadow=true;scene.add(pd);
 const pr=M(new T.TorusGeometry(POND.r+.15,.2,8,40),L(0xb9ab8f));pr.rotation.x=-Math.PI/2;pr.scale.z=.5;pr.position.set(POND.x,.05,POND.z);pr.receiveShadow=true;scene.add(pr);
 for(let i=0;i<5;i++){const a=i*1.4+.4,d=.7+i*.32,lp=su(M(new T.CircleGeometry(.42,16,.4,Math.PI*1.8),L(0x6f9a4c)));lp.rotation.x=-Math.PI/2;lp.rotation.z=a;lp.position.set(POND.x+Math.cos(a)*d,.05,POND.z+Math.sin(a)*d);scene.add(lp)}
 [[1,.4],[-1.4,.9]].forEach(([dx,dz])=>{const r=su(M(Sph(.1,8,6),L(0xf0d0e0)));r.position.set(POND.x+dx,.1,POND.z+dz);scene.add(r)})}
 /* hill */
-const hillG=new T.SphereGeometry(HILL.r,48,14,0,Math.PI*2,0,Math.PI/2);hillG.scale(1,.45,1);const hill=M(hillG,topM);hill.position.set(HILL.x,0,HILL.z);hill.receiveShadow=true;hill.castShadow=true;scene.add(hill);
+const hillG=new T.SphereGeometry(HILL.r,48,14,0,Math.PI*2,0,Math.PI/2);hillG.scale(1,.45,1);{const u=hillG.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*2,u.getY(i)*2)}const hill=M(hillG,topM);hill.position.set(HILL.x,0,HILL.z);hill.receiveShadow=true;hill.castShadow=true;scene.add(hill);
 /* tall rock */
 const rockM=L(0xffffff,{map:rockT}),capM=L(0x7fa556);
 {const g=new T.CylinderGeometry(ROCK.r,ROCK.r+.4,ROCK.top,10,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i));const f=1+.08*Math.sin(a*3+p.getY(i)*4);p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*f)}g.computeVertexNormals();
@@ -70,14 +79,29 @@ const t=Math.atan2(clumps[1][2]+clumps[2][2],clumps[1][0]+clumps[2][0])+Math.PI;
 clumps.push([Math.cos(t)*.95,2.3,Math.sin(t)*.95,.82],[Math.cos(t+2)*.5,3.35,Math.sin(t+2)*.5,.82],[Math.cos(t-1.6)*.6,3.1,Math.sin(t-1.6)*.6,.75]);
 g.add(leafy(M(crown(clumps),mat)))}
 g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,x,z,1.7*s);scene.add(g);cols.push({x,z,r:.75*s});TREES.push({x,z,g,s})}
-for(let i=0;i<20;i++){const a=i/20*Math.PI*2+rnd()*.2,r=19.8+rnd()*1.3,x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>6&&Math.abs(x)<14)continue;if(z<-11&&Math.abs(x)<6)continue;tree(x,z,.85+rnd()*.4)}
-tree(-10,-3,1);tree(11,-8,1.1);tree(15,1,.9);tree(-14,-9,1);
-[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-4.7,1.3).x,cot(-4.7,1.3).z,.7],[-18,-1,1],[12.5,12,.9],[-11.2,16.6,.8],[17,6.5,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
+/* what the woods must keep clear of */
+const KEEP=[[29,-19,7],[39,25,8],[13,23,11],[-25,17,11],[-23,-3,12],[18,-1,9],[7,-28,8],[-11,-30,10],[-32,35,7],[13,18,3],[10,-20,3],[-28,9,3],[33,22,3],[28,25,11]];
+const nearSeg=(x,z,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-ax-dx*t,z-az-dz*t)};
+const woodOK=(x,z)=>!KEEP.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)&&streamDist(x,z)>3.5&&nearSeg(x,z,-12,-19,-31,11)>5&&!TREES.some(t=>Math.hypot(t.x-x,t.z-z)<3.4);
+/* a broken ring round the coast, open towards the cove */
+for(let i=0;i<52;i++){const d=i/52*360+rnd()*5;if(d>100&&d<150)continue;const p=shoreAt(d,-2.2-rnd()*2);if(woodOK(p.x,p.z))tree(p.x,p.z,.85+rnd()*.4)}
+/* Oak Wood */
+for(let k=0,n=0;k<600&&n<44;k++){const x=3+(rnd()*2-1)*15,z=-27+(rnd()*2-1)*14;if(shoreD(x,z)<-2.5&&woodOK(x,z)){tree(x,z,.85+rnd()*.45);n++}}
+/* a screen of trees round the secret garden, open on its right and framing its arch */
+[[-20.4,-27.2],[-19.2,-22.6],[-20,-33],[-19.4,-37],[-23.6,-30.2],[-23.2,-23.6],[-16,-38.6],[-12,-38.8],[-8,-38.6],[-3.6,-37],[-3.4,-33],[-3.2,-29],[-3.6,-25],[-7,-22.2]].forEach(([x,z])=>tree(x,z,.95+rnd()*.3));
+/* the last four have foxgloves and bluebells at their feet, and the first of them the owl */
+tree(0,-20,1);tree(14,-19,1.1);tree(17,-32,.9);tree(-2,-37,1);
+[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-4.7,1.3).x,cot(-4.7,1.3).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
 /* swaying grass */
 const grassM=L(0xffffff,{vertexColors:true});
 grassM.onBeforeCompile=s=>{s.uniforms.uT=windU;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat hh=max(0.,position.y);transformed.x+=sin(uT*1.8+position.x*.6+position.z*.4)*hh*.4;transformed.z+=cos(uT*1.4+position.x*.3)*hh*.25;')};
-{const tg=new T.ConeGeometry(.06,.4,4).translate(0,.2,0),arr=[],GC=[0x7fa556,0x8fb35f,0x6f9a4c,0x9cbd5f];for(let i=0;i<1100;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*20.6,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-COT.x,z-COT.z)<3.9)continue;if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.5||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r||Math.hypot(x-GARDEN.x,z-GARDEN.z)<2.6||Math.hypot(x-BASE.x,z-BASE.z)<2||Math.hypot(x-STALL.x,z-STALL.z)<1.8||Math.hypot(x-MP.x,z-MP.z)<1.2)continue;const c=GC[rnd()*4|0],h=.7+rnd()*.7,wet=streamDist(x,z)<1.8;/* skip the push, not the rnd() calls, so nothing seeded later moves */for(let j=0;j<3;j++){const gg=tint(tg.clone().scale(1,h,1).rotateZ((j-1)*.35).rotateY(rnd()*3).translate(x+(j-1)*.06,0,z),c),pp=gg.attributes.position,cc=gg.attributes.color;for(let v=0;v<pp.count;v++){const k=.5+.5*Math.min(1,pp.getY(v)/.4);cc.setXYZ(v,cc.getX(v)*k,cc.getY(v)*k,cc.getZ(v)*k)}if(!wet)arr.push(gg)}}
-const gm=su(M(merge(arr),grassM));gm.receiveShadow=true;scene.add(gm)}
+{const tg=new T.ConeGeometry(.06,.4,4).translate(0,.2,0),cells=new Map(),GC=[0x7fa556,0x8fb35f,0x6f9a4c,0x9cbd5f];for(let i=0;i<4200;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*51,x=Math.cos(a)*r,z=Math.sin(a)*r;if(shoreD(x,z)>-1.4||Math.hypot(x-COT.x,z-COT.z)<3.9)continue;if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.5||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r||Math.hypot(x-GARDEN.x,z-GARDEN.z)<2.6||Math.hypot(x-BASE.x,z-BASE.z)<2||Math.hypot(x-STALL.x,z-STALL.z)<1.8||Math.hypot(x-MP.x,z-MP.z)<1.2||streamDist(x,z)<1.8)continue;const c=GC[rnd()*4|0],h=.7+rnd()*.7,key=Math.floor(x/16)+','+Math.floor(z/16),arr=cells.get(key)||[];cells.set(key,arr);for(let j=0;j<3;j++){const gg=tint(tg.clone().scale(1,h,1).rotateZ((j-1)*.35).rotateY(rnd()*3).translate(x+(j-1)*.06,0,z),c),pp=gg.attributes.position,cc=gg.attributes.color;for(let v=0;v<pp.count;v++){const k=.5+.5*Math.min(1,pp.getY(v)/.4);cc.setXYZ(v,cc.getX(v)*k,cc.getY(v)*k,cc.getZ(v)*k)}arr.push(gg)}}
+cells.forEach(arr=>{const gm=su(M(merge(arr),grassM));gm.receiveShadow=true;scene.add(gm)})}
+/* worn stepping dots from home out to the places, faint so the flowers stay the brightest thing (none lead to the garden) */
+{const dots=[],dg=new T.CircleGeometry(.24,9).rotateX(-Math.PI/2);
+[[[-21,0],[-22,8],[-25,13]],[[-19,2],[-8,9],[2,17],[10,21]],[[-19,0],[-6,-4],[4,-8],[9,-12],[8,-21],[4,-26]],[[9,-12],[17,-13],[22,-15]],[[10,21],[20,22],[29,23],[36,25]]].forEach(way=>{const c=new T.CatmullRomCurve3(way.map(([x,z])=>new T.Vector3(x,0,z))),n=Math.floor(c.getLength()/1.1);
+for(let i=0;i<=n;i++){const p=c.getPointAt(i/n),x=p.x+(rnd()-.5)*.3,z=p.z+(rnd()-.5)*.3;if(streamDist(x,z)<1.9||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r+.3)continue;const k=.7+rnd()*.5;dots.push(dg.clone().scale(k,1,k*.8).rotateY(rnd()*6).translate(x,.025,z))}});
+const m=su(M(merge(dots),L(0xc3b97c,{transparent:true,opacity:.7,depthWrite:false})));m.receiveShadow=true;scene.add(m)}
 /* cottage: timber-framed Tudor under thatch, with Gus's 1960s brick extension on the left.
    Built from as few meshes as possible: every plain part is painted into one. */
 const thatchT=ctex(128,128,g=>{g.fillStyle='#d8b260';g.fillRect(0,0,128,128);const h=n=>{const v=Math.sin(n*12.9898)*43758.5453;return v-Math.floor(v)};
@@ -148,13 +172,13 @@ const bulbs=[];{const bG=Sph(.09,8,6),BC=[0xff6b5a,0xffd36a,0x7fd38a,0x8ab8ff];l
 for(const [ax,az,bx,bz,by=2.9] of[[-2.65,2.24,2.65,2.24],[2.65,2.24,2.65,-2.24],[-4.4,1.2,-2.6,1.2,2.16]])for(let i=0;i<=8;i++){const t=i/8,m=wi(M(bG,B(BC[k%4])));m.userData.c=BC[k%4];k++;{const q=cot(lerp(ax,bx,t),lerp(az,bz,t));m.position.set(q.x,by-Math.sin(t*Math.PI)*.18,q.z)}scene.add(m);bulbs.push(m)}}
 const smokeT=ctex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.6,'rgba(240,240,240,.5)');r.addColorStop(1,'rgba(240,240,240,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
 const puffs=[];for(let i=0;i<8;i++){const m=new T.Sprite(new T.SpriteMaterial({map:smokeT,transparent:true,opacity:0,depthWrite:false}));scene.add(m);puffs.push({m,t:i/8*4,i})}
-const pebM=L(0xffffff,{map:rockT});[[-16,3,.9],[15,4,.7],[-6,-14,.6]].forEach(([x,z,s])=>{const r=M(new T.DodecahedronGeometry(1,1),pebM);r.position.set(x,s*.4,z);r.scale.set(s,s*.8,s);r.rotation.set(rnd(),rnd()*6,rnd());shad(r);scene.add(r);ao(scene,x,z,s*1.5,s*1.5,.45);cols.push({x,z,r:s*.9})});
+const pebM=L(0xffffff,{map:rockT});[[-36,8,.9],[34,8,.7],[6,-41,.6]].forEach(([x,z,s])=>{const r=M(new T.DodecahedronGeometry(1,1),pebM);r.position.set(x,s*.4,z);r.scale.set(s,s*.8,s);r.rotation.set(rnd(),rnd()*6,rnd());shad(r);scene.add(r);ao(scene,x,z,s*1.5,s*1.5,.45);cols.push({x,z,r:s*.9})});
 /* fairy ring + loose mushrooms */
 {const cG=new T.SphereGeometry(.3,14,8,0,Math.PI*2,0,Math.PI/2),sG=new T.CylinderGeometry(.1,.13,.3,10).translate(0,.15,0);
 const mush=(x,z,s)=>{const g=new T.Group();g.add(M(sG,L(0xfff3dc)));const c=M(cG,L(0xd46c5c));c.position.y=.28;g.add(c);for(let i=0;i<4;i++){const d=M(Sph(.05,6,4),B(0xffffff));d.position.set(Math.cos(i*1.6)*.18,.46,Math.sin(i*1.6)*.18);g.add(d)}g.position.set(x,0,z);g.scale.setScalar(s);shad(g);ao(g,0,0,.42,.42,.4);ring.add(g)};
 const ring=su(new T.Group());scene.add(ring);
 for(let i=0;i<10;i++){const a=i/10*Math.PI*2;mush(RING.x+Math.cos(a)*RING.r,RING.z+Math.sin(a)*RING.r,.8+rnd()*.4)}
-[[-17,-6],[14,9.5],[16,-11]].forEach(([x,z])=>mush(x,z,1));weld(ring)}
+[[-6,-20],[20,-25],[12,-35]].forEach(([x,z])=>mush(x,z,1));weld(ring)}
 /* picnic blanket / sled */
 {const bl=su(M(new T.PlaneGeometry(2.8,2.2),L(0xffffff,{map:checkT})));bl.rotation.x=-Math.PI/2;bl.rotation.z=.2+CYAW;bl.position.set(BASE.x,.04,BASE.z);bl.receiveShadow=true;scene.add(bl);
 const bk=su(M(new T.CylinderGeometry(.3,.24,.32,12),L(0xb88f5e)));{const q=rvA(BASE.x,BASE.z,.9,-.5);bk.position.set(q.x,.18,q.z)}shad(bk);scene.add(bk);
@@ -169,8 +193,8 @@ xt.add(leafy(M(fir(XF),xm)),leafy(M(fir(XF,true),boughSnowM)));
 for(let i=0;i<4;i++){for(let j=0;j<6;j++){const a=j/6*Math.PI*2+i,rr=(1.9-i*.4)*.76,col=[0xd8564f,0xf2c75a,0x8ab0e0,0xe9a0bd][(i+j)%4],b=M(Sph(.12,10,8),Ph(col,{emissive:col,emissiveIntensity:.25,shininess:90,specular:0xffffff}));b.position.set(Math.cos(a)*rr,1.4+i*.95,Math.sin(a)*rr);xt.add(b)}}
 xstar=M(new T.OctahedronGeometry(.38,0),B(0xfff0a0));xstar.scale.set(1,1.3,.5);xstar.position.y=5.65;xt.add(xstar);
 xt.position.set(XT.x,0,XT.z);shad(xt);xstar.castShadow=false;scene.add(xt);weld(xt,[xstar]);cols.push({x:XT.x,z:XT.z,r:1.3,s:'winter'});
-[[5,-10,0xcf5148,0xf2d27a],[7.4,-10.3,0x4f8a62,0xf2d27a],[6.3,-9.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);const bw=M(Sph(.1,8,6),rb);bw.scale.x=1.8;bw.position.y=s*.8+.05;g.add(bw);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g);weld(g)});
-[[-15.6,6.6],[15.2,9]].forEach(([x,z])=>{const g=wi(new T.Group());[[.6,.55],[.43,1.45],[.32,2.12]].forEach(([r,y])=>{const s=M(Sph(r,16,12),snowM);s.position.y=y;g.add(s)});
+[[-16,-5,0xcf5148,0xf2d27a],[-13.6,-5.3,0x4f8a62,0xf2d27a],[-14.7,-4.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);const bw=M(Sph(.1,8,6),rb);bw.scale.x=1.8;bw.position.y=s*.8+.05;g.add(bw);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g)});
+[[-30,2],[-12,12]].forEach(([x,z])=>{const g=wi(new T.Group());[[.6,.55],[.43,1.45],[.32,2.12]].forEach(([r,y])=>{const s=M(Sph(r,16,12),snowM);s.position.y=y;g.add(s)});
 const n=M(new T.ConeGeometry(.07,.4,8),L(0xe8844a));n.rotation.x=Math.PI/2;n.position.set(0,2.12,.48);g.add(n);for(const sx of[-1,1]){const e=M(Sph(.045,8,6),B(0x3b2c2a));e.position.set(sx*.11,2.22,.28);g.add(e);const ar=M(new T.CylinderGeometry(.03,.03,.8,5),trunkM);ar.rotation.z=sx;ar.position.set(sx*.65,1.6,0);g.add(ar)}
 const sc=M(new T.TorusGeometry(.33,.08,8,16),L(0xcf5148));sc.rotation.x=Math.PI/2;sc.position.y=1.82;g.add(sc);const ht=M(new T.CylinderGeometry(.2,.22,.3,12),L(0x3b2c2a));ht.position.y=2.45;g.add(ht);
 g.position.set(x,0,z);g.rotation.y=CYAW-x*.03;shad(g);scene.add(g);weld(g);cols.push({x,z,r:.7,s:'winter'})})}
@@ -222,7 +246,8 @@ for(const sx of[-1.8,1.8]){const p=M(new T.CylinderGeometry(.05,.05,2.9,6),L(0x8
 const stump=M(new T.CylinderGeometry(.35,.42,.6,12),trunkM);stump.position.set(2.4,.3,.3);fair.add(stump);
 {const q=rvA(BASE.x,BASE.z,.2,2.6);fair.position.set(q.x,0,q.z)}fair.rotation.y=CYAW;fair.visible=false;shad(fair);scene.add(fair);weld(fair,[fair.userData.slot])}
 /* tunnels */
-const TUN=[{id:'meadow',n:'The meadow',x:-.5,z:5.5},{id:'hill',n:'By the hill',x:-13.6,z:10.6},{id:'pond',n:'By the pond',x:12.9,z:10.2},{id:'beach',n:'The beach',x:2,z:23.6},{id:'home',n:'The cottage',x:-1.8,z:-7.8},{id:'cave',n:'Crystal cave',x:CAVE.x,z:CAVE.z+6.8}];
+const BEACH=shoreAt(132,2.5);
+const TUN=[{id:'meadow',n:'The meadow',x:13,z:18},{id:'hill',n:'By the hill',x:10,z:-10},{id:'pond',n:'By the pond',x:24,z:-12},{id:'wood',n:'Oak Wood',x:10,z:-20},{id:'orchard',n:'The orchard',x:-28,z:9},{id:'far',n:'Far Rock',x:33,z:22},{id:'beach',n:'The cove',x:BEACH.x,z:BEACH.z},{id:'home',n:'The cottage',x:-22.8,z:-2.8},{id:'cave',n:'Crystal cave',x:CAVE.x,z:CAVE.z+6.8}];
 {const hg=new T.CircleGeometry(.62,24),hm=B(0x1a100a),rg=new T.TorusGeometry(.66,.17,8,24),rm=L(0x8a6040);
 TUN.forEach(t=>{const g=new T.Group(),h=M(hg,hm);h.rotation.x=-Math.PI/2;h.position.y=.06;g.add(h);const r=M(rg,rm);r.rotation.x=-Math.PI/2;r.scale.z=.6;r.position.y=.07;g.add(r);t.rim=r;
 for(let i=0;i<5;i++){const c=M(Sph(.14,8,6),rm);const a=i*1.3;c.position.set(Math.cos(a)*.85,.06,Math.sin(a)*.85);c.scale.y=.6;g.add(c)}
@@ -263,14 +288,13 @@ const poGeo=new T.BufferGeometry();poGeo.setAttribute('position',new T.BufferAtt
 /* butterflies (the clouds are painted in sky.js) */
 for(let i=0;i<10;i++){const n=4+(rnd()*4|0);for(let j=0;j<3*n+4;j++)rnd()} // as above: the old 3D clouds used these
 const flies=[],wingG=new T.PlaneGeometry(.35,.3).translate(.18,0,0);
-for(let i=0;i<4;i++){const g=su(new T.Group()),m=L([0xf0b0b8,0xf6dc94,0xb8d0de,0xfff6e8][i],{side:T.DoubleSide}),a=M(wingG,m),b=M(wingG,m);b.scale.x=-1;g.add(a,b);scene.add(g);flies.push({g,a,b,o:rnd()*9,cx:rand(-12,12),cz:rand(-10,10)})}
+for(let i=0;i<4;i++){const g=su(new T.Group()),m=L([0xf0b0b8,0xf6dc94,0xb8d0de,0xfff6e8][i],{side:T.DoubleSide}),a=M(wingG,m),b=M(wingG,m);b.scale.x=-1;g.add(a,b);scene.add(g);flies.push({g,a,b,o:rnd()*9,cx:-21+rand(-12,12),cz:rand(-10,10)})}
 /* clover patches */
 const clovers=[];{const lf=Sph(.09,8,6).scale(1,.25,1),arr=[];for(let k=0;k<3;k++){const bx=(k-1)*.22,bz=(k%2)*.15;arr.push(new T.CylinderGeometry(.012,.012,.22,4).translate(bx,.11,bz));for(let i=0;i<3;i++){const a=i/3*Math.PI*2;arr.push(lf.clone().translate(bx+Math.cos(a)*.08,.23,bz+Math.sin(a)*.08))}}
 const cg=merge(arr),cm=L(0x5fa04a);for(let i=0;i<6;i++){const m=M(cg,cm);m.scale.setScalar(1.4);m.visible=false;shad(m);scene.add(m);clovers.push({m,x:0,z:0,on:false,t:i*2+1})}}
 
 /* ground height */
 function inCaveXZ(x,z){return Math.abs(z-CAVE.z)<60}
-function groundAt(x,z,y){let h;if(inCaveXZ(x,z))h=0;else{const r=Math.hypot(x,z);h=r<22?0:r<23.5?-(r-22)/1.5*.9:-.9;
+function groundAt(x,z,y){let h;if(inCaveXZ(x,z))h=0;else{const d=shoreD(x,z);h=d<0?0:d<1.5?-d/1.5*.9:-.9;
 const dh=Math.hypot(x-HILL.x,z-HILL.z);if(dh<HILL.r)h=Math.max(h,.45*Math.sqrt(HILL.r*HILL.r-dh*dh))}
 for(const p of PLATS)if(Math.hypot(x-p.x,z-p.z)<p.r&&y>=p.top-.3)h=Math.max(h,p.top);return h}
-const REACH=26.3;
