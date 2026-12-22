@@ -1817,7 +1817,11 @@ const sfx={
  hoot:()=>{if(!AC)return;[0,.35].forEach(d=>{const a=osc('sine',420,at(d));a.frequency.linearRampToValueAtTime(360,at(d+.25));const g=gn(.0001,at(d));g.gain.linearRampToValueAtTime(.1,at(d+.05));g.gain.exponentialRampToValueAtTime(.0001,at(d+.3));a.connect(g);g.connect(sfxBus);a.start(at(d));a.stop(at(d+.35))})},
  cheer:()=>{if(!AC)return;for(let i=0;i<8;i++)voice(i%2?'Erika':'Magnús',i*.06)}};
 let buzzO=null,buzzG=null;
-function buzz(v){if(!AC)return;if(!buzzO){buzzO=osc('sawtooth',190,AC.currentTime);const lfo=osc('sine',23,AC.currentTime),lg=gn(14,AC.currentTime);lfo.connect(lg);lg.connect(buzzO.frequency);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;buzzG=gn(0,AC.currentTime);buzzO.connect(lp);lp.connect(buzzG);buzzG.connect(sfxBus);buzzO.start();lfo.start()}buzzG.gain.setTargetAtTime(v*.05,AC.currentTime,.1)}
+/* A hum, not a saw: a few soft partials and a shallow wobble. A phone speaker loses the 190Hz note and plays
+   only what is above it, which made the old sawtooth sound rasping there. */
+function buzz(v){if(!AC)return;if(!buzzO){const t=AC.currentTime;buzzO=osc('sine',190,t);buzzO.setPeriodicWave(AC.createPeriodicWave(new Float32Array(6),new Float32Array([0,1,.5,.25,.09,.03])));
+ const lfo=osc('sine',17,t),lg=gn(7,t);lfo.connect(lg);lg.connect(buzzO.frequency);buzzG=gn(0,t);buzzO.connect(buzzG);buzzG.connect(sfxBus);buzzO.start();lfo.start()}
+ buzzG.gain.setTargetAtTime(v*.033,AC.currentTime,.1)}
 
 /* ===== Barnaby: a Flemish Giant, one skin from nose to tail ===== */
 /* Long and heavy, dark steel grey, broad in the head, with big upright ears. He sits on all fours, as a
