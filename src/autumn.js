@@ -71,7 +71,7 @@ for(let i=0;i<14;i++){const a=i*2.4,on=i<8?g:hd,r=i<8?.35:.31,y=i<8?.2+(i%4)*.13
 const scarf=prop(g,new T.TorusGeometry(.25,.055,8,24).rotateX(Math.PI/2),L(0xc8242c),0,.68,0);
 g.rotation.y=CYAW;const P={x:2.6,z:-11.6};solid(g,P.x,P.z,.65,autG);
 const st=()=>q4().sue||(q4().sue={ask:0,eye:0,fluff:0,thread:0,done:0});
-const F=[[-14,4],[7,13],[16,-9]],fluff=F.map(([x,z])=>{const f=new T.Group();for(let i=0;i<18;i++)prop(f,Sph(.11,6,4),B(0xffffff),rand(-.27,.27),.55+rand(-.18,.18),rand(-.27,.27));prop(f,new T.CylinderGeometry(.03,.03,.5,4),stemM,0,.25,0);f.position.set(x,0,z);autG.add(f);return f});
+const F=[[-14,4],[7,13],[16,-9]],fluff=F.map(([x,z])=>{const f=new T.Group();for(let i=0;i<18;i++)prop(f,Sph(.11,6,4),B(0xffffff),rand(-.27,.27),.55+rand(-.18,.18),rand(-.27,.27));prop(f,paint(new T.CylinderGeometry(.03,.03,.5,4),[1,1,1]),stemM,0,.25,0);f.position.set(x,0,z);autG.add(f);return f});
 const E={x:-4.4,z:9.4},eye=new T.Group();prop(eye,Sph(.17,14,10),Ph(0x1a1210,{shininess:120,specular:0xffffff}),0,.15,0).scale.y=.6;prop(eye,Sph(.045,8,6),B(0xffffff),.06,.27,.05);eye.position.set(E.x,0,E.z);autG.add(eye);
 const show=()=>{const s=st();eyeL.visible=!!(s.eye||s.done);worn.forEach(m=>m.visible=!s.done);scarf.visible=!!s.done;g.scale.setScalar(s.done?1.6:1.45);eye.visible=!!s.ask&&!s.eye;fluff.forEach((f,i)=>f.visible=!!s.ask&&!(s.fluff&(1<<i)))};
 onSeason.push(show);

@@ -5,6 +5,9 @@ const COT={x:0,z:-16},cot=(x,z)=>rvA(COT.x,COT.z,x,z);STALL.x=-2.0;STALL.z=-12.0
 const OCC=[],occ=(g,x,z,r)=>{g.traverse(m=>{if(m.isMesh&&!m.userData.ao){m.userData.src=m.material;m.material=m.material.clone()}});OCC.push({x,z,r,g,o:1})};
 const LEDGE={x:CAVE.x+5,z:CAVE.z-4.6,r:1.3,top:1.35};
 const PLATS=[ROCK,LEDGE];
+/* the stream: from a spring on the hill down to the beach (src/stream.js draws it) */
+const STREAM=[[-9.5,8.3],[-9.2,9.7],[-8,12],[-9.3,15.3],[-7.5,19],[-7,22],[-6.8,24.6],[-6.6,27.3]];
+const streamDist=(x,z)=>{let d=1e9;for(let i=1;i<STREAM.length;i++){const[ax,az]=STREAM[i-1],bx=STREAM[i][0]-ax,bz=STREAM[i][1]-az,t=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz),0,1);d=Math.min(d,Math.hypot(x-ax-bx*t,z-az-bz*t))}return d};
 const windU={value:0};
 const topM=L(0xffffff,{map:grassT}),sideM=L(0xffffff,{map:dirtT}),shoreM=L(0xffffff,{map:sandT}),shoreSideM=L(0xdcc28c);
 const seaU={sh:{value:new T.Color(0x5cbcb6)},dp:{value:new T.Color(0x2a6898)}},waterM=Ph(0xffffff,{map:waterT,shininess:70,specular:0x9fb8c8});
@@ -33,21 +36,46 @@ const r=M(g,rockM);r.position.set(ROCK.x,ROCK.top/2,ROCK.z);r.rotation.y=.3;shad
 
 const cols=[];
 const trunkG=new T.CylinderGeometry(.22,.34,1.7,10);trunkG.translate(0,.85,0);
-const leafG=lumpy(1.5),bushG=lumpy(.8),trunkM=L(0xffffff,{map:barkT}),leafM=[L(0x6f9a4c),L(0x7ea957),L(0x8fb35f)],cedM=L(0x5c8a55),snowM=L(0xfbf8f2);
-const cedG=[0,1,2].map(i=>new T.ConeGeometry(1.5-i*.35,1.7,14).translate(0,1.6+i*.85,0));
-const capG=[0,1,2].map(i=>new T.ConeGeometry((1.5-i*.35)*.62,.7,14).translate(0,1.6+i*.85+.55,0));
+const trunkM=L(0xffffff,{map:barkT}),leafM=[0x6f9a4c,0x7ea957,0x8fb35f].map(c=>L(c,{vertexColors:true})),cedM=L(0x5c8a55,{vertexColors:true}),snowM=L(0xfbf8f2),boughSnowM=L(0xfbf8f2,{vertexColors:true});
+/* Foliage carries its own shading in vertex colours (dark where one layer tucks under another), so it reads even without sun. */
+const geo=(pos,col)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();return g};
+/* One skirt of fir boughs: drooping tips and deep notches. `snow` gives the patch of snow lying on it instead. */
+function bough(r,h,y,turn,snow){const pos=[],col=[],n=18,apex=[0,y+h,0,.42];
+const at=(i,f,dy,k)=>{const a=i/n*Math.PI*2+turn;return[Math.cos(a)*r*f,y+dy*h,Math.sin(a)*r*f,k]};
+const tri=(...v)=>v.forEach(p=>{pos.push(p[0],p[1]+(snow?.045:0),p[2]);col.push(p[3],p[3],snow?Math.min(1,p[3]*1.06):p[3])});
+const ring=i=>{const tip=!(i&1),long=(i%4)?.9:1,mid=at(i,tip?.56:.4,tip?.46:.36,tip?.9:.62),out=at(i,tip?long:.66,tip?-.1:.14,tip?1.3:.7);
+if(!snow)return[mid,out];const k=tip?.45:0,m=[mid[0],mid[1],mid[2],.96];return[m,[...[0,1,2].map(j=>lerp(mid[j],out[j],k)),1]]};
+const top=snow?[0,y+h,0,.72]:apex,under=[0,y+h*.32,0,.3];
+for(let i=0;i<n;i++){const[m0,o0]=ring(i),[m1,o1]=ring((i+1)%n);
+tri(top,m1,m0);tri(m0,m1,o1);tri(m0,o1,o0);if(!snow)tri(under,[o0[0],o0[1],o0[2],.42],[o1[0],o1[1],o1[2],.42])}
+return geo(pos,col)}
+const fir=(tiers,snow)=>merge(tiers.map(([r,h,y],i)=>bough(r,h,y,i*.9,snow)));
+const CEDAR=[[1.62,1.3,.95],[1.36,1.25,1.6],[1.1,1.15,2.25],[.82,1.05,2.9],[.54,1,3.5]],cedG=fir(CEDAR),capG=fir(CEDAR,true);
+/* A leafy crown from overlapping clumps [x,y,z,radius]: shaded underneath and where clumps meet. */
+function crown(clumps){return merge(clumps.map(([x,y,z,r],n)=>{const g=lumpy(r,2),p=g.attributes.position,pos=[],col=[];
+for(let i=0;i<p.count;i++){const vx=p.getX(i),vy=p.getY(i),vz=p.getZ(i),len=Math.hypot(vx,vy,vz)||1,
+f=1+.13*Math.sin(vx*8/r+n)*Math.sin(vy*7/r+2)*Math.sin(vz*9/r+n*2),w=[x+vx*f,y+vy*f,z+vz*f];
+let k=.5+.72*clamp((vy/len+.75)/1.6,0,1);
+clumps.forEach(([ox,oy,oz,or],m)=>{if(m!==n){const d=Math.hypot(w[0]-ox,w[1]-oy,w[2]-oz)/or;k*=lerp(.62,1,clamp((d-.95)/.4,0,1))}});
+k*=1+.09*Math.sin(w[0]*5.3+w[1]*4.1)*Math.sin(w[2]*4.7+n);pos.push(...w);col.push(k,k,k*.96)}
+const out=geo(pos,col);g.dispose();return out}))}
+const bushG=crown([[0,0,0,.72],[.5,-.08,.18,.46],[-.46,-.1,.22,.48],[0,-.06,-.52,.46],[.08,.36,.04,.46]]);
+const leafy=o=>{o.receiveShadow=true;return o};
 const TREES=[];
-function tree(x,z,s){const g=new T.Group();g.add(M(trunkG,trunkM));
-if(rnd()<.4){cedG.forEach(c=>g.add(M(c,cedM)));capG.forEach(c=>g.add(wi(M(c,snowM))))}
-else{const a=M(leafG,leafM[rnd()*3|0]);a.position.y=2.5;g.add(a);for(let k=0;k<2;k++){const b=M(leafG,leafM[rnd()*3|0]);b.scale.setScalar(.55);const t=rnd()*6;b.position.set(Math.cos(t)*1.1,2.2+rnd()*.9,Math.sin(t)*1.1);g.add(b)}}
+function tree(x,z,s){const g=new T.Group();g.add(leafy(M(trunkG,trunkM)));
+if(rnd()<.4){g.add(leafy(M(cedG,cedM)));g.add(leafy(wi(M(capG,boughSnowM))))}
+else{const mat=leafM[rnd()*3|0],clumps=[[0,2.55,0,1.32]];for(let k=0;k<2;k++){rnd();const t=rnd()*6,y=2.15+rnd()*.8;clumps.push([Math.cos(t)*1.05,y,Math.sin(t)*1.05,.85])}
+const t=Math.atan2(clumps[1][2]+clumps[2][2],clumps[1][0]+clumps[2][0])+Math.PI;
+clumps.push([Math.cos(t)*.95,2.3,Math.sin(t)*.95,.82],[Math.cos(t+2)*.5,3.35,Math.sin(t+2)*.5,.82],[Math.cos(t-1.6)*.6,3.1,Math.sin(t-1.6)*.6,.75]);
+g.add(leafy(M(crown(clumps),mat)))}
 g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,x,z,1.7*s);scene.add(g);cols.push({x,z,r:.75*s});TREES.push({x,z,g,s})}
 for(let i=0;i<20;i++){const a=i/20*Math.PI*2+rnd()*.2,r=19.8+rnd()*1.3,x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>6&&Math.abs(x)<14)continue;if(z<-11&&Math.abs(x)<6)continue;tree(x,z,.85+rnd()*.4)}
 tree(-10,-3,1);tree(11,-8,1.1);tree(15,1,.9);tree(-14,-9,1);
-[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-3.3,1.4).x,cot(-3.3,1.4).z,.7],[-18,-1,1],[12.5,12,.9],[-8,14.5,.8],[17,6.5,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
+[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-3.3,1.4).x,cot(-3.3,1.4).z,.7],[-18,-1,1],[12.5,12,.9],[-11.2,16.6,.8],[17,6.5,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
 /* swaying grass */
 const grassM=L(0xffffff,{vertexColors:true});
 grassM.onBeforeCompile=s=>{s.uniforms.uT=windU;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat hh=max(0.,position.y);transformed.x+=sin(uT*1.8+position.x*.6+position.z*.4)*hh*.4;transformed.z+=cos(uT*1.4+position.x*.3)*hh*.25;')};
-{const tg=new T.ConeGeometry(.06,.4,4).translate(0,.2,0),arr=[],GC=[0x7fa556,0x8fb35f,0x6f9a4c,0x9cbd5f];for(let i=0;i<1100;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*20.6,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-COT.x,z-COT.z)<3.9)continue;if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.5||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r||Math.hypot(x-GARDEN.x,z-GARDEN.z)<2.6||Math.hypot(x-BASE.x,z-BASE.z)<2||Math.hypot(x-STALL.x,z-STALL.z)<1.8||Math.hypot(x-MP.x,z-MP.z)<1.2)continue;const c=GC[rnd()*4|0],h=.7+rnd()*.7;for(let j=0;j<3;j++){const gg=tint(tg.clone().scale(1,h,1).rotateZ((j-1)*.35).rotateY(rnd()*3).translate(x+(j-1)*.06,0,z),c),pp=gg.attributes.position,cc=gg.attributes.color;for(let v=0;v<pp.count;v++){const k=.5+.5*Math.min(1,pp.getY(v)/.4);cc.setXYZ(v,cc.getX(v)*k,cc.getY(v)*k,cc.getZ(v)*k)}arr.push(gg)}}
+{const tg=new T.ConeGeometry(.06,.4,4).translate(0,.2,0),arr=[],GC=[0x7fa556,0x8fb35f,0x6f9a4c,0x9cbd5f];for(let i=0;i<1100;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*20.6,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-COT.x,z-COT.z)<3.9)continue;if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.5||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r||Math.hypot(x-GARDEN.x,z-GARDEN.z)<2.6||Math.hypot(x-BASE.x,z-BASE.z)<2||Math.hypot(x-STALL.x,z-STALL.z)<1.8||Math.hypot(x-MP.x,z-MP.z)<1.2)continue;const c=GC[rnd()*4|0],h=.7+rnd()*.7,wet=streamDist(x,z)<1.1;/* skip the push, not the rnd() calls, so nothing seeded later moves */for(let j=0;j<3;j++){const gg=tint(tg.clone().scale(1,h,1).rotateZ((j-1)*.35).rotateY(rnd()*3).translate(x+(j-1)*.06,0,z),c),pp=gg.attributes.position,cc=gg.attributes.color;for(let v=0;v<pp.count;v++){const k=.5+.5*Math.min(1,pp.getY(v)/.4);cc.setXYZ(v,cc.getX(v)*k,cc.getY(v)*k,cc.getZ(v)*k)}if(!wet)arr.push(gg)}}
 const gm=su(M(merge(arr),grassM));gm.receiveShadow=true;scene.add(gm)}
 /* cottage */
 const roofM=L(0xc47b5c),winM=L(0xffffff,{map:winT,emissive:0x000000}),cotMs=[];
@@ -81,10 +109,10 @@ for(const sx of[-.42,.42]){const rn=M(new T.BoxGeometry(.08,.08,2.1),rnM);rn.pos
 {const q=rvA(BASE.x,BASE.z,1.3,-.9);sl.position.set(q.x,0,q.z)}sl.rotation.y=.5+CYAW;shad(sl);scene.add(sl);cols.push({x:BASE.x,z:BASE.z,r:1.3,pass:1})}
 /* Christmas tree, presents, snowmen */
 let xstar;
-{const xt=wi(new T.Group()),xm=L(0x3f7656);xt.add(M(trunkG,trunkM));
-for(let i=0;i<4;i++){const c=M(new T.ConeGeometry(1.9-i*.4,1.6,16),xm);c.position.y=1.7+i*.95;xt.add(c);const sc=M(new T.ConeGeometry((1.9-i*.4)*.55,.5,16),snowM);sc.position.y=2.3+i*.95;xt.add(sc);
-for(let j=0;j<6;j++){const a=j/6*Math.PI*2+i,rr=(1.9-i*.4)*.62,col=[0xd8564f,0xf2c75a,0x8ab0e0,0xe9a0bd][(i+j)%4],b=M(Sph(.12,10,8),Ph(col,{emissive:col,emissiveIntensity:.25,shininess:90,specular:0xffffff}));b.position.set(Math.cos(a)*rr,1.45+i*.95,Math.sin(a)*rr);xt.add(b)}}
-xstar=M(new T.OctahedronGeometry(.38,0),B(0xfff0a0));xstar.scale.set(1,1.3,.5);xstar.position.y=5.6;xt.add(xstar);
+{const xt=wi(new T.Group()),xm=L(0x3f7656,{vertexColors:true}),XF=[0,1,2,3].map(i=>[2-i*.4,1.6,.95+i*.95]);xt.add(M(trunkG,trunkM));
+xt.add(leafy(M(fir(XF),xm)),leafy(M(fir(XF,true),boughSnowM)));
+for(let i=0;i<4;i++){for(let j=0;j<6;j++){const a=j/6*Math.PI*2+i,rr=(1.9-i*.4)*.76,col=[0xd8564f,0xf2c75a,0x8ab0e0,0xe9a0bd][(i+j)%4],b=M(Sph(.12,10,8),Ph(col,{emissive:col,emissiveIntensity:.25,shininess:90,specular:0xffffff}));b.position.set(Math.cos(a)*rr,1.4+i*.95,Math.sin(a)*rr);xt.add(b)}}
+xstar=M(new T.OctahedronGeometry(.38,0),B(0xfff0a0));xstar.scale.set(1,1.3,.5);xstar.position.y=5.65;xt.add(xstar);
 xt.position.set(XT.x,0,XT.z);shad(xt);xstar.castShadow=false;scene.add(xt);cols.push({x:XT.x,z:XT.z,r:1.3,s:'winter'});
 [[5,-10,0xcf5148,0xf2d27a],[7.4,-10.3,0x4f8a62,0xf2d27a],[6.3,-9.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);const bw=M(Sph(.1,8,6),rb);bw.scale.x=1.8;bw.position.y=s*.8+.05;g.add(bw);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g)});
 [[-15.6,6.6],[15.2,9]].forEach(([x,z])=>{const g=wi(new T.Group());[[.6,.55],[.43,1.45],[.32,2.12]].forEach(([r,y])=>{const s=M(Sph(r,16,12),snowM);s.position.y=y;g.add(s)});
@@ -175,9 +203,8 @@ const ffGeo=new T.BufferGeometry();ffGeo.setAttribute('position',new T.BufferAtt
 const ffM=new T.PointsMaterial({size:.45,map:glowT,color:0xf8f0a0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0});const ffly=su(new T.Points(ffGeo,ffM));ffly.frustumCulled=false;scene.add(ffly);
 const PO=90,poP=new Float32Array(PO*3),poO=[];for(let i=0;i<PO;i++)poO.push({x:rand(-20,20),y:rand(.5,5),z:rand(-18,20),o:rand(0,9)});
 const poGeo=new T.BufferGeometry();poGeo.setAttribute('position',new T.BufferAttribute(poP,3));const poM=new T.PointsMaterial({size:.12,map:glowT,color:0xfff2c0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.6});const pollen=new T.Points(poGeo,poM);pollen.frustumCulled=false;scene.add(pollen);
-/* clouds, butterflies */
-const clouds=[],cG=Sph(1,16,12),cM=noBend(L(0xffffff,{emissive:0x9a8f80,fog:false}));
-for(let i=0;i<10;i++){const g=new T.Group(),n=4+(rnd()*4|0);for(let j=0;j<n;j++){const s=M(cG,cM);s.position.set(j*1.4-n*.7,rnd()*.7-Math.abs(j-n/2)*.15,rnd()*1);s.scale.setScalar(1.2+rnd()*1.2);g.add(s)}const a=rnd()*Math.PI*2,d=70+rnd()*60;g.position.set(Math.cos(a)*d,18+rnd()*14,Math.sin(a)*d);g.scale.setScalar(1.6+rnd());scene.add(g);clouds.push(g)}
+/* butterflies (the clouds are painted in sky.js) */
+for(let i=0;i<10;i++){const n=4+(rnd()*4|0);for(let j=0;j<3*n+4;j++)rnd()} // as above: the old 3D clouds used these
 const flies=[],wingG=new T.PlaneGeometry(.35,.3).translate(.18,0,0);
 for(let i=0;i<4;i++){const g=su(new T.Group()),m=L([0xf0b0b8,0xf6dc94,0xb8d0de,0xfff6e8][i],{side:T.DoubleSide}),a=M(wingG,m),b=M(wingG,m);b.scale.x=-1;g.add(a,b);scene.add(g);flies.push({g,a,b,o:rnd()*9,cx:rand(-12,12),cz:rand(-10,10)})}
 /* clover patches */
