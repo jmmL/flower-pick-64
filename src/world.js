@@ -91,7 +91,7 @@ for(let k=0,n=0;k<600&&n<44;k++){const x=3+(rnd()*2-1)*15,z=-27+(rnd()*2-1)*14;i
 [[-19.8,-33.4],[-19.8,-26.6],[-16,-38.6],[-12,-38.8],[-8,-38.6],[-3.6,-37],[-3.4,-33],[-3.2,-29],[-3.6,-25],[-7,-22.2]].forEach(([x,z])=>tree(x,z,.95+rnd()*.3));
 /* the last four have foxgloves and bluebells at their feet, and the first of them the owl */
 tree(0,-20,1);tree(14,-19,1.1);tree(17,-32,.9);tree(-2,-37,1);
-[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-3.3,1.4).x,cot(-3.3,1.4).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
+[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-4.7,1.3).x,cot(-4.7,1.3).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
 /* swaying grass */
 const grassM=L(0xffffff,{vertexColors:true});
 grassM.onBeforeCompile=s=>{s.uniforms.uT=windU;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat hh=max(0.,position.y);transformed.x+=sin(uT*1.8+position.x*.6+position.z*.4)*hh*.4;transformed.z+=cos(uT*1.4+position.x*.3)*hh*.25;')};
@@ -102,21 +102,74 @@ cells.forEach(arr=>{const gm=su(M(merge(arr),grassM));gm.receiveShadow=true;scen
 [[[-21,0],[-22,8],[-25,13]],[[-19,2],[-8,9],[2,17],[10,21]],[[-19,0],[-6,-4],[4,-8],[9,-12],[8,-21],[4,-26]],[[9,-12],[17,-13],[22,-15]],[[10,21],[20,22],[29,23],[36,25]]].forEach(way=>{const c=new T.CatmullRomCurve3(way.map(([x,z])=>new T.Vector3(x,0,z))),n=Math.floor(c.getLength()/1.1);
 for(let i=0;i<=n;i++){const p=c.getPointAt(i/n),x=p.x+(rnd()-.5)*.3,z=p.z+(rnd()-.5)*.3;if(streamDist(x,z)<1.9||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r+.3)continue;const k=.7+rnd()*.5;dots.push(dg.clone().scale(k,1,k*.8).rotateY(rnd()*6).translate(x,.025,z))}});
 const m=su(M(merge(dots),L(0xc3b97c,{transparent:true,opacity:.7,depthWrite:false})));m.receiveShadow=true;scene.add(m)}
-/* cottage */
-const roofM=L(0xc47b5c),winM=L(0xffffff,{map:winT,emissive:0x000000}),cotMs=[];recolours(roofM,winM);
-{const h=new T.Group(),wallM=L(0xf3e3c6),chM=L(0x9c8070),drM=L(0x7d5c42),trimM=L(0xfff6e6);cotMs.push(wallM,roofM,chM,drM,winM,trimM);
-const w=M(new T.BoxGeometry(4.4,2.8,3.6),wallM);w.position.y=1.4;h.add(w);
-const roof=M(new T.ConeGeometry(3.7,2.4,4),roofM);roof.rotation.y=Math.PI/4;roof.scale.set(1,1,.85);roof.position.y=4;h.add(roof);
-const sr=wi(M(new T.ConeGeometry(2.75,1.72,4),snowM));sr.rotation.y=Math.PI/4;sr.scale.set(1,1,.85);sr.position.y=4.37;h.add(sr);
-const ch=M(new T.BoxGeometry(.6,1.4,.6),chM);ch.position.set(1.2,4.4,-.4);h.add(ch);
-const dr=M(new T.BoxGeometry(1,1.7,.1),drM);dr.position.set(0,.85,1.82);h.add(dr);const kn=M(Sph(.06,8,6),Ph(0xe8c060,{shininess:80}));kn.position.set(.35,.85,1.9);h.add(kn);
-const wr=wi(M(new T.TorusGeometry(.32,.09,8,16),L(0x4f8a62)));wr.position.set(0,1.35,1.9);h.add(wr);
-for(const sx of[-1.4,1.4]){const wn=M(new T.PlaneGeometry(.9,.9),winM);wn.position.set(sx,1.7,1.81);h.add(wn);const wb=M(new T.PlaneGeometry(.9,.9),winM);wb.position.set(sx,1.7,-1.81);wb.rotation.y=Math.PI;h.add(wb);
-const box=su(M(new T.BoxGeometry(1,.22,.25),drM));box.position.set(sx,1.15,1.92);h.add(box);for(let k=0;k<4;k++){const fl=su(M(Sph(.08,8,6),L([0xe0604c,0xf2c94c,0xeea0b8,0x8a6ac8][k])));fl.position.set(sx-.36+k*.24,1.32,1.94);h.add(fl)}}
-h.position.set(COT.x,0,COT.z);h.rotation.y=CYAW;shad(h,true);ao(h,0,0,3.3,2.7,.45);scene.add(h);[[0,0,2.6],[-1.4,0,2.1],[1.4,0,2.1]].forEach(([x,z,r])=>{const p=cot(x,z);cols.push({x:p.x,z:p.z,r})});weld(h)}
+/* cottage: timber-framed Tudor under thatch, with Gus's 1960s brick extension on the left.
+   Built from as few meshes as possible: every plain part is painted into one. */
+const thatchT=ctex(128,128,g=>{g.fillStyle='#d8b260';g.fillRect(0,0,128,128);const h=n=>{const v=Math.sin(n*12.9898)*43758.5453;return v-Math.floor(v)};
+for(let i=0;i<700;i++){const x=h(i)*128,y=h(i+.3)*128;g.strokeStyle=['#a87e34','#f4da92','#c0953f'][i%3];g.lineWidth=2.4;g.beginPath();g.moveTo(x,y);g.lineTo(x+h(i+.6)*3-1.5,y+9+h(i+.7)*9);g.stroke()}},2.5,2);
+const brickT=ctex(64,64,g=>{g.fillStyle='#e3cdb4';g.fillRect(0,0,64,64);for(let r=0;r<8;r++)for(let c=-1;c<4;c++){g.fillStyle=['#b4553c','#a94c36','#bd6045'][(r*5+c+7)%3];g.fillRect(c*16+(r%2)*8+1,r*8+1,14,6)}});
+const tileT=ctex(64,64,g=>{g.fillStyle='#8c4a3c';g.fillRect(0,0,64,64);for(let r=0;r<4;r++)for(let c=-1;c<5;c++){const x=c*16+(r%2)*8;g.fillStyle=['#a45a46','#97503f','#ae6650'][(r*3+c+9)%3];g.fillRect(x+1,r*16,14,13);g.fillStyle='#5e2e26';g.fillRect(x+1,r*16+13,14,3)}});
+const leadT=ctex(64,64,g=>{g.fillStyle='#ffedbe';g.fillRect(0,0,64,64);g.strokeStyle='#4a3a30';g.lineWidth=2.5;for(let i=-64;i<=128;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i+64,64);g.moveTo(i,0);g.lineTo(i-64,64);g.stroke()}g.lineWidth=7;g.strokeRect(0,0,64,64);g.fillStyle='#4a3a30';g.fillRect(30,0,4,64)});
+const roofM=L(0xffffff,{map:thatchT,vertexColors:true,side:T.DoubleSide}),winM=L(0xffffff,{map:leadT,emissiveMap:leadT,emissive:0x000000}),win60M=L(0xa9cfdc,{emissive:0x000000}),cotMs=[];recolours(roofM,winM,win60M);
+{const h=new T.Group(),partM=L(0xffffff,{vertexColors:true}),brickM=L(0xffffff,{map:brickT}),tileM=L(0xffffff,{map:tileT}),roofSnowM=L(0xfbf8f2,{side:T.DoubleSide});cotMs.push(partM,brickM,tileM,roofM,roofSnowM,winM,win60M);
+const PLASTER=0xfbf3e2,BEAM=0x2e2420,WHITE=0xfff9ee,parts=[],glass=[],glass60=[];
+/* join geometries into one, keeping uv and colour where they have them */
+const join=gs=>{const out=new T.BufferGeometry(),flat=gs.map(g=>g.index?g.toNonIndexed():g);for(const k of['position','normal','uv','color']){if(!flat.every(g=>g.attributes[k]))continue;const a=[];flat.forEach(g=>{const v=g.attributes[k].array;for(let i=0;i<v.length;i++)a.push(v[i])});out.setAttribute(k,new T.Float32BufferAttribute(a,k==='uv'?2:3))}return out};
+const box=(c,w,h_,d,x,y,z,rz=0)=>parts.push(tint(new T.BoxGeometry(w,h_,d).rotateZ(rz).translate(x,y,z),c));
+/* a beam from a to b on a wall: `s` is the face it is on (front 0, back 2, sides 1 and 3) and u runs along it */
+const beam=(s,ax,ay,bx,by,t=.13)=>{const len=Math.hypot(bx-ax,by-ay),g=new T.BoxGeometry(len+t*.6,t,.08).rotateZ(Math.atan2(by-ay,bx-ax)).translate((ax+bx)/2,(ay+by)/2,(s%2?2.2:1.8)+.01+(by===ay?.006:0));parts.push(tint(g.rotateY(s*Math.PI/2),BEAM))};
+box(PLASTER,4.4,3,3.6,0,1.5,0);
+for(const s of[0,2]){for(const y of[.09,2,2.9])beam(s,-2.14,y,2.14,y,.16);
+for(const x of[-2.13,-.66,.66,2.13])beam(s,x,.09,x,2.9,.16);
+for(const x of[-1.4,0,1.4])beam(s,x,2,x,2.9);
+for(const m of[-1,1]){beam(s,m*2.13,2,m*1.4,2.9);beam(s,m*.66,2,m*1.4,2.9);beam(s,m*.66,2.9,0,2);beam(s,m*2.13,.75,m*1.55,.09);beam(s,m*.66,.75,m*1.25,.09)}
+beam(s,-2.13,.75,-.66,.75);beam(s,.66,.75,2.13,.75)}
+/* gable ends */
+for(const s of[1,3]){for(const y of[.09,2,2.9])beam(s,-1.74,y,1.74,y,.16);for(const z of[-1.73,0,1.73])beam(s,z,.09,z,2.9,.16);
+for(const m of[-1,1]){beam(s,m*1.73,.9,m*.9,2);beam(s,m*.8,2,m*.8,3.9);beam(s,0,2.9,m*.8,3.7)}beam(s,0,2.9,0,4.5);beam(s,-.95,3.65,.95,3.65)}
+{const sh=new T.Shape([new T.Vector2(-1.8,3),new T.Vector2(1.8,3),new T.Vector2(0,4.75)]),g=new T.ShapeGeometry(sh);for(const s of[1,3]){const c=g.clone().translate(0,0,2.2).rotateY(s*Math.PI/2);c.deleteAttribute('uv');parts.push(tint(c,PLASTER))}}
+/* oak door under a little frame, leaded windows with boxes of flowers */
+box(0x8a5a36,1.04,1.72,.1,0,.86,1.83);for(const x of[-.26,0,.26])box(0x6a4228,.035,1.66,.02,x,.86,1.89);for(const y of[.45,1.35])box(BEAM,1,.07,.02,0,y,1.892);
+box(0xe8c060,.11,.11,.09,.36,.85,1.92);box(BEAM,1.3,.16,.22,0,1.8,1.86);
+for(const sx of[-1.4,1.4])for(const s of[1,-1]){glass.push(new T.PlaneGeometry(.92,.86).rotateY(s<0?Math.PI:0).translate(sx,1.35,1.88*s));
+for(const[w,d,x,y]of[[1.08,.1,0,1.82],[1.08,.16,0,.89],[.08,.1,-.5,1.35],[.08,.1,.5,1.35]])box(BEAM,w,.08+(x?.86:0),d,sx+x,y,1.85*s);
+if(s>0){const bx=su(M(new T.BoxGeometry(1.06,.22,.26),partM));tint(bx.geometry,0x6a4228);bx.position.set(sx,.7,1.99);h.add(bx);
+const bl=[];for(let k=0;k<5;k++)bl.push(tint(Sph(.09,8,6).translate(sx-.4+k*.2,.86+(k%2)*.04,2.01),[0xe0604c,0xf2c94c,0xeea0b8,0x8a6ac8,0xfff6e6][k]));h.add(su(M(join(bl),partM)))}}
+const wr=wi(M(new T.TorusGeometry(.3,.085,8,16),L(0x4f8a62)));wr.position.set(0,1.3,1.93);h.add(wr);
+/* thatch: a deep rounded roof with a patterned ridge, drawn as a side view and stretched along the house */
+const slab=(pts,len,d=0)=>{const s=new T.Shape();s.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)s.quadraticCurveTo(...pts[i]);const g=new T.ExtrudeGeometry(s,{depth:len,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:2,curveSegments:8});return g.translate(0,d,-len/2).rotateY(Math.PI/2)};
+const shade=(g,k)=>tint(g,new T.Color(k,k,k));
+const thatch=[shade(slab([[-2.12,2.86],[-2.3,3,-2.1,3.24],[-1.2,3.9,-.55,4.78],[0,5.22,.55,4.78],[1.2,3.9,2.1,3.24],[2.3,3,2.12,2.86],[1.2,3.55,0,4.55],[-1.2,3.55,-2.12,2.86]],4.8),1),
+ shade(slab([[-.85,4.42],[-.5,5,0,5.16],[.5,5,.85,4.42],[0,4.9,-.85,4.42]],5.02,.06),.74)];
+for(let i=0;i<11;i++)for(const s of[1,-1]){const g=new T.ConeGeometry(.23,.34,4,1,true).rotateX(s>0?2.45:-2.45).scale(1,1,.3).translate(-2.3+i*.46,4.34,.95*s);thatch.push(shade(g,.74))}
+h.add(M(join(thatch),roofM));
+h.add(wi(M(slab([[-1.75,3.72],[-.9,4.3,-.55,4.86],[0,5.3,.55,4.86],[.9,4.3,1.75,3.72],[.5,4.6,0,4.9],[-.5,4.6,-1.75,3.72]],4.9,.17),roofSnowM)));
+/* brick chimney with two pots */
+const chim=new T.BoxGeometry(.62,1.9,.62);{const uv=chim.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.7,uv.getY(i)*2)}
+const bricks=[chim.translate(1.2,4.75,-.4)];box(0x8a4432,.76,.14,.76,1.2,5.74,-.4);for(const x of[1.06,1.34])parts.push(tint(new T.CylinderGeometry(.09,.11,.3,8).translate(x,5.95,-.4),0xc86c48));
+/* the 1960s extension: brick, pitched tiled roof, wide white windows over a blue panel */
+const wall=(w,h_,d,x,y,z)=>{const g=new T.BoxGeometry(w,h_,d),uv=g.attributes.uv,dim=[[d,h_],[d,h_],[w,d],[w,d],[w,h_],[w,h_]];for(let i=0;i<uv.count;i++){const[a,b]=dim[i>>2];uv.setXY(i,uv.getX(i)*a/1.1,uv.getY(i)*b/1.1)}bricks.push(g.translate(x,y,z))};
+wall(2.05,2.2,2.7,-3.2,1.1,-.45);h.add(M(join(bricks),brickM));
+/* a tiled roof, pitched front and back, running into the old house */
+{const ry=3.08,ey=2.14,half=1.62,len=Math.hypot(ry-ey,half),tilt=Math.atan2(ry-ey,half),tiles=[],snows=[];
+for(const s of[1,-1]){const sl=(w,t,l,lift)=>new T.BoxGeometry(w,t,l).rotateX(s*tilt).translate(-3.29,(ry+ey)/2+lift,-.45+s*half/2);
+const g=sl(2.28,.11,len,0),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2.6,uv.getY(i)*2.4);tiles.push(g);snows.push(sl(2.2,.06,len*.72,.1).translate(0,.14*(ry-ey),-s*.14*half));
+box(WHITE,2.28,.12,.08,-3.29,ey-.04,-.45+s*(half-.02))}
+box(0x7a3a30,2.32,.13,.2,-3.29,ry+.06,-.45);
+h.add(M(join(tiles),tileM),wi(M(join(snows),roofSnowM)));
+/* brick triangle under the end of the roof */
+const end=new T.ShapeGeometry(new T.Shape([new T.Vector2(-1.35,2.2),new T.Vector2(1.35,2.2),new T.Vector2(0,2.98)])),uv=end.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/1.1,uv.getY(i)/1.1);
+h.add(M(end.rotateY(-Math.PI/2).translate(-4.22,0,-.45),brickM))}
+/* front window and panel */
+glass60.push(new T.PlaneGeometry(1.5,.94).translate(-3.22,1.45,.93));box(WHITE,1.66,.09,.14,-3.22,1.96,.93);box(WHITE,1.66,.11,.2,-3.22,.94,.95);box(WHITE,1.5,.06,.06,-3.22,1.66,.95);
+for(const x of[-4.01,-3.47,-2.43])box(WHITE,.08,1,.1,x,1.45,.95);box(0x5aa6b4,1.58,.62,.05,-3.22,.57,.92);
+/* side window */
+glass60.push(new T.PlaneGeometry(1.3,.7).rotateY(-Math.PI/2).translate(-4.24,1.55,-.5));
+for(const[h2,d,y,z]of[[.08,1.46,1.94,-.5],[.1,1.46,1.16,-.5],[.82,.08,1.55,-1.19],[.82,.08,1.55,.19],[.82,.06,1.55,-.5]])box(WHITE,.1,h2,d,-4.25,y,z);
+h.add(M(join(parts),partM),M(join(glass),winM),M(join(glass60),win60M));
+h.position.set(COT.x,0,COT.z);h.rotation.y=CYAW;shad(h,true);ao(h,0,0,3.3,2.7,.45);ao(h,-3.2,-.45,1.7,2,.4);scene.add(h);[[0,0,2.6],[-1.4,0,2.1],[1.4,0,2.1],[-3.2,-.45,1.3]].forEach(([x,z,r])=>{const p=cot(x,z);cols.push({x:p.x,z:p.z,r})})}
 const stG2=new T.CylinderGeometry(.45,.5,.12,12),stM2=L(0xcbbfa8);[[.1,2.6],[-.2,3.8],[.15,5]].forEach(([x,z])=>{const st=M(stG2,stM2),q=cot(x,z);st.position.set(q.x,.03,q.z);st.rotation.y=x*9;st.receiveShadow=true;scene.add(st)});
 const bulbs=[];{const bG=Sph(.09,8,6),BC=[0xff6b5a,0xffd36a,0x7fd38a,0x8ab8ff];let k=0;
-for(const [ax,az,bx,bz] of[[-2.62,2.22,2.62,2.22],[2.62,2.22,2.62,-2.22],[-2.62,-2.22,-2.62,2.22]])for(let i=0;i<=8;i++){const t=i/8,m=wi(M(bG,B(BC[k%4])));m.userData.c=BC[k%4];k++;{const q=cot(lerp(ax,bx,t),lerp(az,bz,t));m.position.set(q.x,2.72-Math.sin(t*Math.PI)*.18,q.z)}scene.add(m);bulbs.push(m)}}
+for(const [ax,az,bx,bz,by=2.9] of[[-2.65,2.24,2.65,2.24],[2.65,2.24,2.65,-2.24],[-4.4,1.2,-2.6,1.2,2.16]])for(let i=0;i<=8;i++){const t=i/8,m=wi(M(bG,B(BC[k%4])));m.userData.c=BC[k%4];k++;{const q=cot(lerp(ax,bx,t),lerp(az,bz,t));m.position.set(q.x,by-Math.sin(t*Math.PI)*.18,q.z)}scene.add(m);bulbs.push(m)}}
 const smokeT=ctex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.6,'rgba(240,240,240,.5)');r.addColorStop(1,'rgba(240,240,240,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
 const puffs=[];for(let i=0;i<8;i++){const m=new T.Sprite(new T.SpriteMaterial({map:smokeT,transparent:true,opacity:0,depthWrite:false}));scene.add(m);puffs.push({m,t:i/8*4,i})}
 const pebM=L(0xffffff,{map:rockT});[[-36,8,.9],[34,8,.7],[6,-41,.6]].forEach(([x,z,s])=>{const r=M(new T.DodecahedronGeometry(1,1),pebM);r.position.set(x,s*.4,z);r.scale.set(s,s*.8,s);r.rotation.set(rnd(),rnd()*6,rnd());shad(r);scene.add(r);ao(scene,x,z,s*1.5,s*1.5,.45);cols.push({x,z,r:s*.9})});
@@ -208,11 +261,11 @@ const wall=M(new T.CylinderGeometry(CAVE.r+.6,CAVE.r+1.6,8,40,4,true),L(0xffffff
 const dome=M(new T.SphereGeometry(CAVE.r+1.6,40,12,0,Math.PI*2,0,Math.PI/2),L(0xffffff,{map:wT,side:T.BackSide}));dome.scale.y=.4;dome.position.y=8;caveGrp.add(dome);
 const tipM=L(0x5a4a6a);for(let i=0;i<22;i++){const a=rnd()*Math.PI*2,r=2+rnd()*(CAVE.r-1.5),h=.6+rnd()*1.6,c=M(new T.ConeGeometry(.18+rnd()*.25,h,8),tipM);c.rotation.x=Math.PI;c.position.set(Math.cos(a)*r,9.4-h/2-rnd()*.6,Math.sin(a)*r);caveGrp.add(c)}
 for(let i=0;i<9;i++){const a=rnd()*Math.PI*2,r=CAVE.r-.8-rnd()*1.2,h=.6+rnd()*1.2,c=M(new T.ConeGeometry(.25+rnd()*.2,h,8),tipM);c.position.set(Math.cos(a)*r,h/2,Math.sin(a)*r);shad(c);caveGrp.add(c)}
-const pool=M(new T.CircleGeometry(2.4,32),Ph(0x203a5a,{emissive:0x10305a,shininess:120,specular:0x88aaff}));pool.rotation.x=-Math.PI/2;pool.position.set(-4,.03,-4);caveGrp.add(pool);cols.push({x:CAVE.x-4,z:CAVE.z-4,r:2.1});
+const pool=M(new T.CircleGeometry(2.4,32),Ph(0x203a5a,{emissive:0x050f1e,shininess:120,specular:0x88aaff}));pool.rotation.x=-Math.PI/2;pool.position.set(-4,.03,-4);caveGrp.add(pool);cols.push({x:CAVE.x-4,z:CAVE.z-4,r:2.1});
 const ld=M(new T.CylinderGeometry(LEDGE.r,LEDGE.r+.4,LEDGE.top,10),L(0x5a4a6a));ld.position.set(LEDGE.x-CAVE.x,LEDGE.top/2,LEDGE.z-CAVE.z);shad(ld,true);caveGrp.add(ld);
-const crM=[0x9ad8ff,0xc8a0ff,0x80f0d0].map(c=>Ph(c,{emissive:c,emissiveIntensity:.55,shininess:120,specular:0xffffff,transparent:true,opacity:.9}));
+const crM=[0x9ad8ff,0xc8a0ff,0x80f0d0].map(c=>Ph(c,{emissive:c,emissiveIntensity:.14,shininess:120,specular:0xffffff,transparent:true,opacity:.9}));
 [[6.5,3],[-7,2],[3,-7.6],[-2,7.2],[7.6,-2],[-6.6,-6.2],[0,-8.6]].forEach(([x,z],i)=>{const g=new T.Group();for(let k=0;k<4;k++){const c=M(new T.OctahedronGeometry(.3,0),crM[(i+k)%3]);c.scale.set(.6,1.8+rnd(),.6);c.position.set(rand(-.3,.3),.4,rand(-.3,.3));c.rotation.set(rand(-.4,.4),rnd()*6,rand(-.4,.4));g.add(c)}g.position.set(x,0,z);caveGrp.add(g);caveCrys.push(g)});
-const shM=[0x60e0c0,0xb080ff,0x70c0ff].map(c=>L(c,{emissive:c,emissiveIntensity:.7}));
+const shM=[0x60e0c0,0xb080ff,0x70c0ff].map(c=>L(c,{emissive:c,emissiveIntensity:.2}));
 for(let i=0;i<14;i++){const a=rnd()*Math.PI*2,r=4+rnd()*5,g=new T.Group(),s=.5+rnd()*.8;g.add(M(new T.CylinderGeometry(.06,.08,.35,6).translate(0,.17,0),L(0xd8d0e0)));const c=M(new T.SphereGeometry(.22,10,6,0,Math.PI*2,0,Math.PI/2),shM[i%3]);c.position.y=.32;g.add(c);g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.scale.setScalar(s);shad(g,true);caveGrp.add(g);caveShrooms.push(g)}
 /* everything in the cave can take and throw the shadows of Gus' lamp */
 caveCrys.forEach(g=>shad(g));wall.receiveShadow=dome.receiveShadow=pool.receiveShadow=true;weld(caveGrp,[...caveCrys,...caveShrooms]);

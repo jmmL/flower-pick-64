@@ -721,7 +721,7 @@ for(let k=0,n=0;k<600&&n<44;k++){const x=3+(rnd()*2-1)*15,z=-27+(rnd()*2-1)*14;i
 [[-19.8,-33.4],[-19.8,-26.6],[-16,-38.6],[-12,-38.8],[-8,-38.6],[-3.6,-37],[-3.4,-33],[-3.2,-29],[-3.6,-25],[-7,-22.2]].forEach(([x,z])=>tree(x,z,.95+rnd()*.3));
 /* the last four have foxgloves and bluebells at their feet, and the first of them the owl */
 tree(0,-20,1);tree(14,-19,1.1);tree(17,-32,.9);tree(-2,-37,1);
-[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-3.3,1.4).x,cot(-3.3,1.4).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
+[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-4.7,1.3).x,cot(-4.7,1.3).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
 /* swaying grass */
 const grassM=L(0xffffff,{vertexColors:true});
 grassM.onBeforeCompile=s=>{s.uniforms.uT=windU;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat hh=max(0.,position.y);transformed.x+=sin(uT*1.8+position.x*.6+position.z*.4)*hh*.4;transformed.z+=cos(uT*1.4+position.x*.3)*hh*.25;')};
@@ -732,21 +732,74 @@ cells.forEach(arr=>{const gm=su(M(merge(arr),grassM));gm.receiveShadow=true;scen
 [[[-21,0],[-22,8],[-25,13]],[[-19,2],[-8,9],[2,17],[10,21]],[[-19,0],[-6,-4],[4,-8],[9,-12],[8,-21],[4,-26]],[[9,-12],[17,-13],[22,-15]],[[10,21],[20,22],[29,23],[36,25]]].forEach(way=>{const c=new T.CatmullRomCurve3(way.map(([x,z])=>new T.Vector3(x,0,z))),n=Math.floor(c.getLength()/1.1);
 for(let i=0;i<=n;i++){const p=c.getPointAt(i/n),x=p.x+(rnd()-.5)*.3,z=p.z+(rnd()-.5)*.3;if(streamDist(x,z)<1.9||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r+.3)continue;const k=.7+rnd()*.5;dots.push(dg.clone().scale(k,1,k*.8).rotateY(rnd()*6).translate(x,.025,z))}});
 const m=su(M(merge(dots),L(0xc3b97c,{transparent:true,opacity:.7,depthWrite:false})));m.receiveShadow=true;scene.add(m)}
-/* cottage */
-const roofM=L(0xc47b5c),winM=L(0xffffff,{map:winT,emissive:0x000000}),cotMs=[];recolours(roofM,winM);
-{const h=new T.Group(),wallM=L(0xf3e3c6),chM=L(0x9c8070),drM=L(0x7d5c42),trimM=L(0xfff6e6);cotMs.push(wallM,roofM,chM,drM,winM,trimM);
-const w=M(new T.BoxGeometry(4.4,2.8,3.6),wallM);w.position.y=1.4;h.add(w);
-const roof=M(new T.ConeGeometry(3.7,2.4,4),roofM);roof.rotation.y=Math.PI/4;roof.scale.set(1,1,.85);roof.position.y=4;h.add(roof);
-const sr=wi(M(new T.ConeGeometry(2.75,1.72,4),snowM));sr.rotation.y=Math.PI/4;sr.scale.set(1,1,.85);sr.position.y=4.37;h.add(sr);
-const ch=M(new T.BoxGeometry(.6,1.4,.6),chM);ch.position.set(1.2,4.4,-.4);h.add(ch);
-const dr=M(new T.BoxGeometry(1,1.7,.1),drM);dr.position.set(0,.85,1.82);h.add(dr);const kn=M(Sph(.06,8,6),Ph(0xe8c060,{shininess:80}));kn.position.set(.35,.85,1.9);h.add(kn);
-const wr=wi(M(new T.TorusGeometry(.32,.09,8,16),L(0x4f8a62)));wr.position.set(0,1.35,1.9);h.add(wr);
-for(const sx of[-1.4,1.4]){const wn=M(new T.PlaneGeometry(.9,.9),winM);wn.position.set(sx,1.7,1.81);h.add(wn);const wb=M(new T.PlaneGeometry(.9,.9),winM);wb.position.set(sx,1.7,-1.81);wb.rotation.y=Math.PI;h.add(wb);
-const box=su(M(new T.BoxGeometry(1,.22,.25),drM));box.position.set(sx,1.15,1.92);h.add(box);for(let k=0;k<4;k++){const fl=su(M(Sph(.08,8,6),L([0xe0604c,0xf2c94c,0xeea0b8,0x8a6ac8][k])));fl.position.set(sx-.36+k*.24,1.32,1.94);h.add(fl)}}
-h.position.set(COT.x,0,COT.z);h.rotation.y=CYAW;shad(h,true);ao(h,0,0,3.3,2.7,.45);scene.add(h);[[0,0,2.6],[-1.4,0,2.1],[1.4,0,2.1]].forEach(([x,z,r])=>{const p=cot(x,z);cols.push({x:p.x,z:p.z,r})});weld(h)}
+/* cottage: timber-framed Tudor under thatch, with Gus's 1960s brick extension on the left.
+   Built from as few meshes as possible: every plain part is painted into one. */
+const thatchT=ctex(128,128,g=>{g.fillStyle='#d8b260';g.fillRect(0,0,128,128);const h=n=>{const v=Math.sin(n*12.9898)*43758.5453;return v-Math.floor(v)};
+for(let i=0;i<700;i++){const x=h(i)*128,y=h(i+.3)*128;g.strokeStyle=['#a87e34','#f4da92','#c0953f'][i%3];g.lineWidth=2.4;g.beginPath();g.moveTo(x,y);g.lineTo(x+h(i+.6)*3-1.5,y+9+h(i+.7)*9);g.stroke()}},2.5,2);
+const brickT=ctex(64,64,g=>{g.fillStyle='#e3cdb4';g.fillRect(0,0,64,64);for(let r=0;r<8;r++)for(let c=-1;c<4;c++){g.fillStyle=['#b4553c','#a94c36','#bd6045'][(r*5+c+7)%3];g.fillRect(c*16+(r%2)*8+1,r*8+1,14,6)}});
+const tileT=ctex(64,64,g=>{g.fillStyle='#8c4a3c';g.fillRect(0,0,64,64);for(let r=0;r<4;r++)for(let c=-1;c<5;c++){const x=c*16+(r%2)*8;g.fillStyle=['#a45a46','#97503f','#ae6650'][(r*3+c+9)%3];g.fillRect(x+1,r*16,14,13);g.fillStyle='#5e2e26';g.fillRect(x+1,r*16+13,14,3)}});
+const leadT=ctex(64,64,g=>{g.fillStyle='#ffedbe';g.fillRect(0,0,64,64);g.strokeStyle='#4a3a30';g.lineWidth=2.5;for(let i=-64;i<=128;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i+64,64);g.moveTo(i,0);g.lineTo(i-64,64);g.stroke()}g.lineWidth=7;g.strokeRect(0,0,64,64);g.fillStyle='#4a3a30';g.fillRect(30,0,4,64)});
+const roofM=L(0xffffff,{map:thatchT,vertexColors:true,side:T.DoubleSide}),winM=L(0xffffff,{map:leadT,emissiveMap:leadT,emissive:0x000000}),win60M=L(0xa9cfdc,{emissive:0x000000}),cotMs=[];recolours(roofM,winM,win60M);
+{const h=new T.Group(),partM=L(0xffffff,{vertexColors:true}),brickM=L(0xffffff,{map:brickT}),tileM=L(0xffffff,{map:tileT}),roofSnowM=L(0xfbf8f2,{side:T.DoubleSide});cotMs.push(partM,brickM,tileM,roofM,roofSnowM,winM,win60M);
+const PLASTER=0xfbf3e2,BEAM=0x2e2420,WHITE=0xfff9ee,parts=[],glass=[],glass60=[];
+/* join geometries into one, keeping uv and colour where they have them */
+const join=gs=>{const out=new T.BufferGeometry(),flat=gs.map(g=>g.index?g.toNonIndexed():g);for(const k of['position','normal','uv','color']){if(!flat.every(g=>g.attributes[k]))continue;const a=[];flat.forEach(g=>{const v=g.attributes[k].array;for(let i=0;i<v.length;i++)a.push(v[i])});out.setAttribute(k,new T.Float32BufferAttribute(a,k==='uv'?2:3))}return out};
+const box=(c,w,h_,d,x,y,z,rz=0)=>parts.push(tint(new T.BoxGeometry(w,h_,d).rotateZ(rz).translate(x,y,z),c));
+/* a beam from a to b on a wall: `s` is the face it is on (front 0, back 2, sides 1 and 3) and u runs along it */
+const beam=(s,ax,ay,bx,by,t=.13)=>{const len=Math.hypot(bx-ax,by-ay),g=new T.BoxGeometry(len+t*.6,t,.08).rotateZ(Math.atan2(by-ay,bx-ax)).translate((ax+bx)/2,(ay+by)/2,(s%2?2.2:1.8)+.01+(by===ay?.006:0));parts.push(tint(g.rotateY(s*Math.PI/2),BEAM))};
+box(PLASTER,4.4,3,3.6,0,1.5,0);
+for(const s of[0,2]){for(const y of[.09,2,2.9])beam(s,-2.14,y,2.14,y,.16);
+for(const x of[-2.13,-.66,.66,2.13])beam(s,x,.09,x,2.9,.16);
+for(const x of[-1.4,0,1.4])beam(s,x,2,x,2.9);
+for(const m of[-1,1]){beam(s,m*2.13,2,m*1.4,2.9);beam(s,m*.66,2,m*1.4,2.9);beam(s,m*.66,2.9,0,2);beam(s,m*2.13,.75,m*1.55,.09);beam(s,m*.66,.75,m*1.25,.09)}
+beam(s,-2.13,.75,-.66,.75);beam(s,.66,.75,2.13,.75)}
+/* gable ends */
+for(const s of[1,3]){for(const y of[.09,2,2.9])beam(s,-1.74,y,1.74,y,.16);for(const z of[-1.73,0,1.73])beam(s,z,.09,z,2.9,.16);
+for(const m of[-1,1]){beam(s,m*1.73,.9,m*.9,2);beam(s,m*.8,2,m*.8,3.9);beam(s,0,2.9,m*.8,3.7)}beam(s,0,2.9,0,4.5);beam(s,-.95,3.65,.95,3.65)}
+{const sh=new T.Shape([new T.Vector2(-1.8,3),new T.Vector2(1.8,3),new T.Vector2(0,4.75)]),g=new T.ShapeGeometry(sh);for(const s of[1,3]){const c=g.clone().translate(0,0,2.2).rotateY(s*Math.PI/2);c.deleteAttribute('uv');parts.push(tint(c,PLASTER))}}
+/* oak door under a little frame, leaded windows with boxes of flowers */
+box(0x8a5a36,1.04,1.72,.1,0,.86,1.83);for(const x of[-.26,0,.26])box(0x6a4228,.035,1.66,.02,x,.86,1.89);for(const y of[.45,1.35])box(BEAM,1,.07,.02,0,y,1.892);
+box(0xe8c060,.11,.11,.09,.36,.85,1.92);box(BEAM,1.3,.16,.22,0,1.8,1.86);
+for(const sx of[-1.4,1.4])for(const s of[1,-1]){glass.push(new T.PlaneGeometry(.92,.86).rotateY(s<0?Math.PI:0).translate(sx,1.35,1.88*s));
+for(const[w,d,x,y]of[[1.08,.1,0,1.82],[1.08,.16,0,.89],[.08,.1,-.5,1.35],[.08,.1,.5,1.35]])box(BEAM,w,.08+(x?.86:0),d,sx+x,y,1.85*s);
+if(s>0){const bx=su(M(new T.BoxGeometry(1.06,.22,.26),partM));tint(bx.geometry,0x6a4228);bx.position.set(sx,.7,1.99);h.add(bx);
+const bl=[];for(let k=0;k<5;k++)bl.push(tint(Sph(.09,8,6).translate(sx-.4+k*.2,.86+(k%2)*.04,2.01),[0xe0604c,0xf2c94c,0xeea0b8,0x8a6ac8,0xfff6e6][k]));h.add(su(M(join(bl),partM)))}}
+const wr=wi(M(new T.TorusGeometry(.3,.085,8,16),L(0x4f8a62)));wr.position.set(0,1.3,1.93);h.add(wr);
+/* thatch: a deep rounded roof with a patterned ridge, drawn as a side view and stretched along the house */
+const slab=(pts,len,d=0)=>{const s=new T.Shape();s.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)s.quadraticCurveTo(...pts[i]);const g=new T.ExtrudeGeometry(s,{depth:len,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:2,curveSegments:8});return g.translate(0,d,-len/2).rotateY(Math.PI/2)};
+const shade=(g,k)=>tint(g,new T.Color(k,k,k));
+const thatch=[shade(slab([[-2.12,2.86],[-2.3,3,-2.1,3.24],[-1.2,3.9,-.55,4.78],[0,5.22,.55,4.78],[1.2,3.9,2.1,3.24],[2.3,3,2.12,2.86],[1.2,3.55,0,4.55],[-1.2,3.55,-2.12,2.86]],4.8),1),
+ shade(slab([[-.85,4.42],[-.5,5,0,5.16],[.5,5,.85,4.42],[0,4.9,-.85,4.42]],5.02,.06),.74)];
+for(let i=0;i<11;i++)for(const s of[1,-1]){const g=new T.ConeGeometry(.23,.34,4,1,true).rotateX(s>0?2.45:-2.45).scale(1,1,.3).translate(-2.3+i*.46,4.34,.95*s);thatch.push(shade(g,.74))}
+h.add(M(join(thatch),roofM));
+h.add(wi(M(slab([[-1.75,3.72],[-.9,4.3,-.55,4.86],[0,5.3,.55,4.86],[.9,4.3,1.75,3.72],[.5,4.6,0,4.9],[-.5,4.6,-1.75,3.72]],4.9,.17),roofSnowM)));
+/* brick chimney with two pots */
+const chim=new T.BoxGeometry(.62,1.9,.62);{const uv=chim.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.7,uv.getY(i)*2)}
+const bricks=[chim.translate(1.2,4.75,-.4)];box(0x8a4432,.76,.14,.76,1.2,5.74,-.4);for(const x of[1.06,1.34])parts.push(tint(new T.CylinderGeometry(.09,.11,.3,8).translate(x,5.95,-.4),0xc86c48));
+/* the 1960s extension: brick, pitched tiled roof, wide white windows over a blue panel */
+const wall=(w,h_,d,x,y,z)=>{const g=new T.BoxGeometry(w,h_,d),uv=g.attributes.uv,dim=[[d,h_],[d,h_],[w,d],[w,d],[w,h_],[w,h_]];for(let i=0;i<uv.count;i++){const[a,b]=dim[i>>2];uv.setXY(i,uv.getX(i)*a/1.1,uv.getY(i)*b/1.1)}bricks.push(g.translate(x,y,z))};
+wall(2.05,2.2,2.7,-3.2,1.1,-.45);h.add(M(join(bricks),brickM));
+/* a tiled roof, pitched front and back, running into the old house */
+{const ry=3.08,ey=2.14,half=1.62,len=Math.hypot(ry-ey,half),tilt=Math.atan2(ry-ey,half),tiles=[],snows=[];
+for(const s of[1,-1]){const sl=(w,t,l,lift)=>new T.BoxGeometry(w,t,l).rotateX(s*tilt).translate(-3.29,(ry+ey)/2+lift,-.45+s*half/2);
+const g=sl(2.28,.11,len,0),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2.6,uv.getY(i)*2.4);tiles.push(g);snows.push(sl(2.2,.06,len*.72,.1).translate(0,.14*(ry-ey),-s*.14*half));
+box(WHITE,2.28,.12,.08,-3.29,ey-.04,-.45+s*(half-.02))}
+box(0x7a3a30,2.32,.13,.2,-3.29,ry+.06,-.45);
+h.add(M(join(tiles),tileM),wi(M(join(snows),roofSnowM)));
+/* brick triangle under the end of the roof */
+const end=new T.ShapeGeometry(new T.Shape([new T.Vector2(-1.35,2.2),new T.Vector2(1.35,2.2),new T.Vector2(0,2.98)])),uv=end.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/1.1,uv.getY(i)/1.1);
+h.add(M(end.rotateY(-Math.PI/2).translate(-4.22,0,-.45),brickM))}
+/* front window and panel */
+glass60.push(new T.PlaneGeometry(1.5,.94).translate(-3.22,1.45,.93));box(WHITE,1.66,.09,.14,-3.22,1.96,.93);box(WHITE,1.66,.11,.2,-3.22,.94,.95);box(WHITE,1.5,.06,.06,-3.22,1.66,.95);
+for(const x of[-4.01,-3.47,-2.43])box(WHITE,.08,1,.1,x,1.45,.95);box(0x5aa6b4,1.58,.62,.05,-3.22,.57,.92);
+/* side window */
+glass60.push(new T.PlaneGeometry(1.3,.7).rotateY(-Math.PI/2).translate(-4.24,1.55,-.5));
+for(const[h2,d,y,z]of[[.08,1.46,1.94,-.5],[.1,1.46,1.16,-.5],[.82,.08,1.55,-1.19],[.82,.08,1.55,.19],[.82,.06,1.55,-.5]])box(WHITE,.1,h2,d,-4.25,y,z);
+h.add(M(join(parts),partM),M(join(glass),winM),M(join(glass60),win60M));
+h.position.set(COT.x,0,COT.z);h.rotation.y=CYAW;shad(h,true);ao(h,0,0,3.3,2.7,.45);ao(h,-3.2,-.45,1.7,2,.4);scene.add(h);[[0,0,2.6],[-1.4,0,2.1],[1.4,0,2.1],[-3.2,-.45,1.3]].forEach(([x,z,r])=>{const p=cot(x,z);cols.push({x:p.x,z:p.z,r})})}
 const stG2=new T.CylinderGeometry(.45,.5,.12,12),stM2=L(0xcbbfa8);[[.1,2.6],[-.2,3.8],[.15,5]].forEach(([x,z])=>{const st=M(stG2,stM2),q=cot(x,z);st.position.set(q.x,.03,q.z);st.rotation.y=x*9;st.receiveShadow=true;scene.add(st)});
 const bulbs=[];{const bG=Sph(.09,8,6),BC=[0xff6b5a,0xffd36a,0x7fd38a,0x8ab8ff];let k=0;
-for(const [ax,az,bx,bz] of[[-2.62,2.22,2.62,2.22],[2.62,2.22,2.62,-2.22],[-2.62,-2.22,-2.62,2.22]])for(let i=0;i<=8;i++){const t=i/8,m=wi(M(bG,B(BC[k%4])));m.userData.c=BC[k%4];k++;{const q=cot(lerp(ax,bx,t),lerp(az,bz,t));m.position.set(q.x,2.72-Math.sin(t*Math.PI)*.18,q.z)}scene.add(m);bulbs.push(m)}}
+for(const [ax,az,bx,bz,by=2.9] of[[-2.65,2.24,2.65,2.24],[2.65,2.24,2.65,-2.24],[-4.4,1.2,-2.6,1.2,2.16]])for(let i=0;i<=8;i++){const t=i/8,m=wi(M(bG,B(BC[k%4])));m.userData.c=BC[k%4];k++;{const q=cot(lerp(ax,bx,t),lerp(az,bz,t));m.position.set(q.x,by-Math.sin(t*Math.PI)*.18,q.z)}scene.add(m);bulbs.push(m)}}
 const smokeT=ctex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.6,'rgba(240,240,240,.5)');r.addColorStop(1,'rgba(240,240,240,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
 const puffs=[];for(let i=0;i<8;i++){const m=new T.Sprite(new T.SpriteMaterial({map:smokeT,transparent:true,opacity:0,depthWrite:false}));scene.add(m);puffs.push({m,t:i/8*4,i})}
 const pebM=L(0xffffff,{map:rockT});[[-36,8,.9],[34,8,.7],[6,-41,.6]].forEach(([x,z,s])=>{const r=M(new T.DodecahedronGeometry(1,1),pebM);r.position.set(x,s*.4,z);r.scale.set(s,s*.8,s);r.rotation.set(rnd(),rnd()*6,rnd());shad(r);scene.add(r);ao(scene,x,z,s*1.5,s*1.5,.45);cols.push({x,z,r:s*.9})});
@@ -838,11 +891,11 @@ const wall=M(new T.CylinderGeometry(CAVE.r+.6,CAVE.r+1.6,8,40,4,true),L(0xffffff
 const dome=M(new T.SphereGeometry(CAVE.r+1.6,40,12,0,Math.PI*2,0,Math.PI/2),L(0xffffff,{map:wT,side:T.BackSide}));dome.scale.y=.4;dome.position.y=8;caveGrp.add(dome);
 const tipM=L(0x5a4a6a);for(let i=0;i<22;i++){const a=rnd()*Math.PI*2,r=2+rnd()*(CAVE.r-1.5),h=.6+rnd()*1.6,c=M(new T.ConeGeometry(.18+rnd()*.25,h,8),tipM);c.rotation.x=Math.PI;c.position.set(Math.cos(a)*r,9.4-h/2-rnd()*.6,Math.sin(a)*r);caveGrp.add(c)}
 for(let i=0;i<9;i++){const a=rnd()*Math.PI*2,r=CAVE.r-.8-rnd()*1.2,h=.6+rnd()*1.2,c=M(new T.ConeGeometry(.25+rnd()*.2,h,8),tipM);c.position.set(Math.cos(a)*r,h/2,Math.sin(a)*r);shad(c);caveGrp.add(c)}
-const pool=M(new T.CircleGeometry(2.4,32),Ph(0x203a5a,{emissive:0x10305a,shininess:120,specular:0x88aaff}));pool.rotation.x=-Math.PI/2;pool.position.set(-4,.03,-4);caveGrp.add(pool);cols.push({x:CAVE.x-4,z:CAVE.z-4,r:2.1});
+const pool=M(new T.CircleGeometry(2.4,32),Ph(0x203a5a,{emissive:0x050f1e,shininess:120,specular:0x88aaff}));pool.rotation.x=-Math.PI/2;pool.position.set(-4,.03,-4);caveGrp.add(pool);cols.push({x:CAVE.x-4,z:CAVE.z-4,r:2.1});
 const ld=M(new T.CylinderGeometry(LEDGE.r,LEDGE.r+.4,LEDGE.top,10),L(0x5a4a6a));ld.position.set(LEDGE.x-CAVE.x,LEDGE.top/2,LEDGE.z-CAVE.z);shad(ld,true);caveGrp.add(ld);
-const crM=[0x9ad8ff,0xc8a0ff,0x80f0d0].map(c=>Ph(c,{emissive:c,emissiveIntensity:.55,shininess:120,specular:0xffffff,transparent:true,opacity:.9}));
+const crM=[0x9ad8ff,0xc8a0ff,0x80f0d0].map(c=>Ph(c,{emissive:c,emissiveIntensity:.14,shininess:120,specular:0xffffff,transparent:true,opacity:.9}));
 [[6.5,3],[-7,2],[3,-7.6],[-2,7.2],[7.6,-2],[-6.6,-6.2],[0,-8.6]].forEach(([x,z],i)=>{const g=new T.Group();for(let k=0;k<4;k++){const c=M(new T.OctahedronGeometry(.3,0),crM[(i+k)%3]);c.scale.set(.6,1.8+rnd(),.6);c.position.set(rand(-.3,.3),.4,rand(-.3,.3));c.rotation.set(rand(-.4,.4),rnd()*6,rand(-.4,.4));g.add(c)}g.position.set(x,0,z);caveGrp.add(g);caveCrys.push(g)});
-const shM=[0x60e0c0,0xb080ff,0x70c0ff].map(c=>L(c,{emissive:c,emissiveIntensity:.7}));
+const shM=[0x60e0c0,0xb080ff,0x70c0ff].map(c=>L(c,{emissive:c,emissiveIntensity:.2}));
 for(let i=0;i<14;i++){const a=rnd()*Math.PI*2,r=4+rnd()*5,g=new T.Group(),s=.5+rnd()*.8;g.add(M(new T.CylinderGeometry(.06,.08,.35,6).translate(0,.17,0),L(0xd8d0e0)));const c=M(new T.SphereGeometry(.22,10,6,0,Math.PI*2,0,Math.PI/2),shM[i%3]);c.position.y=.32;g.add(c);g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.scale.setScalar(s);shad(g,true);caveGrp.add(g);caveShrooms.push(g)}
 /* everything in the cave can take and throw the shadows of Gus' lamp */
 caveCrys.forEach(g=>shad(g));wall.receiveShadow=dome.receiveShadow=pool.receiveShadow=true;weld(caveGrp,[...caveCrys,...caveShrooms]);
@@ -1906,8 +1959,8 @@ PAL.autumn={day:{fog:C(0xeed6b4),hs:C(0xffdcb0),hg:C(0x7e6440),hi:.66,dc:C(0xffc
  dusk:{fog:C(0xdca07c),hs:C(0xffb484),hg:C(0x6a4c3c),hi:.7,dc:C(0xff8444),di:.55},
  night:{fog:C(0x2e2c4a),hs:C(0x8886b8),hg:C(0x38303c),hi:.6,dc:C(0xa4a8e0),di:.32}};
 const RAINP={fog:C(0xa8b0b4),hs:C(0xd0d8e0),hg:C(0x6a7068),hi:.8,dc:C(0xc0c8d0),di:.25};
-const SEAS={summer:{ground:grassT,side:dirtT,shore:sandT,shoreC:0xdcc28c,water:waterT,pond:pondT,leaf:[0x6f9a4c,0x7ea957,0x8fb35f],ced:0x5c8a55,bun:0xc9a27e,roof:0xc47b5c,stem:0x4e7f3c,cap:0x7fa556,dig:0x9a7050,mTop:0x86a85a,eTop:0xec9ea0,mBot:0x5f6f92},
- winter:{ground:snowT,side:snowSideT,shore:icyT,shoreC:0xe6e8ec,water:iceT,pond:pondIceT,leaf:[0xe6ece8,0xeef2ee,0xf6f7f4],ced:0x3f7656,bun:0xf6f2ec,roof:0xa65a48,stem:0x4f7d52,cap:0xfbf8f2,dig:0xe4e0dc,mTop:0x4f7a9a,eTop:0xcf5148,mBot:0x4a5068}};
+const SEAS={summer:{ground:grassT,side:dirtT,shore:sandT,shoreC:0xdcc28c,water:waterT,pond:pondT,leaf:[0x6f9a4c,0x7ea957,0x8fb35f],ced:0x5c8a55,bun:0xc9a27e,roof:0xffffff,stem:0x4e7f3c,cap:0x7fa556,dig:0x9a7050,mTop:0x86a85a,eTop:0xec9ea0,mBot:0x5f6f92},
+ winter:{ground:snowT,side:snowSideT,shore:icyT,shoreC:0xe6e8ec,water:iceT,pond:pondIceT,leaf:[0xe6ece8,0xeef2ee,0xf6f7f4],ced:0x3f7656,bun:0xf6f2ec,roof:0xded8d4,stem:0x4f7d52,cap:0xfbf8f2,dig:0xe4e0dc,mTop:0x4f7a9a,eTop:0xcf5148,mBot:0x4a5068}};
 function applySeason(s){season=s;const Q=SEAS[s];document.body.classList.toggle('winter',s==='winter');
 topM.map=Q.ground;sideM.map=Q.side;shoreM.map=Q.shore;shoreSideM.color.setHex(Q.shoreC);waterM.map=Q.water;pondM.map=Q.pond;[topM,sideM,shoreM,waterM,pondM].forEach(m=>m.needsUpdate=true);
 leafM.forEach((m,i)=>m.color.setHex(Q.leaf[i]));cedM.color.setHex(Q.ced);bunM.color.setHex(Q.bun);bunM.color.r/=bunBase.r;bunM.color.g/=bunBase.g;bunM.color.b/=bunBase.b;/* the season's coat, over the painted skin */roofM.color.setHex(Q.roof);stemM.color.setHex(Q.stem);capM.color.setHex(Q.cap);digM.color.setHex(Q.dig);mTop.color.setHex(Q.mTop);eTop.color.setHex(Q.eTop);mBot.color.setHex(Q.mBot);
@@ -1926,11 +1979,11 @@ scene.fog.near=lerp(lerp(34,18,WX.rain),5,WX.fog);scene.fog.far=lerp(lerp(95,70,
 const sa=clamp(t/.68,0,1);{const lp=rv(lerp(-30,26,sa),22),/* the shadows travel with the view */fx=area==='cave'?0:Math.round(look.x),fz=area==='cave'?0:Math.round(look.z);dl.position.set(lp.x+fx,34-Math.abs(sa-.5)*16,lp.z+fz);dl.target.position.set(fx,0,fz)}
 skyColours(a,b,k,rw);
 setSky(t);ffM.opacity=nf*.9*(1-WX.rain);
-winM.emissive.setHex(0xe09040).multiplyScalar(.12+.9*Math.max(nf,WX.rain*.5));
+winM.emissive.setHex(0xe09040).multiplyScalar(.12+.9*Math.max(nf,WX.rain*.5));win60M.emissive.copy(winM.emissive);
 SP.forEach(s=>{if(s.glow)s.pm.emissive.setHex(s.col).multiplyScalar(.08+s.glow*Math.max(nf,area==='cave'?1:0,WX.fog*.4))});
 const wn=season==="winter";brightM.uniforms.th.value=lerp(wn?.95:.88,wn?.8:.55,nf);compM.uniforms.k.value=lerp(wn?.1:.38,wn?.3:.9,nf);compM.uniforms.warm.value=season==='winter'?.05:.5;compM.uniforms.cave.value=0;
 skyGrp.visible=true;
-if(area==='cave'){scene.fog.color.setHex(0x150e22);scene.fog.near=7;scene.fog.far=34;hemi.color.setHex(0x7a6aaa);hemi.groundColor.setHex(0x201830);hemi.intensity=.6;dl.intensity=0;fill.intensity=.12;skyGrp.visible=false;brightM.uniforms.th.value=.45;compM.uniforms.k.value=1.1;compM.uniforms.cave.value=.6}
+if(area==='cave'){scene.fog.color.setHex(0x07040d);scene.fog.near=7;scene.fog.far=34;hemi.color.setHex(0x7a6aaa);hemi.groundColor.setHex(0x201830);hemi.intensity=.24;dl.intensity=0;fill.intensity=.02;skyGrp.visible=false;brightM.uniforms.th.value=.78;compM.uniforms.k.value=.35;compM.uniforms.cave.value=.6}
 R.setClearColor(scene.fog.color)}
 const SEASON_SONG={spring:'spring',summer:'day',autumn:'autumn',winter:'win'};
 const autoSong=()=>area==='cave'?'cave':isNight()?'night':WX.rain>.3?'rain':SEASON_SONG[season];
@@ -2053,15 +2106,15 @@ let hootT=8;
 const wrapBy=(v,c,h)=>c+((v-c+h)%(2*h)+2*h)%(2*h)-h;
 function updWorld(dt){windU.value=now;waterT.offset.x+=dt*.025;waterT.offset.y+=dt*.01;iceT.offset.x+=dt*.004;pondT.offset.x+=dt*.015;foam.scale.setScalar(1+Math.sin(now*1.5)*.005);foam2.scale.setScalar(1+Math.sin(now*1.5+1.4)*.006);
 
-puffs.forEach(p=>{p.t+=dt;if(p.t>4)p.t-=4;const k=p.t/4;{const q=cot(1.2+Math.sin(k*4+p.i)*.4*k,-.4-k*1.6);p.m.position.set(q.x,5.2+k*4.5,q.z)}p.m.scale.setScalar(.7+k*2.2);p.m.material.opacity=(1-k)*.55*Math.min(1,k*6)});
-const cvx=cam.position.x-pl.x,cvz=cam.position.z-pl.z,cl=Math.hypot(cvx,cvz)||1,qx=COT.x-pl.x,qz=COT.z-pl.z,tt=(qx*cvx+qz*cvz)/cl,pp=Math.abs(qx*cvz-qz*cvx)/cl,behind=tt>-1&&tt<cl&&pp<3.4&&mode!=='title'&&area==='top';cotMs.forEach(m=>{const o=lerp(m.opacity,behind?.3:1,Math.min(1,dt*6));m.transparent=o<.99;m.opacity=o});
+puffs.forEach(p=>{p.t+=dt;if(p.t>4)p.t-=4;const k=p.t/4;{const q=cot(1.2+Math.sin(k*4+p.i)*.4*k,-.4-k*1.6);p.m.position.set(q.x,6.1+k*4.5,q.z)}p.m.scale.setScalar(.7+k*2.2);p.m.material.opacity=(1-k)*.55*Math.min(1,k*6)});
+const cvx=cam.position.x-pl.x,cvz=cam.position.z-pl.z,cl=Math.hypot(cvx,cvz)||1,qx=COT.x-pl.x,qz=COT.z-pl.z,tt=(qx*cvx+qz*cvz)/cl,pp=Math.abs(qx*cvz-qz*cvx)/cl,behind=tt>-1&&tt<cl&&pp<4.3&&mode!=='title'&&area==='top';cotMs.forEach(m=>{const o=lerp(m.opacity,behind?.18:1,Math.min(1,dt*6));m.transparent=o<.99;m.opacity=o});
 if(season!=='winter'){flies.forEach(f=>{if(Math.abs(f.cx-pl.x)>18||Math.abs(f.cz-pl.z)>18){f.cx=pl.x+rand(-12,12);f.cz=pl.z+rand(-10,10)}const a=now*.5+f.o;f.g.position.set(f.cx+Math.sin(a)*4,1.4+Math.sin(a*3)*.5,f.cz+Math.sin(a*1.3)*3);f.g.rotation.y=a;const w=Math.sin(now*18+f.o)*1.1;f.a.rotation.y=w;f.b.rotation.y=-w;f.g.visible=nf<.5&&WX.rain<.3});
 if(nf>0){const p=ffGeo.attributes.position.array;ffO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,18);o.z=wrapBy(o.z,pl.z,18);p[i*3]=o.x+Math.sin(now*.4+o.o)*2;p[i*3+1]=.6+Math.sin(now*1.3+o.o*2)*.5+.4;p[i*3+2]=o.z+Math.cos(now*.33+o.o)*2});ffGeo.attributes.position.needsUpdate=true}}
 else{const p=snowGeo.attributes.position.array,sp=1+WX.heavy*1.2;for(let i=0;i<SN;i++){p[i*3+1]-=dt*(1.1+(i%5)*.18)*sp;p[i*3]+=Math.sin(now*.7+i)*dt*(.35+WX.heavy*.8);if(p[i*3+1]<0){p[i*3+1]=22;p[i*3]=pl.x+rand(-30,30);p[i*3+2]=pl.z+rand(-30,24)}}snowGeo.attributes.position.needsUpdate=true;
 const tw=Math.floor(now*2);bulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%3?b.userData.c:0xfff6e6));xstar.rotation.y+=dt}
 snow.visible=season==='winter'&&area==='top';
 pollen.visible=season!=='winter'&&nf<.5&&WX.rain<.3&&area==='top';if(pollen.visible){const p=poGeo.attributes.position.array;poO.forEach((o,i)=>{o.x=wrapBy(o.x,pl.x,20);o.z=wrapBy(o.z,pl.z,20);p[i*3]=o.x+Math.sin(now*.2+o.o)*3;p[i*3+1]=o.y+Math.sin(now*.5+o.o)*.6;p[i*3+2]=o.z+Math.cos(now*.17+o.o)*3});poGeo.attributes.position.needsUpdate=true}
-if(area==='cave'){caveCrys.forEach((c,i)=>{c.position.y=Math.sin(now*1.3+i)*.05;c.rotation.y+=dt*.1});caveShrooms.forEach((s,i)=>s.children[1].scale.y=1+Math.sin(now*2+i)*.08);caveL1.intensity=1.2+Math.sin(now*1.7)*.2;caveL2.intensity=1+Math.sin(now*1.3+1)*.2;if(AC&&Math.random()<dt*.8)INST.glock(pickOne([96,98,103,105]),at(0),.1,.02,sfxBus,rand(-.8,.8))}
+if(area==='cave'){caveCrys.forEach((c,i)=>{c.position.y=Math.sin(now*1.3+i)*.05;c.rotation.y+=dt*.1});caveShrooms.forEach((s,i)=>s.children[1].scale.y=1+Math.sin(now*2+i)*.08);caveL1.intensity=.16+Math.sin(now*1.7)*.03;caveL2.intensity=.14+Math.sin(now*1.3+1)*.03;if(AC&&Math.random()<dt*.8)INST.glock(pickOne([96,98,103,105]),at(0),.1,.02,sfxBus,rand(-.8,.8))}
 if(owlMode!=='fair'){const nt=TREES[TREES.length-4];OWL.visible=isNight()&&area==='top'&&mode!=='title';if(OWL.visible){{const q=rvA(nt.x,nt.z,.2,.6);OWL.position.set(q.x,3.75,q.z)}OWL.rotation.y=CYAW+Math.sin(now*.4)*.6;hootT-=dt;if(hootT<=0){hootT=rand(9,18);if(Math.hypot(pl.x-nt.x,pl.z-nt.z)<14)sfx.hoot()}}}
 else{owlTalk=Math.max(0,owlTalk-dt);OWL.rotation.z=owlTalk>0?Math.sin(now*12)*.08:0;OWL.scale.setScalar(1+(owlTalk>0?Math.abs(Math.sin(now*10))*.04:0))}
 bubble.visible=pending()&&kidsHere()&&mode==='play'&&playAs!=='erika';if(bubble.visible)bubble.position.set(MAG.x,3.1+Math.abs(Math.sin(now*4))*.15,MAG.z);
@@ -2221,7 +2274,7 @@ const groundTex=(base,blot,flecks,n,rx,ry)=>ctex(128,128,g=>{g.fillStyle=base;g.
 const sprT=groundTex('#8fbc52',['rgba(120,170,58,.5)','rgba(196,226,116,.35)','rgba(150,196,82,.4)'],['#fff6fa','#f8c4d8','#fbe37a'],60,1.3,1.3),
  autT=groundTex('#b59c4c',['rgba(150,118,50,.45)','rgba(202,166,80,.4)','rgba(122,126,60,.4)'],['#c4562c','#d98b2b','#a8402a','#e0a93a'],130,2.6,1.5);
 SEAS.spring=Object.assign({},SEAS.summer,{ground:sprT,side:sideTex('#8fbc52'),leaf:[0xf2a8c2,0xf8c8d8,0x9ccc62],ced:0x589458,stem:0x559a3a,cap:0x86bc56});
-SEAS.autumn=Object.assign({},SEAS.summer,{ground:autT,side:sideTex('#b59c4c'),leaf:[0xd4602a,0xe09428,0xac3c2a],ced:0x54724a,bun:0xb88a62,roof:0xa85a3c,stem:0x767038,cap:0xac8a44});
+SEAS.autumn=Object.assign({},SEAS.summer,{ground:autT,side:sideTex('#b59c4c'),leaf:[0xd4602a,0xe09428,0xac3c2a],ced:0x54724a,bun:0xb88a62,roof:0xead8bc,stem:0x767038,cap:0xac8a44});
 SONGS.spring=Object.assign({},SONGS.day,{bpm:112,lead:'fl'});SONGS.autumn=Object.assign({},SONGS.day,{bpm:88,lead:'mar',sw:.16});
 
 /* --- drifting petals and leaves, plus scenery that belongs to one season --- */
@@ -3129,13 +3182,15 @@ if(!told&&mode==='play'&&area==='top'&&Math.hypot(pl.x-X,pl.z-Z)<4.5){told=true;
 spot({x:X,z:Z,r:2.3,label:'Pick apple',on:()=>ripe()&&area==='top'&&left>0,act:()=>{left--;hang();if(!left)back=90;const q=q4();q.picked=(q.picked||0)+1;save();sfx.pop();burst(X,2.2,Z,0x6f9a4c,10,{k:'petal',spd:1.5,up:2,life:1});
 const n=stock().apples;hint(n<2?'One apple put by. A crumble needs two.':`${n} apples put by for the autumn crumble.`,3.5)}})}
 
-/* ===== the outside freezer: fruit not used by the end of a season is kept here, for next season or next year ===== */
-{const q=cot(-3.6,2.8),X=q.x,Z=q.z,g=new T.Group(),white=Ph(0xeef2f4,{shininess:60}),grey=L(0x9aa4ac);
-prop(g,new T.BoxGeometry(1.5,.82,.85),white,0,.5,0);prop(g,new T.BoxGeometry(1.58,.14,.93),white,0,.98,0);prop(g,new T.BoxGeometry(.5,.06,.06),grey,0,.93,.49);prop(g,new T.BoxGeometry(1.52,.12,.87),grey,0,.06,0);
-prop(g,Sph(.045,8,6),B(0x58e868),.58,.74,.43);for(let i=0;i<5;i++)prop(g,new T.BoxGeometry(.06,.3,.02),grey,-.62+i*.11,.36,.43);
-/* a snowflake on the front, so it is plain what it is */
-for(let i=0;i<3;i++)prop(g,new T.BoxGeometry(.34,.045,.02),L(0x4a8ac8),.18,.48,.44).rotation.z=i*Math.PI/3;
-g.rotation.y=CYAW;solid(g,X,Z,1,scene);cols.push({x:X,z:Z,r:.65});
+/* ===== the upright freezer behind the cottage: fruit not used by the end of a season is kept here, for next season or next year ===== */
+{const q=cot(-3.2,-2.3),X=q.x,Z=q.z,g=new T.Group(),white=Ph(0xeef2f4,{shininess:60}),grey=L(0x9aa4ac),blue=L(0x4a8ac8),dark=L(0x4a4e56);
+/* upright, its back to the extension's back wall and its doors facing out */
+prop(g,new T.BoxGeometry(.98,1.7,.8),white,0,.95,0);prop(g,new T.BoxGeometry(.9,.1,.72),grey,0,.05,0);prop(g,new T.BoxGeometry(.94,.035,.02),grey,0,1.18,-.41);
+for(const[y,l]of[[1.45,.36],[.82,.5]])prop(g,new T.BoxGeometry(.06,l,.08),grey,.34,y,-.44);prop(g,Sph(.045,8,6),B(0x58e868),-.3,1.68,-.41);
+/* a snowflake on the door and both sides, and coils on the back */
+for(let i=0;i<3;i++){prop(g,new T.BoxGeometry(.36,.045,.02),blue,-.08,1.48,-.41).rotation.z=i*Math.PI/3;for(const sx of[-.5,.5])prop(g,new T.BoxGeometry(.02,.045,.36),blue,sx,1.3,0).rotation.x=i*Math.PI/3}
+for(let i=0;i<6;i++)prop(g,new T.BoxGeometry(.7,.035,.03),dark,0,.45+i*.2,.41);
+g.rotation.y=CYAW;solid(g,X,Z,.8,scene);cols.push({x:X,z:Z,r:.55});weld(g);
 function look(){const f=larder();const draw=()=>{const c=mgx;c.clearRect(0,0,600,600);c.fillStyle='#dcebf2';c.strokeStyle='#3a241a';c.lineWidth=10;c.fillRect(30,30,540,540);c.strokeRect(30,30,540,540);c.fillStyle='#b8d4e2';c.fillRect(30,292,540,16);
 const shelf=(n,y,name,fruit)=>{label(c,`${name}: ${n}`,300,y,40);for(let i=0;i<Math.min(n,10);i++)fruit(90+(i%5)*105,y+55+Math.floor(i/5)*88);if(!n)label(c,'none yet',300,y+110,30)};
 shelf(f.apples,88,'Apples',(x,y)=>{auDisc(c,x,y,36,'#d8302a');c.fillStyle='#6a4a20';c.fillRect(x-3,y-52,7,18)});
@@ -3144,7 +3199,7 @@ openMg({title:'The freezer',note:'Fruit you have not used by the end of a season
 spot({x:X,z:Z,r:2,label:'Freezer',on:()=>area==='top',act:look});
 /* moving the fruit in happens when the season has turned, including between one visit and the next */
 let hum=null;
-perFrame.push(()=>{const s=q4();if(mode==='play'&&s.kept!==season){const f=larder(),n=(s.picked||0)+(s.berries||0);if(s.kept&&n){f.apples+=s.picked||0;f.berries+=s.berries||0;s.picked=0;s.berries=0;hint('Your leftover fruit is safe in the freezer outside the cottage.',5)}s.kept=season;save()}
+perFrame.push(()=>{const s=q4();if(mode==='play'&&s.kept!==season){const f=larder(),n=(s.picked||0)+(s.berries||0);if(s.kept&&n){f.apples+=s.picked||0;f.berries+=s.berries||0;s.picked=0;s.berries=0;hint('Your leftover fruit is safe in the freezer behind the cottage.',5)}s.kept=season;save()}
 /* a low hum, only when you are right beside it; it runs through the sound effects, so Sound Off and silent mode apply */
 if(!AC)return;const d=Math.hypot(pl.x-X,pl.z-Z),vol=area==='top'&&mode!=='title'?.05*clamp((2.2-d)/.8,0,1):0;
 if(!hum){if(!vol)return;const t=AC.currentTime,g=gn(0,t),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;g.connect(lp);lp.connect(sfxBus);for(const[type,hz,v]of[['sine',100,1],['triangle',150,.5],['sine',201,.35]]){const o=osc(type,hz,t),og=gn(v,t);o.connect(og);og.connect(g);o.start(t)}hum=g}
@@ -3338,14 +3393,21 @@ lib.fragmentShader=T.ShaderLib.toon.fragmentShader.replace('#include <gradientma
    ground unlit. Instead the Lambert and Phong shaders get a small per-pixel cone. It costs almost nothing by
    day, and throws shadows only in the cave, where it borrows the sun's shadow map (lampD.w says when). The typed arrays are shared by reference with every material. */
 const lampP=new Float32Array(4),lampD=new Float32Array(4); // xyz position and strength; xyz direction
-for(const lib of[T.ShaderLib.lambert,T.ShaderLib.phong]){lib.uniforms.lampP={value:lampP};lib.uniforms.lampD={value:lampD};
+/* In the dark of the cave the flowers light the ground and rocks round them, in their own colour (up to eight). */
+const glowP=new Float32Array(32),glowC=new Float32Array(24);
+for(const lib of[T.ShaderLib.lambert,T.ShaderLib.phong]){lib.uniforms.lampP={value:lampP};lib.uniforms.lampD={value:lampD};lib.uniforms.glowP={value:glowP};lib.uniforms.glowC={value:glowC};
 lib.vertexShader='varying vec3 vLampW,vLampN;\n'+lib.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
 {vec4 lw=vec4(transformed,1.);vec3 ln=objectNormal;
 #ifdef USE_INSTANCING
 lw=instanceMatrix*lw;ln=mat3(instanceMatrix)*ln;
 #endif
 vLampW=(modelMatrix*lw).xyz;vLampN=mat3(modelMatrix)*ln;}`);
-lib.fragmentShader='uniform vec4 lampP,lampD;varying vec3 vLampW,vLampN;\n'+lib.fragmentShader.replace('#include <fog_fragment>',`if(lampP.w>0.){
+lib.fragmentShader='uniform vec4 lampP,lampD,glowP[8];uniform vec3 glowC[8];varying vec3 vLampW,vLampN;\n'+lib.fragmentShader.replace('#include <fog_fragment>',`if(lampD.w>0.){for(int i=0;i<8;i++){
+ if(glowP[i].w<=0.)continue;vec3 gv=glowP[i].xyz-vLampW;float gd=length(gv),fall=max(0.,1.-gd/5.);
+ if(fall>0.)gl_FragColor.rgb+=(diffuseColor.rgb*1.6+.1)*glowC[i]*(fall*fall*(.5+.5*abs(dot(normalize(vLampN),gv/max(gd,.001))))*glowP[i].w);}
+ /* a little spill round the lamp itself, so the one wearing it can be seen from behind */
+ float spill=max(0.,1.-distance(vLampW,lampP.xyz)/2.6);if(lampP.w>0.)gl_FragColor.rgb+=(diffuseColor.rgb*.55+.02)*vec3(1.,.88,.66)*(spill*spill);}
+if(lampP.w>0.){
  vec3 lv=vLampW-lampP.xyz;float dist=length(lv);lv/=max(dist,.001);
  float cone=smoothstep(.77,.97,dot(lv,lampD.xyz));
  if(cone>0.){float reach=smoothstep(.5,1.6,dist)*(1.-smoothstep(4.,12.,dist));
@@ -3367,7 +3429,7 @@ lamp.visible=false;
 /* where it clips on for each hat, as height and distance forward on Gus's head */
 const LAMP_ON={straw:[.5,.47],beanie:[.27,.53],top:[.5,.37],pith:[.33,.53],beret:[.39,.48],prop:[.36,.47],wizard:[.43,.45],party:[.33,.46],crown:[.39,.47],captain:[.44,.55]};
 
-const lampFwd=new T.Vector3(),lampAt=new T.Vector3();
+const lampFwd=new T.Vector3(),lampAt=new T.Vector3(),lampHue=new T.Color();
 /* Underground there is no sun, so its shadow map is lent to the lamp: it looks out from the lens in the same
    cone, which also means only what is in the beam gets drawn into it. */
 const sunEye=dl.shadow.camera,lampEye=new T.PerspectiveCamera(80,1,.5,14),sunBias=dl.shadow.bias;
@@ -3375,12 +3437,16 @@ sunEye.updateProjectionMatrix();/* three.js only does this when it first makes t
 function lendShadow(cave){if(cave){dl.shadow.camera=lampEye;dl.shadow.bias=-.002;dl.position.copy(lampAt);dl.target.position.copy(lampAt).add(lampFwd);dl.target.updateMatrixWorld()}
 else if(dl.shadow.camera===lampEye){dl.shadow.camera=sunEye;dl.shadow.bias=sunBias;dl.target.position.set(0,0,0);dl.target.updateMatrixWorld()}}
 perFrame.push(()=>{const gus=HERO===GUS,head=gus?GUS.head:ERI.g.children[0].children.find(o=>o.position.y===1.62);
-const cave=area==='cave',on=(cave||nf>.02)&&mode!=='title'&&HERO.g.visible&&!!head;lamp.visible=on;lampP[3]=0;lampD[3]=0;if(!on){lendShadow(false);return}
+const cave=area==='cave',on=(cave||nf>.02)&&mode!=='title'&&HERO.g.visible&&!!head;lamp.visible=on;lampP[3]=0;lampD[3]=cave?1:0;
+glowP.fill(0);if(cave){let n=0;for(const f of flowers){if(n===8)break;if(f.st==='held'||!f.sp.glow||!inCaveXZ(f.x,f.z))continue;
+ glowP.set([f.x,f.y+f.sp.hy*f.g.scale.y+.35,f.z,(1.2+.8*f.sp.glow)*Math.min(1,f.g.scale.y)*(.94+.06*Math.sin(now*2+f.ph))],n*4);
+ lampHue.setHex(f.sp.col).toArray(glowC,n*3);n++}}
+if(!on){lendShadow(false);return}
 if(lamp.parent!==head)head.add(lamp);
 const hat=S.hat==='auto'?(season==='winter'?'beanie':'straw'):S.hat,[y,z]=gus?LAMP_ON[hat]||[.4,.47]:[.26,.4];lamp.position.set(0,y,z);
 /* aim where the head is turned, tipped down at the ground a few steps ahead */
 head.getWorldDirection(lampFwd);lampFwd.y=0;lampFwd.normalize().multiplyScalar(.9);lampFwd.y=-.44;lampFwd.normalize();
-lamp.getWorldPosition(lampAt);lampP.set([lampAt.x,lampAt.y,lampAt.z,cave?1.15:Math.min(1,nf*1.4)*.7]);lampD.set([lampFwd.x,lampFwd.y,lampFwd.z,cave?1:0]);lendShadow(cave)});
+lamp.getWorldPosition(lampAt);lampP.set([lampAt.x,lampAt.y,lampAt.z,cave?2.1:Math.min(1,nf*1.4)*.7]);lampD.set([lampFwd.x,lampFwd.y,lampFwd.z,cave?1:0]);lendShadow(cave)});
 
 /* nights a little darker than the season palettes and skies ask for */
 const lampBaseTime=applyTime;
