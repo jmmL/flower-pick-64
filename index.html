@@ -1986,7 +1986,7 @@ function buzz(v,pan=0){if(!AC)return;if(!buzzG){const t=AC.currentTime,wave=AC.c
  buzzG=gn(0,t);wings.connect(buzzG);if(AC.createStereoPanner){buzzP=AC.createStereoPanner();buzzG.connect(buzzP);buzzP.connect(sfxBus)}else buzzG.connect(sfxBus)}
  buzzG.gain.setTargetAtTime(v*.034,AC.currentTime,.1);if(buzzP)buzzP.pan.setTargetAtTime(clamp(pan,-.7,.7),AC.currentTime,.1)}
 
-/* ===== Barnaby: a Flemish Giant, one skin from nose to tail ===== */
+/* ===== The golf rabbit: a Flemish Giant, one skin from nose to tail ===== */
 /* Long and heavy, dark steel grey, broad in the head, with big upright ears. He sits on all fours, as a
    rabbit does. The line from chin to chest is one smooth sweep. Nothing on but his fur.
    mkRabbit() faces +z. turn(a) turns his head; ears and nose are for twitching. */
@@ -3027,9 +3027,9 @@ frogs.forEach(o=>{o.croak=Math.max(0,o.croak-dt);const k=o.croak>0?Math.sin(o.cr
 if(o.in){o.t=Math.min(1,o.t+dt*1.1);o.f.position.set(o.x*(1-o.t*.35),.74*(1-o.t)+Math.sin(o.t*Math.PI)*1.2-o.t*.22,o.t*1.75)}else o.f.position.y=.74+k*.08+Math.max(0,Math.sin(now*2+o.i*2.1)-.9)*1.4})});
 onSeason.push(()=>{if(game){stop();closeMg()}else reset()})}
 
-/* --- spring: egg golf, presided over by Barnaby, a Flemish Giant rabbit --- */
+/* --- spring: egg golf, presided over by a Flemish Giant rabbit --- */
 /* Where it all happens: the rabbit, the painting table and the tee. Move TEE and everything follows. */
-const TEE={x:-12,z:-19},FAR={x:-31,z:11},HOST='Barnaby';
+const TEE={x:-12,z:-19},FAR={x:-31,z:11},HOST='Egg Rolling Rabbit';
 const EGGCOL=['#f6b0c8','#9ad0f0','#fbe37a','#c0a8f0','#a8e0a0','#fff6e6'],PAINT=['#c8243c','#2f6fc0','#2f8a4c','#7a3ab0','#e07818','#fffaf0'],FOILC=['#e8c050','#70a8e8','#e87098'];
 function eggPath(c,x,y,r){c.beginPath();c.moveTo(x,y-r*1.3);c.bezierCurveTo(x+r*.7,y-r*1.3,x+r,y-r*.35,x+r,y+r*.2);c.bezierCurveTo(x+r,y+r*.8,x+r*.55,y+r*1.1,x,y+r*1.1);c.bezierCurveTo(x-r*.55,y+r*1.1,x-r,y+r*.8,x-r,y+r*.2);c.bezierCurveTo(x-r,y-r*.35,x-r*.7,y-r*1.3,x,y-r*1.3);c.closePath()}
 /* a flower stencil: the flower's shape, painted in one colour */
@@ -3051,7 +3051,7 @@ const crinkle=()=>{if(AC)for(let i=0;i<9;i++)nz(at(i*.09+Math.random()*.04),.05,
 function paintEgg(){return new Promise(done=>{const egg={col:EGGCOL[0],marks:[]},ids=Object.keys(S.journal);let st=ids[0],ink=PAINT[0];
 const draw=()=>{mgx.clearRect(0,0,600,600);drawEgg(mgx,egg)};
 function wrap(){let k=0;crinkle();openMg({title:'Wrap it up',note:'Scrunch, scrunch. Nobody peeks until the end!',al:'Tee off!',bl:'Back',a:()=>{closeMg();done(egg)},b:paint,tick:dt=>{if(k>=1)return;k=Math.min(1,k+dt*.8);draw();drawFoil(mgx,FOILC[0],k)}});draw()}
-function paint(){openMg({title:'Paint your egg',note:ids.length?'Pick a colour and a flower stencil, then tap the egg.':'No stencils yet! Collect flowers to stamp them. You can still colour your egg.',al:'Wrap it!',bl:'Egg colour',x:()=>{closeMg();done(null);hint('No egg today. Barnaby will keep your place.',3)},
+function paint(){openMg({title:'Paint your egg',note:ids.length?'Pick a colour and a flower stencil, then tap the egg.':'No stencils yet! Collect flowers to stamp them. You can still colour your egg.',al:'Wrap it!',bl:'Egg colour',x:()=>{closeMg();done(null);hint(`No egg today. The ${HOST} will keep your place.`,3)},
 a:wrap,b:()=>{egg.col=EGGCOL[(EGGCOL.indexOf(egg.col)+1)%EGGCOL.length];draw()},tap:(x,y)=>{if(!st||Math.hypot(x-300,(y-290)/1.25)>200)return;egg.marks.push({id:st,col:ink,x,y});if(egg.marks.length>24)egg.marks.shift();sfx.ok();draw()}});
 if(ids.length){mgChips(ids.map(id=>SPI[id]),(c,s)=>drawIcon({width:96,getContext:()=>c},s,false),s=>st=s.id);st=ids[0];
 const row=document.createElement('div');row.style.cssText='display:flex;gap:4px;width:100%;justify-content:center;padding:2px 0';PAINT.forEach((col,i)=>{const b=document.createElement('button');b.style.background=col;b.setAttribute('aria-label',['Red','Blue','Green','Purple','Orange','White'][i]+' paint');if(col===ink)b.className='sel';b.addEventListener('click',()=>{ink=col;[...row.children].forEach(x=>x.classList.toggle('sel',x===b))});row.appendChild(b)});$('mgo').prepend(row)}
@@ -3086,9 +3086,9 @@ function golfEnd(w){const me=G.b[0],egg=G.egg,hits=me.hits,dmg=me.hits+me.bumps,
 S.coins+=prize;if(win){q4().golfWins=(q4().golfWins||0)+1;sfx.fanfare();confetti(pl.x,3,pl.z,50)}else sfx.coin();updHud();save(true);
 const verdict=dmg<=1?'Barely a scratch!':dmg<=3?'Just a few little cracks. Still a beautiful egg!':dmg<=5?'Quite a few cracks, but holding together.':dmg<=7?'Rather battered, but still an egg.':'Oh dear. More crack than egg.';
 let k=1,opening=false,done=false;
-openMg({title:win?'You win!':`${names[w]} wins!`,note:`${HOST} declares ${win?'you':names[w]} the winner. You hit your egg ${hits} time${hits===1?'':'s'}. Unwrap it to see how it survived.`,al:'Unwrap',bl:'Close',b:closeMg,
+openMg({title:win?'You win!':`${names[w]} wins!`,note:`The ${HOST} declares ${win?'you':names[w]} the winner. You hit your egg ${hits} time${hits===1?'':'s'}. Unwrap it to see how it survived.`,al:'Unwrap',bl:'Close',b:closeMg,
 a:()=>{if(done){closeMg();return}if(!opening){opening=true;crinkle()}},
-tick:dt=>{if(!opening||done)return;k=Math.max(0,k-dt*.8);mgx.clearRect(0,0,600,600);drawEgg(mgx,egg,dmg);drawFoil(mgx,FOILC[0],k);if(!k){done=true;sfx.magic();mgNote(`${HOST} gives it a long, careful sniff. ${verdict} You get ${prize} coins.`);$('mgA').textContent=MG.al='Done'}}});
+tick:dt=>{if(!opening||done)return;k=Math.max(0,k-dt*.8);mgx.clearRect(0,0,600,600);drawEgg(mgx,egg,dmg);drawFoil(mgx,FOILC[0],k);if(!k){done=true;sfx.magic();mgNote(`The ${HOST} gives it a long, careful sniff. ${verdict} You get ${prize} coins.`);$('mgA').textContent=MG.al='Done'}}});
 mgx.clearRect(0,0,600,600);drawFoil(mgx,FOILC[0],1)}
 function golfRoll(b,dt){const n=Math.ceil(dt/.008);for(let i=0;i<n;i++){const d=dt/n;b.x+=b.vx*d;b.z+=b.vz*d;const k=Math.pow(.2,d);b.vx*=k;b.vz*=k;
 /* bumps are with things on the island, so step out into island places for them */
@@ -3133,12 +3133,12 @@ const o=G?G.b[G.turn]:pl;let a=Math.atan2(o.x-RAB.x,o.z-RAB.z)-rabbit.rotation.y
 EGGCOL.slice(0,4).forEach((c,i)=>prop(g,Sph(.14,12,10),Ph(new T.Color(c).getHex(),{shininess:70}),-.6+i*.4,1.03,0).scale.y=1.3);
 const signT=ctex(256,64,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,256,64);c.strokeStyle='#3a241a';c.lineWidth=5;c.strokeRect(3,3,250,58);c.fillStyle='#c4523f';c.font='36px "Lilita One",sans-serif';c.textAlign='center';c.fillText('EGG GOLF',128,45,236)});
 prop(g,new T.PlaneGeometry(1.4,.35),L(0xffffff,{map:signT}),0,.55,.42);g.position.y=0;g.rotation.y=CYAW;solid(g,P.x,P.z,1,sprG);
-/* while Barnaby talks, the player steps out of the picture so the whole rabbit can be seen */
+/* while the rabbit talks, the player steps out of the picture so the whole rabbit can be seen */
 let judging=null;perFrame.push(()=>{if(judging&&camOv===judging){HERO.g.visible=false;if(HERO===GUS)GUS.shadow.visible=false}});
 spot({x:FRONT.x,z:FRONT.z,r:1.9,label:'Egg golf',on:()=>spring()&&area==='top',act:async()=>{
 if(!kidsHere()){await say([[HOST,'Eggs are judged in daylight, my dear. Come back when everyone is up.']]);endTalk();return}
 judging={p:new T.Vector3(RAB.x-5.6,3.8,RAB.z-3),l:new T.Vector3(RAB.x,.2,RAB.z)};camOv=judging;
-const i=await ask(HOST,'Welcome to the Easter egg games! I am Barnaby, and I shall preside. Paint an egg, I wrap it in shiny foil, and you all whack it across the island.',['Paint an egg','What are the rules?','Not now']);
+const i=await ask(HOST,`Welcome to the Easter egg games! I am the ${HOST}, and I shall preside. Paint an egg, I wrap it in shiny foil, and you all whack it across the island.`,['Paint an egg','What are the rules?','Not now']);
 if(i===1){await say([[HOST,'Start at the green flag and get over the chequered line. You take turns.'],[HOST,'Every hit is a crack. Great big whacks and bonking into trees crack it even more.'],[HOST,'Your stencils are the flowers in your journal. I do admire a well-painted egg.']]);endTalk();judging=null;camOv=null;return}
 endTalk();judging=null;camOv=null;if(i===0){const egg=await paintEgg();if(egg)golfStart(egg)}}})}
 
