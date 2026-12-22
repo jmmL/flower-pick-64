@@ -18,11 +18,16 @@ const bench=g=>{for(const z of[-.2,.06])prop(g,new T.BoxGeometry(1.9,.08,.23),wo
 const log=(g,m,r)=>{prop(g,new T.CylinderGeometry(r,r*1.08,2.1,14),m,0,r*.86,-.05).rotation.z=Math.PI/2;for(const x of[-1.06,1.06])prop(g,new T.CylinderGeometry(r*.86,r*.86,.02,14),cut,x,r*.86,-.05).rotation.z=Math.PI/2;
  const knot=prop(g,new T.CylinderGeometry(.06,.09,.3,8),m,.72,r*1.7,-.12);knot.rotation.z=-.5};
 const slab=g=>{const d=new T.DodecahedronGeometry(1,1);for(const[x,s]of[[-.55,.3],[.55,.27]])prop(g,d,stone,x,.14,-.05).scale.set(s,.24,.3);prop(g,new T.CylinderGeometry(1,1.04,.15,9),stone,0,.36,-.05).scale.set(1.02,1,.44)};
-SEATS.forEach(s=>{const g=new T.Group();s.id==='pond'?bench(g):s.id==='hill'?slab(g):log(g,s.id==='shore'?pale:bark,.21);
- s.y=groundAt(s.x,s.z,0);g.position.set(s.x,s.y,s.z);g.rotation.y=s.f;shad(g,true);ao(g,0,-.05,1.3,.6,.4);scene.add(g);weld(g);
- s.dx=Math.sin(s.f);s.dz=Math.cos(s.f);/* the way it faces; to its right is (-dz,dx) */
- s.cols=[-.6,0,.6].map(k=>{const c={x:s.x-s.dz*k-s.dx*.05,z:s.z+s.dx*k-s.dz*.05,r:.32};cols.push(c);return c});
- spot({x:s.x,z:s.z,r:1.7,label:'Sit',on:()=>area==='top'&&!sit.on,act:()=>sitDown(s)})})}
+SEATS.splice(0).forEach(s=>{const g=new T.Group();s.id==='pond'?bench(g):s.id==='hill'?slab(g):log(g,s.id==='shore'?pale:bark,.21);
+ addSeat(s,[-.6,0,.6]);g.position.set(s.x,s.y,s.z);g.rotation.y=s.f;shad(g,true);ao(g,0,-.05,1.3,.6,.4);scene.add(g);weld(g);})}
+/* Makes a seat of something already drawn: addSeat({id,n:'by the well',x,z,f,h:.4,back:6,up:2.5,side:1.5}).
+   n finishes "We saw you sitting ...". solids: how far along the seat, to either side of its middle, to put
+   something solid that lets go while he sits; leave it out for one in the middle, or give [] for none. If the
+   seat already has its own entries in cols, give them as s.cols instead. on: when it can be used, if not always.
+   Call it from a file that build.sh puts after sit. */
+function addSeat(s,solids=[0]){s.y=groundAt(s.x,s.z,0);s.dx=Math.sin(s.f);s.dz=Math.cos(s.f);/* the way it faces; to its right is (-dz,dx) */
+ if(!s.cols)s.cols=solids.map(k=>{const c={x:s.x-s.dz*k-s.dx*.05,z:s.z+s.dx*k-s.dz*.05,r:.32};cols.push(c);return c});
+ SEATS.push(s);s.spot=spot({x:s.x,z:s.z,r:s.r||1.7,label:'Sit',on:()=>area==='top'&&!sit.on&&(!s.on||s.on()),act:()=>sitDown(s)});return s}
 
 function sitDown(s){sit.on=s;sit.t=0;sit.out=0;tgt=null;holding=false;mode='sit';pl.vx=pl.vz=pl.vy=0;pl.pose='sit';pl.ang=s.f;pl.x=s.x+s.dx*.12;pl.z=s.z+s.dz*.12;pl.y=s.y;pl.gr=true;s.cols.forEach(c=>c.off=true);sfx.land(footSurface(),.3);
  camOv={p:new T.Vector3(),l:new T.Vector3()};
