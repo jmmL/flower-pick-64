@@ -137,7 +137,7 @@ const gogG=gear(GUS.head,.1,.53,1),gogE=gear(ERI.hd,.03,.45,.85);
 /* --- getting in and out --- */
 let deep=0,dive=null,ouch=0,named={};
 async function goSwim(toReef){mode='busy';tgt=null;pl.vx=pl.vz=0;sfx.pop();burst(pl.x,pl.y+.3,pl.z,[0x9ad8ff,0xffffff],24,{spd:2.5,up:4});await fadeOut();
-if(toReef){area='reef';const q=rAt(0,8);pl.x=q.x;pl.z=q.z;pl.y=0;pl.ang=CYAW+Math.PI;named={};
+if(toReef){S.q.dived=1;area='reef';const q=rAt(0,8);pl.x=q.x;pl.z=q.z;pl.y=0;pl.ang=CYAW+Math.PI;named={};
 flowers.forEach(f=>{if(f.st!=='held'&&!f.sp.sea&&!f.garden){f.st='fade';f.t=0;if(f.hab)f.hab.t=5}});
 if(Math.random()<.05)after(rand(6,20),()=>{if(area==='reef')turtleVisit()})}
 else{area='top';pl.x=SHORE.x;pl.z=SHORE.z;pl.y=groundAt(pl.x,pl.z,0);tur=null;turtle.visible=false}
