@@ -2478,8 +2478,8 @@ const pts=k=>{const q=section(.49,k),z=section(.44,k).f;return[V(s*(q.w-.05),.53
 const thin=k=>1+Math.min(k,0)*.16,thick=(t,k)=>lerp(.072,.033,t)*thin(k);
 grow(add(new T.BufferGeometry(),furMat,0,0,0,arm),k=>limb(pts(k),t=>thick(t,k),t=>mixed(fur,tip,ss(.75,1,t))));
 if(jacket){
-const sleeve=(r,col,t0,t1,nv)=>grow(add(new T.BufferGeometry(),linen,0,0,0,arm),k=>limb(pts(k),t=>thick(t,k)+r,()=>col,t0,t1,nv));
-sleeve(.016,RED,0,.76);sleeve(.021,GOLD,.6,.635,2);sleeve(.022,NAVY,.66,.78,3);sleeve(.025,GOLD,.755,.79,2)}
+const sleeve=(r,col,t0,t1,nv)=>grow(add(new T.BufferGeometry(),linen,0,0,0,arm),k=>limb(pts(k),t=>thick(t,k)+r*(1-.85*ss(.72,.8,t)),()=>col,t0,t1,nv));
+sleeve(.016,RED,0,.74,14);sleeve(.02,GOLD,.6,.63,2);sleeve(.02,NAVY,.65,.8,8);sleeve(.023,GOLD,.65,.67,2)}
 const paw=new T.Group();arm.add(paw);grow(paw,null);paw.userData.at=k=>paw.position.copy(pts(k)[3]);
 add(blobby(.036,.033,.042,()=>tip),furMat,0,0,0,paw);for(let i=0;i<3;i++){const f=add(Sph(.0125,8,6),L(P.tip),-s*.028,.024-i*.024,.022,paw);f.scale.x=1.7}}
 
