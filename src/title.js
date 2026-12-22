@@ -1,4 +1,4 @@
-/* ===== title screen: the logo, and a close-up of the two friends outside the cottage ===== */
+/* ===== title screen: the logo, and a close-up of the three friends outside the cottage ===== */
 
 /* ---- logo ---- */
 const LOGOS={
@@ -27,23 +27,39 @@ onSeason.push(drawLogo);
 
 /* ---- the scene behind it ---- */
 let tScene=null;
+/* the ink lines read depth, so they have to be told whenever the near edge of the view moves */
+const NEAR=cam.near,setNear=n=>{cam.near=n;cam.updateProjectionMatrix();const u=compM.uniforms.lNF;if(u)u.value.x=n};
 const tSpot=cot(1.5,8.5),tOut=rv(0,1),tRight=rv(1,0),tAt=(a,b)=>({x:tSpot.x+tRight.x*a+tOut.x*b,z:tSpot.z+tRight.z*a+tOut.z*b});
 /* a few blooms set round the friends; they are scenery, so they stay out of the list you can pick from */
-const TBEDS=[[-1.7,.1],[-1.25,1.2],[-1.45,2.4],[1.5,1.7],[1.7,2.1],[-2.3,-1.6],[2.6,-2.6]];
+const TBEDS=[[-3.4,-.6],[-3.1,1],[-2.8,2.3],[3.3,-.4],[3,1.3],[2.7,2.4],[3.8,-2.6]];
 function dressTitle(){const pool=SP.filter(s=>s.common&&inSeason(s)),beds=[];
 if(pool.length)TBEDS.forEach(([a,b],i)=>{const p=tAt(a,b),f=mkFlower(pool[i%Math.min(2,pool.length)],p.x,p.z,{bloom:1});flowers.pop();f.g.scale.setScalar(f.sc*.55);beds.push(f)});
-tScene={season,beds,hid:[]};clearTitle()}
+tScene={season,beds,hid:[]};clearTitle();
+/* whatever stands right in front of the lens is cut away, not drawn across the picture */
+setNear(3)}
+/* sliding the camera across swings near things further than far ones, so the blooms slide with it */
+function slideBeds(side,d){tScene.beds.forEach((f,i)=>{const [a,b]=TBEDS[i],p=tAt(a+side*b/d,b);f.g.position.x=p.x;f.g.position.z=p.z})}
 /* meadow flowers that grow near the camera would fill the screen, so they wait out of sight */
 function clearTitle(){for(const f of flowers)if(f.g.visible&&f.st!=='held'&&Math.hypot(f.x-tSpot.x,f.z-tSpot.z)<13){f.g.visible=false;tScene.hid.push(f)}}
-function undressTitle(){if(!tScene)return;tScene.beds.forEach(f=>scene.remove(f.g));tScene.hid.forEach(f=>f.g.visible=true);tScene=null}
+function undressTitle(){if(!tScene)return;tScene.beds.forEach(f=>scene.remove(f.g));tScene.hid.forEach(f=>f.g.visible=true);tScene=null;setNear(NEAR)}
+/* frame the three in whatever room the logo and the buttons leave: below the logo on an upright screen,
+   beside it on a wide one. TFITW is the room they need across, TFITH up, in world units */
+const TFITW=5.1,TFITH=3.1,TEYE=2.7,TFITB=1.5;
 function titleCam(){if(tScene&&tScene.season!==season)undressTitle();if(!tScene)dressTitle();
-const bob=Math.sin(now*.25)*.25,wide=cam.aspect>1,squat=cam.aspect>.52,open=!$('tmenu').hidden;
-/* upright: friends under the logo, raised clear of the menu. Sideways: friends to the right of it */
-const side=wide?-3.1:0,d=8.5,h=wide?2.6:2.7,ly=wide?2.3:open?(squat?1.6:2.1):squat?2.6:3.3;
-camT.set(tSpot.x+tOut.x*d+tRight.x*(side+bob),h,tSpot.z+tOut.z*d+tRight.z*(side+bob));lookT.set(tSpot.x+tRight.x*side,ly,tSpot.z+tRight.z*side)}
+const W=innerWidth,H=innerHeight,f=H/2/Math.tan(cam.fov*Math.PI/360),
+ logo=$('logo').getBoundingClientRect(),ui=($('tmenu').hidden?$('press'):$('tmenu')).getBoundingClientRect(),
+ wide=W>H,x0=wide?Math.max(logo.right,ui.right):0,y0=wide?0:logo.bottom-H*.02,y1=wide?H-22:ui.top,
+ fw=Math.max(80,W-x0),fh=Math.max(80,y1-y0),
+ d=Math.max(wide?8.5:9,TFITW*f/fw-TFITB,TFITH*f/fh),
+ /* feet rest near the foot of the space, and the picture is slid across to centre them in it */
+ feet=y1-Math.max(8,(fh-TFITH*f/d)*.3),
+ ly=TEYE+d*Math.tan(Math.atan(-TEYE/d)-Math.atan((H/2-feet)/f)),
+ side=-(x0+fw/2-W/2)/f*d+Math.sin(now*.25)*.12;
+slideBeds(side,d);
+camT.set(tSpot.x+tOut.x*d+tRight.x*side,TEYE,tSpot.z+tOut.z*d+tRight.z*side);lookT.set(tSpot.x+tRight.x*side,ly,tSpot.z+tRight.z*side)}
 /* stand the friends on their marks; leaving the title, starting the game puts everyone back */
 perFrame.push(()=>{if(mode!=='title'){undressTitle();return}
 if(tScene)clearTitle();
 Object.assign(pl,{x:tSpot.x,z:tSpot.z,y:0,vx:0,vz:0,vy:0,ang:CYAW+.1,pose:''});HERO.x=pl.x;HERO.z=pl.z;HERO.y=0;HERO.ang=pl.ang;HERO.g.visible=true;
-const p=tAt(1.9,-1.6);Object.assign(PART,{x:p.x,z:p.z,y:0,ang:CYAW-.2,st:'cut',mv:0});PART.g.visible=true;MAG.st='cut';MAG.g.visible=false});
+for(const [k,a,turn] of [[PART,1.75,-.2],[MAG,-1.8,.25]]){const p=tAt(a,-TFITB);Object.assign(k,{x:p.x,z:p.z,y:0,ang:CYAW+turn,st:'cut',mv:0});k.g.visible=true}});
 drawLogo();
