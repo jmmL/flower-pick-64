@@ -154,11 +154,11 @@ if(H.gb){showLine(SE,"Then I'll sell it to Magnús instead!");after(1,()=>{if(!H
 showLine(SG,pickOne(["Well. I suppose I'll take it elsewhere.","Gus sighs, and slowly turns to leave..."]));GUS.walkAway=1.5;
 after(1.15,()=>{if(!H)return;H.offer=Math.min(H.max,H.offer+Math.round(H.V*.25));sfx.coin();NPCS().forEach(k=>k.hop=.5);showLine(SM,pickOne([`WAIT! Come back! ${H.offer} coins!`,`Okay okay okay! ${H.offer}! Don't go!`]));renderHag()})}
 async function deal(){if(!H||H.done)return;H.done=1;H.end=1;const x=S.satchel.splice(H.i,1)[0],s=SPI[x.id];S.coins+=H.offer;S.stats.sold++;sfx.deal();updHud();
-const ratio=H.offer/H.V;if(ratio>S.stats.best)S.stats.best=+ratio.toFixed(2);const wasW=H.isW,gb=H.gb,amt=H.offer,V=H.V;if(wasW)S.wish=wishFor();save(true);
+const ratio=H.offer/H.V;if(ratio>S.stats.best)S.stats.best=+ratio.toFixed(2);const wasW=H.isW,gb=H.gb,amt=H.offer,V=H.V;if(wasW){keepWish(x.id);S.wish=wishFor()}save(true);
 NPCS().forEach(k=>k.hop=1.2);const f=mkFlowerModel(s);const holder=gb?MAG.hold:ERI.hold;holder.add(f);after(4,()=>holder.remove(f));
 H=null;$('hag').hidden=true;mode='dialog';want=autoSong();
 if(gb)await say([[SG,`${amt} coins. Pleasure doing business. Mostly mine.`],[SM,'Erika, you did really well!']]);
-else{await say([[SM,amt>=V*2?`${amt} coins. That's... more than double what it's worth.`:amt>V*1.3?`${amt} coins. You drive a hard bargain, Gus!`:pickOne([`Deal! ${amt} coins.`,`Pleasure doing business! ${amt} coins.`])],[SE,wasW?`My ${s.name}! I'm going to keep it forever!`:pickOne(['Yaaay! Flowers!','Thank you, Mr Gopher!','I love it!'])]]);
+else{await say([[SM,amt>=V*2?`${amt} coins. That's... more than double what it's worth.`:amt>V*1.3?`${amt} coins. You drive a hard bargain, Gus!`:pickOne([`Deal! ${amt} coins.`,`Pleasure doing business! ${amt} coins.`])],[SE,wasW?`My ${s.name}! I'm going to keep it forever, in a jam jar by the cottage!`:pickOne(['Yaaay! Flowers!','Thank you, Mr Gopher!','I love it!'])]]);
 if(amt>=V*2&&!S.badges.tooth)await toothCeremony()}
 const r=hagRes;hagRes=null;if(r)r()}
 function mkFlowerModel(s){const g=new T.Group(),hd=new T.Group();g.add(M(s.sg,stemM));hd.add(M(s.hg,s.pm));hd.position.y=s.hy;hd.rotation.x=s.tilt;g.add(hd);g.scale.setScalar(.9);g.position.y=-.35;return g}
