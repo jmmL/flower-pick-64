@@ -1,6 +1,9 @@
 /* ===== story moments: the hat stall opens, Magnús gets a goldfish, Erika gets a black cat =====
    All three are kept in S.q: stall (day it opened), fish and cat (their names). */
 
+/* the maypole's ribbons (game2.js) follow the dancers' hands */
+perFrame.push(drawRibbons);
+
 /* at most one moment per chat, the winter one first so it is not missed */
 function storyNext(){if(!S.intro)return null;
 if(!S.q.cat&&season==='winter')return catMoment;
@@ -50,8 +53,8 @@ const gold=Ph(0xff7a18,{shininess:90,emissive:0x602000});prop(fishA,Sph(.11,14,1
 const tail=prop(fishA,new T.ConeGeometry(.1,.14,8),gold,0,0,-.19);tail.rotation.x=Math.PI/2;tail.scale.x=.3;
 for(const s of[-1,1]){prop(fishA,Sph(.03,8,6),B(0xffffff),s*.062,.03,.09);prop(fishA,Sph(.017,6,4),eyeM,s*.085,.03,.1)}
 fishG.add(fishA);
-prop(fishG,new T.SphereGeometry(.35,24,14,0,Math.PI*2,Math.PI*.36,Math.PI*.64),Ph(0x7cc8e8,{transparent:true,opacity:.42,depthWrite:false,shininess:100}),0,.95,0).renderOrder=2;
-prop(fishG,Sph(.38,24,18),Ph(0xeaf8ff,{transparent:true,opacity:.2,depthWrite:false,shininess:140,specular:0xffffff}),0,.97,0).renderOrder=3;
+prop(fishG,new T.SphereGeometry(.35,24,14,0,Math.PI*2,Math.PI*.36,Math.PI*.64),Ph(0x5ab4e4,{transparent:true,opacity:.36,depthWrite:false,shininess:100}),0,.95,0).renderOrder=2;
+prop(fishG,Sph(.38,24,18),Ph(0xc4e8fa,{transparent:true,opacity:.3,depthWrite:false,shininess:140,specular:0xffffff}),0,.97,0).renderOrder=3;
 prop(fishG,new T.TorusGeometry(.2,.028,8,24).rotateX(Math.PI/2),Ph(0xeaf8ff,{shininess:140}),0,1.3,0);
 for(let i=0;i<7;i++)prop(fishG,Sph(.05,6,4),L([0xd8c8a0,0x9a8a70,0x86a85a][i%3]),Math.cos(i*2.4)*.13,.67,Math.sin(i*2.4)*.13);
 fishG.position.set(FP.x,0,FP.z);fishG.rotation.y=CYAW;shad(fishG,true);fishG.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});ao(fishG,0,0,.6,.6,.4);fishG.visible=false;scene.add(fishG)}
@@ -104,7 +107,7 @@ catG.visible=true;catG.position.set(cat.x,groundAt(cat.x,cat.z,99),cat.z);catG.r
 const purr=()=>{for(let i=0;i<9;i++)tweet(i*.09,58,48,.07,.14,'sawtooth')},miaow=()=>{tweet(0,620,900,.16,.09,'triangle');tweet(.15,900,520,.3,.09,'triangle')};
 async function catMoment(){
 const q={x:XT.x,z:XT.z+2.6};cat.scene={x:q.x,z:q.z,ang:0};
-await storyStart(XT.x,XT.z,[0,2.3,7.4],[0,.8,2.6],[[ERI,-.95,2.8,1.2],[MAG,1.35,2.2,-.8],[GUS,1.05,3.5,-1.3]],0);
+await storyStart(XT.x,XT.z,[0,3.9,7.2],[0,.7,2.6],[[ERI,-.95,2.8,1.2],[MAG,1.35,2.2,-.8],[GUS,1.05,3.5,-1.3]],0);
 miaow();await say([[SE,'Shh! Listen. Something under the Christmas tree said "mew".']]);
 burst(q.x,.8,q.z,[0xffffff,0xfff0c0],24,{spd:1.5,up:2.5});miaow();banner('A Black Cat!','Found in the snow');await wait(.8);
 await say([[SE,"It's a CAT. A little black one. Her paws are freezing!"],[SM,'Black cats are lucky. Or unlucky. I forget which.'],[SE,'Lucky. Because now she has ME.'],[SE,'Can I keep her? I am keeping her. Gus, what is her name?']]);
