@@ -156,7 +156,7 @@ if(gb)await say([[SG,`${amt} coins. Pleasure doing business. Mostly mine.`],[SM,
 else{await say([[SM,amt>=V*2?`${amt} coins. That's... more than double what it's worth.`:amt>V*1.3?`${amt} coins. You drive a hard bargain, Gus!`:pickOne([`Deal! ${amt} coins.`,`Pleasure doing business! ${amt} coins.`])],[SE,wasW?`My ${s.name}! I'm going to keep it forever!`:pickOne(['Yaaay! Flowers!','Thank you, Mr Gopher!','I love it!'])]]);
 if(amt>=V*2&&!S.badges.tooth)await toothCeremony()}
 const r=hagRes;hagRes=null;if(r)r()}
-function mkFlowerModel(s){const g=new T.Group(),hd=new T.Group();g.add(M(plantG,stemM));hd.add(M(s.hg,s.pm));if(s.cg)hd.add(M(s.cg,s.cmM));hd.position.y=.72;hd.rotation.x=s.tilt;g.add(hd);g.scale.setScalar(.9);g.position.y=-.35;return g}
+function mkFlowerModel(s){const g=new T.Group(),hd=new T.Group();g.add(M(s.sg,stemM));hd.add(M(s.hg,s.pm));hd.position.y=s.hy;hd.rotation.x=s.tilt;g.add(hd);g.scale.setScalar(.9);g.position.y=-.35;return g}
 async function toothCeremony(){await say([[SE,'Magnús, he did it AGAIN!'],[SM,'Fine. FINE. Erika, get the thing.'],[SE,'Ta-daa!']]);
 S.badges.tooth=1;applyLook();save(true);sfx.fanfare();burst(pl.x,pl.y+1.2,pl.z+.5,[0xf2c25c,0xfff6d0],30,{spd:2.5,up:4});banner('Golden Tooth!','Hardest Bargainer in the Whole World');
 await say([[SE,'The Golden Tooth! For the hardest bargainer in the whole entire world!'],[SG,'I accept this honour. Reluctantly. For a small fee.'],[SM,'NO fee!']])}

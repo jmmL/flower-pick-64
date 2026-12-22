@@ -673,62 +673,238 @@ OWL.visible=false;shad(OWL);scene.add(OWL)}
 const snails=[];{const shT=ctex(64,64,g=>{g.fillStyle='#c89a62';g.fillRect(0,0,64,64);g.strokeStyle='#8a5a32';g.lineWidth=5;g.beginPath();for(let a=0;a<18;a+=.2){const r=a*1.7;g.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r)}g.stroke()});
 for(let i=0;i<3;i++){const g=new T.Group(),bd=M(Sph(.12,10,8),L(0xb8c890));bd.scale.set(.8,.5,2.2);bd.position.y=.06;g.add(bd);const sh=M(Sph(.18,14,10),L(0xffffff,{map:shT}));sh.position.set(0,.2,-.05);sh.scale.z=.7;sh.rotation.y=Math.PI/2;g.add(sh);for(const s of[-1,1]){const st=M(new T.CylinderGeometry(.012,.012,.16,4),L(0xb8c890));st.position.set(s*.04,.16,.24);st.rotation.x=.4;g.add(st);const e=M(Sph(.025,6,4),eyeM);e.position.set(s*.04,.23,.27);g.add(e)}g.visible=false;shad(g);scene.add(g);snails.push({g,x:0,z:0,a:0})}}
 
+/* ===== flora: one hand-built plant per species =====
+   Every entry returns hy (height of the head pivot), head (coloured, sways and opens with the bloom) and
+   stem (stalk and leaves; its colours multiply the season's stem green). `face` keeps the flower turned
+   to the camera, `tilt` leans the head towards it, `shiny` gives glossy petals.
+   Heights, silhouettes and colour patterns are deliberately unlike one another so each reads on a phone. */
+const paint=(g,c)=>{const n=g.attributes.position.count,a=new Float32Array(n*3),k=Array.isArray(c)?c:(t=>[t.r,t.g,t.b])(new T.Color(c));for(let i=0;i<n;i++)a.set(k,i*3);g.setAttribute('color',new T.BufferAttribute(a,3));return g};
+const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),clamp(t,0,1)).getHex();
+/* A curved petal or leaf growing from the origin along +x. col(u,v): u runs base to tip, v edge to edge. */
+function petal(len,wid,col,o={}){const nu=o.nu||6,nv=4,pos=[],c=[],idx=[],C=new T.Color();
+const W={round:u=>Math.pow(Math.sin(Math.PI*(u*.9+.05)),.55),point:u=>Math.pow(Math.sin(Math.PI*(u*.94+.03)),1.1),broad:u=>Math.min(1,u*1.7+.12)*Math.sqrt(Math.max(0,1-Math.pow(u,6)*.93)),strap:u=>u<.85?.9:(1-u)*6+.02,heart:u=>Math.pow(Math.sin(Math.PI*(Math.pow(u,.6)*.93+.04)),.8)}[o.shape||'round'];
+for(let i=0;i<=nu;i++){const u=i/nu,w=wid/2*W(u);for(let j=0;j<=nv;j++){const v=j/nv*2-1,fr=o.frill?o.frill*Math.sin(j*2.7+i*1.3)*u:0;
+pos.push(u*len+(o.tooth&&i===nu&&j%2?-o.tooth:0),(o.lift||0)*u+(o.curl||0)*u*u+(o.cup||0)*v*v*w+fr,v*w);C.set(typeof col==='function'?col(u,v):col);c.push(C.r,C.g,C.b)}}
+for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;idx.push(a,a+1,b,a+1,b+1,b)}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(idx);g.computeVertexNormals();return g}
+const ring=(n,make,off=0)=>{const a=[];for(let i=0;i<n;i++)a.push(make(i).rotateY((i+off)/n*Math.PI*2));return a};
+const ball=(r,c,x=0,y=0,z=0,sy=1,d=0)=>paint(new T.IcosahedronGeometry(r,d).scale(1,sy,1).translate(x,y,z),c);
+/* a stalk through a list of points */
+function stalk(pts,r,c){const a=[],up=new T.Vector3(0,1,0),m=new T.Matrix4(),q=new T.Quaternion();
+for(let i=0;i<pts.length-1;i++){const p=new T.Vector3(...pts[i]),n=new T.Vector3(...pts[i+1]),d=n.clone().sub(p),l=d.length(),g=new T.CylinderGeometry(r*.85,r,l,5).translate(0,l/2,0);
+g.applyMatrix4(m.makeRotationFromQuaternion(q.setFromUnitVectors(up,d.normalize())));g.translate(p.x,p.y,p.z);a.push(paint(g,c))}return a}
+/* leaf colours multiply the season's stem green */
+const LEAF=[1,1,1],PALE=[1.35,1.4,1.1],DARK=[.62,.72,.7],BLUEG=[1.15,1.3,1.75],SILVER=[2.3,2.2,2.6],FELT=[2.9,2.6,3.3];
+const leaf=(len,wid,c,x,y,z,az,up=.3,o={})=>paint(petal(len,wid,0xffffff,Object.assign({shape:'point',cup:.25,curl:-len*.15},o)),c).rotateZ(up).rotateY(az).translate(x,y,z);
+const stem=(h,r=.035,c=LEAF)=>stalk([[0,0,0],[0,h,0]],r,c);
+const GRN=0x4f8a3c;
+const place=(parts,x,y,z,tilt=0,s=1,yaw=0)=>parts.map(g=>g.scale(s,s,s).rotateX(tilt).rotateY(yaw).translate(x,y,z));
+
+const FLORA={
+/* four huge crinkled scarlet petals with black blotches, on a tall bare hairy stalk */
+poppy(){const P=(i)=>petal(.4,.5,(u,v)=>u<.34?0x241018:u<.45?0x8a1420:mix(0xe8261c,0xff5a2a,u-.45),{shape:'broad',cup:.5,lift:i%2?.14:.2,frill:.028}).translate(.02,i%2*.012,0);
+const head=[...ring(4,P),ball(.085,0x1c1420,0,.09,0,.8,1)];for(let i=0;i<10;i++){const a=i*.628;head.push(ball(.026,0x2a1830,Math.cos(a)*.14,.11,Math.sin(a)*.14))}
+return{hy:1.05,tilt:.6,face:1,head,stem:[...stem(1.05,.026),...stalk([[0,.45,0],[-.2,.68,.02],[-.26,.66,.02]],.015,LEAF),ball(.06,[.9,1,.8],-.27,.62,.02,1.5),
+...[0,2.2,4.3].map(a=>leaf(.34,.11,PALE,0,.08,0,a,.55,{frill:.035}))]}},
+/* a branching spray of small glossy gold cups */
+butter(){const bloom=(x,y,z,s,yaw)=>place([...ring(5,()=>petal(.17,.17,(u)=>mix(0xe8a800,0xffee22,u*1.7),{shape:'broad',cup:.45,lift:.07})),ball(.05,0xc8b020,0,.04,0,.7),...ring(6,()=>ball(.018,0xf09000,.07,.07,0))],x,y,z,.55,s,yaw);
+return{hy:.34,face:1,shiny:1,head:[...stalk([[0,0,0],[0,.28,0],[.02,.42,.03]],.018,GRN),...stalk([[0,.1,0],[-.19,.25,0],[-.26,.3,.02]],.015,GRN),...stalk([[0,.16,0],[.2,.27,0],[.26,.2,.05]],.015,GRN),
+...bloom(.02,.43,.03,1.4,0),...bloom(-.29,.3,.02,1.15,-.3),...bloom(.29,.21,.05,1.05,.3)],
+stem:[...stem(.36,.026),...ring3(leaf,.25,.11,LEAF,.06)]}},
+/* a ragged crown of trumpet florets, cobalt outside and violet within, over a scaly knob */
+corn(){const tube=(len,r,c1,c2)=>petal(len,r,(u)=>mix(c1,c2,u),{shape:'broad',cup:.7,tooth:len*.28,nu:4});
+const head=[...ring(9,i=>tube(.34,.19,0x2a3fb8,0x4f8cff).rotateZ(i%2?.18:.42).translate(.05,0,0)),...ring(7,()=>tube(.18,.09,0x3a1a80,0x8a48d8).rotateZ(.95).translate(.02,.03,0),.5),
+ball(.085,[.36,.46,.24],0,-.05,0,1.25,1),...ring(6,()=>ball(.03,[.2,.16,.2],.06,-.01,0))];
+return{hy:.95,tilt:.62,face:1,head,stem:[...stem(.95,.022,BLUEG),...stalk([[0,.4,0],[.18,.62,0],[.2,.72,0]],.015,BLUEG),ball(.055,[1,.9,2.2],.2,.76,0,1.3),
+...[[.15,0],[.3,2.4],[.48,4.6],[.62,1.2]].map(([y,a])=>leaf(.34,.05,BLUEG,0,y,0,a,.8))]}},
+/* wide flat wheel of long white rays with a big domed yolk */
+daisy(){const head=[...ring(17,i=>petal(.34,.105,(u)=>u<.18?0xe8e4b0:0xffffff,{lift:i%2?.015:.04,curl:-.03,nu:4}).translate(.1,i%2*.012,0)),ball(.15,0xffc400,0,.02,0,.5,1),ball(.07,0xe09000,0,.085,0,.4,1)];
+return{hy:.74,tilt:.7,face:1,head,stem:[...stem(.74,.028),...[0,1.3,2.6,3.9,5.2].map(a=>leaf(.27,.11,DARK,0,.04,0,a,.4,{shape:'broad',frill:.025})),leaf(.18,.05,DARK,0,.38,0,.6,.7)]}},
+/* a tall one-sided spire of speckled thimbles, tapering to buds */
+fox(){const head=[...stalk([[0,0,0],[0,.82,0],[.03,1.05,.01]],.028,GRN)];
+for(let i=0;i<9;i++){const s=1.12-i*.075,y=.06+i*.1,x=(i%2?.085:-.085)*s,z=.075;
+const bell=paint(new T.CylinderGeometry(.04,.095,.22,8,1,true),0xc0329a).translate(0,-.11,0),lip=paint(new T.CylinderGeometry(.095,.11,.035,8,1,true),0xffd8f0).translate(0,-.235,0);
+head.push(...place([bell,lip,ball(.022,0x4a0840,-.03,-.2,.085),ball(.018,0x4a0840,.035,-.15,.075),ball(.015,0x4a0840,.01,-.215,.095)],x,y+.1,z,-.42,s,x*3))}
+for(let i=0;i<4;i++)head.push(ball(.042-i*.006,i<2?0xa8387c:0x8a9a48,(i%2?.04:-.04),.96+i*.065,.03,1.4));
+return{hy:.55,face:1,head,stem:[...stem(.55,.045),...[0,1.55,3.1,4.65].map(a=>leaf(.55,.22,[.95,1.05,.9],0,.05,0,a,.45,{shape:'point',frill:.02,nu:8})),leaf(.28,.12,LEAF,0,.34,0,.8,.55)]}},
+/* a grassy cushion with bare stalks holding dense pink drumsticks */
+thrift(){const head=[],heads=[[-.2,.34,.02,1],[.05,.5,-.04,1.1],[.22,.27,.07,.85]];
+for(const [x,y,z,s] of heads){head.push(...stalk([[x*.25,-.14,z*.25],[x,y,z]],.014,0x7a8a50),ball(.1*s,0xf0609a,x,y+.03*s,z,.85,1));
+for(let i=0;i<14;i++){const a=i*2.4,t=i/14*1.5,r=.105*s;head.push(ball(.03*s,i%3?0xff8ab8:0xffd0e4,x+Math.sin(t)*Math.cos(a)*r,y+.03*s+Math.cos(t)*r*.85,z+Math.sin(t)*Math.sin(a)*r))}
+head.push(ball(.045*s,0xa08060,x,y-.06*s,z,.7))}
+const tuft=[ball(.13,DARK,0,.02,0,.75,1)];for(let i=0;i<28;i++){const a=i*2.4;tuft.push(leaf(.2+(i%3)*.05,.03,i%2?DARK:LEAF,0,.04,0,a,.25+(i%4)*.3,{shape:'strap'}))}
+return{hy:.16,face:1,head,stem:tuft}}
+,
+/* low heart-shaped leaves with small deep-purple faces tucked among them */
+violet(){const bloom=(x,y,z,s,yaw)=>{const p=(a,len,w,c)=>petal(len,w,(u,v)=>u<.25?0xfff4c0:u<.62&&Math.abs(v)<.2?0x2a0868:c,{shape:'broad',cup:.15,lift:.03,nu:6}).rotateY(a);
+return place([p(2.15,.17,.14,0x6a22c8),p(1.0,.17,.14,0x6a22c8),p(3.45,.16,.12,0x8038e0),p(-.3,.16,.12,0x8038e0),p(-Math.PI/2,.2,.17,0x9a58f0),ball(.028,0xffa000,0,.03,0)],x,y,z,1.05,s,yaw)};
+return{hy:.14,face:1,head:[...stalk([[0,-.08,0],[-.11,.14,.02],[-.14,.17,.06]],.013,GRN),...stalk([[0,-.08,0],[.12,.07,.06],[.15,.09,.1]],.013,GRN),...bloom(-.16,.2,.07,1.45,-.2),...bloom(.19,.11,.12,1.2,.25)],
+stem:[0,1.25,2.5,3.8,5.1].map((a,i)=>leaf(.27,.25,DARK,Math.cos(a)*.03,.05+i%2*.05,-Math.sin(a)*.03,a,.3,{shape:'heart',cup:.4}))}},
+/* a flat woolly white starfish with a button cluster of yellow-green knobs */
+edel(){const len=[.38,.27,.34,.3,.4,.26,.36,.31,.28];
+const head=[...ring(9,i=>petal(len[i],.13,(u,v)=>Math.abs(v)<.3&&u>.5?0xd8dcc0:0xfbf8ec,{shape:'point',lift:.02,frill:.014}).translate(.04,i%3*.012,0)),...ring(6,i=>petal(.19,.09,0xffffff,{shape:'point',lift:.07}).translate(.03,.035,0),.5),
+ball(.05,0xd8c430,0,.075,0,.8),...ring(6,()=>ball(.042,0xc8b820,.09,.065,0,.8)),...ring(6,()=>ball(.018,0x807820,.09,.1,0),.5)];
+return{hy:.42,tilt:.72,face:1,head,stem:[...stem(.42,.034,FELT),...[0,1.7,3.3,4.9].map((a,i)=>leaf(.24,.07,SILVER,0,.04+i*.06,0,a,.55))]}},
+/* a tight silvery mat studded with many tiny rose stars on red stems */
+saxi(){const head=[],spots=[[0,.2,0],[-.2,.13,.06],[.19,.14,.05],[-.09,.16,-.16],[.12,.12,-.14],[.02,.09,.2],[-.22,.07,-.1]];
+spots.forEach(([x,y,z],i)=>{head.push(...stalk([[x*.5,-.06,z*.5],[x,y,z]],.012,0x9a3040),...place([...ring(5,()=>petal(.1,.08,(u)=>u<.35?0xa00838:mix(0xf04080,0xff98b8,u),{shape:'round',lift:.015,nu:4})),ball(.026,0xffd030,0,.02,0)],x,y,z,.5,i?1:1.25))});
+const mat=[ball(.19,[1.1,1.35,1.3],0,0,0,.55,1)];for(let i=0;i<34;i++){const a=i*2.4,r=.06+.19*Math.sqrt(i/34);mat.push(leaf(.09,.055,i%3?BLUEG:SILVER,Math.cos(a)*r,.1-r*.28,-Math.sin(a)*r,a,.5,{nu:3}))}
+return{hy:.12,face:1,head,stem:mat}},
+/* a shepherd's crook hung with three broad luminous lanterns */
+moon(){const bell=(x,y,z,s)=>{const g=[paint(new T.SphereGeometry(.13,10,5,0,7,0,Math.PI/2),0x9ad8ff),paint(new T.CylinderGeometry(.13,.17,.11,10,1,true),0xd8f4ff).translate(0,-.055,0),ball(.04,0xfff2a0,0,-.13,0)];
+for(let i=0;i<5;i++)g.push(petal(.09,.12,0xf4fcff,{shape:'point',curl:.02,nu:3}).rotateZ(-.9).translate(.15,-.1,0).rotateY(i*1.256));return place(g,x,y,z,0,s)};
+return{hy:.55,face:1,head:[...stalk([[0,0,0],[-.03,.34,0],[.04,.55,0],[.17,.62,0],[.3,.56,0],[.34,.47,0]],.022,0x5a9a8a),...stalk([[-.03,.34,0],[-.2,.4,.04],[-.25,.34,.04]],.016,0x5a9a8a),...stalk([[0,.18,0],[.13,.27,.05],[.15,.2,.06]],.016,0x5a9a8a),
+...bell(.34,.34,0,1.15),...bell(-.25,.22,.04,.95),...bell(.15,.09,.06,.8)],
+stem:[...stem(.55,.03,BLUEG),...[0,2.5,4.4].map(a=>leaf(.3,.11,BLUEG,0,.06,0,a,.6))]}},
+/* a nodding turk's cap: orange petals swept right back, freckled, stamens hanging far below */
+truffle(){const tp=(u)=>[.04+.3*Math.sin(u*2.3),-.02-.14*u+.34*u*u*u];
+const head=[...ring(6,()=>{const g=petal(1,.17,(u,v)=>Math.abs(v)<.2&&u<.4?0x8a2800:mix(0xff7a10,0xffb040,u-.5),{shape:'point',nu:8}),p=g.attributes.position;for(let i=0;i<p.count;i++){const [x,y]=tp(p.getX(i));p.setXY(i,x,y)}g.computeVertexNormals();return g}),
+...ring(6,()=>merge([ball(.022,0x5a1400,...[tp(.45)[0],tp(.45)[1]+.022,.025]),ball(.018,0x5a1400,tp(.64)[0],tp(.64)[1]+.022,-.03)])),
+...ring(6,()=>merge([...stalk([[0,0,0],[.09,-.2,0],[.15,-.33,0]],.008,0xd8c060),ball(.032,0x6a1c08,.155,-.345,0,.6)]),.5),ball(.06,0x9a3800,0,-.01,0,1.3)];
+const whorl=(y,n,off)=>ring(n,()=>leaf(.28,.07,LEAF,0,0,0,0,.35),off).map(g=>g.translate(0,y,0));
+return{hy:1.02,face:1,head:place(head,0,.02,.02,.22),stem:[...stalk([[0,0,0],[0,.98,0],[0,1.1,.02]],.032,[.9,.8,.6]),...whorl(.28,6,0),...whorl(.56,6,.5)]}},
+/* a big flat two-tone face with whiskered blotches */
+pansy(){const p=(a,len,w,col,y,o={})=>petal(len,w,col,Object.assign({shape:'broad',cup:.12,lift:.02,frill:.012},o)).rotateY(a).translate(0,y,0);
+const face=(u,v,c)=>u<.3?0x1c0838:u<.66&&Math.abs(v)<.55&&(Math.abs(v)<.15||u<.48)?0x2a0a50:c;
+const top=(u)=>u>.86?0x7a28c0:0x4a1090,side=(u,v)=>face(u,v,u>.82?0xb880f0:0xe8d4ff),low=(u,v)=>face(u,v,u>.85?0xf0a800:0xffd818);
+return{hy:.34,tilt:1.0,face:1,head:[p(2.1,.32,.34,top,0),p(1.04,.32,.34,top,.006),p(3.25,.29,.3,side,.02),p(-.11,.29,.3,side,.026),p(-Math.PI/2,.33,.44,low,.045,{nu:8}),ball(.035,0xffee60,0,.07,0),ball(.018,0x70a030,0,.09,.035)],
+stem:[...stem(.34,.028),...[0,2.1,4.2].map(a=>leaf(.24,.13,LEAF,0,.03,0,a,.45,{frill:.03,shape:'round'}))]}},
+/* one white teardrop dangling from a hooked stalk, between two strap leaves */
+snowdrop(){const outer=ring(3,()=>petal(.34,.17,(u)=>u<.12?0xe8f4e8:0xffffff,{shape:'round',cup:.55,nu:6}).rotateZ(-1.17).translate(.025,0,0));
+const inner=ring(3,()=>petal(.17,.11,(u,v)=>u>.6&&u<.9?0x2a9a30:0xf4fff0,{cup:.6}).rotateZ(-1.45).translate(.02,0,0),.5);
+return{hy:.6,face:1,head:[...stalk([[0,0,0],[.07,.07,0],[.17,.05,0],[.2,-.02,0]],.016,GRN),...place([ball(.055,0x58a838,0,0,0,1.3),...outer,...inner],.2,-.04,0,0,1.25,.5)],
+stem:[...stem(.6,.022),leaf(.56,.085,[.7,.95,1.25],-.03,0,0,3.0,1.25,{shape:'strap'}),leaf(.46,.085,[.7,.95,1.25],.02,0,.02,-.9,1.1,{shape:'strap'})]}},
+/* a fat golden goblet sitting on its own green ruff, barely off the snow */
+aconite(){const head=[...ring(6,i=>petal(.22,.19,(u)=>mix(0xf0a000,0xffe818,u),{shape:'round',cup:.7,lift:0}).rotateZ(i%2?.72:.9).translate(.03,0,0)),ball(.075,0xb8b820,0,.06,0,.8),...ring(8,()=>ball(.022,0xfff080,.085,.11,0)),
+...ring(9,i=>petal(.34+(i%2)*.06,.11,(u)=>mix(0x5a9a28,0x2a6a20,u),{shape:'point',lift:-.02,curl:-.03,tooth:.07,nu:4}).translate(.03,-.05,0))];
+return{hy:.24,tilt:.3,face:1,shiny:1,head,stem:stem(.22,.045,[1.2,.9,.8])}},
+/* a tall striped purple wineglass with flaming orange stigma, straight from the ground */
+crocus(){const P=(i,r)=>petal(.46,.22,(u,v)=>u<.22?0xf0e8ff:Math.abs(v)<.1&&u<.85?0x3a1078:Math.abs(Math.abs(v)-.5)<.1&&u<.7?0x6a38b0:0xb080f0,{shape:'broad',cup:.35,curl:r,nu:8}).rotateZ(1.3-i%2*.14).translate(.035,0,0);
+const head=[...ring(6,i=>P(i,-.07)),...ring(3,()=>merge([...stalk([[0,0,0],[.02,.3,0],[.09,.52,0]],.012,0xff7000),ball(.038,0xff5000,.095,.54,0,1.5)])),ball(.055,0xe8e0ff,0,.02,0,1.4)];
+return{hy:.2,face:1,head,stem:[...stem(.22,.035,[2,1.8,2.6]),...[0,1.1,2.3,3.5,4.6,5.6].map((a,i)=>leaf(.42+(i%2)*.14,.035,DARK,0,0,0,a,1.05-(i%3)*.15,{shape:'strap'}))]}},
+/* a broad open saucer of white petals blushing crimson, with a boss of gold stamens */
+xrose(){const P=(i)=>petal(.36,.36,(u,v)=>u<.2?0xb8d868:u>.8||Math.abs(v)>.75?0xe0608a:0xfff4ec,{shape:'broad',cup:.28,lift:.07}).translate(.02,i*.008,0);
+const head=[...ring(5,P),...ring(7,()=>ball(.026,0xa8c830,.075,.05,0,1.6))];for(let i=0;i<22;i++){const a=i*2.4,r=.04+.13*Math.sqrt(i/22);head.push(...stalk([[0,0,0],[Math.cos(a)*r,.14,Math.sin(a)*r]],.006,0xf0e8b0),ball(.022,0xffc800,Math.cos(a)*r,.15,Math.sin(a)*r))}
+const hand=(x,y,z,az)=>[-.65,-.22,.22,.65].map(d=>leaf(.36,.1,[.4,.55,.55],x,y,z,az+d,.28,{frill:.012}));
+return{hy:.44,tilt:.75,face:1,head,stem:[...stem(.44,.04,[1.3,.85,.8]),...hand(0,.12,0,.2),...hand(0,.1,0,2.9),...hand(0,.06,0,-1.5)]}},
+/* a many-tiered ice chalice lying on a frosted pad */
+lotus(){const tier=(n,len,w,up,y,c1,c2,off)=>ring(n,()=>petal(len,w,(u)=>mix(c1,c2,u),{shape:'point',cup:.45,curl:.04}).rotateZ(up).translate(.06,y,0),off);
+return{hy:.1,face:1,head:[...tier(10,.5,.19,.22,0,0xffffff,0x60b0f0,0),...tier(8,.42,.17,.65,.04,0xf4fcff,0x80c8ff,.5),...tier(6,.32,.14,1.1,.08,0xffffff,0xa8e0ff,0),ball(.11,0xffe870,0,.13,0,.8,1),...ring(10,()=>ball(.022,0xffc820,.1,.2,0))],
+stem:ring(8,()=>petal(.6,.46,(u,v)=>u>.85?0xffffff:0xc8e8e0,{shape:'broad',nu:4}),.5).map(g=>g.translate(0,.03,0))}},
+/* an upright golden five-pointed star, a smaller cream one set within, holly-dark leaves */
+yule(){const star=(len,w,c1,c2,z,off)=>{const a=[];for(let i=0;i<5;i++)a.push(petal(len,w,(u,v)=>mix(c1,c2,u+Math.abs(v)*.2),{shape:'point',cup:.2,nu:4}).rotateX(Math.PI/2).rotateZ(Math.PI/2+(i+off)*1.2566).translate(0,0,z));return a};
+const wide=(len,w,c1,c2,z,off)=>star(len,w,c1,c2,z,off).map(g=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),r=Math.hypot(x,y),a=Math.atan2(y,x),d=Math.PI/2+off*1.2566,m=a-d-Math.round((a-d)/1.2566)*1.2566,k=m*Math.max(0,1.5-r/len*1.5);p.setXY(i,Math.cos(a+k*.7)*r,Math.sin(a+k*.7)*r)}g.computeVertexNormals();return g});
+return{hy:.86,tilt:-.25,face:1,head:place([...wide(.42,.2,0xffb000,0xffe040,0,0),...wide(.22,.11,0xffffff,0xfff0a0,.035,.5),ball(.075,0xfff8d8,0,0,.05,1,1),ball(.03,0xe03028,0,0,.125)],0,.08,0),
+stem:[...stem(.86,.03,DARK),...[0,3.14,1.4,4.5].map((a,i)=>leaf(.3,.17,[.45,.62,.6],0,.2+i*.1,0,a,.2,{shape:'point',frill:.045,nu:8}))]}},
+/* wiry stems with small pleated violet-blue bells, points turned out */
+harebell(){const bell=(x,y,z,s)=>{const g=[paint(new T.SphereGeometry(.085,8,4,0,7,0,Math.PI/2),0x4858d8),paint(new T.CylinderGeometry(.085,.1,.1,10,1,true),0x6878f0).translate(0,-.05,0),ball(.018,0xffffff,0,-.19,0,2.5)];
+for(let i=0;i<5;i++)g.push(petal(.15,.13,(u)=>mix(0x5868e0,0x8088f8,u),{curl:.06,cup:.2}).rotateZ(-1.05).translate(.085,-.06,0).rotateY(i*1.256));return place(g,x,y,z,0,s)};
+return{hy:.55,face:1,head:[...stalk([[0,0,0],[.02,.3,0],[.09,.41,0],[.17,.4,0],[.19,.34,0]],.01,0x5a7a50),...stalk([[0,.05,0],[-.15,.26,.02],[-.23,.27,.02],[-.26,.21,.02]],.01,0x5a7a50),...stalk([[.02,.18,0],[.05,.24,.14],[.06,.2,.18]],.009,0x5a7a50),
+...bell(.19,.32,0,1.15),...bell(-.26,.2,.02,1.05),...bell(.06,.18,.18,.85)],
+stem:[...stem(.55,.012),...[.3,1.9,3.6,5.1].map((a,i)=>leaf(.26,.028,LEAF,0,.03+i*.07,0,a,.55,{shape:'strap'}))]}},
+/* a little pink water lily: upright pointed cup on two round pads */
+puddle(){const tier=(n,len,up,off,c)=>ring(n,()=>petal(len,.13,(u)=>mix(0xfff0f4,c,u*1.2),{shape:'point',cup:.5}).rotateZ(up).translate(.035,0,0),off);
+const pad=(x,z,r,yaw)=>paint(new T.CircleGeometry(r,14,.35,Math.PI*1.82),[.9,1.1,.8]).rotateX(-Math.PI/2).rotateY(yaw).translate(x,.035,z);
+return{hy:.09,face:1,head:[...tier(8,.3,.55,0,0xff5890),...tier(6,.26,1.0,.5,0xff88b0),ball(.075,0xffd020,0,.08,0,.9,1),...ring(7,()=>ball(.022,0xff9800,.06,.14,0))],stem:[pad(-.14,-.04,.3,.6),pad(.22,.12,.19,3.6)]}},
+/* a proper iris: three arching standards, three drooping bearded falls, sword leaves */
+rainbow(){const std=(i)=>petal(.42,.3,(u)=>mix(RBOW[i*2+1],0xffffff,.3-u),{shape:'broad',cup:.5,curl:-.02,frill:.015}).rotateZ(1.15).translate(.04,.02,0).rotateY(i*2.094+1.571);
+const fall=(i)=>petal(.5,.34,(u,v)=>u<.5&&Math.abs(v)<.2?0xffe020:u<.55&&Math.abs(v)<.75?0xffffff:RBOW[i*2],{shape:'broad',lift:.26,curl:-.3,frill:.014,nu:8}).translate(.04,0,0).rotateY(i*2.094-Math.PI/2+.3);
+return{hy:1.04,tilt:.45,face:1,head:[...[0,1,2].map(std),...[0,1,2].map(fall),ball(.06,0xfff0c0,0,0,0,1.5)],
+stem:[...stem(1.04,.033),ball(.06,[.9,1.1,.9],0,.93,0,1.8),...[[-.1,3.3,1.4,.9],[.08,.1,1.3,.72],[-.03,1.5,1.2,.55]].map(([x,a,u,l])=>leaf(l,.09,BLUEG,x,0,0,a,u,{shape:'point',curl:0}))]}},
+/* a tall frothy flat-topped cloud of tiny pale tufts */
+mist(){const head=[];for(let i=0;i<26;i++){const a=i*2.4,r=.33*Math.sqrt((i+.5)/26),x=Math.cos(a)*r,z=Math.sin(a)*r*.75,y=.22-r*r*.9+(i%3)*.025;
+if(i%3===0)head.push(...stalk([[0,-.02,0],[x,y,z]],.008,0x8a9a98));head.push(ball(.052,i%4===0?0xffffff:i%2?0xd0e0ff:0xe8f0ff,x,y,z,.75));
+for(let j=0;j<4;j++){const b=j*1.57+i;head.push(paint(new T.OctahedronGeometry(.02,0),j%2?0xf8fcff:0xb8c8f0).translate(x+Math.cos(b)*.06,y+.03,z+Math.sin(b)*.06))}}
+return{hy:.9,face:1,head,stem:[...stem(.9,.03,BLUEG),...[.25,.48,.7].flatMap((y,i)=>[0,1,2].map(k=>leaf(.27,.09,SILVER,0,y,0,k*2.094+i,.3)))]}},
+/* a pink star with a comet spray of beaded stamens and fallen starlets about it */
+stardrop(){const star=(n,len,w,c1,c2)=>ring(n,()=>petal(len,w,(u)=>mix(c1,c2,u),{shape:'point',cup:.25,lift:len*.18,nu:4}));
+const head=[...star(6,.3,.13,0xffffff,0xff70b8),ball(.06,0xfff0a0,0,.03,0,1,1)];
+for(let i=0;i<5;i++){const a=i*1.256+.4,x=Math.cos(a)*.2,z=Math.sin(a)*.2;head.push(...stalk([[0,0,0],[x*.6,.27,z*.6],[x*1.25,.31,z*1.25]],.007,0xffd0e8),ball(.033,0xfff060,x*1.3,.31,z*1.3))}
+for(const [x,y,z,s] of[[-.34,-.14,.02,1],[.33,-.26,.04,.8]])head.push(...stalk([[0,-.3,0],[x,y,z]],.009,0x6a9a70),...place(star(5,.13,.07,0xfff0a0,0xff98d0),x,y,z,.6,s));
+return{hy:.62,tilt:.55,face:1,head,stem:[...stem(.62,.024),...[0,2.1,4.2].map(a=>leaf(.24,.06,PALE,0,.05,0,a,.7))]}},
+/* a wide silver trumpet with a pale blue star folded into it, on a twining vine */
+selene(){const n=20,funnel=(()=>{const g=new T.CylinderGeometry(1,1,1,n,5,true),p=g.attributes.position,c=[],C=new T.Color();for(let i=0;i<p.count;i++){const u=p.getY(i)+.5,a=Math.atan2(p.getZ(i),p.getX(i)),k=Math.pow(Math.abs(Math.cos(a*2.5)),6),r=.035+.36*Math.pow(u,2.6)*(1+.1*k*u);p.setXYZ(i,Math.cos(a)*r,u*.34,Math.sin(a)*r);C.set(mix(0xf8fcff,0x88a0ff,k*u*1.1));if(u<.35)C.set(0xfff8c0);c.push(C.r,C.g,C.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();return g})();
+const vine=[];const pts=[];for(let i=0;i<=16;i++){const a=i*.9,r=.09*(1-i/32);pts.push([i<16?Math.cos(a)*r:0,i*.04,i<16?Math.sin(a)*r:0])}
+vine.push(...stalk([[0,0,0],[0,.62,0]],.02,DARK),...stalk(pts,.014,LEAF),...stalk([[0,.34,0],[.2,.42,0],[.28,.5,0],[.24,.55,0],[.2,.51,0]],.009,PALE));
+return{hy:.64,tilt:.9,face:1,head:[funnel,...ring(5,()=>ball(.022,0xffe880,.04,.27,0))],stem:[...vine,...[[.12,3.4],[.28,.4],[.44,2.0]].map(([y,a])=>leaf(.27,.24,DARK,0,y,0,a,.2,{shape:'heart'}))]}},
+/* a short spray of clear blue stars with white hearts */
+snowstar(){const bloom=(x,y,z,s,yaw)=>place([...ring(6,()=>petal(.19,.1,(u)=>u<.42?0xffffff:mix(0x58a8ff,0x1860e8,u-.42),{shape:'point',lift:.05,cup:.2,nu:5})),ball(.04,0xf8f8ff,0,.03,0),ball(.018,0xffd030,0,.065,0)],x,y,z,.8,s,yaw);
+return{hy:.2,face:1,head:[...stalk([[0,0,0],[.02,.34,0]],.016,0x8a5a50),...stalk([[0,.08,0],[-.2,.24,.03]],.013,0x8a5a50),...stalk([[0,.12,0],[.22,.19,.05]],.013,0x8a5a50),...bloom(.02,.36,.01,1.2,0),...bloom(-.21,.25,.05,1.05,-.3),...bloom(.23,.2,.08,.9,.3)],
+stem:[...stem(.2,.022),leaf(.44,.08,LEAF,0,0,0,2.7,.95,{shape:'strap'}),leaf(.38,.08,LEAF,0,0,0,-.5,.75,{shape:'strap'})]}},
+/* a cluster of faceted shards, cyan and lilac, on a glassy stalk */
+crystal(){const shard=(w,h,c,x,z,lx,lz)=>{const g=new T.OctahedronGeometry(1,0).scale(w,h/2,w).translate(0,h/2,0);g.computeVertexNormals();return paint(g,c).rotateX(lx).rotateZ(lz).translate(x,0,z)};
+const head=[shard(.12,.66,0xa8f0ff,0,0,0,0)];for(let i=0;i<6;i++){const a=i*1.047;head.push(shard(.085,.4+(i%2)*.08,i%2?0xc890ff:0x58c8ff,Math.cos(a)*.05,Math.sin(a)*.05,Math.sin(a)*.95,-Math.cos(a)*.95))}
+return{hy:.55,face:1,crystal:1,head,stem:[...stalk([[0,0,0],[-.05,.2,0],[.04,.38,0],[0,.55,0]],.035,[1.6,2,3]),...[0,2.1,4.2].map(a=>leaf(.3,.12,[1.4,2,3.2],0,.05,0,a,.6,{cup:0,curl:0}))]}},
+/* twin long teal trumpets with violet throats, held high */
+deepglow(){const trumpet=(x,y,z,s,yaw)=>{const g=ring(6,i=>{const q=petal(1,.16,(u,v)=>u<.3?0x7020d0:u<.55?mix(0x7020d0,0x20e8c0,(u-.3)*4):Math.abs(v)<.15?0xd0fff0:0x30f0c8,{shape:'broad',nu:8}),p=q.attributes.position;for(let k=0;k<p.count;k++){const u=p.getX(k);p.setXY(k,.03+.09*u+.22*Math.pow(u,4),u*.5-.14*Math.pow(u,6))}q.computeVertexNormals();return q});
+g.push(...ring(3,()=>merge([...stalk([[0,0,0],[.06,.6,0]],.008,0xc0a0ff),ball(.03,0xfff0ff,.062,.62,0)])));return place(g,x,y,z,.62,s,yaw)};
+return{hy:.8,face:1,head:[...stalk([[0,0,0],[0,.22,0],[.1,.34,.02]],.024,0x2a7868),...stalk([[0,0,0],[-.19,.14,0],[-.24,.2,.02]],.022,0x2a7868),...trumpet(.1,.33,.02,1,.45),...trumpet(-.24,.19,.02,.82,-.6)],
+stem:[...stem(.8,.036,[.8,1.2,1.8]),...[.1,.3,.5].flatMap((y,i)=>[0,1].map(k=>leaf(.38,.08,[.8,1.3,2],0,y,0,k*3.14+i*1.9,.55)))]}}
+};
+function ring3(f,len,wid,c,y){return[0,2.1,4.2].flatMap(a=>[-.5,0,.5].map(d=>f(len-Math.abs(d)*.1,wid*.6,c,0,y,0,a+d,.35,{tooth:.04})))}
+
+function buildFlora(s){const f=FLORA[s.id]();s.hg=merge(f.head);s.sg=merge(f.stem);s.hy=f.hy;s.tilt=f.tilt||0;s.face=!!f.face;
+s.pm=(f.shiny||f.crystal?Ph:L)(0xffffff,{vertexColors:true,side:T.DoubleSide});
+if(f.shiny){s.pm.shininess=60;s.pm.specular.setHex(0x886a20)}if(f.crystal){s.pm.shininess=120;s.pm.specular.setHex(0xffffff);s.pm.flatShading=true}
+s.pm.emissive.setHex(s.col).multiplyScalar(.08)}
+
+/* Icons are pictures of the real models, so the journal always matches what grows outside.
+   An unfound flower shows the same outline filled flat. */
+const iconCache={};
+function iconArt(s){if(iconCache[s.id])return iconCache[s.id];const N=256,sc=new T.Scene(),g=new T.Group(),hd=new T.Group();
+g.add(M(s.sg,L(0x4e7f3c,{vertexColors:true,side:T.DoubleSide})));hd.add(M(s.hg,s.pm));hd.position.y=s.hy;hd.rotation.x=s.tilt;g.add(hd);sc.add(g);
+sc.add(new T.HemisphereLight(0xfff4e0,0x8a8468,.95));const d=new T.DirectionalLight(0xffe8c8,.55);d.position.set(-2,3,4);sc.add(d);
+g.rotation.x=.42;sc.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g),c=bb.getCenter(new T.Vector3()),sz=bb.getSize(new T.Vector3()),h=Math.max(sz.x,sz.y)*.54;
+const cm=new T.OrthographicCamera(-h,h,h,-h,.1,20);cm.position.set(c.x,c.y,8);
+const rt=new T.WebGLRenderTarget(N,N),px=new Uint8Array(N*N*4),was=s.pm.emissive.getHex(),a=R.getClearAlpha();s.pm.emissive.setHex(s.col).multiplyScalar(.12);
+R.setClearAlpha(0);R.setRenderTarget(rt);R.clear();R.render(sc,cm);R.readRenderTargetPixels(rt,0,0,N,N,px);R.setRenderTarget(null);R.setClearAlpha(a);rt.dispose();s.pm.emissive.setHex(was);
+const cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),im=x.createImageData(N,N);for(let y=0;y<N;y++)im.data.set(px.subarray((N-1-y)*N*4,(N-y)*N*4),y*N*4);x.putImageData(im,0,0);return iconCache[s.id]=cv}
+function drawIcon(cv,s,sil){const g=cv.getContext('2d'),W=cv.width,art=iconArt(s),m=W*.05,z=W-m*2;g.clearRect(0,0,W,W);
+const flat=c=>{const t=document.createElement('canvas');t.width=t.height=art.width;const x=t.getContext('2d');x.drawImage(art,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,t.width,t.height);return t};
+if(!sil&&s.glow){const r=g.createRadialGradient(W/2,W*.45,W*.05,W/2,W*.45,W*.48);r.addColorStop(0,hex(s.col)+'99');r.addColorStop(1,hex(s.col)+'00');g.fillStyle=r;g.fillRect(0,0,W,W)}
+const ink=flat(sil?'#5a4434':'#2a1810'),o=Math.max(1,W/70);for(let i=0;i<8;i++){const a=i*Math.PI/4;g.drawImage(ink,m+Math.cos(a)*o,m+Math.sin(a)*o,z,z)}
+g.drawImage(sil?ink:art,m,m,z,z)}
+
 /* ===== species ===== */
 const SP=[
-{id:'poppy',name:'Meadow Poppy',lat:'Papaver pratense',r:1,s:'s',type:'round',n:5,col:0xe0604c,cen:0x3b2a22,cm:9,common:1,where:'Open meadow',desc:'Papery red petals that flutter in the lightest breeze.'},
-{id:'butter',name:'Buttercup',lat:'Ranunculus aureus',r:1,s:'s',type:'round',n:5,col:0xf2c94c,cen:0xd98a2e,cm:6,common:1,where:'Open meadow',desc:'So glossy it shines a little gold onto your chin.'},
-{id:'corn',name:'Cornflower',lat:'Centaurea caerulea',r:1,s:'s',type:'narrow',n:9,col:0x6f94d6,cen:0x4a5ea0,cm:8,common:1,where:'Open meadow',desc:'A frilly blue that bees adore. Opal Butterflies rest on nothing else.'},
-{id:'daisy',name:'Ox-eye Daisy',lat:'Leucanthemum bovis',r:1,s:'b',type:'narrow',n:13,col:0xf8f2e4,cen:0xf0c040,cm:7,common:1,where:'Open meadow, even in snow',desc:'The cheerful one. Hardy enough to peep through winter snow.'},
-{id:'fox',name:'Foxglove',lat:'Digitalis vulpina',r:2,s:'s',type:'spike',col:0xb87ab8,cen:0xf4e0f0,cm:30,where:'In the shade beside trees',desc:'Tall spires of speckled bells. Likes a tree to lean on.'},
-{id:'thrift',name:'Sea Thrift',lat:'Armeria maritima',r:3,s:'s',type:'pompom',col:0xeea0b8,cen:0xeea0b8,cm:10,where:'Down on the sandy shore',desc:'Pink pom-poms that grow where salt spray falls.'},
-{id:'violet',name:'Shade Violet',lat:'Viola umbrosa',r:3,s:'s',type:'round',n:5,col:0x8a6ac8,cen:0xf2d27a,cm:5,where:'Hidden behind the cottage',desc:'Shy and small. Never seen where the sun can reach it.'},
-{id:'edel',name:'Hilltop Edelweiss',lat:'Leontopodium colli',r:3,s:'b',type:'star',n:9,col:0xf4f0e6,cen:0xe6d27a,cm:6,where:'Top of the little hill',desc:'Woolly white stars that only grow up high.'},
-{id:'saxi',name:'Cliff Saxifrage',lat:'Saxifraga rupestris',r:3,s:'s',type:'star',n:5,col:0xf2a0a8,cen:0xe8c060,cm:5,where:'On top of the tall rock',desc:'"Stone-breaker". Grows where nobody can step on it.'},
-{id:'moon',name:'Moonbell',lat:'Campanula lunaris',r:3,s:'b',type:'bell',col:0xbfe0ff,cen:0xf6f0c0,cm:12,glow:1.1,where:'Around the pond, only at night',desc:'Glows softly after dark. Closes up and hides by morning.'},
-{id:'truffle',name:'Truffle Lily',lat:'Lilium subterraneum',r:3,s:'b',type:'lily',col:0xec9a52,cen:0x8a4a2a,cm:14,where:'Dug up from sparkling soil',desc:'Its bulb grows deep underground. A gopher speciality!'},
-{id:'pansy',name:'Fairy Pansy',lat:'Viola mystica',r:4,s:'s',type:'pansy',col:0x8a5ac0,cen:0xf6d36a,cm:6,where:'Inside the mushroom ring',desc:'Appears in a fairy ring when somebody dances in it.'},
-{id:'snowdrop',name:'Snowdrop',lat:'Galanthus nivalis',r:1,s:'w',type:'bell',col:0xfbfbf6,cen:0x9fc87a,cm:9,common:1,where:'Open meadow in winter',desc:'Nods its little head as if it is shy of the cold. Robins love it.'},
-{id:'aconite',name:'Winter Aconite',lat:'Eranthis hyemalis',r:1,s:'w',type:'cup',n:6,col:0xf2c94c,cen:0xd98a2e,cm:6,common:1,where:'Open meadow in winter',desc:'A little cup of sunshine sitting on the snow.'},
-{id:'crocus',name:'Frost Crocus',lat:'Crocus glacialis',r:2,s:'w',type:'cup',n:6,col:0xa08ad8,cen:0xf2a040,cm:8,common:1,where:'Open meadow in winter',desc:'Purple goblets that open on bright frosty days.'},
-{id:'xrose',name:'Christmas Rose',lat:'Helleborus natalis',r:3,s:'w',type:'round',n:5,col:0xf6e2e6,cen:0xe6c34a,cm:8,where:'Beneath the Christmas tree',desc:'Blooms in the deepest winter, right on time for presents.'},
-{id:'lotus',name:'Frost Lotus',lat:'Nymphaea crystallina',r:4,s:'w',type:'lily',col:0xbcd8f0,cen:0xf6f0d0,cm:16,glow:.35,where:'Middle of the frozen pond',desc:'Grows up through the ice. Only reachable once the pond freezes.'},
-{id:'yule',name:'Star of Yule',lat:'Stella hiemalis',r:4,s:'w',type:'star',n:5,col:0xf6cf5a,cen:0xfff6d0,cm:7,glow:.8,where:'On the tall rock, on winter nights',desc:'Some say it is a star that fell to look at the snow.'},
-{id:'harebell',name:'Harebell',lat:'Campanula leporis',r:3,s:'b',type:'bell',col:0xa8a0e8,cen:0xf4f0ff,cm:10,where:'Where a well-fed bunny leads you',desc:'Bunnies keep its hiding places secret. Clover loosens their lips.'},
-{id:'puddle',name:'Puddle Lily',lat:'Nymphaea pluvia',r:3,s:'s',type:'cup',n:8,col:0xf6b0c8,cen:0xf2d060,cm:7,where:'In puddles, on rainy days',desc:'Pops up in puddles and vanishes when they dry.'},
-{id:'rainbow',name:'Rainbow Iris',lat:'Iris arcuata',r:4,s:'s',type:'rainbow',col:0xe0a0e0,cen:0xfff6d0,cm:11,glow:.15,where:"At the rainbow's end, after rain",desc:'Grows exactly where a rainbow touches the ground. Never twice in the same place.'},
-{id:'mist',name:'Mistflower',lat:'Eupatorium nebulae',r:3,s:'b',type:'narrow',n:16,col:0xc8d8f0,cen:0xe8f0ff,cm:8,where:'In the meadow on foggy mornings',desc:'So pale it hides inside the fog. Gone by lunchtime.'},
-{id:'stardrop',name:'Stardrop',lat:'Stella caduca',r:4,s:'b',type:'star',n:6,col:0xf8c8e0,cen:0xfff0a0,cm:7,glow:.9,where:'Where a shooting star lands',desc:'On starry nights a shooting star sometimes lands. Something grows there by morning.'},
-{id:'selene',name:'Silver Moonflower',lat:'Ipomoea selene',r:4,s:'b',type:'cup',n:5,col:0xe8eef8,cen:0xc8d8ff,cm:12,glow:.9,where:'On the hill under a full moon',desc:'Opens only in full moonlight, like a little silver trumpet.'},
-{id:'snowstar',name:'Snow Star',lat:'Chionodoxa nivea',r:3,s:'w',type:'star',n:6,col:0x9ec4f0,cen:0xffffff,cm:7,where:'Out in the meadow on snowy days',desc:'Blue stars that pop up during heavy snowfall.'},
-{id:'crystal',name:'Crystal Bloom',lat:'Floris crystallinus',r:3,s:'b',type:'crystal',col:0xa8e0ff,cen:0xe8c8ff,cm:9,glow:.7,where:'Deep in the crystal cave',desc:'Half flower, half gemstone. Hums faintly if you listen.'},
-{id:'deepglow',name:'Deepglow Lily',lat:'Lilium profundum',r:4,s:'b',type:'lily',col:0x70f0d0,cen:0xc0a0ff,cm:15,glow:1.2,where:'On the high ledge in the cave',desc:'The brightest thing underground. You will need to jump.'}];
+{id:'poppy',name:'Meadow Poppy',lat:'Papaver pratense',r:1,s:'s',col:0xe8261c,cen:0x1c1420,cm:9,common:1,where:'Open meadow',desc:'Papery red petals that flutter in the lightest breeze.'},
+{id:'butter',name:'Buttercup',lat:'Ranunculus aureus',r:1,s:'s',col:0xffe018,cen:0xf09000,cm:6,common:1,where:'Open meadow',desc:'So glossy it shines a little gold onto your chin.'},
+{id:'corn',name:'Cornflower',lat:'Centaurea caerulea',r:1,s:'s',col:0x3f6cf0,cen:0x8a48d8,cm:8,common:1,where:'Open meadow',desc:'A frilly blue that bees adore. Opal Butterflies rest on nothing else.'},
+{id:'daisy',name:'Ox-eye Daisy',lat:'Leucanthemum bovis',r:1,s:'b',col:0xffffff,cen:0xffc400,cm:7,common:1,where:'Open meadow, even in snow',desc:'The cheerful one. Hardy enough to peep through winter snow.'},
+{id:'fox',name:'Foxglove',lat:'Digitalis vulpina',r:2,s:'s',col:0xc0329a,cen:0xffd8f0,cm:30,where:'In the shade beside trees',desc:'Tall spires of speckled bells. Likes a tree to lean on.'},
+{id:'thrift',name:'Sea Thrift',lat:'Armeria maritima',r:3,s:'s',col:0xff7ab0,cen:0xffd0e4,cm:10,where:'Down on the sandy shore',desc:'Pink pom-poms that grow where salt spray falls.'},
+{id:'violet',name:'Shade Violet',lat:'Viola umbrosa',r:3,s:'s',col:0x6a22c8,cen:0xffa000,cm:5,where:'Hidden behind the cottage',desc:'Shy and small. Never seen where the sun can reach it.'},
+{id:'edel',name:'Hilltop Edelweiss',lat:'Leontopodium colli',r:3,s:'b',col:0xfbf8ec,cen:0xc8b820,cm:6,where:'Top of the little hill',desc:'Woolly white stars that only grow up high.'},
+{id:'saxi',name:'Cliff Saxifrage',lat:'Saxifraga rupestris',r:3,s:'s',col:0xf04080,cen:0xffd030,cm:5,where:'On top of the tall rock',desc:'"Stone-breaker". Grows where nobody can step on it.'},
+{id:'moon',name:'Moonbell',lat:'Campanula lunaris',r:3,s:'b',col:0xb8e4ff,cen:0xfff2a0,cm:12,glow:1.1,where:'Around the pond, only at night',desc:'Glows softly after dark. Closes up and hides by morning.'},
+{id:'truffle',name:'Truffle Lily',lat:'Lilium subterraneum',r:3,s:'b',col:0xff7a10,cen:0x6a1c08,cm:14,where:'Dug up from sparkling soil',desc:'Its bulb grows deep underground. A gopher speciality!'},
+{id:'pansy',name:'Fairy Pansy',lat:'Viola mystica',r:4,s:'s',col:0x7a38c0,cen:0xffd818,cm:6,where:'Inside the mushroom ring',desc:'Appears in a fairy ring when somebody dances in it.'},
+{id:'snowdrop',name:'Snowdrop',lat:'Galanthus nivalis',r:1,s:'w',col:0xffffff,cen:0x2a9a30,cm:9,common:1,where:'Open meadow in winter',desc:'Nods its little head as if it is shy of the cold. Robins love it.'},
+{id:'aconite',name:'Winter Aconite',lat:'Eranthis hyemalis',r:1,s:'w',col:0xffd010,cen:0x5a9a28,cm:6,common:1,where:'Open meadow in winter',desc:'A little cup of sunshine sitting on the snow.'},
+{id:'crocus',name:'Frost Crocus',lat:'Crocus glacialis',r:2,s:'w',col:0xa070e8,cen:0xff7000,cm:8,common:1,where:'Open meadow in winter',desc:'Purple goblets that open on bright frosty days.'},
+{id:'xrose',name:'Christmas Rose',lat:'Helleborus natalis',r:3,s:'w',col:0xfff0ea,cen:0xffc800,cm:8,where:'Beneath the Christmas tree',desc:'Blooms in the deepest winter, right on time for presents.'},
+{id:'lotus',name:'Frost Lotus',lat:'Nymphaea crystallina',r:4,s:'w',col:0x90d0ff,cen:0xffe870,cm:16,glow:.35,where:'Middle of the frozen pond',desc:'Grows up through the ice. Only reachable once the pond freezes.'},
+{id:'yule',name:'Star of Yule',lat:'Stella hiemalis',r:4,s:'w',col:0xffc820,cen:0xfff0a0,cm:7,glow:.8,where:'On the tall rock, on winter nights',desc:'Some say it is a star that fell to look at the snow.'},
+{id:'harebell',name:'Harebell',lat:'Campanula leporis',r:3,s:'b',col:0x6878f0,cen:0xffffff,cm:10,where:'Where a well-fed bunny leads you',desc:'Bunnies keep its hiding places secret. Clover loosens their lips.'},
+{id:'puddle',name:'Puddle Lily',lat:'Nymphaea pluvia',r:3,s:'s',col:0xff70a0,cen:0xffd020,cm:7,where:'In puddles, on rainy days',desc:'Pops up in puddles and vanishes when they dry.'},
+{id:'rainbow',name:'Rainbow Iris',lat:'Iris arcuata',r:4,s:'s',col:0xe0a0e0,cen:0xfff6d0,cm:11,glow:.15,where:"At the rainbow's end, after rain",desc:'Grows exactly where a rainbow touches the ground. Never twice in the same place.'},
+{id:'mist',name:'Mistflower',lat:'Eupatorium nebulae',r:3,s:'b',col:0xd8e4ff,cen:0xf8fcff,cm:8,where:'In the meadow on foggy mornings',desc:'So pale it hides inside the fog. Gone by lunchtime.'},
+{id:'stardrop',name:'Stardrop',lat:'Stella caduca',r:4,s:'b',col:0xff90c8,cen:0xfff0a0,cm:7,glow:.9,where:'Where a shooting star lands',desc:'On starry nights a shooting star sometimes lands. Something grows there by morning.'},
+{id:'selene',name:'Silver Moonflower',lat:'Ipomoea selene',r:4,s:'b',col:0xe8f0ff,cen:0x88a0ff,cm:12,glow:.9,where:'On the hill under a full moon',desc:'Opens only in full moonlight, like a little silver trumpet.'},
+{id:'snowstar',name:'Snow Star',lat:'Chionodoxa nivea',r:3,s:'w',col:0x3888f8,cen:0xffffff,cm:7,where:'Out in the meadow on snowy days',desc:'Blue stars that pop up during heavy snowfall.'},
+{id:'crystal',name:'Crystal Bloom',lat:'Floris crystallinus',r:3,s:'b',col:0x88e0ff,cen:0xc890ff,cm:9,glow:.7,where:'Deep in the crystal cave',desc:'Half flower, half gemstone. Hums faintly if you listen.'},
+{id:'deepglow',name:'Deepglow Lily',lat:'Lilium profundum',r:4,s:'b',col:0x40f0cc,cen:0x8030d8,cm:15,glow:1.2,where:'On the high ledge in the cave',desc:'The brightest thing underground. You will need to jump.'}];
 const SPI={};SP.forEach(s=>SPI[s.id]=s);
 const inSeason=s=>s.s==='b'||s.s===season[0];
 const VAL=[0,8,20,45,90],GR={C:['Bud',.6],B:['Good',1],A:['Fine',1.3],S:['Perfect',1.8]};
 const RBOW=[0xe06060,0xf09a50,0xf2d060,0x80c070,0x60a0e0,0xa070d0];
-function headGeo(s){const a=[],n=s.n||6,R=(g,i,k=n)=>g.rotateY(i/k*Math.PI*2);let c=null;
-switch(s.type){
-case 'round':for(let i=0;i<n;i++)a.push(R(Sph(.2,12,8).scale(1,.32,.62).translate(.2,0,0).rotateZ(.12),i));c=Sph(.11,12,8).scale(1,.6,1);break;
-case 'pansy':for(let i=0;i<5;i++)a.push(R(Sph(.25,12,8).scale(1,.28,.85).translate(.21,0,0).rotateZ(.1),i,5));c=Sph(.17,12,8).scale(1,.3,1).translate(0,.04,0);break;
-case 'narrow':for(let i=0;i<n;i++)a.push(R(Sph(.2,10,6).scale(1.15,.16,.26).translate(.25,0,0).rotateZ(.15),i));c=Sph(.11,12,8).scale(1,.6,1);break;
-case 'star':for(let i=0;i<n;i++)a.push(R(Sph(.2,10,6).scale(1.35,.24,.4).translate(.26,0,0).rotateZ(.1),i));c=Sph(.09,12,8).scale(1,.6,1);break;
-case 'cup':for(let i=0;i<n;i++)a.push(R(Sph(.16,10,6).scale(1,.28,.55).translate(.15,0,0).rotateZ(1),i));c=Sph(.07,10,6);break;
-case 'lily':for(let i=0;i<6;i++)a.push(R(Sph(.24,10,6).scale(1.3,.24,.5).translate(.26,0,0).rotateZ(.6),i,6));for(let i=0;i<5;i++)a.push(R(Sph(.18,10,6).scale(1.2,.24,.5).translate(.18,0,0).rotateZ(1.05),i+.5,5));c=Sph(.08,10,6).translate(0,.12,0);break;
-case 'rainbow':for(let i=0;i<6;i++)a.push(tint(R(Sph(.24,10,6).scale(1.3,.22,.48).translate(.27,0,0).rotateZ(i%2?.9:.25),i,6),RBOW[i]));c=Sph(.08,10,6).translate(0,.06,0);break;
-case 'crystal':for(let i=0;i<6;i++)a.push(R(new T.OctahedronGeometry(.16,0).scale(.55,.25,1.6).translate(.24,.04,0).rotateZ(.25),i,6));a.push(new T.OctahedronGeometry(.14,0).scale(1,1.6,1).translate(0,.1,0));c=null;break;
-case 'bell':a.push(new T.ConeGeometry(.18,.32,16,1,true).translate(0,-.16,0),Sph(.18,16,6,0,Math.PI*2,0,Math.PI*.4).scale(1,.4,1),new T.CylinderGeometry(.012,.012,.25,4).translate(.12,.1,0).rotateZ(.4));c=Sph(.06,8,6).translate(0,-.33,0);break;
-case 'pompom':a.push(lumpy(.24,2),Sph(.13,10,6).translate(0,-.26,0));c=null;break;
-case 'spike':a.push(new T.CylinderGeometry(.025,.03,.9,6).translate(0,.25,0));for(let i=0;i<7;i++){const y=i*.11-.1,sz=1-i*.1;a.push(new T.ConeGeometry(.1*sz,.2*sz,12,1,true).translate(0,-.1*sz,0).rotateX(Math.PI*.15).translate(0,0,.07).rotateY(i*2.1).translate(0,y,0))}c=Sph(.05,8,6).translate(0,.72,0);break}
-s.hg=merge(a);s.cg=c;s.tilt={round:.75,pansy:.75,narrow:.75,star:.75,rainbow:.6,cup:.35,lily:.3,crystal:.2,pompom:0,bell:0,spike:0}[s.type];s.dbl=s.type==='bell'||s.type==='spike';
-const vc=s.type==='rainbow';s.pm=(s.type==='crystal'?Ph:L)(vc?0xffffff:s.col,{side:s.dbl?T.DoubleSide:T.FrontSide,vertexColors:vc});if(s.type==='crystal'){s.pm.shininess=120;s.pm.specular.setHex(0xffffff)}s.pm.emissive.setHex(s.col).multiplyScalar(.08);s.cmM=L(s.cen)}
-SP.forEach(headGeo);
+SP.forEach(buildFlora);
 
-const stemM=L(0x4e7f3c),lfG=Sph(.17,10,6).scale(1,.22,.5).translate(.16,0,0);
-const plantG=merge([new T.CylinderGeometry(.035,.05,.7,6).translate(0,.35,0),lfG.clone().rotateZ(.3).translate(0,.2,0),lfG.clone().rotateZ(.3).rotateY(2.6).translate(0,.32,0)]);
+const stemM=L(0x4e7f3c,{vertexColors:true,side:T.DoubleSide});
 let flowers=[];
-function mkFlower(sp,x,z,o={}){const g=new T.Group(),hd=new T.Group();const st=M(plantG,stemM);st.rotation.y=Math.random()*6;g.add(st);
-hd.add(M(sp.hg,sp.pm));if(sp.cg)hd.add(M(sp.cg,sp.cmM));hd.position.y=sp.type==='bell'?.78:.72;hd.rotation.x=sp.tilt;g.add(hd);
-const y=o.y!=null?o.y:groundAt(x,z,99),sc=sp.r>=3?1.7:1.5;g.position.set(x,y,z);g.scale.setScalar(.001);g.rotation.y=sp.tilt?rand(-.4,.4):rand(0,6);shad(g);ao(g,0,0,.36,.36,.5);scene.add(g);
+function mkFlower(sp,x,z,o={}){const g=new T.Group(),hd=new T.Group();g.add(M(sp.sg,stemM));
+hd.add(M(sp.hg,sp.pm));hd.position.y=sp.hy;hd.rotation.x=sp.tilt;g.add(hd);
+const y=o.y!=null?o.y:groundAt(x,z,99),sc=sp.r>=3?1.7:1.5;g.position.set(x,y,z);g.scale.setScalar(.001);g.rotation.y=sp.face?CYAW+rand(-.4,.4):rand(0,6);shad(g);ao(g,0,0,.36,.36,.5);scene.add(g);
 const f={sp,g,hd,x,z,y,st:'grow',t:-(o.delay||0),ph:Math.random()*9,sc,bloom:o.bloom!=null?o.bloom:rand(.15,1),perfect:Math.random()<(sp.r>=3?.25:.12),size:+(sp.cm*rand(.8,1.25)).toFixed(1),hab:o.hab||null,garden:o.garden||null};flowers.push(f);return f}
 function grade(f){return f.bloom<.6?'C':f.perfect&&f.bloom>=1?'S':f.size>=f.sp.cm*1.1?'A':'B'}
 function clearOf(x,z,pad){if(cols.some(o=>!o.off&&Math.hypot(o.x-x,o.z-z)<o.r+pad))return false;
@@ -752,26 +928,6 @@ const dynHab={};// event habitats, positioned at runtime
 ['puddle','rainbow','mist','stardrop','snowstar','harebell'].forEach(id=>{dynHab[id]=[]});
 const selHab=hab('selene',HILL.x+1.3,HILL.z-.9,()=>isNight()&&WX.type==='fullmoon');
 
-/* icons */
-function drawIcon(cv,s,sil){const g=cv.getContext('2d'),W=cv.width;g.clearRect(0,0,W,W);g.save();g.scale(W/96,W/96);g.translate(48,44);g.lineJoin='round';
-const ink=sil?'#5a4434':'#3a241a',fc=sil?'#5a4434':hex(s.col),cc=sil?'#5a4434':hex(s.cen),stem=sil?'#5a4434':'#5f8a48';
-if(!sil&&s.glow){const r=g.createRadialGradient(0,-4,4,0,-4,40);r.addColorStop(0,hex(s.col)+'aa');r.addColorStop(1,hex(s.col)+'00');g.fillStyle=r;g.fillRect(-48,-48,96,96)}
-g.strokeStyle=stem;g.lineWidth=4;g.beginPath();g.moveTo(0,s.type==='bell'?-10:8);g.quadraticCurveTo(s.type==='bell'?14:3,20,0,46);g.stroke();
-g.fillStyle=stem;g.beginPath();g.ellipse(-9,30,9,3.5,-.5,0,7);g.fill();
-g.strokeStyle=ink;g.lineWidth=2.5;const P=f=>{g.fillStyle=f;g.fill();g.stroke()};const n=s.n||6;
-switch(s.type){
-case 'round':case 'pansy':for(let i=0;i<(s.type==='pansy'?5:n);i++){g.save();g.rotate(i/n*Math.PI*2);g.beginPath();g.ellipse(0,-15,11,13,0,0,7);P(fc);g.restore()}g.beginPath();g.arc(0,0,s.type==='pansy'?11:7,0,7);P(cc);break;
-case 'narrow':for(let i=0;i<n;i++){g.save();g.rotate(i/n*Math.PI*2);g.beginPath();g.ellipse(0,-17,4.5,14,0,0,7);P(fc);g.restore()}g.beginPath();g.arc(0,0,8,0,7);P(cc);break;
-case 'star':for(let i=0;i<n;i++){g.save();g.rotate(i/n*Math.PI*2);g.beginPath();g.moveTo(-6,-4);g.lineTo(0,-30);g.lineTo(6,-4);g.closePath();P(fc);g.restore()}g.beginPath();g.arc(0,0,7,0,7);P(cc);break;
-case 'rainbow':for(let i=0;i<6;i++){g.save();g.rotate(i/6*Math.PI*2);g.beginPath();g.ellipse(0,-16,8,15,0,0,7);P(sil?fc:hex(RBOW[i]));g.restore()}g.beginPath();g.arc(0,0,6,0,7);P(cc);break;
-case 'crystal':for(let i=0;i<6;i++){g.save();g.rotate(i/6*Math.PI*2);g.beginPath();g.moveTo(0,-4);g.lineTo(-6,-16);g.lineTo(0,-30);g.lineTo(6,-16);g.closePath();P(i%2&&!sil?cc:fc);g.restore()}g.beginPath();g.moveTo(0,-9);g.lineTo(6,0);g.lineTo(0,9);g.lineTo(-6,0);g.closePath();P(sil?fc:'#ffffff');break;
-case 'cup':for(const [x,r] of[[-10,-.3],[10,.3],[0,0]]){g.save();g.translate(x,0);g.rotate(r);g.beginPath();g.ellipse(0,-10,8,16,0,0,7);P(fc);g.restore()}g.beginPath();g.arc(0,-2,4,0,7);P(cc);break;
-case 'lily':for(const [x,r] of[[-14,-.7],[14,.7],[-6,-.25],[6,.25],[0,0]]){g.save();g.translate(x*.6,4);g.rotate(r);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-10,-14,0,-30);g.quadraticCurveTo(10,-14,0,0);P(fc);g.restore()}g.beginPath();g.arc(0,0,4,0,7);P(cc);break;
-case 'bell':g.beginPath();g.moveTo(-12,6);g.quadraticCurveTo(-12,-14,0,-14);g.quadraticCurveTo(12,-14,12,6);g.quadraticCurveTo(0,0,-12,6);P(fc);g.beginPath();g.arc(0,8,3,0,7);P(cc);break;
-case 'pompom':g.beginPath();g.arc(0,-6,18,0,7);P(fc);if(!sil){g.fillStyle='rgba(255,255,255,.45)';for(let i=0;i<9;i++){g.beginPath();g.arc(Math.cos(i*2.4)*10,-6+Math.sin(i*2.4)*10,2.5,0,7);g.fill()}}break;
-case 'spike':g.strokeStyle=stem;g.lineWidth=3;g.beginPath();g.moveTo(0,8);g.lineTo(0,-36);g.stroke();g.strokeStyle=ink;g.lineWidth=2;for(let i=0;i<6;i++){const y=4-i*8,x=(i%2?1:-1)*5,sz=1-i*.1;g.beginPath();g.ellipse(x,y,7*sz,5*sz,i%2?.3:-.3,0,7);P(fc)}break}
-if(!sil){g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(-5,-20,3,6,-.5,0,7);g.fill()}
-g.restore()}
 function drawHat(cv,id){const g=cv.getContext('2d'),W=cv.width;g.clearRect(0,0,W,W);g.save();g.scale(W/96,W/96);g.translate(48,56);g.lineJoin='round';g.strokeStyle='#3a241a';g.lineWidth=3;const P=f=>{g.fillStyle=f;g.fill();g.stroke()};
 switch(id){case 'party':g.beginPath();g.moveTo(-18,14);g.lineTo(0,-34);g.lineTo(18,14);g.closePath();P('#f2c25c');g.beginPath();g.arc(0,-36,6,0,7);P('#fff6e6');break;
 case 'beret':g.beginPath();g.ellipse(0,0,32,12,-.15,0,7);P('#8a4a6a');g.beginPath();g.rect(-2,-16,4,6);P('#8a4a6a');break;
@@ -1058,7 +1214,7 @@ if(gb)await say([[SG,`${amt} coins. Pleasure doing business. Mostly mine.`],[SM,
 else{await say([[SM,amt>=V*2?`${amt} coins. That's... more than double what it's worth.`:amt>V*1.3?`${amt} coins. You drive a hard bargain, Gus!`:pickOne([`Deal! ${amt} coins.`,`Pleasure doing business! ${amt} coins.`])],[SE,wasW?`My ${s.name}! I'm going to keep it forever!`:pickOne(['Yaaay! Flowers!','Thank you, Mr Gopher!','I love it!'])]]);
 if(amt>=V*2&&!S.badges.tooth)await toothCeremony()}
 const r=hagRes;hagRes=null;if(r)r()}
-function mkFlowerModel(s){const g=new T.Group(),hd=new T.Group();g.add(M(plantG,stemM));hd.add(M(s.hg,s.pm));if(s.cg)hd.add(M(s.cg,s.cmM));hd.position.y=.72;hd.rotation.x=s.tilt;g.add(hd);g.scale.setScalar(.9);g.position.y=-.35;return g}
+function mkFlowerModel(s){const g=new T.Group(),hd=new T.Group();g.add(M(s.sg,stemM));hd.add(M(s.hg,s.pm));hd.position.y=s.hy;hd.rotation.x=s.tilt;g.add(hd);g.scale.setScalar(.9);g.position.y=-.35;return g}
 async function toothCeremony(){await say([[SE,'Magnús, he did it AGAIN!'],[SM,'Fine. FINE. Erika, get the thing.'],[SE,'Ta-daa!']]);
 S.badges.tooth=1;applyLook();save(true);sfx.fanfare();burst(pl.x,pl.y+1.2,pl.z+.5,[0xf2c25c,0xfff6d0],30,{spd:2.5,up:4});banner('Golden Tooth!','Hardest Bargainer in the Whole World');
 await say([[SE,'The Golden Tooth! For the hardest bargainer in the whole entire world!'],[SG,'I accept this honour. Reluctantly. For a small fee.'],[SM,'NO fee!']])}
