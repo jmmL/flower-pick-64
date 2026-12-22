@@ -35,7 +35,9 @@ function ringCheck(){if(season==='winter'||pansyCD>0||area!=='top')return;if(Mat
 pansyCD=60;sfx.magic();burst(RING.x,.6,RING.z,[0xf6d36a,0xd8b8ff,0xffffff],40,{spd:3,up:6,life:1.4});const f=mkFlower(SPI.pansy,RING.x+.6,RING.z+.5,{delay:.8,bloom:rand(.7,1)});f.perfect=Math.random()<.5}
 
 /* ===== tunnels ===== */
-async function burrow(from){const opts=TUN.filter(t=>t!==from);const i=await ask('',playAs==='erika'&&!S.seen.etun?"Erika isn't a gopher... but she's very small. Where to?":'Where shall we burrow to?',opts.map(t=>({t:t.n})).concat(['Stay here']));S.seen.etun=1;
+/* you can travel to the cottage, the cave, and any burrow you have come across on foot */
+const holeKnown=t=>t.id==='home'||t.id==='cave'||!!(S.q.holes&&S.q.holes[t.id]);
+async function burrow(from){const opts=TUN.filter(t=>t!==from&&holeKnown(t));const i=await ask('',playAs==='erika'&&!S.seen.etun?"Erika isn't a gopher... but she's very small. Where to?":'Where shall we burrow to?',opts.map(t=>({t:t.n})).concat(['Stay here']));S.seen.etun=1;
 if(i>=opts.length){endTalk();return}const to=opts[i];endTalk();mode='busy';tgt=null;
 sfx.tunnel();burst(from.x,.3,from.z,season==='winter'&&from.id!=='cave'?0xffffff:0x8a6040,12,{k:'dirt',spd:2,up:5});pl.x=from.x;pl.z=from.z;pl.pose='dive';await wait(.45);await fadeOut();
 pl.x=to.x;pl.z=to.z+.05;pl.y=-1.2;pl.vy=0;area=to.id==='cave'?'cave':'top';want=autoSong();snapCam();await wait(.25);

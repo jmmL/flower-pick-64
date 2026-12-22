@@ -40,3 +40,7 @@ else if(q.lights===2&&nf<.3){q.lights=3;save()}
 const on=q.lights===2;if(on!==lit){lit=on;shine(on)}
 if(on)bulbs.forEach((b,i)=>b.scale.setScalar(1+.18*Math.sin(now*2+i*1.7)))});
 {const before=clearOf;clearOf=(x,z,pad)=>!(x>x0-1-pad&&x<x1+1+pad&&Math.abs(z-C.z)<HW+1+pad)&&before(x,z,pad)}}
+
+/* coming across a burrow on foot opens it for travel */
+perFrame.push(()=>{if(mode!=='play'||area!=='top')return;const t=TUN.find(t=>!holeKnown(t)&&Math.hypot(t.x-pl.x,t.z-pl.z)<3.2);if(!t)return;
+(S.q.holes||(S.q.holes={}))[t.id]=1;save();sfx.pop();hint(`Found a burrow: ${t.n}. You can travel here from any other hole now.`,4)});
