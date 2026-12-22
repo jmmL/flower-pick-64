@@ -3,7 +3,7 @@
    ground unlit. Instead the Lambert and Phong shaders get a small per-pixel cone. It casts no shadows
    and costs almost nothing by day. The typed arrays are shared by reference with every material. */
 const lampP=new Float32Array(4),lampD=new Float32Array(4); // xyz position and strength; xyz direction
-for(const lib of[T.ShaderLib.lambert,T.ShaderLib.phong,T.ShaderLib.standard]){lib.uniforms.lampP={value:lampP};lib.uniforms.lampD={value:lampD};
+for(const lib of[T.ShaderLib.lambert,T.ShaderLib.phong]){lib.uniforms.lampP={value:lampP};lib.uniforms.lampD={value:lampD};
 lib.vertexShader='varying vec3 vLampW,vLampN;\n'+lib.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
 {vec4 lw=vec4(transformed,1.);vec3 ln=objectNormal;
 #ifdef USE_INSTANCING
