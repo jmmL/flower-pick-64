@@ -123,7 +123,8 @@ const O=STYLE.outline;
 if(O.on&&post){
  cam.near=1;cam.updateProjectionMatrix();
  Object.assign(compM.uniforms,{tD:{value:null},lPx:{value:new T.Vector2()},lInk:{value:new T.Color(O.colour)},lInkA:{value:O.strength},lThin:{value:O.thin/O.width},lCrease:{value:O.crease},lNF:{value:new T.Vector2(cam.near,cam.far)}});
- compM.fragmentShader=`uniform sampler2D tD;uniform vec2 lPx,lNF;uniform vec3 lInk;uniform float lInkA,lThin,lCrease;
+ compM.fragmentShader=`uniform highp sampler2D tD;/* phones read a sampler at half precision unless told otherwise: the ground turns to stripes */
+ uniform vec2 lPx,lNF;uniform vec3 lInk;uniform float lInkA,lThin,lCrease;
  float invZ(vec2 p){return (lNF.y-texture2D(tD,p).x*(lNF.y-lNF.x))/(lNF.x*lNF.y);}
  `+compM.fragmentShader.replace('c+=b*k;',`{vec2 x=vec2(lPx.x,0.),y=vec2(0.,lPx.y),p=x*lThin,q=y*lThin;
  float a=invZ(vUv),l=invZ(vUv-x),r=invZ(vUv+x),u=invZ(vUv+y),d=invZ(vUv-y),l2=invZ(vUv-p),r2=invZ(vUv+p),u2=invZ(vUv+q),d2=invZ(vUv-q);
