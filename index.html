@@ -2327,7 +2327,7 @@ for(const m of p.ms){const a=m.material;a.transparent=p.o<.99;a.opacity=p.o;a.de
 
 /* ===== the rockery on the hill, the rusty key under one of its rocks, and the chest it opens ===== */
 {const rockGeo=(()=>{const g=new T.DodecahedronGeometry(1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=1+.16*Math.sin(x*5+y*3)*Math.sin(z*4+1);p.setXYZ(i,x*f,y*f,z*f)}g.computeVertexNormals();return g})();
-const greys=[0xffffff,0xd8d0c4,0xc8ccd0,0xe8dcc4].map(c=>L(c,{map:rockT,flatShading:true})),moss=L(0x6f9a4c),mossSnow=L(0xfbf8f2),caps=[];
+const greys=[0xffffff,0xd8d0c4,0xc8ccd0,0xe8dcc4].map(c=>L(c,{map:rockT})),moss=L(0x6f9a4c),mossSnow=L(0xfbf8f2),caps=[];
 const at=(dx,dz)=>{const x=HILL.x+dx,z=HILL.z+dz;return{x,z,y:groundAt(x,z,0)}};
 const boulder=(parent,x,y,z,s,i)=>{const m=prop(parent,rockGeo,greys[i%4],x,y,z);m.scale.set(s*1.1,s*.72,s);m.rotation.set(rnd()*.5-.25,rnd()*6,rnd()*.5-.25);shad(m,true);
 const c=prop(parent,Sph(1,8,6),moss,x-s*.1,y+s*.55,z+s*.15);c.scale.set(s*.6,s*.2,s*.5);caps.push(c);return m};
