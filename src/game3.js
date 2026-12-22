@@ -33,7 +33,7 @@ nf=t<.68?0:t<.74?(t-.68)/.06:t<.9?1:t<.95?1-(t-.9)/.05:0;
 mix('fog',scene.fog.color);if(WX.fog>0)scene.fog.color.lerp(tc3.set(nf>.5?0x5a6480:0xe8e8e4),WX.fog*.7);
 mix('hs',hemi.color);mix('hg',hemi.groundColor);hemi.intensity=mixN('hi');mix('dc',dl.color);dl.intensity=mixN('di');fill.intensity=.22;
 scene.fog.near=lerp(lerp(34,18,WX.rain),5,WX.fog);scene.fog.far=lerp(lerp(95,70,WX.rain),34,WX.fog);
-const sa=clamp(t/.68,0,1);{const lp=rv(lerp(-30,26,sa),22),/* the shadows travel with the view, reaching further ahead than behind */ax=look.x-cam.position.x,az=look.z-cam.position.z,al=Math.hypot(ax,az)||1,fx=area==='cave'?0:Math.round(look.x+ax/al*10),fz=area==='cave'?0:Math.round(look.z+az/al*10);dl.position.set(lp.x+fx,34-Math.abs(sa-.5)*16,lp.z+fz);dl.target.position.set(fx,0,fz)}
+aimSun(t);
 skyColours(a,b,k,rw);
 setSky(t);ffM.opacity=nf*.9*(1-WX.rain);
 winM.emissive.setHex(0xe09040).multiplyScalar(.12+.9*Math.max(nf,WX.rain*.5));win60M.emissive.copy(winM.emissive);
