@@ -1301,7 +1301,7 @@ const RANKS=[{n:'Young Naturalist',c:0x86a85a,at:0},{n:'Senior Naturalist',c:0xc
 const found=()=>Object.keys(S.journal).length;
 const rankDue=()=>{let r=0;RANKS.forEach((k,i)=>{if(found()>=k.at)r=i});return r};
 const CROWN={spring:['primrose','tulip','bluebell','daisy','violet'],autumn:['michaelmas','saffron','heather','daisy','thrift'],summer:['poppy','butter','corn','daisy','fox'],winter:['snowdrop','aconite','crocus','daisy','xrose']};
-const pending=()=>!S.intro||rankDue()>S.rank||(!S.q.crownAsk&&found()>=5)||(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1);
+const pending=()=>!S.intro||rankDue()>S.rank||(!S.q.crownAsk&&found()>=5)||(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1)||storyDue();
 function updHud(){$('sc').textContent=S.coins;$('spc').textContent=found()+'/'+SP.length;$('clvw').hidden=!clover;$('clvn').textContent=clover;
 const w={clear:season==='winter'?'Crisp':'Sunny',rain:'Rainy',fog:'Foggy',stars:'Starry',fullmoon:'Full moon',snow:'Snowy'}[S.wx]||'';$('dayl').textContent='Day '+S.day+(w?' · '+w:'')}
 let hintT=0;function hint(t,d=4){$('hint').textContent=t;$('hint').hidden=!t;hintT=d}
@@ -1352,6 +1352,7 @@ const m=season==='winter'?['Brrr! Hi Gus! Found anything frosty?',"Oh no, it's G
 const sl={spring:['Look, blossom! It is snowing pink!','I saw a duck! A real one!'],autumn:['I found the BIGGEST leaf.','Sue needs a cuddle, I think.']}[season];const e=sl&&Math.random()<.6?sl:hat&&Math.random()<.6?[`Ooh, your ${hat.n}! I made that!`]:season==='winter'?['My hat has a pom-pom!','I can see my breath! Hahh!','Is it nearly Christmas?']:['Hi Gussy!','I found a ladybird! It flew away.','Can I see your flowers?','I like your whiskers.'];
 return[[SM,pickOne(m)],[SE,pickOne(e)]]}
 async function kidsTalk(){sfx.open();talkCam=true;openBox();
+if(storyDue())return storyMoment();
 if(playAs==='erika')return erikaTalk();
 if(!S.intro)return introTalk();
 while(rankDue()>S.rank){const r=await rankCeremony(S.rank+1);if(r==='exit')return}
@@ -1359,7 +1360,7 @@ if(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1){S.q.fairAsk=1;save();await say([[S
 if(!S.q.crownAsk&&found()>=5){S.q.crownAsk=1;save();const need=CROWN[season].map(id=>SPI[id].name);await say([[SE,'Gus... can you help me with something? It\'s really important.'],[SE,`I want to make a flower crown! I need a ${need.slice(0,-1).join(', ')} and a ${need[need.length-1]}.`],[SM,"If she gets a crown, she wants a maypole dance. With ribbons. And everyone has to dance."],[SE,'EVERYONE.']]);return kidsMenu(false)}
 return kidsMenu(true)}
 async function kidsMenu(first){if(first)await say(greet());
-for(;;){const o=[['Sell a sample',sellFlow],["Erika's Hat Stall",hatShop]];
+for(;;){const o=[['Sell a sample',sellFlow]];if(S.q.stall)o.push(["Erika's Hat Stall",hatShop]);
 if(S.q.crownAsk&&!S.q.crownDone)o.push(['Give Erika the crown flowers',giveCrown]);
 if(S.q.fairAsk&&!S.q.fairDone)o.push(['Give Magnús a perfect specimen',giveFair]);
 if(S.q.crownDone)o.push(['Maypole dance!',()=>maypoleDance(false)]);
@@ -1372,7 +1373,7 @@ async function introTalk(){S.intro=true;save();await say([[SM,"Hi Gus! It's me, 
 [SM,"Walk up to a flower and press A to take a sample. It goes in your Flora Journal. Press Start to read it."],
 [SE,'Some flowers are super duper rare! They hide in funny places. And some only come out in rain, or fog, or at night!'],
 [SM,"Bring us your samples and we'll buy them. Mum says never haggle with a gopher, but how bad can it be?"],[SE,'Bad.'],
-[SE,"If you get stuck, we sell secrets! Ten coins! And I made hats!"],[SM,"There's no hurry. Have fun exploring, Gus!"]]);endTalk();hint('Walk to a flower and press A to take a sample',6)}
+[SE,"If you get stuck, we sell secrets! Ten coins! And I am making hats!"],[SM,"There's no hurry. Have fun exploring, Gus!"]]);endTalk();hint('Walk to a flower and press A to take a sample',6)}
 async function askWish(){const s=SPI[S.wish];await say([[SE,`I really really want a ${s.name}!`],[SM,`If you bring her one, we'll pay extra. Please don't haggle too hard. It's for her.`],[SM,`Our book says: "${s.where}."`]])}
 const HINTS={fox:"Foxgloves like shade. Look right up against the tree trunks.",thrift:"There are pink pom-poms growing down on the beach. Walk off the grass onto the sand!",violet:"Erika hid behind the cottage once and found tiny purple flowers there.",edel:"Something white grows right on the very top of the little hill.",saxi:"There's a flower on top of the tall rock. You'll have to jump up! Press B!",moon:"Come to the pond at night. Something glows there. We have to be in bed by then though...",truffle:"See the sparkly soil? Gophers are good at digging, aren't they? Press A on it!",pansy:"Grandma says if you jump in the middle of the mushroom ring, fairies leave a present.",snowdrop:"Snowdrops grow all over the snow. Look for little white bells.",aconite:"Little yellow cups pop up through the snow.",crocus:"There are purple crocuses in the snow somewhere, but not many.",xrose:"Look under the Christmas tree! Not just presents under there...",lotus:"The pond is frozen! You can walk right out to the middle now.",yule:"On winter nights, something shines on top of the tall rock. Like a star!",poppy:"Red poppies are everywhere in summer.",butter:"Yellow buttercups grow all over the meadow.",corn:"The blue frilly ones are cornflowers. They're all over.",daisy:"Daisies grow everywhere, even in winter!",
 harebell:"Bunnies know where Harebells hide. Pick some clover, then feed a bunny. It'll show you!",puddle:"When it rains, flowers grow in the puddles! Then they're gone when it dries up.",rainbow:"After rain there's sometimes a rainbow. Go to where it touches the ground!",mist:"On foggy mornings, pale flowers come out in the meadow. Go before lunch!",stardrop:"On starry nights, watch for a shooting star. Sometimes one lands on the island!",selene:"When the moon is full, something silver opens on the hill.",snowstar:"When it snows really hard, blue stars pop up in the meadow.",crystal:"There are holes all over the island. Burrow into one, Gus. You can go all the way to a crystal cave!",deepglow:"In the crystal cave there's a high ledge. Something very bright grows up there."};
@@ -2043,7 +2044,9 @@ frogs.forEach(o=>{o.croak=Math.max(0,o.croak-dt);const k=o.croak>0?Math.sin(o.cr
 if(o.in){o.t=Math.min(1,o.t+dt*1.1);o.f.position.set(o.x*(1-o.t*.35),.74*(1-o.t)+Math.sin(o.t*Math.PI)*1.2-o.t*.22,o.t*1.75)}else o.f.position.y=.74+k*.08+Math.max(0,Math.sin(now*2+o.i*2.1)-.9)*1.4})});
 onSeason.push(()=>{if(game){stop();closeMg()}else reset()})}
 
-/* --- spring: Erika's egg golf --- */
+/* --- spring: egg golf, presided over by Barnaby, a very large Flemish rabbit --- */
+/* Where it all happens: the rabbit, the painting table and the tee. Move TEE and everything follows. */
+const TEE={x:-16,z:0},HOST='Barnaby';
 const EGGCOL=['#f6b0c8','#9ad0f0','#fbe37a','#c0a8f0','#a8e0a0','#fff6e6'],PAINT=['#c8243c','#2f6fc0','#2f8a4c','#7a3ab0','#e07818','#fffaf0'],FOILC=['#e8c050','#70a8e8','#e87098'];
 function eggPath(c,x,y,r){c.beginPath();c.moveTo(x,y-r*1.3);c.bezierCurveTo(x+r*.7,y-r*1.3,x+r,y-r*.35,x+r,y+r*.2);c.bezierCurveTo(x+r,y+r*.8,x+r*.55,y+r*1.1,x,y+r*1.1);c.bezierCurveTo(x-r*.55,y+r*1.1,x-r,y+r*.8,x-r,y+r*.2);c.bezierCurveTo(x-r,y-r*.35,x-r*.7,y-r*1.3,x,y-r*1.3);c.closePath()}
 /* a flower stencil: the flower's shape, painted in one colour */
@@ -2076,15 +2079,15 @@ const foilG=(()=>{const g=new T.IcosahedronGeometry(.36,2),p=g.attributes.positi
 const eggs=FOILC.map(col=>{const c=new T.Color(col),m=M(foilG,Ph(c,{shininess:140,specular:0xffffff,flatShading:true,emissive:c,emissiveIntensity:.18}));m.visible=false;m.castShadow=true;scene.add(m);return m});
 const clubs=[0,1,2].map(()=>{const g=new T.Group();prop(g,new T.CylinderGeometry(.035,.035,1.4,6),L(0x8b6b4c),0,.7,0);prop(g,new T.BoxGeometry(.34,.14,.14),Ph(0xbbbbcc),.13,.05,0);g.visible=false;g.rotation.order='YXZ';scene.add(g);return g});
 const arrow=new T.Group();const arrowM=B(0xfff6e6,{depthTest:false,transparent:true,opacity:.9});prop(arrow,new T.BoxGeometry(.26,.04,2),arrowM,0,0,1.7).renderOrder=4;prop(arrow,new T.ConeGeometry(.5,.8,3).rotateX(Math.PI/2),arrowM,0,0,3.1).renderOrder=4;arrow.visible=false;scene.add(arrow);
-let G=null;const GOAL=16,START=-16,golfCam={p:new T.Vector3(),l:new T.Vector3()};
+let G=null;const GOAL=16,START=TEE.x,golfCam={p:new T.Vector3(),l:new T.Vector3()};
 /* a flag at the start, one at the finish, and a chequered line to cross */
 const course=new T.Group();course.visible=false;scene.add(course);
-[[START-1.2,0x86a85a],[GOAL,0xe0604c]].forEach(([x,col])=>{for(const z of x>0?[-6,6]:[-5]){const f=new T.Group();prop(f,new T.CylinderGeometry(.06,.06,2.6,6),L(0xfff6e6),0,1.3,0);prop(f,new T.BoxGeometry(.05,.6,1),L(col),0,2.25,.52);f.position.set(x,0,z);shad(f);course.add(f)}});
+[[START-1.2,0x86a85a],[GOAL,0xe0604c]].forEach(([x,col])=>{for(const z of x>0?[-6,6]:[TEE.z-5]){const f=new T.Group();prop(f,new T.CylinderGeometry(.06,.06,2.6,6),L(0xfff6e6),0,1.3,0);prop(f,new T.BoxGeometry(.05,.6,1),L(col),0,2.25,.52);f.position.set(x,0,z);shad(f);course.add(f)}});
 for(let i=0;i<24;i++)for(let j=0;j<2;j++){const sq=prop(course,new T.PlaneGeometry(.5,.5).rotateX(-Math.PI/2),B((i+j)%2?0x3a241a:0xfff6e6),GOAL+j*.5,.05,-5.75+i*.5)}
 const golfLabel=()=>!G||G.turn?'':G.st==='aim'?'Swing':G.st==='power'?'Hit!':'';
 const onGreen=()=>G&&mode==='golf';
 function golfStart(egg){const names=[HERO.name,MAG.name,PART.name];
-G={egg,names,b:names.map((n,i)=>({x:START,z:[0,-3.2,3.2][i],vx:0,vz:0,hits:0,bumps:0,a:Math.PI/2,stuck:0,px:START})),turn:0,st:'aim',t:0,a:Math.PI/2,p:0,quit:0,msg:''};
+G={egg,names,b:names.map((n,i)=>({x:START,z:TEE.z+[0,-3.2,3.2][i],vx:0,vz:0,hits:0,bumps:0,a:Math.PI/2,stuck:0,px:START})),turn:0,st:'aim',t:0,a:Math.PI/2,p:0,quit:0,msg:''};
 mode='golf';tgt=null;holding=false;area='top';camOv=golfCam;course.visible=true;eggs.forEach(e=>e.visible=true);golfTurn();golfFrame(0);snapCam()}
 function golfTurn(){const b=G.b[G.turn];G.st='aim';G.t=0;G.a=Math.atan2(GOAL+3-b.x,-b.z*.5);if(G.turn){const stuck=b.hits&&b.x-b.px<3;b.stuck=stuck?b.stuck+1:0;G.aim=G.a+rand(-.3,.3)+(b.stuck%2?(Math.random()<.5?-1:1)*rand(.5,1.1):0);G.pw=rand(.42,.76)}b.px=b.x}
 function golfHit(a,p){const b=G.b[G.turn],v=5+p*19;b.a=a;b.vx=Math.sin(a)*v;b.vz=Math.cos(a)*v;b.hits++;if(p>.8)b.bumps++;G.st='roll';G.t=0;G.msg='';arrow.visible=false;
@@ -2092,14 +2095,14 @@ if(AC){nz(at(0),.09,.3,'bandpass',1500,1,sfxBus);if(p>.8)nz(at(.02),.18,.2,'high
 function golfA(){if(!G||G.turn)return;if(G.st==='aim'){G.st='power';G.t=0;sfx.sel()}else if(G.st==='power')golfHit(G.a,G.p)}
 function golfStop(){if(!G)return;if(!G.turn&&G.st==='power'){G.st='aim';sfx.close();return}if(G.quit>0){golfClear();hint('Egg golf put away for now.',3)}else{G.quit=2.5;sfx.sel()}}
 function golfClear(){G=null;camOv=null;mode='play';course.visible=false;eggs.forEach(e=>e.visible=false);clubs.forEach(c=>c.visible=false);arrow.visible=false;caption('');
-NPCS().forEach(k=>{k.st='base';k.x=k.bx;k.z=k.bz;k.mv=0});const q=rvA(BASE.x,BASE.z,3.6,.9);pl.x=q.x;pl.z=q.z;pl.y=0;snapCam()}
+NPCS().forEach(k=>{k.st='base';k.x=k.bx;k.z=k.bz;k.mv=0});pl.x=FRONT.x;pl.z=FRONT.z;pl.y=groundAt(pl.x,pl.z,0);snapCam()}
 function golfEnd(w){const me=G.b[0],egg=G.egg,hits=me.hits,dmg=me.hits+me.bumps,names=G.names;golfClear();const win=w===0,first=win&&daily('golfDay'),prize=first?40:5;
 S.coins+=prize;if(win){q4().golfWins=(q4().golfWins||0)+1;sfx.fanfare();confetti(pl.x,3,pl.z,50)}else sfx.coin();updHud();save(true);
 const verdict=dmg<=1?'Barely a scratch!':dmg<=3?'Just a few little cracks. Still a beautiful egg!':dmg<=5?'Quite a few cracks, but holding together.':dmg<=7?'Rather battered, but still an egg.':'Oh dear. More crack than egg.';
 let k=1,opening=false,done=false;
-openMg({title:win?'You win!':`${names[w]} wins!`,note:`You hit your egg ${hits} time${hits===1?'':'s'}. Unwrap it to see how it survived.`,al:'Unwrap',bl:'Close',b:closeMg,
+openMg({title:win?'You win!':`${names[w]} wins!`,note:`${HOST} declares ${win?'you':names[w]} the winner. You hit your egg ${hits} time${hits===1?'':'s'}. Unwrap it to see how it survived.`,al:'Unwrap',bl:'Close',b:closeMg,
 a:()=>{if(done){closeMg();return}if(!opening){opening=true;crinkle()}},
-tick:dt=>{if(!opening||done)return;k=Math.max(0,k-dt*.8);mgx.clearRect(0,0,600,600);drawEgg(mgx,egg,dmg);drawFoil(mgx,FOILC[0],k);if(!k){done=true;sfx.magic();mgNote(`${verdict} You get ${prize} coins.`);$('mgA').textContent=MG.al='Done'}}});
+tick:dt=>{if(!opening||done)return;k=Math.max(0,k-dt*.8);mgx.clearRect(0,0,600,600);drawEgg(mgx,egg,dmg);drawFoil(mgx,FOILC[0],k);if(!k){done=true;sfx.magic();mgNote(`${HOST} peers through the monocle. ${verdict} You get ${prize} coins.`);$('mgA').textContent=MG.al='Done'}}});
 mgx.clearRect(0,0,600,600);drawFoil(mgx,FOILC[0],1)}
 function golfRoll(b,dt){const n=Math.ceil(dt/.008);for(let i=0;i<n;i++){const d=dt/n;b.x+=b.vx*d;b.z+=b.vz*d;const k=Math.pow(.2,d);b.vx*=k;b.vz*=k;
 for(const c of cols){if(c.pass||c.off||c.s)continue;const ox=b.x-c.x,oz=b.z-c.z,od=Math.hypot(ox,oz),r=c.r+.3;if(od<r&&od>0){const nx=ox/od,nz_=oz/od,v=b.vx*nx+b.vz*nz_;b.x=c.x+nx*r;b.z=c.z+nz_*r;if(v<0){b.vx-=1.7*v*nx;b.vz-=1.7*v*nz_;if(v<-7){b.bumps++;sfx.land();if(!G.turn)G.msg='Bonk! That will have cracked it.'}}}}
@@ -2125,15 +2128,45 @@ caption(G.quit>0?'Tap Stop again to give up the game.':G.turn?`${G.names[G.turn]
 perFrame.push(dt=>{if(onGreen())golfFrame(dt);else if(G){const m=mode;golfClear();mode=m}});
 {let drag=null;cv.addEventListener('pointerdown',e=>{if(onGreen()){drag=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});cv.addEventListener('pointermove',e=>{if(drag==null)return;if(onGreen()&&!G.turn&&G.st==='aim'){G.a-=(e.clientX-drag)/SW*2.4;G.msg=''}drag=e.clientX});const end=()=>drag=null;cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 onSeason.push(()=>{if(G)golfClear()});
-{const P=rvA(BASE.x,BASE.z,3,-.5),g=new T.Group();prop(g,new T.BoxGeometry(1.8,.1,.8),L(0xb88a5a),0,.8,0);for(const x of[-.8,.8])prop(g,new T.BoxGeometry(.1,.8,.7),L(0x8b6b4c),x,.4,0);
+/* the rabbit: a Flemish Giant in a waistcoat, bigger than any of the players, sitting up to judge */
+const RAB={x:TEE.x-.9,z:TEE.z+2},FRONT=rvA(RAB.x,RAB.z,-.7,1.6);
+const rabbit=new T.Group(),rHead=new T.Group(),rEars=[],rNose=new T.Group(),rBody=new T.Group();
+{const fur=L(0xa98260),dark=L(0x8a6648),pale=L(0xf2e6d2),pink=L(0xe8a8a4),vest=L(0x3f7a58),red=L(0xd8483a),gold=Ph(0xf2c25c,{shininess:110,specular:0xffffff,emissive:0x553300,emissiveIntensity:.4});
+const ball=(par,r,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=prop(par,Sph(r,18,14),m,x,y,z);o.scale.set(sx,sy,sz);return o};
+rabbit.add(rBody);ball(rBody,.95,fur,0,.98,-.1,1,1.06,.95);ball(rBody,.66,pale,0,.9,.38,.92,1.1,.7);
+for(const s of[-1,1]){ball(rabbit,.55,dark,s*.68,.55,-.15,.8,1,1.15);ball(rabbit,.3,fur,s*.6,.16,.62,.95,.55,1.8);for(const t of[-.11,.11])ball(rabbit,.09,pale,s*.6+t,.15,1.14);
+ball(rBody,.2,fur,s*.4,.98,.82,.85,1.5,.85);ball(rBody,.15,pale,s*.38,.72,.9)}
+ball(rabbit,.34,pale,0,.6,-1.04);
+/* waistcoat, with buttons, a red bow tie and the judge's rosette */
+const coat=prop(rBody,new T.CylinderGeometry(.7,.98,.8,24,1,true,.55,Math.PI*2-1.1),L(0x3f7a58,{side:T.DoubleSide}),0,1.14,-.06);coat.scale.z=.98;
+for(const y of[.92,1.14,1.36])ball(rBody,.055,gold,-.4,y,.79-(y-.92)*.2);
+for(const s of[-1,1]){const w=prop(rBody,new T.ConeGeometry(.17,.34,4),red,s*.17,1.68,.76);w.rotation.z=s*Math.PI/2}ball(rBody,.09,red,0,1.68,.8);
+prop(rBody,new T.CircleGeometry(.17,14),red,.5,1.3,.82).rotation.y=.45;prop(rBody,new T.CircleGeometry(.08,12),gold,.505,1.3,.835).rotation.y=.45;
+for(const s of[-1,1])prop(rBody,new T.PlaneGeometry(.1,.3),red,.5+s*.07,1.06,.84).rotation.set(0,.45,s*.25);
+rHead.position.set(0,2.08,.12);rBody.add(rHead);ball(rHead,.56,fur,0,.1,0,1,.95,.95);ball(rHead,.34,fur,0,-.26,.22,1.35,.8,1);/* the dewlap */
+for(const s of[-1,1]){ball(rHead,.2,pale,s*.15,-.08,.46,1,.85,.75);ball(rHead,.14,pale,s*.27,.22,.42,1,1,.55);ball(rHead,.085,eyeM,s*.27,.22,.5);ball(rHead,.028,B(0xffffff),s*.27+.03,.26,.575);
+for(const y of[-.06,-.14])prop(rHead,new T.BoxGeometry(.42,.012,.012),pale,s*.5,y,.5).rotation.z=s*(y+.1)*3;
+const ear=new T.Group();ear.position.set(s*.24,.5,-.05);ear.rotation.z=-s*.2;rHead.add(ear);ball(ear,.2,fur,0,.55,0,.95,3.1,.5);ball(ear,.12,pink,0,.55,.07,.9,3.8,.4);ball(ear,.1,dark,0,1.1,0,1.1,1,.55);rEars.push(ear)}
+rNose.position.set(0,.02,.62);rHead.add(rNose);ball(rNose,.075,pink,0,0,0,1.2,.8,.7);prop(rHead,new T.BoxGeometry(.09,.11,.04),B(0xfff8ee),0,-.22,.6);
+/* a gold monocle on a ribbon */
+prop(rHead,new T.TorusGeometry(.135,.018,8,24),gold,.27,.22,.6);prop(rHead,new T.BoxGeometry(.012,.6,.012),L(0x3a241a),.45,-.08,.52).rotation.z=.2}
+rabbit.scale.setScalar(1.15);rabbit.position.set(RAB.x,groundAt(RAB.x,RAB.z,0),RAB.z);rabbit.rotation.y=CYAW;shad(rabbit);ao(rabbit,0,0,1.3,1.2,.4);sprG.add(rabbit);
+cols.push({x:RAB.x,z:RAB.z,r:1,get off(){return season!=='spring'}});
+{const before=clearOf;clearOf=(x,z,pad)=>Math.hypot(x-RAB.x,z-RAB.z)>pad+2.2&&before(x,z,pad)}
+/* breathing, a twitching nose, an ear that flicks, and a head that follows whoever it is watching */
+perFrame.push(dt=>{if(season!=='spring')return;const b=1+Math.sin(now*1.7)*.012;rBody.scale.set(1,b,1);rNose.scale.setScalar(1+Math.max(0,Math.sin(now*9))*.18*(Math.sin(now*.9)>0?1:0));
+rEars[1].rotation.x=Math.max(0,Math.sin(now*.7)-.92)*5*Math.sin(now*22);rEars[0].rotation.x=Math.sin(now*1.1)*.05;
+const o=G?G.b[G.turn]:pl;let a=Math.atan2(o.x-RAB.x,o.z-RAB.z)-CYAW;a=Math.atan2(Math.sin(a),Math.cos(a));const want=Math.hypot(o.x-RAB.x,o.z-RAB.z)<14?clamp(a,-.6,.6):0;rHead.rotation.y+=(want-rHead.rotation.y)*Math.min(1,dt*3)});
+{const P=rvA(RAB.x,RAB.z,1.8,.8),g=new T.Group();prop(g,new T.BoxGeometry(1.8,.1,.8),L(0xb88a5a),0,.8,0);for(const x of[-.8,.8])prop(g,new T.BoxGeometry(.1,.8,.7),L(0x8b6b4c),x,.4,0);
 EGGCOL.slice(0,4).forEach((c,i)=>prop(g,Sph(.14,12,10),Ph(new T.Color(c).getHex(),{shininess:70}),-.6+i*.4,1.03,0).scale.y=1.3);
 const signT=ctex(256,64,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,256,64);c.strokeStyle='#3a241a';c.lineWidth=5;c.strokeRect(3,3,250,58);c.fillStyle='#c4523f';c.font='36px "Lilita One",sans-serif';c.textAlign='center';c.fillText('EGG GOLF',128,45,236)});
-prop(g,new T.PlaneGeometry(1.4,.35),L(0xffffff,{map:signT}),0,.55,.42);g.rotation.y=CYAW;solid(g,P.x,P.z,1.1,sprG);
-const q=rvA(P.x,P.z,0,.9);
-spot({x:q.x,z:q.z,r:1.7,label:'Egg golf',on:()=>spring()&&kidsHere(),act:async()=>{const host=PART.name,other=MAG.name;
-const i=await ask(host,'Egg golf! Paint an egg, we wrap it in shiny foil, and we whack it right across the island. First one over wins!',['Paint an egg','What are the rules?','Not now']);
-if(i===1){await say([[host,'Start at the green flag and get over the chequered line. We take turns.'],[host,'Every hit is a crack. Great big whacks and bonking into trees crack it even more.'],[other,'And your stencils are the flowers in your journal.']]);endTalk();return}
-endTalk();if(i===0)golfStart(await paintEgg())}})}
+prop(g,new T.PlaneGeometry(1.4,.35),L(0xffffff,{map:signT}),0,.55,.42);g.position.y=0;g.rotation.y=CYAW;solid(g,P.x,P.z,1,sprG);
+spot({x:FRONT.x,z:FRONT.z,r:1.9,label:'Egg golf',on:()=>spring()&&area==='top',act:async()=>{
+if(!kidsHere()){await say([[HOST,'Eggs are judged in daylight, my dear. Come back when everyone is up.']]);endTalk();return}
+camOv={p:new T.Vector3(RAB.x-7.5,4.6,RAB.z-.5),l:new T.Vector3(RAB.x,.4,RAB.z-.5)};
+const i=await ask(HOST,'Welcome to the Easter egg games! I am Barnaby, and I shall preside. Paint an egg, I wrap it in shiny foil, and you all whack it across the island.',['Paint an egg','What are the rules?','Not now']);
+if(i===1){await say([[HOST,'Start at the green flag and get over the chequered line. You take turns.'],[HOST,'Every hit is a crack. Great big whacks and bonking into trees crack it even more.'],[HOST,'Your stencils are the flowers in your journal. I do admire a well-painted egg.']]);endTalk();camOv=null;return}
+endTalk();camOv=null;if(i===0)golfStart(await paintEgg())}})}
 
 /* ===== the stream, and the robin who lives on a branch over it ===== */
 /* Its course is STREAM in world.js. It floods on rainy spring days, until someone clears the jam of sticks. */
@@ -2280,7 +2313,7 @@ limb(p,from.clone().lerp(to,.55),to.clone().add(V(Math.cos(a+1.1)*.55,.45,Math.s
 [[-1,7.4,.3],[1.4,7,.2],[-2.6,8.4,-1.4]].forEach(c=>limb(p,V(.3,6,.2),V(...c),.22,.06,true))}
 const leafMs=[];
 CLUMPS.forEach(([x,y,z,r],i)=>{const p=part([V(x,y,z)],r,0),mat=L(0x5f8a3c,{vertexColors:true}),m=add(p,crown([[0,0,0,r],[r*.55*Math.cos(i*2.4),r*.12,r*.55*Math.sin(i*2.4),r*.6],[r*.5*Math.cos(i*2.4+2.4),-r*.18,r*.5*Math.sin(i*2.4+2.4),r*.55]]),mat);
-m.position.set(x,y,z);su(m);leafMs.push({mat,i})});
+m.position.set(x,y,z);su(m);leafMs.push({mat,i});(OAK.leaves||(OAK.leaves=[])).push(m)});
 /* fresh green in spring, deep green in summer, gold and russet in autumn, bare and snowy in winter */
 const TINT={spring:[0x9cc455,0xaed068],summer:[0x5f8a3c,0x6c9844],autumn:[0xc8862c,0xa85c24],winter:[0x5f8a3c,0x6c9844]};
 onSeason.push(s=>leafMs.forEach(({mat,i})=>mat.color.setHex(TINT[s][i%3?0:1])));
@@ -2387,6 +2420,140 @@ if(rise<1){rise=Math.min(1,rise+dt*.3);box.position.y=(rise-1)*.8}
 if(q4().chest===1&&!q4().chestTold&&mode==='play'&&area==='top'&&rise>=1){q4().chestTold=1;save();hint('The flood has dug something out of the sand, down by the mouth of the stream!',5)}
 if(opening>=0){opening+=dt;lid.rotation.x=-1.9*Math.min(1,Math.max(0,opening-.2)/.7);if(prize.visible){prize.position.y=.3+Math.min(1,(opening-.9)*1.2)*.9;prize.rotation.y=now*2}}})}
 
+/* ===== the squirrel model: soft, round, holding an acorn; one wears a matte linen jacket ===== */
+/* mkSquirrel(coat, jacket) faces +z and stands about 1 unit tall. set(k) sets its figure: -1 is a
+   skinny spring squirrel, 0 comfortably plump, 1 as round as a squirrel can get. The head stays small. */
+const mkSquirrel=(()=>{
+const COATS={russet:{fur:0xb4602a,dark:0x8a4420,tip:0xe09a58,cream:0xf6e3c4},
+ grey:{fur:0x8f837a,dark:0x6c615a,tip:0xd8d0c6,cream:0xf4ede0},
+ chestnut:{fur:0x8c5232,dark:0x653820,tip:0xc99466,cream:0xf3dfbe}};
+const V=(x,y,z)=>new T.Vector3(x,y,z),TAU=Math.PI*2,C=h=>new T.Color(h);
+const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+/* short strokes of fur, and the cross-threads and slubs of linen; both are tinted by the colours under them */
+let fs=7;const fr=()=>(fs=fs*16807%2147483647)/2147483647; // its own dice, so the island is laid out as before
+const furTex=ctex(128,128,g=>{g.fillStyle='#ececec';g.fillRect(0,0,128,128);g.lineWidth=1.3;g.lineCap='round';for(let i=0;i<900;i++){const x=fr()*128,y=fr()*128,l=3+fr()*5;g.strokeStyle=fr()<.5?'rgba(255,255,255,.9)':'rgba(150,140,135,.4)';for(const dx of[-128,0,128])for(const dy of[-128,0,128]){g.beginPath();g.moveTo(x+dx,y+dy);g.lineTo(x+dx+(fr()-.5),y+dy+l);g.stroke()}}},3,3);
+const linenTex=ctex(128,128,g=>{g.fillStyle='#e6e6e6';g.fillRect(0,0,128,128);for(const across of[0,1])for(let p=0;p<128;p+=3){g.fillStyle=fr()<.5?`rgba(255,255,255,${.2+fr()*.4})`:`rgba(90,60,60,${.05+fr()*.13})`;across?g.fillRect(0,p,128,1.5):g.fillRect(p,0,1.5,128)}
+for(let i=0;i<60;i++){g.fillStyle=fr()<.5?'rgba(255,255,255,.7)':'rgba(80,50,50,.3)';const x=fr()*116,y=fr()*126;fr()<.5?g.fillRect(x,y,5+fr()*9,2):g.fillRect(y,x,2,5+fr()*9)}},5,4);
+const furMat=L(0xffffff,{vertexColors:true,map:furTex});
+const linen=L(0xffffff,{vertexColors:true,map:linenTex,side:T.DoubleSide}); // Lambert only: no shine at all
+const RED=C(0xbb2c28),REDD=C(0x84211f),GOLD=C(0xe2b24a),NAVY=C(0x262b4a);
+const pink=L(0xd99186),noseM=Ph(0x6e3b36,{shininess:25}),lineM=L(0x4a2a20),brass=L(0xd9a83e,{emissive:0x2a1c04}),padM=L(0x7a5248),
+ whiskM=new T.LineBasicMaterial({color:0xfff2dc,transparent:true,opacity:.45}),glintM=B(0xffffff),
+ eyeDark=Ph(0x1c110c,{shininess:90,specular:0x777777}),nutM=L(0xc58a42),cupM=L(0x6e4c2a);
+
+/* a smooth surface from f(u,v) -> [point, colour]; wrap joins u=0 to u=1 without a seam */
+function surf(nu,nv,f,wrap){const pos=[],col=[],uv=[],idx=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const[p,c]=f(i/nu,j/nv);pos.push(p.x,p.y,p.z);col.push(c.r,c.g,c.b);uv.push(i/nu,j/nv)}
+for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;idx.push(a,b,c,b,d,c)}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+const n=g.attributes.normal,mix=(a,b)=>{const x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)};
+if(wrap)for(let j=0;j<=nv;j++)mix(j*(nu+1),j*(nu+1)+nu);return g}
+/* an egg of fur with its own colouring */
+const blobby=(rx,ry,rz,colAt)=>surf(20,14,(u,v)=>{const a=u*TAU,e=(v-.5)*Math.PI,d=V(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));return[V(d.x*rx,d.y*ry,d.z*rz),colAt(d)]},true);
+/* a tapering limb along a curve; r(t) is its thickness */
+const limb=(pts,r,colAt,t0=0,t1=1,nv=14)=>{const cv=new T.CatmullRomCurve3(pts);return surf(nv>20?36:14,nv,(u,v)=>{const t=lerp(t0,t1,v),p=cv.getPoint(t),tg=cv.getTangent(t),s=V(1,0,0).addScaledVector(tg,-tg.x).normalize(),f=s.clone().cross(tg),a=u*TAU,k=r(t,a);
+return[p.addScaledVector(s,Math.sin(a)*k).addScaledVector(f,Math.cos(a)*k),colAt(t,a)]},true)};
+
+/* body cross-sections from bottom to neck: height, half width, front, back */
+const PROF=[[.02,.04,.04,.04],[.07,.19,.19,.17],[.15,.265,.26,.23],[.25,.285,.285,.245],[.35,.255,.25,.225],[.45,.205,.195,.185],[.54,.16,.15,.15],[.62,.125,.115,.12],[.70,.06,.06,.06]];
+function section(y,k){let i=0;while(i<PROF.length-2&&y>PROF[i+1][0])i++;const a=PROF[Math.max(0,i-1)],b=PROF[i],c=PROF[i+1],d=PROF[Math.min(PROF.length-1,i+2)],lean=Math.min(k,0),fatK=Math.max(k,0),t=clamp((y-b[0])/(c[0]-b[0]),0,1);
+const s=n=>.5*(2*b[n]+(c[n]-a[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*t*t+(3*b[n]-a[n]-3*c[n]+d[n])*t*t*t),belly=Math.exp(-Math.pow((y-.24)/.17,2)),hips=Math.exp(-Math.pow((y-.2)/.22,2));
+return{w:s(1)*(1+lean*(.25+.17*hips))+fatK*.11*hips,f:s(2)*(1+lean*(.25+.2*belly))+fatK*.13*belly,b:s(3)*(1+lean*.3)+fatK*.05*hips}}
+/* a point on the body at height y, angle a (0 is straight ahead), pushed out by o */
+const body=(y,a,k,o=0)=>{const q=section(y,k),c=Math.cos(a);return V(Math.sin(a)*(q.w+o),y,c*((c>0?q.f:q.b)+o))};
+
+function make(coat,jacket){const P=COATS[coat]||COATS.russet,fur=C(P.fur),dark=C(P.dark),tip=C(P.tip),cream=C(P.cream);
+const g=new T.Group(),b=new T.Group();g.add(b);
+const fat=[],grow=(mesh,fn)=>(fat.push([mesh,fn]),mesh);
+const add=(geo,mat,x=0,y=0,z=0,par=b)=>{const m=M(geo,mat);m.position.set(x,y,z);par.add(m);return m};
+const mixed=(a,c,t)=>a.clone().lerp(c,clamp(t,0,1));
+const coatAt=d=>mixed(fur,dark,ss(-.1,-.9,d.z)*.8+ss(.5,1,d.y)*.35);
+
+grow(add(new T.BufferGeometry(),furMat),k=>surf(40,28,(u,v)=>{const a=u*TAU,y=lerp(.02,.70,v),front=ss(.35,.8,Math.cos(a))*ss(.02,.1,y);return[body(y,a,k),mixed(coatAt(V(Math.sin(a),0,Math.cos(a))),cream,front)]},true));
+
+/* --- head: one soft shape, full cheeks and a short muzzle --- */
+const head=new T.Group();head.position.set(0,.73,.05);b.add(head);
+const HX=.2,HY=.172,HZ=.18,ang=(d,x,y,z,sharp)=>Math.exp((d.dot(V(x,y,z).normalize())-1)*sharp);
+const headAt=(d,k)=>{const cheek=ang(d,.75,-.45,.5,9)+ang(d,-.75,-.45,.5,9),muz=ang(d,0,-.28,1,16),r=1+cheek*(.13+.14*k)+muz*.2+ang(d,0,.5,1,6)*.03;return V(d.x*HX*r,d.y*HY*r,d.z*HZ*r)};
+grow(add(new T.BufferGeometry(),furMat,0,0,0,head),k=>surf(40,30,(u,v)=>{const a=u*TAU,e=(v-.5)*Math.PI,d=V(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));
+const pale=Math.max(ss(.62,.82,d.dot(V(0,-.5,.87).normalize())),ss(.3,.6,-d.y)*ss(-.1,.4,d.z));return[headAt(d,k),mixed(coatAt(d),cream,pale)]},true));
+/* things that sit on the face are placed by direction, so they ride out with the cheeks */
+const onHead=(mesh,dx,dy,dz,out=0)=>{const d=V(dx,dy,dz).normalize();grow(mesh,null);mesh.userData.at=k=>{mesh.position.copy(headAt(d,k).addScaledVector(d,out));mesh.lookAt(head.localToWorld(mesh.position.clone().add(d)))};return mesh};
+const eyes=[];for(const s of[-1,1]){const e=new T.Group();head.add(e);onHead(e,s*.5,.08,.86,-.018);
+add(new T.TorusGeometry(.043,.0065,8,24),L(P.tip),0,0,.01,e);const ball=add(Sph(.042,18,14),eyeDark,0,0,0,e);ball.scale.z=.75;
+add(Sph(.0105,10,8),glintM,.007,.015,.029,e);add(Sph(.0045,6,4),glintM,-.012,-.012,.031,e);eyes.push(e)}
+const nose=add(Sph(.026,12,10),noseM,0,0,0,head);nose.scale.set(1.25,.85,.7);onHead(nose,0,-.17,1,.004);
+for(const s of[-1,1]){const m=new T.Group();head.add(m);onHead(m,s*.085,-.4,.91,-.003);const l=add(new T.TorusGeometry(.022,.0045,5,12,Math.PI),lineM,0,0,0,m);l.rotation.z=Math.PI;
+const w=new T.Group();head.add(w);onHead(w,s*.32,-.3,.9,0);const pts=[];for(const[dy,dz]of[[.025,.03],[0,.05],[-.025,.03]]){pts.push(V(s*.005,0,0),V(s*.15,dy*1.6,dz-.02))}w.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(pts),whiskM))}
+/* ears with long tufts */
+const ears=[];for(const s of[-1,1]){const e=new T.Group();e.position.set(s*.115,.13,-.02);e.rotation.z=-s*.28;head.add(e);ears.push(e);
+const earG=(w,h,d,col)=>surf(16,10,(u,v)=>{const a=u*TAU,r=Math.pow(Math.cos(v*Math.PI/2),.7)*(1+.25*Math.sin(v*Math.PI));return[V(Math.sin(a)*w*r,v*h,Math.cos(a)*d*r),col(v)]},true);
+add(earG(.06,.135,.032,v=>mixed(fur,dark,v)),furMat,0,0,0,e);add(earG(.035,.095,.012,()=>C(0xe0a090)),furMat,0,.012,.028,e);
+for(const[dx,h,r]of[[0,.1,0],[-.014,.07,.35],[.014,.07,-.35]]){const t=add(new T.ConeGeometry(.013,h,5),L(P.dark),dx*1.5,.12+h*.35,0,e);t.rotation.z=r}}
+
+/* --- hind legs: round haunches and long soft feet --- */
+for(const s of[-1,1]){const h=add(blobby(.115,.14,.17,d=>coatAt(d)),furMat,0,0,0);grow(h,null);h.userData.at=k=>{const q=section(.16,k);h.position.set(s*(q.w-.055),.155,-.01);h.scale.setScalar(1+k*(k<0?.26:.14))};
+const f=new T.Group();b.add(f);grow(f,null);f.userData.at=k=>{const q=section(.08,k);f.position.set(s*(q.w*.72),.038,q.f*.55);f.rotation.y=s*.22};
+add(blobby(.062,.038,.125,d=>mixed(fur,tip,ss(.2,.9,d.z)*.7)),furMat,0,0,.04,f);for(const x of[-.033,0,.033])add(Sph(.02,8,6),L(P.tip),x,-.012,.155,f).scale.z=1.4}
+
+/* --- tail: one big soft plume, up the back and curling at the tip --- */
+const tail=new T.Group();tail.position.set(0,.15,-.2);b.add(tail);
+const tpts=[V(0,0,0),V(0,-.01,-.17),V(0,.15,-.31),V(0,.39,-.32),V(0,.62,-.27),V(0,.8,-.3),V(0,.9,-.44),V(0,.93,-.62)];
+const tail2=(t,a)=>{const puff=.045+.16*Math.pow(Math.sin(Math.PI*clamp(t*.9+.02,0,1)),.8),tuft=1+.07*Math.sin(a*9+t*4)*Math.sin(a*4-t*9)+.035*Math.sin(a*13+t*17);return puff*tuft*(1-Math.pow(ss(.6,1,t),1.3)*.99)};
+add(limb(tpts,tail2,(t,a)=>{const edge=Math.pow(Math.abs(Math.sin(a)),2.5);return mixed(mixed(dark,fur,ss(0,.5,t)+.12*Math.sin(a*9+t*4)),tip,edge*.8+ss(.72,1,t)*.7)},0,1,56),furMat,0,0,0,tail);
+
+/* --- arms, little paws, and the acorn they hold --- */
+const nut=new T.Group();b.add(nut);
+{const shell=surf(20,14,(u,v)=>{const a=u*TAU,e=(v-.5)*Math.PI,r=Math.cos(e);return[V(Math.sin(a)*r*.058,Math.sin(e)*(e<0?.082:.068),Math.cos(a)*r*.058),C(0xffffff)]},true);add(shell,nutM,0,0,0,nut);
+add(new T.SphereGeometry(.066,18,8,0,TAU,0,Math.PI*.48),cupM,0,.018,0,nut);add(new T.CylinderGeometry(.008,.012,.045,6),cupM,0,.09,0,nut).rotation.z=.35;add(Sph(.01,6,4),cupM,0,-.082,0,nut)}
+grow(nut,null);nut.userData.at=k=>{nut.position.set(0,.445,section(.44,k).f+.1)};
+const arms=[];for(const s of[-1,1]){const arm=new T.Group();b.add(arm);arms.push(arm);
+const pts=k=>{const q=section(.49,k),z=section(.44,k).f;return[V(s*(q.w-.05),.53,.02),V(s*(q.w+.025),.45,.09),V(s*(q.w*.58),.405,z+.05),V(s*.072,.432,z+.09)]};
+const thin=k=>1+Math.min(k,0)*.16,thick=(t,k)=>lerp(.072,.033,t)*thin(k);
+grow(add(new T.BufferGeometry(),furMat,0,0,0,arm),k=>limb(pts(k),t=>thick(t,k),t=>mixed(fur,tip,ss(.75,1,t))));
+if(jacket){
+const sleeve=(r,col,t0,t1,nv)=>grow(add(new T.BufferGeometry(),linen,0,0,0,arm),k=>limb(pts(k),t=>thick(t,k)+r*(1-.85*ss(.72,.8,t)),()=>col,t0,t1,nv));
+sleeve(.016,RED,0,.74,14);sleeve(.02,GOLD,.6,.63,2);sleeve(.02,NAVY,.65,.8,8);sleeve(.023,GOLD,.65,.67,2)}
+const paw=new T.Group();arm.add(paw);grow(paw,null);paw.userData.at=k=>paw.position.copy(pts(k)[3]);
+add(blobby(.036,.033,.042,()=>tip),furMat,0,0,0,paw);for(let i=0;i<3;i++){const f=add(Sph(.0125,8,6),L(P.tip),-s*.028,.024-i*.024,.022,paw);f.scale.x=1.7}}
+
+/* --- a ceremonial scarlet tunic in matte linen: stand collar, braid, epaulettes and belt --- */
+if(jacket){
+const hem=.11,top=.6;
+const cloth=(y,a,k,o=.02)=>body(y,a,k,o+.004*Math.sin(a*9+y*31)*ss(.3,.15,y)*ss(.5,1.2,Math.min(a,TAU-a)));
+const flat=c=>()=>c;
+/* a strip of cloth or braid laid on the body: angles a0..a1, heights y0..y1 */
+const band=(y0,y1,a0,a1,o,colAt,nu=40,nv=2)=>grow(add(new T.BufferGeometry(),linen),k=>surf(nu,nv,(u,v)=>[cloth(lerp(y0,y1,v),lerp(a0,a1,u),k,o),colAt(u,v)]));
+band(hem,top,0,TAU,.02,(u,v)=>{const y=lerp(hem,top,v);return mixed(RED,REDD,ss(.15,.11,y)*.3)},48,22);
+/* gold piping round the hem and down the front */
+band(hem,hem+.014,0,TAU,.025,flat(GOLD),48,1);
+band(hem,top,-.022,.022,.025,flat(GOLD),2,22);
+/* braid across the chest, a button at each end; the lower rows splay as the tum fills */
+for(const[y,w]of[[.485,.82],[.405,.7],[.325,.56]]){band(y-.011,y+.011,-w,w,.029,flat(GOLD),24,1);
+for(const s of[-1,0,1]){const bt=add(Sph(s?.022:.019,12,10),brass);bt.scale.z=.55;grow(bt,null);bt.userData.at=k=>{const a=s*w;bt.position.copy(cloth(y,a,k,.034));bt.rotation.y=a}}}
+/* navy belt with a brass buckle, sitting under the tum */
+band(.19,.245,0,TAU,.031,flat(NAVY),48,1);
+const buckle=add(new T.BoxGeometry(.085,.064,.018),brass);grow(buckle,null);buckle.userData.at=k=>{buckle.position.copy(cloth(.218,0,k,.036))};
+add(new T.BoxGeometry(.045,.03,.008),L(0x1f2440),0,0,.009,buckle);
+/* tall stand collar, open at the throat */
+band(.535,.625,.13,TAU-.13,.034,(u,v)=>v>.99?GOLD:NAVY,36,2);
+band(.615,.632,.13,TAU-.13,.039,flat(GOLD),36,1);
+/* squared-off shoulders with fringed epaulettes */
+for(const s of[-1,1]){const ep=new T.Group();b.add(ep);grow(ep,null);ep.userData.at=k=>{const q=section(.49,k);ep.position.set(s*(q.w+.012),.565,.012);ep.rotation.z=-s*.42};
+add(new T.BoxGeometry(.13,.028,.11),brass,0,0,0,ep);add(new T.BoxGeometry(.085,.01,.07),L(0xb5332c),-s*.008,.018,0,ep);add(Sph(.016,10,8),brass,-s*.035,.022,0,ep);
+for(let i=0;i<7;i++)add(new T.CylinderGeometry(.0085,.0085,.055,5),brass,s*.064,-.028,-.048+i*.016,ep)}}
+
+let at=-1;
+const set=k=>{k=Math.round(clamp(k,-1,1)*20)/20;if(k===at)return;at=k;g.updateMatrixWorld(true);
+for(const[m,fn]of fat){if(fn){m.geometry.dispose();m.geometry=fn(k)}else m.userData.at(k)}
+const bush=1+Math.min(k,0)*.3;tail.scale.set(bush,1,bush)};
+set(0);
+/* breathing life into it: tail swish, ear flicks, blinks; digging pats the paws down */
+const live=(t,o,digging)=>{tail.rotation.x=Math.sin(t*2.1+o)*.05;tail.rotation.z=Math.sin(t*1.4+o*2)*.07;head.rotation.x=digging?.28:Math.sin(t*1.7+o)*.04;head.rotation.z=digging?0:Math.sin(t*.9+o*3)*.09;
+ears[0].rotation.x=Math.max(0,Math.sin(t*2.3+o*5)-.93)*4;const shut=(t+o*1.9)%4.1<.12;eyes.forEach(e=>e.scale.y=shut?.12:1);
+arms.forEach((a,i)=>{a.position.y=digging?-.16+Math.sin(t*22+i*Math.PI)*.04:0;a.position.z=digging?.04:0})};
+return{g,b,nut,set,live}}
+return make})();
+
 /* ===== autumn: apples, squirrels, Sue, pigeons, blackberries, crumble, pumpkins ===== */
 const fallen=(x,z,n,r,col)=>{for(let i=0;i<n;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*r;prop(autG,Sph(.07,8,6),Ph(col,{shininess:60}),x+Math.cos(a)*d,.08,z+Math.sin(a)*d)}};
 const tell=t=>narrate(t);
@@ -2427,29 +2594,28 @@ A.forEach(a=>{a.x+=135*dt;if(a.x>640)a.x-=680});for(let i=splash.length;i--;){co
 spot({x:P.x,z:P.z+1.2,r:1.9,label:'Bob',on:here('autumn'),act:bob})}
 
 /* --- squirrels bury acorns and grow very round. One has a smart red jacket. --- */
-{const furS=L(0xb8622c),grey=L(0x9a8a80),red=Ph(0xc8242c,{shininess:40,side:T.DoubleSide}),gold=Ph(0xf2c25c,{shininess:120}),SQ=[];
+{const SQ=[],sqG=new T.Group();scene.add(sqG);
+/* one shy, skinny squirrel in spring, two in summer, four plump ones in autumn, none in winter */
+const sqOut=()=>({spring:1,summer:2,autumn:4}[season]||0),sqK=(f)=>season==='spring'?-1:season==='summer'?-.5:(f-1.1)/.9;
+onSeason.push(()=>SQ.forEach((s,i)=>{s.g.visible=i<sqOut();s.st='go';s.t=3;s.nut.visible=true;s.b.rotation.set(0,0,0);s.b.position.y=0}));
 const mounds=Array.from({length:12},()=>{const m=prop(autG,Sph(.22,10,6),L(0x8a6040),0,0,0);m.scale.y=.3;m.visible=false;return m});let mi=0;
-const mk=(x,z,jacket)=>{const g=new T.Group(),b=new T.Group();g.add(b);const fur=jacket||x>0?furS:grey;prop(b,Sph(.27,14,10),fur,0,.3,0);prop(b,Sph(.19,14,10),fur,0,.64,.14);
-for(const s of[-1,1]){prop(b,new T.ConeGeometry(.06,.16,8),fur,s*.11,.85,.1);prop(b,Sph(.032,8,6),eyeM,s*.08,.68,.31);prop(b,Sph(.09,8,6),fur,s*.15,.07,.12).scale.set(1,.7,1.6)}prop(b,Sph(.17,12,8),creamM,0,.27,.17).scale.z=.7;
-[[0,.3,-.32,.17],[0,.55,-.45,.22],[0,.84,-.43,.25],[0,1.07,-.3,.17]].forEach(([x,y,z,r])=>prop(b,Sph(r,12,10),fur,x,y,z));
-const nut=new T.Group();prop(nut,Sph(.09,8,6),L(0xc89048),0,0,0).scale.y=1.2;prop(nut,Sph(.095,8,6),L(0x6a4a28),0,.07,0).scale.y=.5;nut.position.set(0,.43,.38);b.add(nut);
-if(jacket){prop(b,new T.SphereGeometry(.31,24,14,Math.PI/2+.42,Math.PI*2-.84,Math.PI*.2,Math.PI*.6),red,0,.31,0);prop(b,new T.TorusGeometry(.17,.045,8,20).rotateX(Math.PI/2),red,0,.53,.08);
-for(const s of[-1,1]){prop(b,Sph(.1,10,8),red,s*.27,.36,.14).scale.set(.8,1.3,1);prop(b,new T.BoxGeometry(.07,.2,.03),red,s*.11,.43,.29).rotation.z=s*.55;for(const y of[.22,.32])prop(b,Sph(.03,8,6),gold,s*.13,y,.285)}}
-g.scale.setScalar(1.4);shad(g);autG.add(g);SQ.push({g,b,nut,x,z,tx:x,tz:z,t:rand(0,3),st:'go',jacket})};
+const mk=(x,z,coat,jacket)=>{const sq=mkSquirrel(coat,jacket),{g,b,nut}=sq;
+g.scale.setScalar(1.55);shad(g);sqG.add(g);SQ.push({sq,g,b,nut,x,z,tx:x,tz:z,t:rand(0,3),st:'go',jacket})};
 /* their home is the big oak; the jacket stays on the camera side (-x), where it can be seen */
 const oakSpot=(jacket,near=2.6,far=5.2)=>{const a=jacket?rand(1.75,4.53):rand(0,6.3),d=rand(near,far);return[OAK.x+Math.cos(a)*d,OAK.z+Math.sin(a)*d]};
-mk(OAK.x-3,OAK.z-1,true);mk(OAK.x-1,OAK.z-3.6);mk(OAK.x+3.4,OAK.z-1);mk(OAK.x+1.5,OAK.z+3.4);
-for(let i=0;i<34;i++){const a=rnd()*6.3,d=2.4+rnd()*3;prop(autG,Sph(.08,8,6),Ph(0xa87838,{shininess:60}),OAK.x+Math.cos(a)*d,.09,OAK.z+Math.sin(a)*d)}
+mk(OAK.x-3,OAK.z-1,'chestnut',true);mk(OAK.x-1,OAK.z-3.6,'russet');mk(OAK.x+3.4,OAK.z-1,'grey');mk(OAK.x+1.5,OAK.z+3.4,'russet');
+for(let i=0;i<12;i++){const a=rnd()*6.3,d=2.4+rnd()*3;prop(autG,Sph(.08,8,6),Ph(0xa87838,{shininess:60}),OAK.x+Math.cos(a)*d,.09,OAK.z+Math.sin(a)*d)}
 const fat=()=>1.1+Math.min(.9,q4().acorns/60);
-perFrame.push(dt=>{if(!autumn())return;SQ.forEach((s,i)=>{s.t-=dt;const f=fat()+(s.jacket?0:(i-2)*.06);s.b.scale.set(f,1+(f-1)*.3,f);
+perFrame.push(dt=>{const out=sqOut();SQ.forEach((s,i)=>{if(i>=out)return;s.t-=dt;const f=autumn()?fat()+(s.jacket?0:(i-2)*.06):1;s.sq.set(sqK(f));s.sq.live(now,i*1.7,s.st==='bury');
 if(s.st==='bury'){s.b.rotation.set(.45,0,0);s.b.position.y=Math.abs(Math.sin(now*16))*.06;if(Math.random()<dt*6)burst(s.x,.15,s.z,0x8a6040,1,{k:'dirt',spd:1,up:2,life:.4,sz:.6});
 if(s.t<=0){const m=mounds[mi++%12];m.position.set(s.x+Math.sin(s.g.rotation.y)*.5,groundAt(s.x,s.z,0),s.z+Math.cos(s.g.rotation.y)*.5);m.visible=true;if(mode==='play'){q4().acorns++;save()}s.st='go';s.t=6;[s.tx,s.tz]=oakSpot(s.jacket);s.nut.visible=true}}
 else{const dx=s.tx-s.x,dz=s.tz-s.z,d=Math.hypot(dx,dz),near=Math.hypot(pl.x-s.x,pl.z-s.z)<(s.jacket?2.6:1.5);s.b.rotation.set(0,0,0);
 if(near){s.b.position.y=0;s.g.rotation.y=Math.atan2(pl.x-s.x,pl.z-s.z);s.t=Math.max(s.t,1)}
 else if(d>.2&&s.t>0){const sp=(3.4/(f*f))*dt;s.x+=dx/d*sp;s.z+=dz/d*sp;s.b.position.y=Math.abs(Math.sin(now*(12-f*3)+i))*.25/(f*f);s.b.rotation.z=Math.sin(now*7+i)*(f-1)*.22;s.g.rotation.y=Math.atan2(dx,dz);pushOut(s)}
-else{s.st='bury';s.t=2.2;s.nut.visible=false}}
+else if(autumn()){s.st='bury';s.t=2.2;s.nut.visible=false}
+else{s.b.position.y=0;s.b.rotation.z=0;if(s.t<-3){s.t=6;[s.tx,s.tz]=oakSpot(s.jacket)}}}
 s.g.position.set(s.x,groundAt(s.x,s.z,0),s.z)})});
-const R=SQ[0],talk=spot({x:R.x,z:R.z,r:2,label:'Chat',on:here('autumn'),act:()=>tell(pickOne(['"Good day! You are admiring the jacket. Everyone does. It is my burying jacket."',`"I have buried ${q4().acorns+12} acorns this autumn. I remember where nearly three of them are."`,fat()>1.5?'"I am not fat. I am ready for winter. The buttons disagree."':'"Must eat. Must bury. Mostly eat."']))});
+const R=SQ[0],talk=spot({x:R.x,z:R.z,r:2,label:'Chat',on:()=>!!sqOut()&&area==='top',act:()=>tell(pickOne(season==='spring'?['"Good day! You have spotted me. Hardly anyone does, this early in the year."','"A long winter. Look how much room there is in my tunic."']:season==='summer'?['"Good day! You are admiring the tunic. Everyone does. It is my parade tunic."','"I am keeping trim for the summer. Mostly."']:['"Good day! You are admiring the tunic. Everyone does. It is my burying tunic."',`"I have buried ${q4().acorns+12} acorns this autumn. I remember where nearly three of them are."`,fat()>1.5?'"I am not fat. I am ready for winter. The buttons disagree."':'"Must eat. Must bury. Mostly eat."']))});
 perFrame.push(()=>{talk.x=R.x;talk.z=R.z});
 }
 
@@ -2483,7 +2649,7 @@ spot({x:-3.9,z:-8.6,r:1.5,label:'Thread?',on:()=>autumn()&&!!st().ask&&!st().thr
 /* --- wood pigeons, all year round. Autumn and winter berries ferment, so then they are too tiddly to fly: they
    only waddle, very slowly, and will not get out of anyone's way. In spring and summer they clatter off. --- */
 {const P={x:7.5,z:1.5},flock=new T.Group(),berries=new T.Group(),bm=L(0x8a94a8),wm=L(0x6a7488),nm=Ph(0x5a9a80,{shininess:90}),white=L(0xf4f2ec),birds=[],berry=Ph(0xc81830,{shininess:90}),bg=Sph(.085,8,6);scene.add(flock);flock.add(berries);
-for(let i=0;i<40;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*2.3;prop(berries,bg,berry,P.x+Math.cos(a)*d,.09,P.z+Math.sin(a)*d)}
+for(let i=0;i<20;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*1.9;prop(berries,bg,berry,P.x+Math.cos(a)*d,.09,P.z+Math.sin(a)*d)}
 const drunk=()=>autumn()||winter(),near=()=>{const a=rand(0,6.3),d=rand(.3,2.1);return{x:P.x+Math.cos(a)*d,z:P.z+Math.sin(a)*d}};
 for(let i=0;i<4;i++){const g=new T.Group(),b=new T.Group();g.add(b);prop(b,Sph(.22,14,10),bm,0,.28,0).scale.set(.9,.85,1.35);prop(b,Sph(.12,10,8),nm,0,.46,.2);const hd=new T.Group();hd.position.set(0,.6,.25);b.add(hd);prop(hd,Sph(.11,10,8),bm,0,0,0);prop(hd,new T.ConeGeometry(.035,.11,6).rotateX(Math.PI/2),L(0xe8b040),0,-.02,.14);
 const wings=[];for(const s of[-1,1]){prop(hd,Sph(.027,6,4),eyeM,s*.07,.03,.07);prop(b,Sph(.06,8,6),white,s*.085,.47,.17).scale.set(.5,.8,1);prop(b,new T.CylinderGeometry(.018,.018,.16,4),L(0xd86a6a),s*.08,.08,0);const w=new T.Group();w.position.set(s*.18,.34,0);const m=prop(w,Sph(.14,10,8),wm,s*.04,-.02,-.04);m.scale.set(.3,.6,1.3);b.add(w);wings.push(w)}prop(b,new T.BoxGeometry(.2,.04,.26),wm,0,.28,-.36);
@@ -2626,52 +2792,103 @@ if(!hum){if(!vol)return;const t=AC.currentTime,g=gn(0,t),lp=AC.createBiquadFilte
 hum.gain.setTargetAtTime(vol,AC.currentTime,.25)})}
 
 /* ===== the feel of autumn: faded ground, leaf fall underfoot, toadstools, gusts and morning mist ===== */
-{const LEAVES=[0x6b4226,0x8a5428,0xa86a2c,0xc08a34,0x7a3a22,0x9c4a24,0xb89a52,0x5a3a24,0x8c6a34];
-Object.assign(SEAS.autumn,{ground:groundTex('#8e8a54',['rgba(112,82,46,.55)','rgba(150,124,70,.45)','rgba(104,112,62,.45)','rgba(166,146,88,.35)'],['#6b4226','#8a5428','#b08038','#7a3a22'],70,2.4,1.4),side:sideTex('#8e8a54'),cap:0x8a8448,stem:0x6a6c3a});
+{const LEAVES=[0x8a5a2b,0x6e4423,0xa97438,0x5a3a22,0xb89253,0x7d4a26,0x9c4a24,0xc08a34];
+/* leaves lying on the ground stay close to its colour, so that flowers are what catch the eye */
+const FALLEN=[0x8c5e2c,0x764a24,0x9e7434,0x664422,0xac8440,0x825a2c];
+Object.assign(SEAS.autumn,{ground:groundTex('#8e8a54',['rgba(126,108,66,.35)','rgba(150,132,78,.3)','rgba(112,116,66,.3)','rgba(160,146,90,.22)'],['#704a28','#9c7c3c','#7a3c24'],55,2.4,1.4),side:sideTex('#8e8a54'),cap:0x8a8448,stem:0x6a6c3a});
 const outline=new T.Shape();[[0,-.17],[.05,-.07],[.12,-.04],[.07,.02],[.1,.09],[.03,.07],[0,.17],[-.03,.07],[-.1,.09],[-.07,.02],[-.12,-.04],[-.05,-.07]].forEach(([x,y],i)=>i?outline.lineTo(x,y):outline.moveTo(x,y));
 const leafGeo=new T.ShapeGeometry(outline).rotateX(-Math.PI/2),leafMat=L(0xffffff,{side:T.DoubleSide}),o=new T.Object3D(),col=new T.Color();
 const put=(mesh,i,x,y,z,s,rx,ry,rz)=>{o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.setScalar(s);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)};
-const leaves=(list,parent)=>{const m=new T.InstancedMesh(leafGeo,leafMat,list.length);list.forEach(([x,y,z],i)=>{put(m,i,x,y,z,.8+rnd()*.8,(rnd()-.5)*.5,rnd()*6.3,(rnd()-.5)*.5);m.setColorAt(i,col.setHex(LEAVES[rnd()*LEAVES.length|0]))});m.frustumCulled=false;m.receiveShadow=true;parent.add(m);return m};
+const leaves=(list,parent,cols=LEAVES,size=1,tilt=.5)=>{const m=new T.InstancedMesh(leafGeo,leafMat,list.length);list.forEach(([x,y,z],i)=>{put(m,i,x,y,z,(.8+rnd()*.8)*size,(rnd()-.5)*tilt,rnd()*6.3,(rnd()-.5)*tilt);m.setColorAt(i,col.setHex(cols[rnd()*cols.length|0]))});m.frustumCulled=false;m.receiveShadow=true;parent.add(m);return m};
 const bare=(x,z)=>Math.hypot(x,z)>21.3||Math.hypot(x-POND.x,z-POND.z)<POND.r+.3||Math.hypot(x-GARDEN.x,z-GARDEN.z)<2.2||Math.hypot(x-COT.x,z-COT.z)<3||streamDist(x,z)<.9;
-/* drifts under every broad-leaved tree, deepest under the oak, and a scatter everywhere else */
+/* a thin, flat drift held close under each broad-leaved tree, and the oak */
 const broad=TREES.filter(t=>!t.g.children.some(c=>c.material===cedM)),litter=[];
-const carpet=(cx,cz,n,far)=>{for(let i=0;i<n;i++){const a=rnd()*6.3,d=.25+Math.pow(rnd(),.8)*far,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(!bare(x,z))litter.push([x,groundAt(x,z,0)+.045+rnd()*.05,z])}};
-broad.forEach(t=>carpet(t.x,t.z,Math.round(230*t.s),2.9*t.s));carpet(OAK.x,OAK.z,1100,7.5);
-for(let k=0;k<34;k++){const a=rnd()*6.3,d=Math.sqrt(rnd())*19;carpet(Math.cos(a)*d,Math.sin(a)*d,28,1.3)}
-leaves(litter,autG);
-/* a few floating on the pond */
-leaves(Array.from({length:26},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*(POND.r-.35);return[POND.x+Math.cos(a)*d,.07,POND.z+Math.sin(a)*d]}),autG);
+const carpet=(cx,cz,n,far)=>{for(let i=0;i<n;i++){const a=rnd()*6.3,d=.25+Math.pow(rnd(),1.2)*far,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(!bare(x,z))litter.push([x,groundAt(x,z,0)+.035+rnd()*.01,z])}};
+broad.forEach(t=>carpet(t.x,t.z,Math.round(165*t.s),2.5*t.s));carpet(OAK.x,OAK.z,800,6.4);
+/* and a light scatter further out */
+for(let k=0;k<28;k++){const a=rnd()*6.3,d=Math.sqrt(rnd())*19;carpet(Math.cos(a)*d,Math.sin(a)*d,28,1.3)}
+leaves(litter,autG,FALLEN,1,.3);
+/* one or two floating on the pond */
+leaves(Array.from({length:15},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*(POND.r-.35);return[POND.x+Math.cos(a)*d,.07,POND.z+Math.sin(a)*d]}),autG,FALLEN,.9,0);
 
-/* toadstools and conkers about the tree roots */
-const stalk=new T.CylinderGeometry(.05,.075,.24,8),dome=new T.SphereGeometry(.17,12,8,0,Math.PI*2,0,Math.PI*.55),pale=L(0xf4e8d0),dotM=B(0xfff6e6),caps=[Ph(0xc8322a,{shininess:60}),L(0xa8743c),L(0xd0a060)],conker=Ph(0x7a3418,{shininess:110,specular:0x886655}),dot=Sph(.028,6,4),nutG=Sph(.085,8,6);
-const stool=(x,z,s,k)=>{if(bare(x,z))return;const g=new T.Group();prop(g,stalk,pale,0,.12,0);prop(g,dome,caps[k],0,.2,0).scale.y=.8;if(!k)for(let i=0;i<6;i++){const a=i*1.05,e=i%2?.45:.85;prop(g,dot,dotM,Math.sin(e)*Math.cos(a)*.17,.2+Math.cos(e)*.14,Math.sin(e)*Math.sin(a)*.17)}g.position.set(x,groundAt(x,z,0),z);g.scale.setScalar(s);shad(g);autG.add(g)};
-broad.concat([{x:OAK.x,z:OAK.z,s:2.1}]).forEach((t,n)=>{const a=rnd()*6.3,r=1.1*t.s;for(let i=0;i<3;i++){const x=t.x+Math.cos(a+i*.4)*(r+(i%2)*.35),z=t.z+Math.sin(a+i*.4)*(r+(i%2)*.35);stool(x,z,i?.8+rnd()*.3:1.45,n%3)}
-for(let i=0;i<5;i++){const b=rnd()*6.3,d=r+rnd()*t.s,x=t.x+Math.cos(b)*d,z=t.z+Math.sin(b)*d;if(!bare(x,z))prop(autG,nutG,conker,x,groundAt(x,z,0)+.08,z)}});
-
-/* dry seed heads standing among the grass */
-{const stem=paint(new T.CylinderGeometry(.012,.018,.5,4).translate(0,.25,0),0xb8a068),seed=paint(Sph(.05,6,5).scale(1,2,1).translate(0,.54,0),0x8a6a3c),geo=merge([stem,seed]),spots=[];
-for(let k=0;k<80;k++){const a=rnd()*6.3,d=Math.sqrt(rnd())*20,cx=Math.cos(a)*d,cz=Math.sin(a)*d;for(let i=0;i<5;i++){const x=cx+rnd()-.5,z=cz+rnd()-.5;if(!bare(x,z))spots.push([x,z])}}
-const m=new T.InstancedMesh(geo,grassM.clone(),spots.length);m.material.color.setHex(0xffffff);spots.forEach(([x,z],i)=>put(m,i,x,groundAt(x,z,0),z,.6+rnd()*.7,(rnd()-.5)*.5,rnd()*6,(rnd()-.5)*.5));m.frustumCulled=false;m.receiveShadow=true;autG.add(m)}
+/* a few brown toadstools tucked among the roots */
+const stalk=new T.CylinderGeometry(.05,.075,.24,8),dome=new T.SphereGeometry(.17,12,8,0,Math.PI*2,0,Math.PI*.55),pale=L(0xd8c8a8),capM=L(0x8c6438);
+[{x:OAK.x,z:OAK.z,s:2.1},broad[1],broad[4]].forEach(t=>{if(!t)return;const a=rnd()*6.3,r=1.1*t.s;for(let i=0;i<2;i++){const x=t.x+Math.cos(a+i*.35)*r,z=t.z+Math.sin(a+i*.35)*r;if(bare(x,z))continue;const g=new T.Group();prop(g,stalk,pale,0,.12,0);prop(g,dome,capM,0,.2,0).scale.y=.8;g.position.set(x,groundAt(x,z,0),z);g.scale.setScalar(i?.75:1.1);shad(g);autG.add(g)}});
 
 /* heaps of swept leaves: jump in! */
-const heapG=new T.SphereGeometry(1.05,18,8,0,Math.PI*2,0,Math.PI/2),heapM=L(0x7a4e28);
-const PILES=[[4.5,4],[-6,1],[-5.5,-6],[12,-3.5]].map(([x,z])=>{const list=Array.from({length:240},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*1.05;return[Math.cos(a)*d,.06+.68*Math.sqrt(Math.max(0,1-d*d/1.21))-rnd()*.08,Math.sin(a)*d]}),g=new T.Group();prop(g,heapG,heapM,0,0,0).scale.set(1,.62,1);shad(g);leaves(list,g);g.position.set(x,0,z);ao(g,0,0,1.15,1.15,.35);autG.add(g);return{g,x,z,flat:0}});
+const heapG=new T.SphereGeometry(1.05,18,8,0,Math.PI*2,0,Math.PI/2),heapM=L(0x7a6038),HEAP=[0x8a5a2b,0x7d4a26,0x8c7a46,0x928250];
+const PILES=[[4.5,4],[-5.5,-6],[-6,1]].map(([x,z])=>{const list=Array.from({length:150},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*1.05;return[Math.cos(a)*d,.06+.68*Math.sqrt(Math.max(0,1-d*d/1.21))-rnd()*.08,Math.sin(a)*d]}),g=new T.Group();prop(g,heapG,heapM,0,0,0).scale.set(1,.62,1);shad(g);leaves(list,g,HEAP);g.position.set(x,0,z);ao(g,0,0,1.15,1.15,.35);autG.add(g);return{g,x,z,flat:0}});
 const flurry=(x,y,z,n,spd,up)=>{for(let i=0;i<5;i++)burst(x,y,z,LEAVES[Math.random()*LEAVES.length|0],Math.ceil(n/5),{k:'petal',spd,up,life:1.4,spread:.5,sz:1.3})};
 onLand.push(()=>{if(!autumn()||area!=='top')return;const p=PILES.find(p=>Math.hypot(p.x-pl.x,p.z-pl.z)<1.5);if(p){p.flat=1;flurry(p.x,.5,p.z,60,3.2,5);sfx.pop()}});
 
 /* gusts send leaves skittering past */
-const N=70,gust=leaves(Array.from({length:N},()=>[0,-5,0]),autG),G=Array.from({length:N},()=>({x:rand(-14,14),z:rand(-14,14),o:rand(0,9)}));
+const N=40,gust=leaves(Array.from({length:N},()=>[0,-5,0]),autG),G=Array.from({length:N},()=>({x:rand(-14,14),z:rand(-14,14),o:rand(0,9)}));
 /* low mist in the early morning, clearing as the sun gets up */
 const mistM=new T.SpriteMaterial({map:glowT,color:0xf4ece0,transparent:true,depthWrite:false,opacity:0}),mist=[[8,9],[11,5],[-9,13],[-8,18],[-14,2],[15,8],[-15,-6],[6,15],[17,-3],[-4,16],[13,-13],[-12,-11]].map(([x,z],i)=>{const s=new T.Sprite(mistM);s.scale.set(9,2.4,1);s.position.set(x,.6,z);autG.add(s);return{s,x,i}});
 
-onSeason.push(s=>{if(s!=='autumn')return;grassM.color.setHex(0xd6b48c);driftM.forEach((m,i)=>m.color.setHex([0xa86a2c,0x7a4a24,0xc08a34][i]))});
+onSeason.push(s=>{if(s!=='autumn')return;grassM.color.setHex(0xf0d8a4);driftM.forEach((m,i)=>m.color.setHex([0x8a5a2b,0x6e4423,0xa97438][i]))});
 let crunch=0;
 perFrame.push(dt=>{if(!autumn())return;pollen.visible=false;flies.forEach(f=>f.g.visible=false);
 PILES.forEach(p=>{if(p.flat>0){p.flat=Math.max(0,p.flat-dt/14);p.g.scale.set(1+p.flat*.3,1-p.flat*.75,1+p.flat*.3)}});
-crunch-=dt;const sp=Math.hypot(pl.vx,pl.vz);if(area==='top'&&pl.gr&&sp>2.5&&crunch<=0){crunch=.22;const deep=PILES.some(p=>Math.hypot(p.x-pl.x,p.z-pl.z)<1.3);if(deep||broad.some(t=>Math.hypot(t.x-pl.x,t.z-pl.z)<2.6*t.s)||Math.hypot(OAK.x-pl.x,OAK.z-pl.z)<7)flurry(pl.x,.15,pl.z,deep?20:5,1.4,deep?3:1.6)}
+crunch-=dt;const sp=Math.hypot(pl.vx,pl.vz);if(area==='top'&&pl.gr&&sp>2.5&&crunch<=0){crunch=.22;if(PILES.some(p=>Math.hypot(p.x-pl.x,p.z-pl.z)<1.3))flurry(pl.x,.15,pl.z,20,1.4,3)}
 const blow=Math.pow(Math.max(0,Math.sin(now*.45)),3),show=area==='top';gust.visible=show;if(show){G.forEach((l,i)=>{const v=.25+blow*(4+l.o%2);l.x+=v*dt;l.z+=v*.35*dt+Math.sin(now*2+l.o)*dt*blow;if(l.x>14)l.x-=28;if(l.z>14)l.z-=28;const x=pl.x+l.x,z=pl.z+l.z,hop=Math.abs(Math.sin(now*3+l.o*2))*blow*(l.o%3)*.45,spin=now*(1+blow*5)+l.o;
 put(gust,i,x,Math.hypot(x,z)<22?groundAt(x,z,0)+.1+hop:-9,z,1.1,hop*3*Math.sin(spin),spin,hop*3*Math.cos(spin))});gust.instanceMatrix.needsUpdate=true}
 mistM.opacity=.3*clamp((.34-tday)/.14,0,1)*(area==='top'&&mode!=='title'?1:0);mist.forEach(m=>m.s.position.x=m.x+Math.sin(now*.12+m.i)*1.6)})}
+
+/* ===== autumn leaves: every broad-leaved crown turns to mixed browns, thins out and sheds ===== */
+{const PAL=[0x3f2a18,0x533420,0x673b22,0x6f4a28,0x825c34,0x8e7044,0x9e865a].map(c=>new T.Color(c));
+const hsh=n=>{const h=Math.sin(n*12.9898+4.137)*43758.5453;return h-Math.floor(h)},pal=i=>PAL[clamp(i,0,PAL.length-1)];
+/* an autumn copy of a crown: the solid green gives way to separate brown leaves, with gaps where some have gone.
+   `base` sets the tree's own leaning towards dark or pale. */
+function turned(geo,base,seed){const P=geo.attributes.position,C=geo.attributes.color,I=geo.index,n=I?I.count:P.count,pos=[],nor=[],col=[];
+geo.computeBoundingBox();const{min,max}=geo.boundingBox,centre=min.clone().add(max).multiplyScalar(.5),at=k=>I?I.getX(k):k;
+for(let f=0;f<n;f+=3){const v=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(P,at(f+j))),mid=v[0].clone().add(v[1]).add(v[2]).divideScalar(3),low=1-(mid.y-min.y)/(max.y-min.y||1),
+h=hsh(f+seed*31);if(h<.14+low*low*.35)continue;
+const out=v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0])).normalize(),size=mid.distanceTo(v[0])*(1.15+hsh(f+4)*.5),
+a=new T.Vector3(hsh(f+1)-.5,hsh(f+2)-.5,hsh(f+3)-.5).cross(out).normalize().multiplyScalar(size),b=a.clone().cross(out).multiplyScalar(.7),
+tip=out.clone().multiplyScalar((hsh(f+6)-.35)*size),at0=mid.clone().addScaledVector(out,(hsh(f+5)-.45)*.16),
+/* broad patches of one brown, with the odd leaf of another */
+cell=Math.floor(mid.x*1.3)*7+Math.floor(mid.y*1.3)*57+Math.floor(mid.z*1.3)*113,c=pal(base+Math.round((hsh(cell+seed)-.5)*3.4+(hsh(f+9+seed)-.5)*1.8)),
+k=(.45+C.getX(at(f))*.7)*(1.05+hsh(f+8)*.2),a1=at0.clone().add(a).add(tip),a2=at0.clone().sub(a),b1=at0.clone().add(b),b2=at0.clone().sub(b),light=mid.clone().sub(centre).normalize().add(out).normalize();
+for(const p of[a1,a2,b1,a1,b2,a2]){pos.push(p.x,p.y,p.z);nor.push(light.x,light.y,light.z);col.push(c.r*k,c.g*k,c.b*k)}}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));return g}
+
+const crowns=[];
+/* own = a material only this mesh uses; tint = the material whose colour it follows outside autumn */
+const add=(m,base,tint)=>{if(crowns.some(c=>c.m===m))return;if(!m.userData.src&&leafM.includes(m.material)){tint=m.material;m.material=m.material.clone()}
+crowns.push({m,tint,green:m.geometry,brown:turned(m.geometry,base,crowns.length*17)})};
+const coloured=c=>c.isMesh&&c.geometry.attributes.color;
+const broad=TREES.filter(t=>!t.g.children.some(c=>(c.userData.src||c.material)===cedM));
+broad.forEach((t,i)=>t.g.children.filter(coloured).forEach(m=>add(m,1+(i*3)%5,leafM.includes(m.userData.src)?m.userData.src:null)));
+const rest=[];scene.traverse(m=>{if(coloured(m)&&leafM.includes(m.userData.src||m.material))rest.push(m)});
+rest.forEach((m,i)=>add(m,1+(i*2)%5,m.userData.src||null));
+(OAK.leaves||[]).forEach((m,i)=>add(m,1+(i*3)%5,null));
+/* boughs show through the gaps */
+const boughs=[];
+broad.forEach((t,n)=>{for(let i=0;i<4;i++){const a=i*1.57+n,end=new T.Vector3(Math.cos(a)*.95,2.55+(i%2)*.5,Math.sin(a)*.95),from=new T.Vector3(0,1.45,0),d=end.clone().sub(from),
+m=M(new T.CylinderGeometry(.03,.11,d.length(),6),trunkM.clone());m.userData.src=trunkM;m.position.copy(from).add(end).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());m.castShadow=true;t.g.add(m);boughs.push(m)}});
+
+/* --- a few leaves coming down; each shrinks away as it lands, so none pile up over the flowers --- */
+const N=70,shape=new T.BufferGeometry();shape.setAttribute('position',new T.Float32BufferAttribute([0,0,-.1,.06,0,0,0,0,.1,0,0,-.1,0,0,.1,-.06,0,0],3));shape.computeVertexNormals();
+const fall=new T.InstancedMesh(shape,L(0xffffff,{side:T.DoubleSide}),N);fall.frustumCulled=false;fall.visible=false;scene.add(fall);
+const o=new T.Object3D(),sources=broad.map(t=>({x:t.x,z:t.z,r:1.7*t.s,lo:1.9*t.s,hi:3.6*t.s,w:1})).concat({x:OAK.x,z:OAK.z,r:5.4,lo:4.5,hi:9,w:4});
+const leaves=Array.from({length:N},(_,i)=>({y:-1,size:0,o:i*2.4}));
+leaves.forEach((l,i)=>fall.setColorAt(i,PAL[1+i%6]));
+/* only the trees near enough to be seen drop any */
+function drop(l,anyHeight){const near=sources.filter(s=>Math.hypot(s.x-pl.x,s.z-pl.z)<19),total=near.reduce((a,s)=>a+s.w,0);if(!total){l.y=-1;l.size=1;return}
+let k=Math.random()*total;const s=near.find(s=>(k-=s.w)<0)||near[0],a=rand(0,6.3),d=Math.sqrt(Math.random())*s.r;
+l.x=s.x+Math.cos(a)*d;l.z=s.z+Math.sin(a)*d;l.y=anyHeight?rand(0,s.hi):rand(s.lo,s.hi);l.v=rand(.45,.9);l.size=1}
+onSeason.push(s=>{const au=s==='autumn';
+crowns.forEach(c=>{const m=c.m,a=m.material;m.geometry=au?c.brown:c.green;a.side=au?T.DoubleSide:T.FrontSide;a.needsUpdate=true;if(au)a.color.setHex(0xffffff);else if(c.tint)a.color.copy(c.tint.color)});
+boughs.forEach(m=>m.visible=au);fall.visible=au;if(au)leaves.forEach(l=>drop(l,true))});
+perFrame.push(dt=>{fall.visible=season==='autumn'&&area==='top';if(!fall.visible)return;
+/* a faded crown shows only its nearest leaves, or hundreds of them stack up into a smudge */
+crowns.forEach(c=>{const a=c.m.material;if(a.transparent)a.depthWrite=true});
+leaves.forEach((l,i)=>{const ground=l.y<0?-9:groundAt(l.x,l.z,0)+.07;
+const air=l.y>ground+.01;
+if(air){l.y=Math.max(ground,l.y-l.v*dt);l.x+=(Math.sin(now*1.7+l.o)*.6+.25)*dt;l.z+=Math.cos(now*1.3+l.o*2)*.5*dt}else if((l.size-=dt*1.4)<=0)drop(l);
+o.position.set(l.x||0,l.y,l.z||0);o.rotation.set(air?Math.sin(now*3+l.o)*1.1:0,l.o+(air?now*1.5:0),air?Math.cos(now*2.3+l.o)*1.1:0);o.scale.setScalar(Math.max(0,l.size));o.updateMatrix();fall.setMatrixAt(i,o.matrix)});
+fall.instanceMatrix.needsUpdate=true})}
 
 /* ===== darker nights, and a miner's headlamp that lights whatever the wearer is looking at ===== */
 /* The lamp is not a three.js light: Lambert materials light per vertex, which would leave the wide flat
@@ -2721,6 +2938,113 @@ if(nf<=0)return;
 hemi.intensity*=1-.24*nf;dl.intensity*=1-.35*nf;fill.intensity*=1-.35*nf;
 scene.fog.color.multiplyScalar(1-.24*nf);R.setClearColor(scene.fog.color);
 for(const k of KEYS)skyU[k].value.multiplyScalar(1-.24*nf);skyU.haze.value.copy(scene.fog.color)};
+
+/* ===== story moments: the hat stall opens, Magnús gets a goldfish, Erika gets a black cat =====
+   All three are kept in S.q: stall (day it opened), fish and cat (their names). */
+
+/* at most one moment per chat, the winter one first so it is not missed */
+function storyNext(){if(!S.intro)return null;
+if(!S.q.cat&&season==='winter')return catMoment;
+/* saves from before this update that already used the stall get the opening straight away, and keep their hats */
+if(!S.q.stall&&(found()>=4||S.hats.length||S.seen.shop))return stallMoment;
+if(S.q.stall&&!S.q.fish&&found()>=7&&S.day>S.q.stall)return fishMoment;
+return null}
+function storyDue(){return!!storyNext()}
+function storyMoment(){return storyNext()()}
+
+/* a camera and a cast for a short scene at (cx,cz); x is screen right, z is towards the camera.
+   yaw is the way the camera faces, the usual one unless something would be in the way */
+async function storyStart(cx,cz,cam,aim,cast,yaw=CYAW){await cutStart();want=autoSong();area='top';
+const at=(x,z)=>({x:cx+x*Math.cos(yaw)+z*Math.sin(yaw),z:cz-x*Math.sin(yaw)+z*Math.cos(yaw)});
+/* keep tall flowers out of the picture */
+flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-cx,f.z-cz)<8){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
+cast.forEach(([A,x,z,face])=>{const q=at(x,z),ang=yaw+face;A.g.visible=true;
+if(A===HERO){pl.x=q.x;pl.z=q.z;pl.y=groundAt(q.x,q.z,0);pl.ang=ang;A.x=q.x;A.z=q.z;A.ang=ang}else{A.st='cut';A.x=q.x;A.z=q.z;A.ang=ang;A.pose='';A.mv=0}});
+heroCut=true;const p=at(cam[0],cam[2]),l=at(aim[0],aim[2]);camOv={p:new T.Vector3(p.x,cam[1],p.z),l:new T.Vector3(l.x,aim[1],l.z)};snapCam();await fadeIn()}
+async function storyEnd(){endTalk();heroCut=false;await cutEnd()}
+
+/* --- the hat stall: a pile of planks until Erika opens it --- */
+const stallG=stallHats.parent,site=new T.Group();
+{const wood=L(0xb88a5a),dark=L(0x8b6b4c),box=(w,h,d,m,x,y,z,ry=0)=>{const b=prop(site,new T.BoxGeometry(w,h,d),m,x,y,z);b.rotation.y=ry;return b};
+for(let i=0;i<4;i++)box(2.3,.1,.26,i%2?wood:dark,-.15+(i%2)*.12,.07+i*.1,-.25+(i%3)*.1,(i-1.5)*.05);
+box(.62,.62,.62,wood,.95,.31,.35,.3);box(.42,.42,.42,dark,.9,.83,.35,-.2);
+const cloth=prop(site,new T.CylinderGeometry(.17,.17,1.5,14),L(0xe8845f),-.35,.58,-.15);cloth.rotation.z=Math.PI/2;cloth.rotation.y=.12;
+for(const x of[-.75,-.35,.05])prop(site,new T.CylinderGeometry(.175,.175,.16,14),L(0xfbefd6),x,.58,-.15-(x+.35)*.12).rotation.set(0,.12,Math.PI/2);
+box(.09,.9,.09,dark,-.95,.45,.6);
+const sign=M(new T.PlaneGeometry(1.15,.62),L(0xffffff,{map:ctex(160,88,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,160,88);c.strokeStyle='#3a241a';c.lineWidth=5;c.strokeRect(3,3,154,82);c.textAlign='center';c.fillStyle='#c4523f';c.font='34px "Lilita One",sans-serif';c.fillText('HATS',80,40);c.fillStyle='#3a241a';c.font='28px "Lilita One",sans-serif';c.fillText('SOON!',80,72)})}));sign.position.set(-.95,1.02,.66);site.add(sign);
+site.position.copy(stallG.position);site.rotation.copy(stallG.rotation);shad(site,true);ao(site,0,0,1.6,.9,.35);scene.add(site)}
+let stallShow=null,stallPop=0;
+const stallOpen=v=>{stallShow=v;stallG.visible=v;site.visible=!v};
+perFrame.push(dt=>{if(stallShow!==!!S.q.stall&&stallPop<=0)stallOpen(!!S.q.stall);
+if(stallPop>0){stallPop=Math.max(0,stallPop-dt);const k=1-stallPop/.6,e=1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);stallG.scale.setScalar(Math.max(.01,e))}});
+async function stallMoment(){
+await storyStart(STALL.x,STALL.z,[0,4.4,7.6],[0,1,.3],[[ERI,-1.75,1.1,.4],[MAG,1.95,.6,-.4],[GUS,1.25,2.5,Math.PI+.5]]);
+await say([[SE,'Gus! Magnús! Are you watching? Properly watching?'],[SE,'I have been making hats for AGES.'],[SM,'She means since breakfast.'],[SE,'Close your eyes. Three... two... one...']]);
+S.q.stall=S.day;S.seen.shop=1;stallOpen(true);stallPop=.6;ERI.hop=1.5;sfx.fanfare();confetti(STALL.x,3.2,STALL.z,70);banner("Erika's Hat Stall",'Now open!');await wait(1);
+await say([[SE,'TA-DAAA! My very own hat stall!'],[SM,'She made them all herself. Mostly with glue.'],[SG,'What is the price of a hat?'],[SE,'Lots of coins. Come and talk to us, and have a look!']]);
+save(true);await storyEnd()}
+
+/* --- Magnús's goldfish, in a bowl on a crate beside the club --- */
+const fishG=new T.Group(),fishA=new T.Group(),FP=rvA(BASE.x,BASE.z,-2.35,.55),fishCol={x:FP.x,z:FP.z,r:.4,off:1};cols.push(fishCol);
+{prop(fishG,new T.BoxGeometry(.62,.62,.62),L(0xb88a5a),0,.31,0);for(const y of[.1,.52])prop(fishG,new T.BoxGeometry(.66,.07,.66),L(0x8b6b4c),0,y,0);
+const gold=Ph(0xff7a18,{shininess:90,emissive:0x602000});prop(fishA,Sph(.11,14,10),gold,0,0,0).scale.set(.7,.85,1.35);
+const tail=prop(fishA,new T.ConeGeometry(.1,.14,8),gold,0,0,-.19);tail.rotation.x=Math.PI/2;tail.scale.x=.3;
+for(const s of[-1,1]){prop(fishA,Sph(.03,8,6),B(0xffffff),s*.062,.03,.09);prop(fishA,Sph(.017,6,4),eyeM,s*.085,.03,.1)}
+fishG.add(fishA);
+prop(fishG,new T.SphereGeometry(.35,24,14,0,Math.PI*2,Math.PI*.36,Math.PI*.64),Ph(0x7cc8e8,{transparent:true,opacity:.42,depthWrite:false,shininess:100}),0,.95,0).renderOrder=2;
+prop(fishG,Sph(.38,24,18),Ph(0xeaf8ff,{transparent:true,opacity:.2,depthWrite:false,shininess:140,specular:0xffffff}),0,.97,0).renderOrder=3;
+prop(fishG,new T.TorusGeometry(.2,.028,8,24).rotateX(Math.PI/2),Ph(0xeaf8ff,{shininess:140}),0,1.3,0);
+for(let i=0;i<7;i++)prop(fishG,Sph(.05,6,4),L([0xd8c8a0,0x9a8a70,0x86a85a][i%3]),Math.cos(i*2.4)*.13,.67,Math.sin(i*2.4)*.13);
+fishG.position.set(FP.x,0,FP.z);fishG.rotation.y=CYAW;shad(fishG,true);fishG.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});ao(fishG,0,0,.6,.6,.4);fishG.visible=false;scene.add(fishG)}
+let fishShow=false;/* true while the scene brings the bowl in */
+perFrame.push(()=>{const on=!!S.q.fish||fishShow;fishG.visible=on;fishCol.off=!on;if(!on)return;const a=now*1.1;fishA.position.set(Math.cos(a)*.14,.92+Math.sin(now*2.3)*.04,Math.sin(a)*.14);fishA.rotation.y=-a;fishA.children[1].rotation.z=Math.sin(now*9)*.3});
+async function fishMoment(){
+await storyStart(FP.x,FP.z,[.35,3.1,3.9],[.05,.8,0],[[MAG,.8,-.75,-.4],[ERI,-.8,-.7,.45],[GUS,1.3,.35,-1.25]]);
+await say([[SM,'Gus. Gus! Close your eyes. No peeking.']]);
+fishShow=true;sfx.magic();burst(FP.x,1.1,FP.z,[0xfff6d0,0x9ad8ff,0xff9a40],30,{spd:2,up:3});MAG.hop=1.5;banner('A Goldfish!','Magnús has a new friend');await wait(.8);
+await say([[SM,'I got a GOLDFISH. My very own. I am extremely responsible now.'],[SE,'He went round! Look! He went round again!']]);
+const names=['Admiral Bubbles','Marmalade','Sir Splash'],i=await ask(SM,'He needs a name. You choose, Gus.',names);S.q.fish=names[i];
+await say([[SM,`${names[i]}! That is a very serious name. He likes it.`],[SE,'He went round again.']]);save(true);await storyEnd();fishShow=false}
+const fishSpot=spot({x:FP.x,z:FP.z,r:1.3,label:'Look',on:()=>!!S.q.fish&&area==='top',act:()=>{sfx.pop();narrate(pickOne([`${S.q.fish} goes round. Then, to be different, ${S.q.fish} goes round.`,`${S.q.fish} looks at you. You look at ${S.q.fish}. Neither of you haggles.`,'Blub.']))}});
+
+/* --- Erika's black cat: found in winter, at her side in every season after --- */
+const catG=new T.Group(),catB=new T.Group(),catHead=new T.Group(),catTail=[];
+{const fur=Ph(0x2e2a36,{shininess:25,specular:0x555a70}),pink=L(0xe89aa8);catG.add(catB);
+prop(catB,Sph(.2,16,12),fur,0,.25,-.03).scale.set(.92,.92,1.4);prop(catB,Sph(.16,14,10),fur,0,.27,.16);
+catHead.position.set(0,.47,.27);catB.add(catHead);prop(catHead,Sph(.17,18,14),fur,0,0,0).scale.set(1.1,.95,.95);
+for(const s of[-1,1]){const ear=prop(catHead,new T.ConeGeometry(.072,.16,8),fur,s*.11,.17,0);ear.rotation.z=-s*.3;const inn=prop(catHead,new T.ConeGeometry(.038,.09,8),pink,s*.108,.165,.035);inn.rotation.z=-s*.3;
+prop(catHead,Sph(.047,10,8),B(0xc8f040),s*.072,.025,.142).scale.z=.5;prop(catHead,Sph(.022,8,6),B(0x140c08),s*.072,.025,.168).scale.set(.55,1.5,.5);
+for(const k of[-.02,.02]){const w=prop(catHead,new T.CylinderGeometry(.004,.004,.17,3),B(0xd8d8e8),s*.15,-.04+k,.12);w.rotation.z=Math.PI/2+s*k*7}
+prop(catB,Sph(.062,8,6),fur,s*.09,.05,.22).scale.set(1,.8,1.3);prop(catB,Sph(.072,8,6),fur,s*.11,.06,-.18).scale.set(1,.8,1.4)}
+prop(catHead,Sph(.022,6,4),pink,0,-.035,.165);
+prop(catB,new T.TorusGeometry(.12,.026,8,20),L(0xd8343c),0,.37,.23).rotation.x=Math.PI/2+.45;prop(catB,Sph(.034,8,6),Ph(0xf2c25c,{shininess:120,specular:0xffffff}),0,.3,.34);
+for(let i=0;i<7;i++)catTail.push(prop(catB,Sph(.062-i*.003,8,6),fur,0,0,0));
+catG.scale.setScalar(1.25);shad(catG);catG.visible=false;scene.add(catG)}
+const cat={x:0,z:0,ang:0,walk:0,on:false,scene:null};
+function catPose(dt){const w=cat.walk;catB.rotation.x+=((w?0:-.22)-catB.rotation.x)*Math.min(1,dt*8);catB.position.y=w?Math.abs(Math.sin(now*11))*.07:.05;
+catHead.rotation.x=w?0:.2;catHead.rotation.z=w?0:Math.sin(now*.8)*.12;
+catTail.forEach((t,i)=>{const k=i/6;t.position.set(Math.sin(now*(w?6:1.8)+k*3)*.09*k,.27+k*.42+(k>.7?-(k-.7)*.2:0),-.3-Math.sin(k*2.6)*.19)})}
+perFrame.push(dt=>{const s=cat.scene;
+if(s){cat.x=s.x;cat.z=s.z;cat.ang=s.ang;cat.walk=0;cat.on=false}
+else{if(!S.q.cat||!ERI.g.visible||(ERI!==HERO&&area!=='top')||mode==='title'){catG.visible=false;cat.on=false;return}
+const hero=ERI===HERO,ex=hero?pl.x:ERI.x,ez=hero?pl.z:ERI.z,moving=hero?Math.hypot(pl.vx,pl.vz)>.6:(ERI.mv||0)>0;
+let tx,tz;if(moving){tx=ex-Math.sin(ERI.ang)*.95;tz=ez-Math.cos(ERI.ang)*.95}else{const q=rvA(ex,ez,.82,.3);tx=q.x;tz=q.z}
+if(!cat.on||Math.hypot(tx-cat.x,tz-cat.z)>7){cat.x=tx;cat.z=tz;cat.on=true}
+const dx=tx-cat.x,dz=tz-cat.z,d=Math.hypot(dx,dz);cat.walk=d>.08?1:0;
+if(d>.08){const mv=Math.min(d,Math.max(2,d*4)*dt);cat.x+=dx/d*mv;cat.z+=dz/d*mv;cat.ang=turn(cat.ang,Math.atan2(dx,dz),Math.min(1,dt*10))}else cat.ang=turn(cat.ang,CYAW,Math.min(1,dt*3))}
+catG.visible=true;catG.position.set(cat.x,groundAt(cat.x,cat.z,99),cat.z);catG.rotation.y=cat.ang;catPose(dt)});
+const purr=()=>{for(let i=0;i<9;i++)tweet(i*.09,58,48,.07,.14,'sawtooth')},miaow=()=>{tweet(0,620,900,.16,.09,'triangle');tweet(.15,900,520,.3,.09,'triangle')};
+async function catMoment(){
+const q={x:XT.x,z:XT.z+2.6};cat.scene={x:q.x,z:q.z,ang:0};
+await storyStart(XT.x,XT.z,[0,2.3,7.4],[0,.8,2.6],[[ERI,-.95,2.8,1.2],[MAG,1.35,2.2,-.8],[GUS,1.05,3.5,-1.3]],0);
+miaow();await say([[SE,'Shh! Listen. Something under the Christmas tree said "mew".']]);
+burst(q.x,.8,q.z,[0xffffff,0xfff0c0],24,{spd:1.5,up:2.5});miaow();banner('A Black Cat!','Found in the snow');await wait(.8);
+await say([[SE,"It's a CAT. A little black one. Her paws are freezing!"],[SM,'Black cats are lucky. Or unlucky. I forget which.'],[SE,'Lucky. Because now she has ME.'],[SE,'Can I keep her? I am keeping her. Gus, what is her name?']]);
+const names=['Liquorice','Midnight','Soot'],i=await ask(SE,'What shall we call her?',names);S.q.cat=names[i];
+purr();burst(q.x,.9,q.z,0xff9ab0,12,{spd:.8,up:2,life:1});ERI.hop=1.5;
+await say([[SE,`${names[i]}! Hello, ${names[i]}. You live with me now. For ever.`],['','Purrrrrrr.']]);save(true);await storyEnd();cat.scene=null;cat.on=false}
+const catSpot=spot({x:0,z:0,r:1.25,label:'Stroke',on:()=>!!S.q.cat&&catG.visible&&HERO!==ERI&&area==='top',act:()=>{purr();burst(cat.x,.9,cat.z,0xff9ab0,6,{spd:.6,up:1.8,life:1});hint(pickOne([`${S.q.cat} purrs like a tiny engine.`,`${S.q.cat} bumps your paw with her head.`,`${S.q.cat} allows it. For now.`]),3)}});
+perFrame.push(()=>{catSpot.x=cat.x;catSpot.z=cat.z});
 
 /* ===== boot ===== */
 let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
