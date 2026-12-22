@@ -2403,8 +2403,8 @@ const linenTex=ctex(128,128,g=>{g.fillStyle='#e6e6e6';g.fillRect(0,0,128,128);fo
 for(let i=0;i<60;i++){g.fillStyle=fr()<.5?'rgba(255,255,255,.7)':'rgba(80,50,50,.3)';const x=fr()*116,y=fr()*126;fr()<.5?g.fillRect(x,y,5+fr()*9,2):g.fillRect(y,x,2,5+fr()*9)}},5,4);
 const furMat=L(0xffffff,{vertexColors:true,map:furTex});
 const linen=L(0xffffff,{vertexColors:true,map:linenTex,side:T.DoubleSide}); // Lambert only: no shine at all
-const RED=C(0xbb2c28),REDD=C(0x84211f),GOLD=C(0xe2b24a),NAVY=C(0x262b4a);
-const pink=L(0xd99186),noseM=Ph(0x6e3b36,{shininess:25}),lineM=L(0x4a2a20),brass=L(0xd9a83e,{emissive:0x2a1c04}),padM=L(0x7a5248),
+const RED=C(0xbb2c28),REDD=C(0x84211f),BLACK=C(0x1b181c);
+const pink=L(0xd99186),noseM=Ph(0x6e3b36,{shininess:25}),lineM=L(0x4a2a20),black=L(0x1d1a1e),padM=L(0x7a5248),
  whiskM=new T.LineBasicMaterial({color:0xfff2dc,transparent:true,opacity:.45}),glintM=B(0xffffff),
  eyeDark=Ph(0x1c110c,{shininess:90,specular:0x777777}),nutM=L(0xc58a42),cupM=L(0x6e4c2a);
 
@@ -2428,6 +2428,8 @@ return{w:s(1)*(1+lean*(.25+.17*hips))+fatK*.11*hips,f:s(2)*(1+lean*(.25+.2*belly
 /* a point on the body at height y, angle a (0 is straight ahead), pushed out by o */
 const body=(y,a,k,o=0)=>{const q=section(y,k),c=Math.cos(a);return V(Math.sin(a)*(q.w+o),y,c*((c>0?q.f:q.b)+o))};
 
+/* the tunic is one size. TAILOR is the figure it was cut for: baggy below it, straining above */
+const TAILOR=-.3,cut=k=>Math.max(k,TAILOR),loose=k=>clamp((TAILOR-k)/(TAILOR+1),0,1),over=k=>clamp((k-TAILOR)/(1-TAILOR),0,1);
 function make(coat,jacket){const P=COATS[coat]||COATS.russet,fur=C(P.fur),dark=C(P.dark),tip=C(P.tip),cream=C(P.cream);
 const g=new T.Group(),b=new T.Group();g.add(b);
 const fat=[],grow=(mesh,fn)=>(fat.push([mesh,fn]),mesh);
@@ -2478,36 +2480,51 @@ const pts=k=>{const q=section(.49,k),z=section(.44,k).f;return[V(s*(q.w-.05),.53
 const thin=k=>1+Math.min(k,0)*.16,thick=(t,k)=>lerp(.072,.033,t)*thin(k);
 grow(add(new T.BufferGeometry(),furMat,0,0,0,arm),k=>limb(pts(k),t=>thick(t,k),t=>mixed(fur,tip,ss(.75,1,t))));
 if(jacket){
-const sleeve=(r,col,t0,t1,nv)=>grow(add(new T.BufferGeometry(),linen,0,0,0,arm),k=>limb(pts(k),t=>thick(t,k)+r*(1-.85*ss(.72,.8,t)),()=>col,t0,t1,nv));
-sleeve(.016,RED,0,.74,14);sleeve(.02,GOLD,.6,.63,2);sleeve(.02,NAVY,.65,.8,8);sleeve(.023,GOLD,.65,.67,2)}
+/* the sleeves keep their size too: long and roomy on a thin arm, riding up a fat one */
+const end=k=>.74+.11*loose(k)-.11*over(k);
+const sleeve=(r,col,t0,t1,nv)=>grow(add(new T.BufferGeometry(),linen,0,0,0,arm),k=>{const e=end(k);return limb(pts(k),t=>thick(t,cut(k))+r*(1-.6*ss(e-.02,e+.06,t))+.022*loose(k)*ss(.1,.6,t)*(1-.7*ss(e-.2,e,t))*(1+.25*Math.sin(t*38)),()=>col,t0*e,t1*e,nv)});
+sleeve(.016,RED,0,1,18);sleeve(.024,BLACK,.86,1.06,4)}
 const paw=new T.Group();arm.add(paw);grow(paw,null);paw.userData.at=k=>paw.position.copy(pts(k)[3]);
 add(blobby(.036,.033,.042,()=>tip),furMat,0,0,0,paw);for(let i=0;i<3;i++){const f=add(Sph(.0125,8,6),L(P.tip),-s*.028,.024-i*.024,.022,paw);f.scale.x=1.7}}
 
-/* --- a ceremonial scarlet tunic in matte linen: stand collar, braid, epaulettes and belt --- */
+/* --- a ceremonial scarlet tunic in matte linen: stand collar, black frogging, epaulettes and belt --- */
 if(jacket){
-const hem=.11,top=.6;
-const cloth=(y,a,k,o=.02)=>body(y,a,k,o+.004*Math.sin(a*9+y*31)*ss(.3,.15,y)*ss(.5,1.2,Math.min(a,TAU-a)));
+const top=.6,hem=k=>.11-.035*loose(k)+.085*over(k);
+/* the rows that are buttoned; between them the front pulls apart once it is too tight */
+const ROWS=[.485,.405,.325,.218],held=y=>Math.max(...ROWS.map(r=>Math.exp(-Math.pow((y-r)/.019,2))));
+const gape=(y,k)=>.004+Math.pow(over(k),1.3)*(.05+.4*(1-held(y))*ss(.57,.4,y)+.25*ss(.2,.1,y));
+const cloth=(y,a,k,o=.02)=>{const l=loose(k),v=over(k),front=ss(.5,1.2,Math.min(a,TAU-a)),low=ss(.42,.14,y);
+/* sagging folds when loose; squeezed by the belt, and bulging above it, when tight */
+const sag=l*(.01+.02*low+.015*Math.sin(a*7+y*9)*low+.008*Math.sin(y*75+a*2)*ss(.5,.3,y)),
+ bulge=v*(.016*Math.exp(-Math.pow((y-.3)/.05,2))-.012*Math.exp(-Math.pow((y-.218)/.03,2)));
+return body(y,a,cut(k),o+sag+bulge+.003*Math.sin(a*9+y*31)*low*front)};
 const flat=c=>()=>c;
-/* a strip of cloth or braid laid on the body: angles a0..a1, heights y0..y1 */
-const band=(y0,y1,a0,a1,o,colAt,nu=40,nv=2)=>grow(add(new T.BufferGeometry(),linen),k=>surf(nu,nv,(u,v)=>[cloth(lerp(y0,y1,v),lerp(a0,a1,u),k,o),colAt(u,v)]));
-band(hem,top,0,TAU,.02,(u,v)=>{const y=lerp(hem,top,v);return mixed(RED,REDD,ss(.15,.11,y)*.3)},48,22);
-/* gold piping round the hem and down the front */
-band(hem,hem+.014,0,TAU,.025,flat(GOLD),48,1);
-band(hem,top,-.022,.022,.025,flat(GOLD),2,22);
-/* braid across the chest, a button at each end; the lower rows splay as the tum fills */
-for(const[y,w]of[[.485,.82],[.405,.7],[.325,.56]]){band(y-.011,y+.011,-w,w,.029,flat(GOLD),24,1);
-for(const s of[-1,0,1]){const bt=add(Sph(s?.022:.019,12,10),brass);bt.scale.z=.55;grow(bt,null);bt.userData.at=k=>{const a=s*w;bt.position.copy(cloth(y,a,k,.034));bt.rotation.y=a}}}
-/* navy belt with a brass buckle, sitting under the tum */
-band(.19,.245,0,TAU,.031,flat(NAVY),48,1);
-const buckle=add(new T.BoxGeometry(.085,.064,.018),brass);grow(buckle,null);buckle.userData.at=k=>{buckle.position.copy(cloth(.218,0,k,.036))};
-add(new T.BoxGeometry(.045,.03,.008),L(0x1f2440),0,0,.009,buckle);
-/* tall stand collar, open at the throat */
-band(.535,.625,.13,TAU-.13,.034,(u,v)=>v>.99?GOLD:NAVY,36,2);
-band(.615,.632,.13,TAU-.13,.039,flat(GOLD),36,1);
-/* squared-off shoulders with fringed epaulettes */
-for(const s of[-1,1]){const ep=new T.Group();b.add(ep);grow(ep,null);ep.userData.at=k=>{const q=section(.49,k);ep.position.set(s*(q.w+.012),.565,.012);ep.rotation.z=-s*.42};
-add(new T.BoxGeometry(.13,.028,.11),brass,0,0,0,ep);add(new T.BoxGeometry(.085,.01,.07),L(0xb5332c),-s*.008,.018,0,ep);add(Sph(.016,10,8),brass,-s*.035,.022,0,ep);
-for(let i=0;i<7;i++)add(new T.CylinderGeometry(.0085,.0085,.055,5),brass,s*.064,-.028,-.048+i*.016,ep)}}
+const band=(yOf,a0,a1,o,colAt,nu=40,nv=2)=>grow(add(new T.BufferGeometry(),linen),k=>surf(nu,nv,(u,v)=>{const[y,a]=yOf(u,v,k);return[cloth(y,a,k,o),colAt(u,v,k)]}));
+/* the body of the tunic, open down the front by as much as it is strained; pale stress lines at the buttons */
+const open=(y,u,k)=>lerp(gape(y,k),TAU-gape(y,k),u);
+band((u,v,k)=>{const y=lerp(hem(k),top,v);return[y,open(y,u,k)]},0,0,.02,(u,v,k)=>{const y=lerp(hem(k),top,v),near=Math.min(u,1-u),pull=over(k)*held(y)*ss(.2,.02,near);
+return mixed(mixed(RED,REDD,pull*.8+loose(k)*.3*Math.max(0,Math.sin(u*44+y*9))*ss(.4,.2,y)),C(0xe8695c),over(k)*held(y+.014)*ss(.13,.02,near)*.6)},56,48);
+/* black piping round the hem and down both front edges */
+band((u,v,k)=>{const y=hem(k)+v*.014;return[y,open(y,u,k)]},0,0,.026,flat(BLACK),56,1);
+for(const s of[-1,1])band((u,v,k)=>{const y=lerp(hem(k),top,v);return[y,s*(gape(y,k)+u*.05)]},0,0,.026,flat(BLACK),2,48);
+/* black frogging across the chest, a button at each end; it was cut short, so it has to stretch */
+ROWS.slice(0,3).forEach((y,i)=>{const full=[.82,.7,.56][i],wide=k=>full*(1-.22*over(k));
+band((u,v,k)=>[y-.01+v*.02*(1-.3*over(k)),lerp(-wide(k),wide(k),u)],0,0,.029,flat(BLACK),30,1);
+for(const s of[-1,0,1]){const bt=add(Sph(s?.022:.019,12,10),black);bt.scale.z=.55;grow(bt,null);
+bt.userData.at=k=>{const pp=!s&&i===2&&over(k)>.9,a=s?s*wide(k):gape(y,k)+(pp?.3:.04),pop=i===2&&!s&&over(k)>.9;bt.position.copy(cloth(y,a,k,.036));if(pop)bt.position.y-=.05;bt.rotation.set(pop?.7:0,a,0)}}});
+/* a thread left dangling where the lowest button has popped */
+const thread=add(new T.CylinderGeometry(.0035,.0035,.05,4),black);grow(thread,null);thread.userData.at=k=>{thread.visible=over(k)>.9;thread.position.copy(cloth(.3,gape(.3,k)+.05,k,.036));thread.rotation.z=.25};
+/* belt: slung low and crooked in spring, digging in by late autumn */
+const beltY=(a,k)=>.19-.045*loose(k)+.028*loose(k)*Math.sin(a);
+band((u,v,k)=>{const a=open(.218,u,k);return[beltY(a,k)+v*.055*(1-.2*over(k)),a]},0,0,.034,flat(BLACK),56,1);
+const buckle=add(new T.BoxGeometry(.085,.064,.018),black);grow(buckle,null);buckle.userData.at=k=>{const a=gape(.218,k)*.9;buckle.position.copy(cloth(beltY(0,k)+.028,a,k,.044));buckle.rotation.set(0,a,.12*loose(k))};
+add(new T.BoxGeometry(.045,.03,.008),L(0xbb2c28),0,0,.009,buckle);
+/* tall stand collar: gapes round a thin neck */
+for(const[y0,y1,o]of[[.535,.625,.034],[.615,.634,.041]])band((u,v,k)=>{const y=lerp(y0,y1,v)-.02*loose(k);return[y,lerp(.13+.2*over(k),TAU-.13-.2*over(k),u)]},0,0,o,flat(BLACK),36,2);
+/* squared-off shoulders with fringed epaulettes; too wide in spring, they droop */
+for(const s of[-1,1]){const ep=new T.Group();b.add(ep);grow(ep,null);ep.userData.at=k=>{const q=section(.49,cut(k));ep.position.set(s*(q.w+.012+.03*loose(k)),.565-.022*loose(k),.012);ep.rotation.z=-s*(.42+.35*loose(k))};
+add(new T.BoxGeometry(.13,.028,.11),black,0,0,0,ep);add(new T.BoxGeometry(.085,.01,.07),L(0xb5332c),-s*.008,.018,0,ep);add(Sph(.016,10,8),black,-s*.035,.022,0,ep);
+for(let i=0;i<7;i++)add(new T.CylinderGeometry(.0085,.0085,.055,5),black,s*.064,-.028,-.048+i*.016,ep)}}
 
 let at=-1;
 const set=k=>{k=Math.round(clamp(k,-1,1)*20)/20;if(k===at)return;at=k;g.updateMatrixWorld(true);
@@ -2572,7 +2589,9 @@ g.scale.setScalar(1.55);shad(g);sqG.add(g);SQ.push({sq,g,b,nut,x,z,tx:x,tz:z,t:r
 const oakSpot=(jacket,near=2.6,far=5.2)=>{const a=jacket?rand(1.75,4.53):rand(0,6.3),d=rand(near,far);return[OAK.x+Math.cos(a)*d,OAK.z+Math.sin(a)*d]};
 mk(OAK.x-3,OAK.z-1,'chestnut',true);mk(OAK.x-1,OAK.z-3.6,'russet');mk(OAK.x+3.4,OAK.z-1,'grey');mk(OAK.x+1.5,OAK.z+3.4,'russet');
 for(let i=0;i<34;i++){const a=rnd()*6.3,d=2.4+rnd()*3;prop(autG,Sph(.08,8,6),Ph(0xa87838,{shininess:60}),OAK.x+Math.cos(a)*d,.09,OAK.z+Math.sin(a)*d)}
-const fat=()=>1.1+Math.min(.9,q4().acorns/60);
+/* each autumn starts them trim again: only the acorns buried this autumn fatten them */
+onSeason.push(n=>{if(n!=='autumn')q4().autumnFrom=q4().acorns});
+const fat=()=>1.1+.9*clamp((q4().acorns-(q4().autumnFrom||0))/240,0,1);
 perFrame.push(dt=>{const out=sqOut();SQ.forEach((s,i)=>{if(i>=out)return;s.t-=dt;const f=autumn()?fat()+(s.jacket?0:(i-2)*.06):1;s.sq.set(sqK(f));s.sq.live(now,i*1.7,s.st==='bury');
 if(s.st==='bury'){s.b.rotation.set(.45,0,0);s.b.position.y=Math.abs(Math.sin(now*16))*.06;if(Math.random()<dt*6)burst(s.x,.15,s.z,0x8a6040,1,{k:'dirt',spd:1,up:2,life:.4,sz:.6});
 if(s.t<=0){const m=mounds[mi++%12];m.position.set(s.x+Math.sin(s.g.rotation.y)*.5,groundAt(s.x,s.z,0),s.z+Math.cos(s.g.rotation.y)*.5);m.visible=true;if(mode==='play'){q4().acorns++;save()}s.st='go';s.t=6;[s.tx,s.tz]=oakSpot(s.jacket);s.nut.visible=true}}
