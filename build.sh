@@ -2,6 +2,6 @@
 cd "$(dirname "$0")"
 { cat src/head.html
   printf '%s\n' '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>(()=>{'
-  for f in core clay weld layout sky world actors flora species audio rabbit beaver game1 game2 game3 seasons events stream oak rockery squirrel autumn garden places leaves style headlamp story look boot; do cat src/$f.js; printf '\n'; done
+  for f in core clay weld layout sky world actors flora species audio rabbit beaver game1 game2 game3 seasons events stream oak rockery squirrel autumn garden places leaves style headlamp story look title boot; do cat src/$f.js; printf '\n'; done
   printf '%s\n' '})();</script></body></html>'
 } > index.html

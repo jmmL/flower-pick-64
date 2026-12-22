@@ -82,8 +82,7 @@ html,body{font-family:${STYLE.font.family},system-ui,sans-serif;font-weight:800}
 /* mini games and title */
 #mgo button{background:var(--l-card);border-color:var(--l-ink)}
 #mgo button.sel{border-color:var(--l-accent);box-shadow:0 0 0 3px var(--l-accent)}
-.foot{background:var(--l-paper);color:var(--l-ink);border:2px solid var(--l-ink)}
-@media(orientation:landscape) and (max-height:500px){.foot{background:none;border:0;color:#fff;text-shadow:var(--ols)}.jp.box{border-width:5px}.sprigs{display:none}.jh h2{font-size:28px}}`;
+@media(orientation:landscape) and (max-height:500px){.jp.box{border-width:5px}.sprigs{display:none}.jh h2{font-size:28px}}`;
 
 /* the colour wash, added to the last step of the picture so it costs next to nothing */
 {const g=STYLE.grade;Object.assign(compM.uniforms,{lSat:{value:g.sat},lLift:{value:g.lift},lTint:{value:new T.Vector3(...g.tint)}});
