@@ -31,7 +31,7 @@ limb(p,from.clone().lerp(to,.55),to.clone().add(V(Math.cos(a+1.1)*.55,.45,Math.s
 [[-1,7.4,.3],[1.4,7,.2],[-2.6,8.4,-1.4]].forEach(c=>limb(p,V(.3,6,.2),V(...c),.22,.06,true))}
 const leafMs=[];
 CLUMPS.forEach(([x,y,z,r],i)=>{const p=part([V(x,y,z)],r,0),mat=L(0x5f8a3c,{vertexColors:true}),m=add(p,crown([[0,0,0,r],[r*.55*Math.cos(i*2.4),r*.12,r*.55*Math.sin(i*2.4),r*.6],[r*.5*Math.cos(i*2.4+2.4),-r*.18,r*.5*Math.sin(i*2.4+2.4),r*.55]]),mat);
-m.position.set(x,y,z);su(m);leafMs.push({mat,i})});
+m.position.set(x,y,z);su(m);leafMs.push({mat,i});(OAK.leaves||(OAK.leaves=[])).push(m)});
 /* fresh green in spring, deep green in summer, gold and russet in autumn, bare and snowy in winter */
 const TINT={spring:[0x9cc455,0xaed068],summer:[0x5f8a3c,0x6c9844],autumn:[0xc8862c,0xa85c24],winter:[0x5f8a3c,0x6c9844]};
 onSeason.push(s=>leafMs.forEach(({mat,i})=>mat.color.setHex(TINT[s][i%3?0:1])));

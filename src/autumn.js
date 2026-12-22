@@ -38,21 +38,16 @@ A.forEach(a=>{a.x+=135*dt;if(a.x>640)a.x-=680});for(let i=splash.length;i--;){co
 spot({x:P.x,z:P.z+1.2,r:1.9,label:'Bob',on:here('autumn'),act:bob})}
 
 /* --- squirrels bury acorns and grow very round. One has a smart red jacket. --- */
-{const furS=L(0xb8622c),grey=L(0x9a8a80),red=Ph(0xc8242c,{shininess:40,side:T.DoubleSide}),gold=Ph(0xf2c25c,{shininess:120}),SQ=[];
+{const SQ=[];
 const mounds=Array.from({length:12},()=>{const m=prop(autG,Sph(.22,10,6),L(0x8a6040),0,0,0);m.scale.y=.3;m.visible=false;return m});let mi=0;
-const mk=(x,z,jacket)=>{const g=new T.Group(),b=new T.Group();g.add(b);const fur=jacket||x>0?furS:grey;prop(b,Sph(.27,14,10),fur,0,.3,0);prop(b,Sph(.19,14,10),fur,0,.64,.14);
-for(const s of[-1,1]){prop(b,new T.ConeGeometry(.06,.16,8),fur,s*.11,.85,.1);prop(b,Sph(.032,8,6),eyeM,s*.08,.68,.31);prop(b,Sph(.09,8,6),fur,s*.15,.07,.12).scale.set(1,.7,1.6)}prop(b,Sph(.17,12,8),creamM,0,.27,.17).scale.z=.7;
-[[0,.3,-.32,.17],[0,.55,-.45,.22],[0,.84,-.43,.25],[0,1.07,-.3,.17]].forEach(([x,y,z,r])=>prop(b,Sph(r,12,10),fur,x,y,z));
-const nut=new T.Group();prop(nut,Sph(.09,8,6),L(0xc89048),0,0,0).scale.y=1.2;prop(nut,Sph(.095,8,6),L(0x6a4a28),0,.07,0).scale.y=.5;nut.position.set(0,.43,.38);b.add(nut);
-if(jacket){prop(b,new T.SphereGeometry(.31,24,14,Math.PI/2+.42,Math.PI*2-.84,Math.PI*.2,Math.PI*.6),red,0,.31,0);prop(b,new T.TorusGeometry(.17,.045,8,20).rotateX(Math.PI/2),red,0,.53,.08);
-for(const s of[-1,1]){prop(b,Sph(.1,10,8),red,s*.27,.36,.14).scale.set(.8,1.3,1);prop(b,new T.BoxGeometry(.07,.2,.03),red,s*.11,.43,.29).rotation.z=s*.55;for(const y of[.22,.32])prop(b,Sph(.03,8,6),gold,s*.13,y,.285)}}
-g.scale.setScalar(1.4);shad(g);autG.add(g);SQ.push({g,b,nut,x,z,tx:x,tz:z,t:rand(0,3),st:'go',jacket})};
+const mk=(x,z,coat,jacket)=>{const sq=mkSquirrel(coat,jacket),{g,b,nut}=sq;
+g.scale.setScalar(1.55);shad(g);autG.add(g);SQ.push({sq,g,b,nut,x,z,tx:x,tz:z,t:rand(0,3),st:'go',jacket})};
 /* their home is the big oak; the jacket stays on the camera side (-x), where it can be seen */
 const oakSpot=(jacket,near=2.6,far=5.2)=>{const a=jacket?rand(1.75,4.53):rand(0,6.3),d=rand(near,far);return[OAK.x+Math.cos(a)*d,OAK.z+Math.sin(a)*d]};
-mk(OAK.x-3,OAK.z-1,true);mk(OAK.x-1,OAK.z-3.6);mk(OAK.x+3.4,OAK.z-1);mk(OAK.x+1.5,OAK.z+3.4);
+mk(OAK.x-3,OAK.z-1,'chestnut',true);mk(OAK.x-1,OAK.z-3.6,'grey');mk(OAK.x+3.4,OAK.z-1,'russet');mk(OAK.x+1.5,OAK.z+3.4,'russet');
 for(let i=0;i<12;i++){const a=rnd()*6.3,d=2.4+rnd()*3;prop(autG,Sph(.08,8,6),Ph(0xa87838,{shininess:60}),OAK.x+Math.cos(a)*d,.09,OAK.z+Math.sin(a)*d)}
 const fat=()=>1.1+Math.min(.9,q4().acorns/60);
-perFrame.push(dt=>{if(!autumn())return;SQ.forEach((s,i)=>{s.t-=dt;const f=fat()+(s.jacket?0:(i-2)*.06);s.b.scale.set(f,1+(f-1)*.3,f);
+perFrame.push(dt=>{if(!autumn())return;SQ.forEach((s,i)=>{s.t-=dt;const f=fat()+(s.jacket?0:(i-2)*.06);s.sq.set((f-1.1)/.9);s.sq.live(now,i*1.7,s.st==='bury');
 if(s.st==='bury'){s.b.rotation.set(.45,0,0);s.b.position.y=Math.abs(Math.sin(now*16))*.06;if(Math.random()<dt*6)burst(s.x,.15,s.z,0x8a6040,1,{k:'dirt',spd:1,up:2,life:.4,sz:.6});
 if(s.t<=0){const m=mounds[mi++%12];m.position.set(s.x+Math.sin(s.g.rotation.y)*.5,groundAt(s.x,s.z,0),s.z+Math.cos(s.g.rotation.y)*.5);m.visible=true;if(mode==='play'){q4().acorns++;save()}s.st='go';s.t=6;[s.tx,s.tz]=oakSpot(s.jacket);s.nut.visible=true}}
 else{const dx=s.tx-s.x,dz=s.tz-s.z,d=Math.hypot(dx,dz),near=Math.hypot(pl.x-s.x,pl.z-s.z)<(s.jacket?2.6:1.5);s.b.rotation.set(0,0,0);
@@ -239,8 +234,8 @@ hum.gain.setTargetAtTime(vol,AC.currentTime,.25)})}
 /* ===== the feel of autumn: faded ground, leaf fall underfoot, toadstools, gusts and morning mist ===== */
 {const LEAVES=[0x8a5a2b,0x6e4423,0xa97438,0x5a3a22,0xb89253,0x7d4a26,0x9c4a24,0xc08a34];
 /* leaves lying on the ground stay close to its colour, so that flowers are what catch the eye */
-const FALLEN=[0x8c7a46,0x847244,0x928250,0x7e6c40];
-Object.assign(SEAS.autumn,{ground:groundTex('#8e8a54',['rgba(126,108,66,.35)','rgba(150,132,78,.3)','rgba(112,116,66,.3)','rgba(160,146,90,.22)'],['#857648','#948454'],30,2.4,1.4),side:sideTex('#8e8a54'),cap:0x8a8448,stem:0x6a6c3a});
+const FALLEN=[0x8c6a32,0x7e5a2c,0x98783a,0x6e5028,0xa07c40,0x88703c];
+Object.assign(SEAS.autumn,{ground:groundTex('#8e8a54',['rgba(126,108,66,.35)','rgba(150,132,78,.3)','rgba(112,116,66,.3)','rgba(160,146,90,.22)'],['#7c5c32','#98804a','#8a6c3a'],50,2.4,1.4),side:sideTex('#8e8a54'),cap:0x8a8448,stem:0x6a6c3a});
 const outline=new T.Shape();[[0,-.17],[.05,-.07],[.12,-.04],[.07,.02],[.1,.09],[.03,.07],[0,.17],[-.03,.07],[-.1,.09],[-.07,.02],[-.12,-.04],[-.05,-.07]].forEach(([x,y],i)=>i?outline.lineTo(x,y):outline.moveTo(x,y));
 const leafGeo=new T.ShapeGeometry(outline).rotateX(-Math.PI/2),leafMat=L(0xffffff,{side:T.DoubleSide}),o=new T.Object3D(),col=new T.Color();
 const put=(mesh,i,x,y,z,s,rx,ry,rz)=>{o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.setScalar(s);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)};
@@ -249,10 +244,12 @@ const bare=(x,z)=>Math.hypot(x,z)>21.3||Math.hypot(x-POND.x,z-POND.z)<POND.r+.3|
 /* a thin, flat drift held close under each broad-leaved tree, and the oak */
 const broad=TREES.filter(t=>!t.g.children.some(c=>c.material===cedM)),litter=[];
 const carpet=(cx,cz,n,far)=>{for(let i=0;i<n;i++){const a=rnd()*6.3,d=.25+Math.pow(rnd(),1.2)*far,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(!bare(x,z))litter.push([x,groundAt(x,z,0)+.035+rnd()*.01,z])}};
-broad.forEach(t=>carpet(t.x,t.z,Math.round(55*t.s),1.7*t.s));carpet(OAK.x,OAK.z,210,4.2);
-leaves(litter,autG,FALLEN,.85,0);
+broad.forEach(t=>carpet(t.x,t.z,Math.round(135*t.s),2.3*t.s));carpet(OAK.x,OAK.z,600,5.8);
+/* and a light scatter further out */
+for(let k=0;k<17;k++){const a=rnd()*6.3,d=Math.sqrt(rnd())*19;carpet(Math.cos(a)*d,Math.sin(a)*d,22,1.3)}
+leaves(litter,autG,FALLEN,.92,.2);
 /* one or two floating on the pond */
-leaves(Array.from({length:7},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*(POND.r-.35);return[POND.x+Math.cos(a)*d,.07,POND.z+Math.sin(a)*d]}),autG,FALLEN,.9,0);
+leaves(Array.from({length:15},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*(POND.r-.35);return[POND.x+Math.cos(a)*d,.07,POND.z+Math.sin(a)*d]}),autG,FALLEN,.9,0);
 
 /* a few brown toadstools tucked among the roots */
 const stalk=new T.CylinderGeometry(.05,.075,.24,8),dome=new T.SphereGeometry(.17,12,8,0,Math.PI*2,0,Math.PI*.55),pale=L(0xd8c8a8),capM=L(0x8c6438);
@@ -260,12 +257,12 @@ const stalk=new T.CylinderGeometry(.05,.075,.24,8),dome=new T.SphereGeometry(.17
 
 /* heaps of swept leaves: jump in! */
 const heapG=new T.SphereGeometry(1.05,18,8,0,Math.PI*2,0,Math.PI/2),heapM=L(0x7a6038),HEAP=[0x8a5a2b,0x7d4a26,0x8c7a46,0x928250];
-const PILES=[[4.5,4],[-5.5,-6]].map(([x,z])=>{const list=Array.from({length:150},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*1.05;return[Math.cos(a)*d,.06+.68*Math.sqrt(Math.max(0,1-d*d/1.21))-rnd()*.08,Math.sin(a)*d]}),g=new T.Group();prop(g,heapG,heapM,0,0,0).scale.set(1,.62,1);shad(g);leaves(list,g,HEAP);g.position.set(x,0,z);ao(g,0,0,1.15,1.15,.35);autG.add(g);return{g,x,z,flat:0}});
+const PILES=[[4.5,4],[-5.5,-6],[-6,1]].map(([x,z])=>{const list=Array.from({length:150},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*1.05;return[Math.cos(a)*d,.06+.68*Math.sqrt(Math.max(0,1-d*d/1.21))-rnd()*.08,Math.sin(a)*d]}),g=new T.Group();prop(g,heapG,heapM,0,0,0).scale.set(1,.62,1);shad(g);leaves(list,g,HEAP);g.position.set(x,0,z);ao(g,0,0,1.15,1.15,.35);autG.add(g);return{g,x,z,flat:0}});
 const flurry=(x,y,z,n,spd,up)=>{for(let i=0;i<5;i++)burst(x,y,z,LEAVES[Math.random()*LEAVES.length|0],Math.ceil(n/5),{k:'petal',spd,up,life:1.4,spread:.5,sz:1.3})};
 onLand.push(()=>{if(!autumn()||area!=='top')return;const p=PILES.find(p=>Math.hypot(p.x-pl.x,p.z-pl.z)<1.5);if(p){p.flat=1;flurry(p.x,.5,p.z,60,3.2,5);sfx.pop()}});
 
 /* gusts send leaves skittering past */
-const N=18,gust=leaves(Array.from({length:N},()=>[0,-5,0]),autG),G=Array.from({length:N},()=>({x:rand(-14,14),z:rand(-14,14),o:rand(0,9)}));
+const N=40,gust=leaves(Array.from({length:N},()=>[0,-5,0]),autG),G=Array.from({length:N},()=>({x:rand(-14,14),z:rand(-14,14),o:rand(0,9)}));
 /* low mist in the early morning, clearing as the sun gets up */
 const mistM=new T.SpriteMaterial({map:glowT,color:0xf4ece0,transparent:true,depthWrite:false,opacity:0}),mist=[[8,9],[11,5],[-9,13],[-8,18],[-14,2],[15,8],[-15,-6],[6,15],[17,-3],[-4,16],[13,-13],[-12,-11]].map(([x,z],i)=>{const s=new T.Sprite(mistM);s.scale.set(9,2.4,1);s.position.set(x,.6,z);autG.add(s);return{s,x,i}});
 
