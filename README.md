@@ -24,7 +24,7 @@ Edit `src/`, run the build, and commit both. It loads Three.js r128 and a Google
 
 ## Visual tests
 
-The game is designed for phones first. `npm test` opens it at five phone sizes (upright and sideways), in summer and winter, fails if text or controls collide or fall off the screen, and saves screenshots to `tests/shots/` to look over:
+The game is designed for phones first. `npm test` opens it at seven phone sizes (upright, sideways and with iPhone notch margins), in summer and winter, fails if text or controls collide or fall off the screen, and saves screenshots to `tests/shots/` to look over:
 
 ```sh
 npm install
