@@ -1,8 +1,11 @@
 /* ===== boot ===== */
+LOADED.built=performance.now();
 let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
 setRoles();applySeason(s0);applyTime(.3);snapCam();updSky();
 /* draw everything once behind the loading screen, seen or not, so nothing has to be prepared the first time Gus walks up to it */
 {const culled=[];scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}});render();culled.forEach(o=>o.frustumCulled=true)}
+if(window.__speed)R.getContext().finish();/* so the time includes the drawing, not just asking for it */
+LOADED.drawn=performance.now();
 flowers.forEach(f=>{if(f.st==='grow')f.t=1});/* already in bloom when first seen */
 requestAnimationFrame(frame);
 /* lift the loading screen once frames are arriving steadily, or after a second and a half regardless */

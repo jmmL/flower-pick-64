@@ -271,6 +271,8 @@ body.cine .pad{bottom:max(calc(max(16px,env(safe-area-inset-bottom)) + var(--lif
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>(async()=>{/* let the loading screen paint before the island is built */await new Promise(r=>setTimeout(r,60));
 /* ===== core: renderer, post-processing, helpers, textures, sky, light ===== */
 const $=id=>document.getElementById(id);
+/* when each part of loading ended, in ms from opening the page: ?speed lists them */
+const LOADED={script:performance.now()};
 if(!window.THREE){$('loading').remove();$('press').textContent='3D engine failed to load';return}
 const T=THREE;
 const PV='gl_Position = projectionMatrix * mvPosition;',BEND=T.ShaderChunk.project_vertex.includes(PV)?.0026:0;
@@ -378,9 +380,14 @@ const sdf=(s,x,y,z)=>{if(s.r){const dx=x-s.c[0],dy=y-s.c[1],dz=z-s.c[2],a=len(dx
 const px=x-s.a[0],py=y-s.a[1],pz=z-s.a[2],t=clamp((px*s.d[0]+py*s.d[1]+pz*s.d[2])/s.len2,0,1);return len(px-s.d[0]*t,py-s.d[1]*t,pz-s.d[2]*t)-s.r0-(s.r1-s.r0)*t};
 const ball=(c,r,col,o={})=>{const R=typeof r==='number'?[r,r,r]:r;return{c,r:R,col,k:o.k??.08,min:Math.min(...R),mid:c,reach:Math.max(...R)}};
 const limb=(a,b,r0,r1,col,o={})=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],len2=d[0]*d[0]+d[1]*d[1]+d[2]*d[2]||1e-6;return{a,d,len2,r0,r1,col,k:o.k??.08,mid:[a[0]+d[0]/2,a[1]+d[1]/2,a[2]+d[2]/2],reach:Math.sqrt(len2)/2+Math.max(r0,r1)}};
-/* the melted distance to all the shapes at once */
-function field(parts){return(x,y,z)=>{let d=1e3;for(let i=0;i<parts.length;i++){const s=parts[i],dx=x-s.mid[0],dy=y-s.mid[1],dz=z-s.mid[2],far=d+s.k+s.reach;if(far<0||dx*dx+dy*dy+dz*dz>far*far)continue;
-const e=sdf(s,x,y,z),h=clamp(.5+.5*(d-e)/s.k,0,1);d=d+(e-d)*h-s.k*h*(1-h)}return d}}
+/* the melted distance to all the shapes at once. This is where most of the loading time goes, so the shapes
+   are copied into one flat list of numbers and worked through without a function call per shape. */
+function field(parts){const N=parts.length*16,q=new Float64Array(N);
+parts.forEach((s,i)=>q.set(s.r?[...s.mid,s.reach,s.k,1,...s.r,s.min]:[...s.mid,s.reach,s.k,0,...s.a,...s.d,s.len2,s.r0,s.r1],i*16));
+return(x,y,z)=>{let d=1e3;for(let i=0;i<N;i+=16){const k=q[i+4],far=d+k+q[i+3];if(far<0)continue;const mx=x-q[i],my=y-q[i+1],mz=z-q[i+2];if(mx*mx+my*my+mz*mz>far*far)continue;
+let e;if(q[i+5]){const rx=q[i+6],ry=q[i+7],rz=q[i+8],u=mx/rx,v=my/ry,w=mz/rz,a=Math.sqrt(u*u+v*v+w*w),U=u/rx,V=v/ry,W=w/rz,b=Math.sqrt(U*U+V*V+W*W);e=b?a*(a-1)/b:-q[i+9]}
+else{const px=x-q[i+6],py=y-q[i+7],pz=z-q[i+8],dx=q[i+9],dy=q[i+10],dz=q[i+11];let t=(px*dx+py*dy+pz*dz)/q[i+12];t=t<0?0:t>1?1:t;const u=px-dx*t,v=py-dy*t,w=pz-dz*t;e=Math.sqrt(u*u+v*v+w*w)-q[i+13]-(q[i+14]-q[i+13])*t}
+let h=.5+.5*(d-e)/k;h=h<0?0:h>1?1:h;d=d+(e-d)*h-k*h*(1-h)}return d}}
 /* how far out from (cx,y,cz), heading at angle a, the skin lies: for clothes that follow a body */
 function reach(f,cx,y,cz,a,off=0,max=1){const sx=Math.sin(a),sz=Math.cos(a);let lo=0,hi=max;for(let i=0;i<16;i++){const m=(lo+hi)/2;f(cx+sx*m,y,cz+sz*m)<off?lo=m:hi=m}return lo}
 /* skin the shapes. cell is the grid size; paint(colour,x,y,z,nx,ny,nz) may recolour each point */
@@ -395,7 +402,9 @@ for(let k=c;k<Math.min(c+B4,n[2]+1);k++)for(let j=b;j<Math.min(b+B4,n[1]+1);j++)
 const id=new Int32Array(V.length).fill(-1),pos=[],idx=[],step=[1,NX,NX*NY];
 const corner=[0,1,NX,NX+1,NX*NY,NX*NY+1,NX*NY+NX,NX*NY+NX+1],edges=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
 for(let k=0;k<n[2];k++)for(let j=0;j<n[1];j++)for(let i=0;i<n[0];i++){const q=i+NX*(j+NY*k);let x=0,y=0,z=0,c=0;
-for(const[a,b]of edges){const va=V[q+corner[a]],vb=V[q+corner[b]];if(va<0===vb<0)continue;const t=va/(va-vb);x+=(a&1)+((b&1)-(a&1))*t;y+=(a>>1&1)+((b>>1&1)-(a>>1&1))*t;z+=(a>>2)+((b>>2)-(a>>2))*t;c++}
+/* most cells are wholly inside or outside */
+let in_=0;for(let a=0;a<8;a++)if(V[q+corner[a]]<0)in_++;if(!in_||in_===8)continue;
+for(let e=0;e<12;e++){const a=edges[e][0],b=edges[e][1],va=V[q+corner[a]],vb=V[q+corner[b]];if(va<0===vb<0)continue;const t=va/(va-vb);x+=(a&1)+((b&1)-(a&1))*t;y+=(a>>1&1)+((b>>1&1)-(a>>1&1))*t;z+=(a>>2)+((b>>2)-(a>>2))*t;c++}
 if(!c)continue;id[q]=pos.length/3;pos.push(lo[0]+(i+x/c)*cell,lo[1]+(j+y/c)*cell,lo[2]+(k+z/c)*cell)}
 for(let k=0;k<n[2];k++)for(let j=0;j<n[1];j++)for(let i=0;i<n[0];i++){const q=i+NX*(j+NY*k),at=[i,j,k];
 for(let a=0;a<3;a++){const b=(a+1)%3,c=(a+2)%3;if(!at[b]||!at[c])continue;const inside=V[q]<0;if(inside===V[q+step[a]]<0)continue;
@@ -403,7 +412,7 @@ const A=id[q-step[b]-step[c]],B_=id[q-step[c]],C=id[q],D=id[q-step[b]];if(A<0||B
 inside?idx.push(A,B_,C,A,C,D):idx.push(A,C,B_,A,D,C)}}
 /* settle every point onto the true surface, take its normal from the field, and colour it */
 const nor=[],col=[],h=cell*.4,tmp=new T.Color(),cols=parts.map(s=>new T.Color(s.col));
-const grad=(x,y,z)=>{const gx=f(x+h,y,z)-f(x-h,y,z),gy=f(x,y+h,z)-f(x,y-h,z),gz=f(x,y,z+h)-f(x,y,z-h),l=Math.hypot(gx,gy,gz)||1;return[gx/l,gy/l,gz/l]};
+const grad=(x,y,z)=>{const gx=f(x+h,y,z)-f(x-h,y,z),gy=f(x,y+h,z)-f(x,y-h,z),gz=f(x,y,z+h)-f(x,y,z-h),l=Math.sqrt(gx*gx+gy*gy+gz*gz)||1;return[gx/l,gy/l,gz/l]};
 for(let v=0;v<pos.length;v+=3){let x=pos[v],y=pos[v+1],z=pos[v+2];let g=grad(x,y,z);const d=clamp(f(x,y,z),-cell,cell);x-=g[0]*d;y-=g[1]*d;z-=g[2]*d;pos[v]=x;pos[v+1]=y;pos[v+2]=z;nor.push(g[0],g[1],g[2]);
 let r=0,gg=0,b=0,sum=0;for(let i=0;i<parts.length;i++){const s=parts[i];if(len(x-s.mid[0],y-s.mid[1],z-s.mid[2])-s.reach>.1)continue;const w=Math.exp(-Math.max(0,sdf(s,x,y,z))/.018);r+=cols[i].r*w;gg+=cols[i].g*w;b+=cols[i].b*w;sum+=w}
 tmp.setRGB(r/(sum||1),gg/(sum||1),b/(sum||1));if(paint)paint(tmp,x,y,z,g[0],g[1],g[2]);col.push(tmp.r,tmp.g,tmp.b)}
@@ -4398,12 +4407,12 @@ const cush=L(0xa88a4c),bud=L(0xd0b870),spo=L(0xf0b428),hole=L(0x6a4a10);
 const green=L(0x8ccc58),violet=L(0xb060d8);
 [[6,-7.6],[-5.5,-3.8],[7,6],[-1,-8],[-8,-.5],[8.8,7]].forEach(([x,z])=>{const g=new T.Group();prop(g,Sph(.35,10,8),L(0x8a6a50),0,.1,0).scale.y=.5;for(let i=0;i<28;i++){const a=i*2.4,v=(i+1)/28,p=V(Math.cos(a)*v*.25,.2,Math.sin(a)*v*.25),q=V(Math.cos(a)*(.25+v*.55),.75-v*.4+rnd()*.15,Math.sin(a)*(.25+v*.55));limb(g,p,q,.045,green);prop(g,Sph(.055,6,4),violet,q.x,q.y,q.z)}put(g,x,0,z)});
 /* sea urchins in clusters */
-var urchins=[];{const um=[0x2e2036,0x4a2458,0x6a3020].map(c=>L(c)),spine=new T.ConeGeometry(.022,.34,4).translate(0,.17,0),up=new T.Vector3(0,1,0),d=new T.Vector3();
+var urchins=[];{const um=[0x2e2036,0x4a2458,0x6a3020].map(c=>L(c)),thorn=[0x2e2036,0x4a2458,0x6a3020].map(c=>L(c,{opacity:0/* no ink line: see look.js */})),spine=new T.ConeGeometry(.022,.34,4).translate(0,.17,0),up=new T.Vector3(0,1,0),d=new T.Vector3();
 [[-6.5,-1],[2,-7],[7.2,1.2],[-4,5.5]].forEach(([x,z],n)=>{const g=new T.Group();for(let k=0;k<6;k++){const a=k*2.4,r=.36*Math.sqrt(k),px=Math.cos(a)*r,pz=Math.sin(a)*r,s=.75+rnd()*.4,m=um[(n+k)%3];prop(g,Sph(.17*s,10,8),m,px,.14*s,pz).scale.y=.75;
-for(let i=0;i<34;i++){const v=1-i/34*1.25,h=Math.sqrt(Math.max(0,1-v*v)),t=i*2.4,sp=prop(g,spine,m,px,.14*s,pz);d.set(Math.cos(t)*h,v,Math.sin(t)*h);sp.quaternion.setFromUnitVectors(up,d);sp.scale.setScalar(s)}}put(g,x,0,z);urchins.push(rAt(x,z))})}
+for(let i=0;i<34;i++){const v=1-i/34*1.25,h=Math.sqrt(Math.max(0,1-v*v)),t=i*2.4,sp=prop(g,spine,thorn[(n+k)%3],px,.14*s,pz);d.set(Math.cos(t)*h,v,Math.sin(t)*h);sp.quaternion.setFromUnitVectors(up,d);sp.scale.setScalar(s)}}put(g,x,0,z);urchins.push(rAt(x,z))})}
 decor.traverse(m=>{if(m.isMesh)m.receiveShadow=true});weld(decor);
 /* seagrass round the edges, swaying */
-const sway=L(0xffffff,{vertexColors:true,side:T.DoubleSide,opacity:.5/* the thin ink line */});sway.onBeforeCompile=grassM.onBeforeCompile;
+const sway=L(0xffffff,{vertexColors:true,side:T.DoubleSide,opacity:0/* no ink line */});sway.onBeforeCompile=grassM.onBeforeCompile;
 const blade=new T.ConeGeometry(.16,1,3,3).translate(0,.5,0),all=[];
 for(let i=0;i<70;i++){const a=rnd()*Math.PI*2,r=10+rnd()*7,x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>7&&Math.abs(x)<6)continue;const q=rAt(x,z);for(let k=0;k<7;k++){const g=blade.clone().scale(1,.8+rnd()*1.3,.3).rotateY(rnd()*3).translate(q.x+(rnd()-.5),0,q.z+(rnd()-.5));all.push(tint(g,[0x5aa848,0x78bc40,0x409460][k%3]))}}
 const sg=M(merge(all),sway);sg.position.y=RF.floor;reefG.add(sg)}
@@ -5778,7 +5787,8 @@ perFrame.push(()=>{const on=closeUp(),m=rvA(BASE.x,BASE.z,.55,.2),o=rv(0,1),r=rv
    Drawn in the last step of the picture from the depth of each pixel, so it costs the same however much is
    in view. A pixel gets ink when something just beside it is much nearer: the line sits outside the shape.
    Flowers mark themselves in the picture's alpha channel (opacity .5 on an opaque material) and get a
-   thinner line, so small and dark blooms keep their colour. Needs WebGL2; older phones get no lines. */
+   thinner line, so small and dark blooms keep their colour. Things too thin to outline, such as urchin spines
+   and seagrass, use opacity 0 and get none: a line round them breaks up into speckles. Needs WebGL2; older phones get no lines. */
 const O=STYLE.outline;
 if(O.on&&post){
  cam.near=1;cam.updateProjectionMatrix();
@@ -5792,7 +5802,7 @@ if(O.on&&post){
  float here=texture2D(tS,vUv).a,around=min(min(texture2D(tS,vUv-x).a,texture2D(tS,vUv+x).a),min(texture2D(tS,vUv+y).a,texture2D(tS,vUv-y).a));
  float bold=max(smoothstep(.014,.03,wide),smoothstep(.0045,.009,abs(narrow))*lCrease*step(.8,here));
  float fine=smoothstep(.015,.04,narrow)*.85;
- c=mix(c,lInk,mix(fine,bold,step(.8,min(here,around)))*lInkA*(1.-smoothstep(lFade.x,lFade.y,1./near)));}c+=b*k;`);
+ if(around>.46)c=mix(c,lInk,mix(fine,bold,step(.8,min(here,around)))*lInkA*(1.-smoothstep(lFade.x,lFade.y,1./near)));}c+=b*k;`);
  compM.needsUpdate=true;
  const targets=mkTargets;mkTargets=()=>{targets();rtMain.depthTexture=new T.DepthTexture(PW,PH,T.UnsignedShortType);compM.uniforms.tD.value=rtMain.depthTexture;
   const w=O.width*R.getPixelRatio();compM.uniforms.lPx.value.set(w/PW,w/PH)};mkTargets();
@@ -6510,8 +6520,10 @@ if(/[?&]speed\b/.test(location.search)){
   let frames=[],draws={calls:0,triangles:0},prev=0;
   /* the middle and the slow end of a run of frame times, in ms */
   const sum=list=>{const a=[...list].sort((x,y)=>x-y),total=a.reduce((s,v)=>s+v,0);return a.length?{fps:Math.round(1000*a.length/total),slow:Math.round(a[a.length*.95|0]),worst:Math.round(a[a.length-1])}:null};
-  const tick=t=>{if(!out.load&&!$('loading'))out.load=+(t/1000).toFixed(1);if(prev&&t-prev<2000)frames.push(t-prev);prev=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  const tick=t=>{if(!out.load&&!$('loading')){out.load=+(t/1000).toFixed(1);out.parts=parts()}if(prev&&t-prev<2000)frames.push(t-prev);prev=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);
   perFrame.push(()=>{draws=countDraws()});
+  /* where the loading time went, in seconds */
+  const parts=()=>{const s=(a,b)=>((b-a)/1000).toFixed(1);return`download ${s(0,LOADED.script)} · build ${s(LOADED.script,LOADED.built)} · first draw ${s(LOADED.built,LOADED.drawn)} · fade in ${s(LOADED.drawn,out.load*1000)}`};
   const wait=s=>new Promise(r=>setTimeout(r,s*1000));
   let touring=false;
   setInterval(()=>{out.device=`${innerWidth}x${innerHeight} at ${devicePixelRatio}, drawing ${PW}x${PH}`;if(touring||out.done)return;
@@ -6523,15 +6535,18 @@ if(/[?&]speed\b/.test(location.search)){
     for(const[name,goTo]of TOUR){timers.length=0;endTalk();cine(false);mode='play';S.intro=true;goTo();updHud();snapCam();text.textContent=`Testing: ${name}...`;await wait(2);frames=[];await wait(6);out.tour.push(Object.assign({name},sum(frames),draws))}
     for(const[k,v]of kept)try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}
     out.done=true;go.hidden=false;go.textContent='Close and play';
-    text.textContent=`${out.device}\nloaded in ${out.load}s\n\n`+'place               fps  slow ms\n'+out.tour.map(r=>`${r.name.padEnd(20)}${String(r.fps).padStart(3)}  ${r.slow}`).join('\n')+(out.errors.length?'\n\nerrors: '+out.errors.join('; '):'\n\nno errors');
+    text.textContent=`${out.device}\nloaded in ${out.load}s\n${out.parts}\n\n`+'place               fps  slow ms\n'+out.tour.map(r=>`${r.name.padEnd(20)}${String(r.fps).padStart(3)}  ${r.slow}`).join('\n')+(out.errors.length?'\n\nerrors: '+out.errors.join('; '):'\n\nno errors');
   });
 }
 
 /* ===== boot ===== */
+LOADED.built=performance.now();
 let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
 setRoles();applySeason(s0);applyTime(.3);snapCam();updSky();
 /* draw everything once behind the loading screen, seen or not, so nothing has to be prepared the first time Gus walks up to it */
 {const culled=[];scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}});render();culled.forEach(o=>o.frustumCulled=true)}
+if(window.__speed)R.getContext().finish();/* so the time includes the drawing, not just asking for it */
+LOADED.drawn=performance.now();
 flowers.forEach(f=>{if(f.st==='grow')f.t=1});/* already in bloom when first seen */
 requestAnimationFrame(frame);
 /* lift the loading screen once frames are arriving steadily, or after a second and a half regardless */

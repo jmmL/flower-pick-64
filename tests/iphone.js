@@ -27,7 +27,7 @@ const sleep = s => new Promise(r => setTimeout(r, s * 1000));
     await run('document.querySelector("#speed button").click()');
     for (let i = 0; i < 300 && !(await run('return window.__speed.done')); i++) await sleep(2);
     const result = await run('return window.__speed');
-    console.log(`${result.device}, loaded in ${result.load}s`);
+    console.log(`${result.device}, loaded in ${result.load}s (${result.parts})`);
     console.table(result.tour.map(({ name, fps, slow, worst, calls }) => ({ place: name, fps, 'slow ms': slow, 'worst ms': worst, draws: calls })));
     console.log(result.errors.length ? `errors: ${result.errors.join('; ')}` : 'no errors');
     const shots = path.join(__dirname, 'shots');
