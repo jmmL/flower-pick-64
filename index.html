@@ -1096,6 +1096,124 @@ function groundAt(x,z,y){let h;if(inCaveXZ(x,z)||inReefXZ(x,z))h=0;else{const d=
 const dh=Math.hypot(x-HILL.x,z-HILL.z);if(dh<HILL.r)h=Math.max(h,.45*Math.sqrt(HILL.r*HILL.r-dh*dh))}
 for(const p of PLATS)if(Math.hypot(x-p.x,z-p.z)<p.r+.25&&y>=p.top-.3)h=Math.max(h,p.top);return h}
 
+/* ===== outfits: 90s clothes for the children. Colour is painted into the cloth, so stripes lie flat =====
+   dressKid(child, outfit) puts one on, taking off what was there. wardrobe.js says which outfit is worn when. */
+const dyes=new Map(),dye=c=>{let m=dyes.get(c);if(!m){m=L(c);dyes.set(c,m)}return m};
+const clothM=L(0xffffff,{vertexColors:true});
+/* a lathe whose colour changes cleanly at the given heights; col(y) says what colour each band is */
+const banded=(pts,col,breaks=[],n=32,phi0=0,phiL=Math.PI*2)=>{const P=[],C=[],N=[];
+ for(let i=0;i<pts.length-1;i++){const[r0,y0]=pts[i],[r1,y1]=pts[i+1],
+  nrm=k=>{const a=pts[Math.max(0,k-1)],b=pts[Math.min(pts.length-1,k+1)],dr=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dr,dy)||1;return[dy/l,-dr/l]},
+  n0=nrm(i),n1=nrm(i+1),ts=[0,...breaks.map(y=>(y-y0)/(y1-y0)).filter(t=>t>0&&t<1).sort((a,b)=>a-b),1];
+  for(let k=0;k<ts.length-1;k++){const c=new T.Color(col(y0+(y1-y0)*(ts[k]+ts[k+1])/2));
+   for(const t of[ts[k],ts[k+1]]){P.push(new T.Vector2(lerp(r0,r1,t),lerp(y0,y1,t)));C.push(c);N.push([lerp(n0[0],n1[0],t),lerp(n0[1],n1[1],t)])}}}
+ const g=new T.LatheGeometry(P,n,phi0,phiL),m=P.length,col_=[],nor=[];
+ for(let i=0;i<=n;i++){const a=phi0+i/n*phiL;for(let j=0;j<m;j++){col_.push(C[j].r,C[j].g,C[j].b);const l=Math.hypot(...N[j])||1;nor.push(N[j][0]/l*Math.sin(a),N[j][1]/l,N[j][0]/l*Math.cos(a))}}
+ g.setAttribute('color',new T.Float32BufferAttribute(col_,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));return g};
+/* hoops of colour: every h high, going round the list */
+const hoops=(cs,h,from=0)=>({col:y=>cs[((Math.floor((y-from)/h)%cs.length)+cs.length)%cs.length],breaks:Array.from({length:60},(_,i)=>from+(i-30)*h)});
+const flat=c=>({col:()=>c,breaks:[]});
+const cloth=(pts,paint,n,p0,pl_)=>M(banded(pts,paint.col,paint.breaks,n,p0,pl_),clothM);
+const limbP=(r0,r1,L_)=>[[0,-L_-r1*.9],[r1*.72,-L_-r1*.62],[r1,-L_],[lerp(r1,r0,.5),-L_/2],[r0,0],[r0*.72,r0*.62],[0,r0*.9]];
+/* radius of a profile at a height, to lay straps on it */
+const clothR=(pts,y)=>{for(let i=0;i<pts.length-1;i++){const[r0,y0]=pts[i],[r1,y1]=pts[i+1];if(y>=y0&&y<=y1&&y1>y0)return lerp(r0,r1,(y-y0)/(y1-y0))}return .12};
+
+/* ----- shoes. The foot's sole sits at y=-.072 in the shoe's own space ----- */
+const footShape=(w,back,front)=>{const s=new T.Shape();s.moveTo(0,-back);s.bezierCurveTo(w*.95,-back,w*.9,0,w,front*.45);s.bezierCurveTo(w*1.08,front,w*.55,front,0,front);s.bezierCurveTo(-w*.55,front,-w*1.08,front,-w,front*.45);s.bezierCurveTo(-w*.9,0,-w*.95,-back,0,-back);return s};
+const soleG=(w,back,front,h,y0=-.072)=>{const g=new T.ExtrudeGeometry(footShape(w-.008,back-.008,front-.008),{depth:h-.016,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:2,curveSegments:10});g.rotateX(Math.PI/2);g.scale(1,1,1);g.translate(0,y0+h-.008,0);return g};
+const SHOEF={cy:-.012,cz:.025,rx:.092,ry:.078,rz:.152};
+/* the upper: one smooth egg along the foot, flat underneath. col(z) colours toe and heel so their edges are clean */
+const upperShoe=(col,sx=1,sy=1,sz=1,breaks=[],floor=-.045)=>{const rz=SHOEF.rz*sz,pts=Array.from({length:17},(_,i)=>{const t=-Math.PI/2+i/16*Math.PI;return[Math.cos(t)*SHOEF.rx*sx,Math.sin(t)*rz]});
+ const paint=typeof col==='function'?col:()=>col,g=banded(pts,z=>paint(z+SHOEF.cz),breaks.map(z=>z-SHOEF.cz),24);g.rotateX(Math.PI/2);
+ const P=g.attributes.position,N=g.attributes.normal,ex=SHOEF.rx*sx,ey=SHOEF.ry*sy,v=new T.Vector3();
+ for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i)*ey/ex,z=P.getZ(i);v.set(x/(ex*ex),y/(ey*ey),z/(rz*rz)).normalize();N.setXYZ(i,v.x,v.y,v.z);P.setXYZ(i,x,Math.max(floor,y+SHOEF.cy),z+SHOEF.cz)}
+ return M(g,clothM)};
+/* a point on the upper, a little proud of it: z along the foot, a across (0 is the top) */
+const onFoot=(z,a,o=.006,sy=1)=>{const k=Math.sqrt(Math.max(0,1-((z-SHOEF.cz)/SHOEF.rz)**2));return new T.Vector3((SHOEF.rx*k+o)*Math.sin(a),SHOEF.cy+(SHOEF.ry*sy*k+o)*Math.cos(a),z)};
+const band=(pts,r,col,flatY=1)=>M(new T.TubeGeometry(new T.CatmullRomCurve3(pts),14,r,8),dye(col));
+const across=(z,r,col,w=1.5,sy=1)=>band(Array.from({length:9},(_,i)=>onFoot(z,-w+i*w/4,.004,sy)),r,col);
+const along=(a,z0,z1,r,col,sy=1)=>band(Array.from({length:7},(_,i)=>onFoot(lerp(z0,z1,i/6),a,.004,sy)),r,col);
+function mkShoe(s,side){const g=new T.Group(),add=m=>(g.add(m),m),ball=(r,c,x,y,z,a=1,b=1,d=1)=>{const m=add(M(Sph(r,12,10),dye(c)));m.position.set(x,y,z);m.scale.set(a,b,d);return m};
+ const k=s.kind,c=s.c,c2=s.c2||0xf4efe2;
+ if(k==='trainer'){add(M(soleG(.108,.135,.19,.05),dye(0xf4efe2)));add(M(soleG(.11,.137,.192,.014),dye(0x6b6660)));add(upperShoe(c,1.04,1.04,1.02,[],-.021));
+  for(const z of[.015,.075]){add(across(z,.017,c2,1.25,1.04))}for(const a of[-1.2,1.2])add(along(a,-.07,.14,.012,c2))}
+ if(k==='pump'){add(M(soleG(.102,.13,.182,.04),dye(0xf4efe2)));add(upperShoe(z=>z>.11?0xf4efe2:c,1,1,1,[.11],-.031));add(across(.02,.008,0xf4efe2,.7));add(across(.055,.008,0xf4efe2,.7))}
+ if(k==='tbar'){const sk=s.sock||0xf7d6bc;add(M(soleG(.103,.13,.182,.026),dye(0x8a6a48)));
+  /* leather round the toe and heel, a strap across the instep and one down the middle */
+  add(upperShoe(z=>z>.098||z<-.04?c:sk,1,1,1,[-.04,.098],-.045));
+  add(across(-.005,.015,c,1.55));add(along(0,-.005,.11,.015,c));add(along(-1.4,-.08,.11,.012,c));add(along(1.4,-.08,.11,.012,c));ball(.016,0xf2c25c,side*onFoot(-.005,1.1,.016).x,onFoot(-.005,1.1,.016).y,-.005)}
+ if(k==='welly'||k==='boot'){add(M(soleG(.108,.135,.19,.032),dye(c2)));add(upperShoe(c,1.08,1.18,1.04,[],-.039));
+  if(s.lace)for(const z of[.045,.08])add(across(z,.008,s.lace,.55,1.18))}
+ return g}
+
+/* ----- clothes ----- */
+/* a mitten over the hand, for the cold */
+const mittG=new Map(),mitt=(c,sx)=>{const key=c+':'+sx;let g=mittG.get(key);if(!g){g=clay.mesh([clay.ball([0,-.022,0],[.084,.098,.076],c,{k:.02}),clay.ball([-sx*.066,.004,.028],[.038,.052,.038],c,{k:.022})],{cell:.021});mittG.set(key,g)}return g};
+
+const hoods=new Map();
+
+/* everything a child wears hangs in groups of its own on the joints, so it can all come off again */
+function dressKid(k,F){const girl=k.girl,skin=0xf7d6bc,worn=[];
+ for(const g of k.worn||[]){g.parent.remove(g);g.traverse(m=>{if(m.isMesh&&!m.userData.kept)m.geometry.dispose()})}
+ const wear=par=>{const g=new T.Group();par.add(g);worn.push(g);return g},
+  put=(par,geo,mat,x=0,y=0,z=0)=>{const m=M(geo,mat);m.position.set(x,y,z);par.add(m);return m},
+  b=wear(k.b),legs=k.legs.map(wear),knees=k.knees.map(wear),arms=k.arms.map(wear),elbows=k.elbows.map(wear);
+ const T_=F.top||{},coat=T_.coat,puffer=T_.puffer,outer=coat||puffer,wide=outer?1.14:T_.baggy?1.13:1,drop=outer?.1:T_.baggy?.07:0,
+ body=(girl?[[0,.68],[.268,.69],[.28,.73],[.268,.83],[.25,.98],[.232,1.1],[.205,1.2],[.13,1.26],[0,1.275]]:[[0,.69],[.3,.7],[.314,.745],[.306,.86],[.31,.97],[.295,1.12],[.255,1.21],[.17,1.27],[.1,1.29],[0,1.29]])
+  .map(([r,y])=>[r*wide,y<.8?y-drop:y]);
+ if(coat){/* a duffle coat flares a little at the hem */body[1][0]*=1.08;body[2][0]*=1.05}
+ const B_=F.bottom||{},hipR=F.over&&!F.skirt?.252:girl?.265:.29,hips=[[0,.55],[.18,.56],[hipR-.03,.6],[hipR,.68],[hipR-.005,.73],[0,.74]];
+ let chest=body;
+ if(F.dress){const d=F.dress,skirt=[[0,.5],[.36,.49],[.435,.475],[.445,.5],[.41,.57],[.32,.74],[.25,.9],[.222,1.04],[.228,1.13],[.2,1.21],[.13,1.26],[0,1.27]];chest=skirt;
+  b.add(cloth(skirt,{col:y=>y<.55?d.hem:d.c,breaks:[.55]},48));
+  for(const sx of[-1,1]){const c=put(b,Sph(.1,16,10),dye(d.collar),sx*.085,1.215,.15);c.scale.set(1,.3,.85);c.rotation.set(.55,0,-sx*.3)}
+  for(const y of[1.1,.99])put(b,Sph(.022,8,6),dye(d.collar),0,y,clothR(skirt,y)+.008)}
+ else{b.add(cloth(F.over&&!F.skirt?body.filter(q=>q[1]>.8):body,T_.paint,36));
+  if(T_.collar)for(const sx of[-1,1]){const c=put(b,Sph(.1,16,10),dye(T_.collar),sx*.082,girl?1.235:1.258,girl?.145:.155);c.scale.set(.95,.26,.8);c.rotation.set(.6,0,-sx*.36)}
+  if(!F.skirt)b.add(cloth(hips,flat(F.over?F.over.c:B_.c??B_.hips),32))}
+ /* the front of a coat: where it fastens, a zip or three toggles, and a hood hanging behind */
+ if(outer){const front=(x,y,o=.012)=>{const r=clothR(body,y)+o;return new T.Vector3(x,y,Math.sqrt(Math.max(0,r*r-x*x)))},y0=body[1][1]+.02;
+  b.add(M(new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({length:9},(_,i)=>front(0,lerp(y0,1.2,i/8),.004))),24,.013,6),dye(outer.zip)));
+  if(coat)for(const y of[1.08,.93,.78]){const t=put(b,new T.CylinderGeometry(.022,.022,.11,8),dye(coat.toggle));t.position.copy(front(.035,y,.022));t.rotation.z=Math.PI/2;
+   for(const sx of[-1,1]){const l=put(b,new T.BoxGeometry(.04,.022,.02),dye(coat.zip));l.position.copy(front(sx*.075,y,.008));l.rotation.y=sx*.25}}
+  {const z=-clothR(body,1.14),key=outer.hood+':'+girl;let g=hoods.get(key);if(!g){const c=outer.hood,e=clay.ball;
+    g=clay.mesh([e([0,1.2,z+.03],[.2,.07,.1],c,{k:.06}),e([0,1.13,z-.01],[.15,.1,.085],c,{k:.06}),e([0,1.04,z],[.075,.08,.055],c,{k:.06})],{cell:.022});hoods.set(key,g)}
+   put(b,g,clay.skin).userData.kept=1}}
+ /* a pinafore's skirt, and the bib and straps it shares with dungarees */
+ if(F.skirt){const sk_=F.skirt,sk=[[0,.52],[.34,.53],[.385,.52],[.39,.55],[.34,.66],[.295,.78],[.268,.86],[0,.87]];b.add(cloth(sk,{col:y=>y<.575?sk_.hem||sk_.c:sk_.c,breaks:[.575]},40))}
+ if(F.over){const v=F.over,y0=F.skirt?.84:.7,y1=1.06,bib=[];for(let i=0;i<=6;i++){const y=lerp(y0,y1,i/6);bib.push([clothR(body,y)+.012,y])}
+  b.add(cloth(bib,flat(v.c),14,-.68,1.36));
+  if(!F.skirt){const w=[[hipR+.002,.68],[clothR(body,.75)+.008,.75],[clothR(body,.83)+.012,.83]];b.add(cloth(w,flat(v.c),36))}
+  for(const sx of[-1,1]){const P=(y,a)=>{const r=clothR(body,y)+.014;return new T.Vector3(r*Math.sin(a),y,r*Math.cos(a))};
+   b.add(M(new T.TubeGeometry(new T.CatmullRomCurve3([P(1.04,sx*.55),P(1.15,sx*.62),P(1.23,sx*.8),P(1.262,sx*1.55),P(1.23,sx*2.3),P(1.12,sx*2.65),P(.86,sx*2.75)]),24,.024,6),dye(v.strap||v.c)));
+   const at=P(1.035,sx*.54);put(b,Sph(.028,10,8),dye(v.button||0xf2c25c),at.x,at.y,at.z+.012)}
+  if(v.pocket){const r=clothR(body,.9)+.016;put(b,new T.BoxGeometry(.14,.1,.02),dye(v.pocket),0,.9,r)}}
+ /* legs and shoes */
+ const S=F.shoe,tall=S.kind==='welly'||S.kind==='boot',top=S.kind==='boot'?.12:.05;
+ legs.forEach((lg,i)=>{const kn=knees[i];
+  if(B_.long){lg.add(cloth(limbP(.112,.094,.26),flat(B_.c),20));kn.add(cloth(limbP(.094,.082,.17),{col:y=>y<-.15?B_.turn||B_.c:B_.c,breaks:[-.15]},20));put(kn,shinG,dye(B_.sock||skin))}
+  else{const lp=B_.leg||flat(skin);lg.add(cloth(limbP(.093,.077,.26),lp,20));kn.add(cloth(limbP(.077,.06,.22),lp,20));
+   if(B_.short){const h=B_.short;lg.add(cloth([[0,-h-.01],[.098,-h],[.114,-h+.025],[.112,0],[.082,.075],[0,.095]],flat(B_.c),22))}
+   if(B_.sock)put(kn,sockG,dye(B_.sock));
+   if(tall)kn.add(cloth([[0,-.27],[.078,-.25],[.08,-.17],[.092,-top-.02],[.096,-top],[.084,-top+.005]],{col:y=>y>-top-.02?S.rim||S.c:S.c,breaks:[-top-.02]},22))}
+  if(B_.long&&tall)kn.add(cloth([[0,-.27],[.092,-.25],[.096,-.17],[.108,-top-.02],[.11,-top],[.098,-top+.005]],{col:y=>y>-top-.025?S.rim||S.c:S.c,breaks:[-top-.025]},22));
+  const sh=k.shoes[i],pair=mkShoe(S,i?1:-1);sh.add(pair);worn.push(pair)});
+ /* arms */
+ const S_=F.dress?{c:F.dress.c,short:1}:T_,aw=outer?1.34:T_.baggy?1.28:1;
+ arms.forEach((ag,i)=>{const el=elbows[i],sx=i?1:-1;
+  if(S_.short){ag.add(cloth([[0,-.15],[.078,-.148],[.096,-.12],[.102,-.02],[.078,.068],[0,.092]],S_.paint||flat(S_.c),18));put(ag,upperG,kSkin);put(el,foreG,kSkin)}
+  else{ag.add(cloth(limbP(.089*aw,.072*aw,.26),S_.arm||S_.paint,18));el.add(cloth(limbP(.072*aw,.062*aw,.21),S_.fore||S_.arm||S_.paint,18))}
+  k.hands[i].visible=!F.mitts;if(F.mitts){const m=put(el,mitt(F.mitts,sx),clay.skin,0,-.27,0);m.userData.kept=1}});
+ /* the winter hat and scarf, the ties in Erika's hair, and somewhere for a rosette to sit */
+ const W=F.woolly||{},hat=wear(k.hat);
+ hat.add(M(new T.SphereGeometry(.452,24,14,0,Math.PI*2,0,Math.PI*.5),dye(W.hat||0x4f8a62)));
+ put(hat,new T.TorusGeometry(.442,.055,10,36).rotateX(Math.PI/2),dye(W.trim||0xfbf8f2),0,.03,0);put(hat,Sph(.12,16,12),dye(W.trim||0xfbf8f2),0,.48,0);
+ k.scarf.material.color.setHex(W.scarf||0xcf5148);
+ k.bows.forEach(bow=>{const g=wear(bow);put(g,Sph(.038,10,8),dye(F.bow[0]));for(const t of[-1,1])put(g,Sph(.068,12,8),dye(F.bow[1]),t*.075,.005,0).scale.set(1,.68,.5)});
+ {const r=clothR(chest,1.11)+.02;k.ros.position.z=Math.sqrt(Math.max(0,r*r-.0256))}
+ for(const g of worn){shad(g);weld(g)}
+ k.worn=worn}
+
 /* ===== actors ===== */
 const furM=L(0xb67d4e),furL=L(0xc8925e),creamM=L(0xf4dfc0),eyeM=Ph(0x2a1c16,{shininess:100,specular:0xffffff});
 const HAT_LIST=[{id:'party',n:'Party Hat',p:25,d:'For celebrating. Who else likes a party?'},{id:'beret',n:'Beret',p:40,d:'Very artistic. When did you last look at a view?'},{id:'pith',n:'Explorer Helmet',p:60,d:'Great-Uncle Digby swore it used to hum.'},{id:'prop',n:'Propeller Cap',p:80,d:'It spins when you run. Only when you run?'},{id:'top',n:'Top Hat',p:120,d:'For serious negotiations.'},{id:'wizard',n:'Wizard Hat',p:150,d:'Pointy. It has opinions about tomorrow.'},{id:'crown',n:'Bargain Crown',p:300,d:'For the king of haggling.'},{id:'bee',n:"Beekeeper's Hat",p:100,d:'Someone small and stripy might approve.'}];
@@ -1198,19 +1316,16 @@ recolours(A.toothM,A.badgeM);weld(eyes);weld(lids);weld(happy);weld(head,[eyes,l
 scene.add(g);return A}
 const GUS=mkGus();
 
-const kSkin=L(0xf7d6bc),hairM=L(0xf0d27c),creamT=L(0xfff6e6);
-/* The children are built in pieces that move, each one smooth and round-ended so no join shows: a lathe for
-   anything made of cloth (its material changes with the season) and clay for hands, shoes, hair and head. */
+const kSkin=L(0xf7d6bc),hairM=L(0xf0d27c);
+/* The children are built in pieces that move, each one smooth and round-ended so no join shows: lathes for
+   limbs and cloth, and clay for hands, hair and head. */
 const turned=(pts,n=24)=>new T.LatheGeometry(pts.map(([r,y])=>new T.Vector2(r,y)),n);
 /* a limb that hangs from its joint: r0 at the top, r1 a length L below, domed at both ends */
 const hang=(r0,r1,L_)=>turned([[0,-L_-r1*.9],[r1*.72,-L_-r1*.62],[r1,-L_],[lerp(r1,r0,.5),-L_/2],[r0,0],[r0*.72,r0*.62],[0,r0*.9]],14);
-const thighG=hang(.093,.077,.26),shinG=hang(.077,.06,.22),upperG=hang(.083,.066,.26),foreG=hang(.066,.052,.23),
- shortG=turned([[0,-.17],[.1,-.165],[.112,-.14],[.108,0],[.08,.07],[0,.09]],14),puffG=turned([[0,-.14],[.07,-.135],[.098,-.1],[.11,-.02],[.085,.07],[0,.095]],14),
- cuffG=new T.TorusGeometry(.058,.017,8,16).rotateX(Math.PI/2),sockG=turned([[.061,-.225],[.075,-.215],[.074,-.16],[.064,-.15]],14);
-/* a mitten with a thumb on the side nearest the body, and a rounded shoe with a paler sole and a strap */
+const shinG=hang(.077,.06,.22),upperG=hang(.083,.066,.26),foreG=hang(.066,.052,.23),
+ sockG=turned([[.061,-.225],[.075,-.215],[.074,-.16],[.064,-.15]],14);
+/* a mitten of a hand with a thumb on the side nearest the body */
 const handG=sx=>clay.mesh([clay.ball([0,-.018,0],[.07,.085,.062],0xf7d6bc,{k:.02}),clay.ball([-sx*.058,.006,.028],[.031,.045,.031],0xf7d6bc,{k:.022})],{cell:.021});
-const shoeG=(()=>{const{ball}=clay,sole=new T.Color(0xe8d2ae),strap=new T.Color(0x5a3c2c);return clay.mesh([ball([0,.005,.015],[.108,.082,.16],0x8a5c40,{k:.03}),ball([0,.035,-.05],[.085,.075,.085],0x8a5c40,{k:.05}),ball([0,-.005,.1],[.098,.07,.085],0x8a5c40,{k:.04})],
- {cell:.025,paint:(c,x,y,z)=>{c.lerp(strap,clay.ss(.016,.008,Math.abs(z+.005))*clay.ss(.03,.05,y));c.lerp(sole,clay.ss(-.042,-.05,y))}})})();
 const headG=(()=>{const{ball}=clay,skin=0xf7d6bc,blush=new T.Color(0xf29c94),P=[ball([0,0,0],[.4,.395,.4],skin),ball([0,-.1,.05],[.37,.27,.35],skin,{k:.12}),ball([0,-.055,.398],[.036,.029,.034],0xf2c4a6,{k:.022})];
  for(const s of[-1,1])P.push(ball([s*.39,-.04,-.01],[.055,.085,.065],skin,{k:.03}));
  return clay.mesh(P,{cell:.031,paint:(c,x,y,z)=>{if(z>.15)c.lerp(blush,.38*clay.ss(1.35,.35,Math.hypot((Math.abs(x)-.245)/.082,(y+.095)/.058)))}})})();
@@ -1232,25 +1347,11 @@ const hairShell=(girl)=>{const tip=(x,at,w)=>Math.max(0,1-Math.abs(x-at)/w),N=96
 const lock=(pts,r,cell=.02)=>{const P=[];for(let i=1;i<pts.length;i++)P.push(clay.limb(pts[i-1],pts[i],r[i-1],r[i],0xf0d27c,{k:.04}));return clay.mesh(P,{cell})};
 function mkKid(o){const g=new T.Group(),b=new T.Group();g.add(b);
 const put=(par,geo,mat,x=0,y=0,z=0)=>{const m=M(geo,mat);m.position.set(x,y,z);par.add(m);return m};
-const legM=o.legM||kSkin,legs=[],knees=[],shoes=[];for(const sx of[-1,1]){const lg=new T.Group(),kn=new T.Group();lg.position.set(sx*.13,.58,0);put(lg,thighG,legM);if(!o.girl)put(lg,shortG,o.botM);
-kn.position.y=-.26;put(kn,shinG,legM);if(!o.girl)put(kn,sockG,creamT);
-const sh=put(kn,shoeG,clay.skin,0,-.25,.04);lg.add(kn);b.add(lg);legs.push(lg);knees.push(kn);shoes.push(sh)}
-if(o.girl){/* a bell of a dress, its hem falling in soft folds, under a round collar */
-const d=turned([[0,.5],[.38,.49],[.47,.475],[.485,.5],[.45,.56],[.34,.74],[.25,.92],[.215,1.04],[.225,1.13],[.2,1.21],[.13,1.26],[0,1.27]],48),P=d.attributes.position;
-for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),k=1+.055*Math.sin(Math.atan2(x,z)*10)*clay.ss(.8,.48,P.getY(i));P.setXYZ(i,x*k,P.getY(i),z*k)}
-d.computeVertexNormals();put(b,d,o.topM);
-for(const sx of[-1,1]){const c=put(b,Sph(.1,16,10),creamT,sx*.085,1.215,.15);c.scale.set(1,.3,.85);c.rotation.set(.55,0,-sx*.3)}
-put(b,new T.TorusGeometry(.228,.022,8,32).rotateX(Math.PI/2),creamT,0,.98,0)}
-else{/* a soft jumper with a ribbed hem, a stripe across it, and shorts below */
-put(b,turned([[0,.7],[.305,.71],[.33,.75],[.312,.8],[.318,.9],[.31,1.02],[.295,1.13],[.255,1.21],[.17,1.27],[.1,1.29],[0,1.29]]),o.topM);
-put(b,turned([[.308,.925],[.323,.94],[.32,1.015],[.3,1.035]]),o.stripeM);
-put(b,new T.TorusGeometry(.318,.028,8,32).rotateX(Math.PI/2),o.stripeM,0,.748,0);
-put(b,new T.TorusGeometry(.125,.032,8,24).rotateX(Math.PI/2),o.stripeM,0,1.272,0);
-put(b,turned([[0,.55],[.18,.56],[.262,.6],[.29,.68],[.29,.73],[0,.74]]),o.botM)}
+/* the body is just joints, hands and a head: what it wears is put on by dressKid (outfits.js) */
+const legs=[],knees=[],shoes=[];for(const sx of[-1,1]){const lg=new T.Group(),kn=new T.Group(),sh=new T.Group();lg.position.set(sx*.13,.58,0);
+kn.position.y=-.26;sh.position.set(0,-.25,.04);kn.add(sh);lg.add(kn);b.add(lg);legs.push(lg);knees.push(kn);shoes.push(sh)}
 const arms=[],elbows=[],hands=[];for(const sx of[-1,1]){const ag=new T.Group(),el=new T.Group();ag.position.set(sx*(o.girl?.24:.31),1.17,0);
-if(o.girl){put(ag,puffG,o.topM);put(ag,upperG,kSkin)}else put(ag,upperG,o.topM);
-el.position.y=-.26;put(el,foreG,o.girl?kSkin:o.topM);if(!o.girl)put(el,cuffG,o.stripeM,0,-.215,0);
-const h=put(el,handG(sx),clay.skin,0,-.27,0);ag.add(el);ag.rotation.z=sx*(o.girl?.42:.15);b.add(ag);arms.push(ag);elbows.push(el);hands.push(h)}
+el.position.y=-.26;const h=put(el,handG(sx),clay.skin,0,-.27,0);ag.add(el);ag.rotation.z=sx*(o.girl?.42:.15);b.add(ag);arms.push(ag);elbows.push(el);hands.push(h)}
 const hd=new T.Group();hd.position.y=1.62;b.add(hd);put(hd,headG,clay.skin);
 put(hd,hairShell(o.girl),hairM);
 const F=clay.field([clay.ball([0,0,0],[.4,.395,.4],0),clay.ball([0,-.1,.05],[.37,.27,.35],0,{k:.12})]),V=(x,y,z)=>new T.Vector3(x,y,z),FWD=V(0,0,1);
@@ -1266,25 +1367,24 @@ const brow=M(new T.TorusGeometry(.055,.006,6,10,Math.PI*.38),L(0xd9b060));brow.g
 /* a mouth that is a small smile at rest and opens wide, round side down, to talk (animKid sets its height) */
 const lip=new T.Shape();lip.moveTo(-.048,.008);lip.quadraticCurveTo(0,-.006,.048,.008);lip.bezierCurveTo(.038,-.074,-.038,-.074,-.048,.008);
 const mouth=M(new T.ExtrudeGeometry(lip,{depth:.02,bevelEnabled:false,curveSegments:10}).translate(0,0,-.01),B(0x7a4636));onFace(hd,mouth,0,-.158,.004);mouth.scale.y=.45;
+const bows=[];
 if(o.girl){/* two bunches that fall from their ties and curl out at the ends */
 for(const sx of[-1,1]){put(hd,lock([[sx*.4,.02,-.09],[sx*.5,-.12,-.08],[sx*.49,-.27,-.06],[sx*.55,-.35,-.04]],[.1,.125,.085,.03]),hairM);
  const bow=new T.Group();su(bow);bow.position.set(sx*.45,.09,.03);bow.rotation.z=-sx*.75;hd.add(bow);
- put(bow,Sph(.038,10,8),L(0xd8607c));for(const t of[-1,1])put(bow,Sph(.068,12,8),L(0xe98aa0),t*.075,.005,0).scale.set(1,.68,.5)}
+ bows.push(bow)}
 }
 else{/* a tuft that will not lie down (under the beanie in winter) */
 const tuft=su(new T.Group());hd.add(tuft);for(const[a,c,d]of[[[-.02,.39,-.04],[.03,.5,-.02],[.13,.51,.02]],[[-.04,.39,-.02],[-.09,.47,.01],[-.08,.52,.07]]])put(tuft,lock([a,c,d],[.05,.026,.002],.013),hairM)}
-const hb=wi(new T.Group());hb.position.y=.13;hd.add(hb);hb.add(M(new T.SphereGeometry(.452,24,14,0,Math.PI*2,0,Math.PI*.5),o.hatM));put(hb,new T.TorusGeometry(.442,.055,10,36).rotateX(Math.PI/2),L(0xfbf8f2),0,.03,0);put(hb,Sph(.12,16,12),L(0xfbf8f2),0,.48,0);
-const sc=wi(M(new T.TorusGeometry(.2,.082,10,24),o.scarfM));sc.rotation.x=Math.PI/2;sc.position.y=1.255;b.add(sc);
+const hb=wi(new T.Group());hb.position.y=.13;hd.add(hb);
+const sc=wi(M(new T.TorusGeometry(.2,.082,10,24),L(0xcf5148)));sc.rotation.x=Math.PI/2;sc.position.y=1.255;b.add(sc);
 const crown=new T.Group();{const r=M(new T.TorusGeometry(.4,.05,8,24),L(0x6f9a4c));r.rotation.x=Math.PI/2;crown.add(r);const FC=[0xe0604c,0xf2c94c,0x6f94d6,0xf8f2e4,0xb87ab8,0xeea0b8];for(let i=0;i<12;i++){const a=i/12*Math.PI*2,f=M(Sph(.075,10,8),L(FC[i%6]));f.position.set(Math.cos(a)*.4,.03,Math.sin(a)*.4);crown.add(f);const c=M(Sph(.03,6,4),L(0xf2c25c));c.position.set(Math.cos(a)*.45,.06,Math.sin(a)*.45);crown.add(c)}crown.position.y=.3;crown.rotation.x=-.2;crown.visible=false;hd.add(crown)}
 const ros=new T.Group();{const d=M(new T.CylinderGeometry(.11,.11,.04,16),L(0x4a78d4));d.rotation.x=Math.PI/2;ros.add(d);const c=M(new T.CylinderGeometry(.05,.05,.05,12),L(0xf2c25c));c.rotation.x=Math.PI/2;c.position.z=.02;ros.add(c);for(const sx of[-1,1]){const t=M(new T.BoxGeometry(.06,.18,.02),L(0x4a78d4));t.position.set(sx*.04,-.14,0);t.rotation.z=sx*.25;ros.add(t)}ros.position.set(-.16,1.11,.29);ros.visible=false;b.add(ros)}
 const hold=new T.Group();hold.position.set(0,1.05,.42);b.add(hold);
 const shadow=blob(.55,0,0,g);g.scale.setScalar(o.s);shad(g);g.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});scene.add(g);
-[eyes,hb,crown,ros].forEach(p=>weld(p));weld(hd,[eyes,mouth,hb,crown,ros]);weld(b,[hd,hold,ros,...legs,...arms]);
-legs.forEach((l,i)=>{weld(knees[i],[shoes[i]]);weld(l,[knees[i]])});arms.forEach((a,i)=>{weld(elbows[i],[hands[i]]);weld(a,[elbows[i]])});
-return Object.assign({kind:'kid',g,b,legs,knees,shoes,arms,elbows,hands,eyes,hd,mouth,hold,crown,ros,shadow,x:o.bx,z:o.bz,ang:0,ph:0,st:'base',talk:0,hop:0,pout:0},o)}
-const mTop=L(0x86a85a),mStr=L(0xfff3dc),mBot=L(0x5f6f92),eTop=L(0xec9ea0);recolours(mTop,eTop,mBot);
-const MAG=mkKid({name:'Magnús',s:1.18,topM:mTop,stripeM:mStr,botM:mBot,hatM:L(0x4f8a62),scarfM:L(0xcf5148),bx:rvA(BASE.x,BASE.z,-.9,-.3).x,bz:rvA(BASE.x,BASE.z,-.9,-.3).z});
-const ERI=mkKid({name:'Erika',s:.95,girl:1,topM:eTop,hatM:L(0xe9a0bd),scarfM:L(0xfff3dc),legM:L(0xf3e3d0),bx:rvA(BASE.x,BASE.z,.5,.4).x,bz:rvA(BASE.x,BASE.z,.5,.4).z});
+[eyes,crown,ros].forEach(p=>weld(p));weld(hd,[eyes,mouth,hb,crown,ros]);weld(b,[hd,hold,ros,...legs,...arms]);
+return Object.assign({kind:'kid',g,b,legs,knees,shoes,arms,elbows,hands,hat:hb,scarf:sc,bows,eyes,hd,mouth,hold,crown,ros,shadow,x:o.bx,z:o.bz,ang:0,ph:0,st:'base',talk:0,hop:0,pout:0},o)}
+const MAG=mkKid({name:'Magnús',s:1.18,bx:rvA(BASE.x,BASE.z,-.9,-.3).x,bz:rvA(BASE.x,BASE.z,-.9,-.3).z});
+const ERI=mkKid({name:'Erika',s:.95,girl:1,bx:rvA(BASE.x,BASE.z,.5,.4).x,bz:rvA(BASE.x,BASE.z,.5,.4).z});
 Object.assign(GUS,{x:ERI.bx,z:ERI.bz,bx:ERI.bx,bz:ERI.bz,ang:0,ph:0,st:'base',talk:0,hop:0,pout:0});
 const DOOR=cot(0,2.4),TALK=rvA(BASE.x,BASE.z,2.0,.7);
 
@@ -2557,12 +2657,12 @@ PAL.autumn={day:{fog:C(0xeed6b4),hs:C(0xffdcb0),hg:C(0x7e6440),hi:.66,dc:C(0xffc
  dusk:{fog:C(0xdca07c),hs:C(0xffb484),hg:C(0x6a4c3c),hi:.7,dc:C(0xff8444),di:.55},
  night:{fog:C(0x2e2c4a),hs:C(0x8886b8),hg:C(0x38303c),hi:.6,dc:C(0xa4a8e0),di:.32}};
 const RAINP={fog:C(0xa8b0b4),hs:C(0xd0d8e0),hg:C(0x6a7068),hi:.8,dc:C(0xc0c8d0),di:.25};
-const SEAS={summer:{ground:grassT,side:dirtT,shore:sandT,shoreC:0xdcc28c,water:waterT,pond:pondT,leaf:[0x6f9a4c,0x7ea957,0x8fb35f],ced:0x5c8a55,bun:0xc9a27e,roof:0xffffff,stem:0x4e7f3c,cap:0x7fa556,dig:0x9a7050,mTop:0x86a85a,eTop:0xec9ea0,mBot:0x5f6f92},
- winter:{ground:snowT,side:snowSideT,shore:icyT,shoreC:0xe6e8ec,water:iceT,pond:pondIceT,leaf:[0xe6ece8,0xeef2ee,0xf6f7f4],ced:0x3f7656,bun:0xf6f2ec,roof:0xded8d4,stem:0x4f7d52,cap:0xfbf8f2,dig:0xe4e0dc,mTop:0x4f7a9a,eTop:0xcf5148,mBot:0x4a5068}};
+const SEAS={summer:{ground:grassT,side:dirtT,shore:sandT,shoreC:0xdcc28c,water:waterT,pond:pondT,leaf:[0x6f9a4c,0x7ea957,0x8fb35f],ced:0x5c8a55,bun:0xc9a27e,roof:0xffffff,stem:0x4e7f3c,cap:0x7fa556,dig:0x9a7050},
+ winter:{ground:snowT,side:snowSideT,shore:icyT,shoreC:0xe6e8ec,water:iceT,pond:pondIceT,leaf:[0xe6ece8,0xeef2ee,0xf6f7f4],ced:0x3f7656,bun:0xf6f2ec,roof:0xded8d4,stem:0x4f7d52,cap:0xfbf8f2,dig:0xe4e0dc}};
 let planted='';
 function applySeason(s){season=s;const Q=SEAS[s];document.body.classList.toggle('winter',s==='winter');
 topM.map=Q.ground;sideM.map=Q.side;shoreM.map=Q.shore;shoreSideM.color.setHex(Q.shoreC);waterM.map=Q.water;pondM.map=Q.pond;[topM,sideM,shoreM,waterM,pondM].forEach(m=>m.needsUpdate=true);
-leafM.forEach((m,i)=>m.color.setHex(Q.leaf[i]));cedM.color.setHex(Q.ced);bunM.color.setHex(Q.bun);bunM.color.r/=bunBase.r;bunM.color.g/=bunBase.g;bunM.color.b/=bunBase.b;/* the season's coat, over the painted skin */roofM.color.setHex(Q.roof);stemM.color.setHex(Q.stem);capM.color.setHex(Q.cap);digM.color.setHex(Q.dig);mTop.color.setHex(Q.mTop);eTop.color.setHex(Q.eTop);mBot.color.setHex(Q.mBot);
+leafM.forEach((m,i)=>m.color.setHex(Q.leaf[i]));cedM.color.setHex(Q.ced);bunM.color.setHex(Q.bun);bunM.color.r/=bunBase.r;bunM.color.g/=bunBase.g;bunM.color.b/=bunBase.b;/* the season's coat, over the painted skin */roofM.color.setHex(Q.roof);stemM.color.setHex(Q.stem);capM.color.setHex(Q.cap);digM.color.setHex(Q.dig);
 seaU.sh.value.setHex(s==="winter"?0xc8dce8:0x5cbcb6);seaU.dp.value.setHex(s==="winter"?0x6a8cae:0x2a6898);OCC.forEach(o=>o.g.traverse(m=>{const r=m.userData.src;if(r){m.material.color.copy(r.color);m.material.map=r.map;m.material.needsUpdate=true}}));SUM.forEach(o=>o.visible=s!=='winter');WIN.forEach(o=>o.visible=s==='winter');
 /* the meadow stays put unless the season changes, so pressing Start does not replant it before your eyes */
 {const keep=f=>f.st==='held'||(s===planted&&!f.hab&&!f.garden);flowers.forEach(f=>{if(!keep(f))scene.remove(f.g)});flowers=flowers.filter(keep);planted=s}HAB.forEach(h=>{h.f=null;h.t=rand(0,2)});clearDyn(['harebell']);
@@ -6280,6 +6380,33 @@ body.sitting.settled #hud .tl,body.sitting.settled #hud .pad,body.sitting.settle
 body.sitting.settled #hud button{pointer-events:none}
 body.sitting.settled #hud .tr{opacity:.7}
 body.sitting:not(.settled) #hint{opacity:1}`;
+
+/* ===== wardrobe: what Erika and Magnús have to wear, and when. Outfit C is each one's favourite ===== */
+const WARDROBE={
+ erika:{
+  dungarees:{top:{short:1,paint:hoops([0xf2c04a,0x2f5d8a],.075,.77),collar:0},bottom:{c:0x4a6f9c,long:1,turn:0x86a3c4,sock:0xfff6e6},over:{c:0x4a6f9c,pocket:0x3d5f89},shoe:{kind:'trainer',c:0xc4473a},bow:[0x2f5d8a,0x3f74a8],hat:0x3f74a8},
+  pinafore:{top:{paint:flat(0xe0a63a),collar:0xfff6e6},skirt:{c:0x3f7058,hem:0x376350},over:{c:0x3f7058},bottom:{leg:{col:()=>0x34446e,breaks:[]},sock:0xfff6e6},shoe:{kind:'tbar',c:0x8a3a2c,sock:0xfff6e6},bow:[0x3f7058,0x4d8568],hat:0x3f7058},
+  jumper:{top:{baggy:1,paint:{col:y=>y>.93&&y<1.04?0xfff0d0:y>.89&&y<.93?0xe8734a:0x2f8a8c,breaks:[.89,.93,1.04]}},bottom:{leg:hoops([0x6a4a86,0xf4ecd8],.062),sock:0xfff6e6},shoe:{kind:'pump',c:0x2e3550},bow:[0x6a4a86,0x8464a2],hat:0x2f8a8c},
+  wellies:{top:{short:1,paint:{col:y=>y>.9&&y<1.0?0xfff6e6:0x2f9c96,breaks:[.9,1.0]}},bottom:{c:0x55749e,short:.19,sock:0xfff6e6},shoe:{kind:'welly',c:0xc9463a,rim:0xf4efe2,c2:0x8a2e28},bow:[0xc9463a,0xdd6252],hat:0xc9463a},
+  dress:{dress:{c:0x34508a,hem:0xf4efe2,collar:0xf4efe2},bottom:{sock:0xfff6e6},shoe:{kind:'tbar',c:0xb03c32,sock:0xfff6e6},bow:[0x34508a,0x4668a8],hat:0x34508a},
+  duffle:{top:{coat:{zip:0x8c2f2a,toggle:0xf0dfb8,hood:0xa83a32},paint:flat(0xc4473a),arm:flat(0xc4473a),fore:{col:y=>y<-.18?0x9c352d:0xc4473a,breaks:[-.18]}},bottom:{leg:flat(0x2e3a63),hips:0x2e3a63},shoe:{kind:'boot',c:0x7a4a30,rim:0xf0dfb8,c2:0x3a241a,lace:0x3a241a},mitts:0x2e3a63,woolly:{hat:0x2e3a63,trim:0xf4efe2,scarf:0xf4efe2},bow:[0x2e3a63,0x44548a]},
+  skijacket:{top:{puffer:{zip:0xf4efe2,hood:0x6a4a86},paint:{col:y=>y>1.03?0x6a4a86:y>.86?0x2f9c96:0x6a4a86,breaks:[.86,1.03]},arm:flat(0x6a4a86),fore:{col:y=>y<-.18?0x2f9c96:0x6a4a86,breaks:[-.18]}},bottom:{c:0x3c4256,long:1},shoe:{kind:'boot',c:0x2f9c96,rim:0x6a4a86,c2:0x2e3550},mitts:0x2f9c96,woolly:{hat:0x2f9c96,trim:0x6a4a86,scarf:0xf2c04a},bow:[0x6a4a86,0x8464a2]}},
+ magnus:{
+  stripes:{top:{short:1,paint:hoops([0xc9463a,0xf4ecd8],.085,.785)},bottom:{c:0xa8956a,short:.2,sock:0xfff6e6},shoe:{kind:'trainer',c:0x3f6fb0}},
+  rugby:{top:{paint:hoops([0x3f7a50,0x2c3e66],.135,.745),arm:flat(0x3f7a50),fore:{col:y=>y<-.17?0x2c3e66:0x3f7a50,breaks:[-.17]},collar:0xfff6e6},bottom:{c:0x8a6238,long:1},shoe:{kind:'pump',c:0x2e3550}},
+  colourblock:{top:{paint:{col:y=>y>1.03?0x2f8a8c:y>.93?0xf2c04a:0x5a4a8a,breaks:[.93,1.03]},arm:flat(0x2f8a8c),fore:{col:y=>y<-.18?0x5a4a8a:0x2f8a8c,breaks:[-.18]}},bottom:{c:0x6e7480,long:1,turn:0x565c68},shoe:{kind:'trainer',c:0x2f8a8c}},
+  tee:{top:{short:1,paint:flat(0x6f9a4c)},bottom:{c:0x4a6f9c,short:.2},shoe:{kind:'tbar',c:0x7a4a2c}},
+  duffle:{top:{coat:{zip:0x1f2c4a,toggle:0xf0dfb8,hood:0x263a62},paint:flat(0x2c4270),arm:flat(0x2c4270),fore:{col:y=>y<-.18?0x1f2c4a:0x2c4270,breaks:[-.18]}},bottom:{c:0x8a6238,long:1},shoe:{kind:'boot',c:0x6e4428,rim:0x6e4428,c2:0x3a241a,lace:0xe8d2ae},mitts:0xc4473a,woolly:{hat:0xc4473a,trim:0xf4efe2,scarf:0xc4473a}},
+  skijacket:{top:{puffer:{zip:0x2a2430,hood:0x2f5d9a},paint:{col:y=>y>1.01?0x2f5d9a:y>.93?0xf2c04a:0xc4473a,breaks:[.93,1.01]},arm:flat(0x2f5d9a),fore:{col:y=>y<-.18?0xc4473a:0x2f5d9a,breaks:[-.18]}},bottom:{c:0x5a606c,long:1},shoe:{kind:'boot',c:0x3a3f4a,rim:0xc4473a,c2:0x24242c},mitts:0x2a2f3c,woolly:{hat:0x4f8a62,trim:0xfbf8f2,scarf:0x4f8a62}}}};
+/* by season, a new one each day in turn; the favourites come round every other day, or first */
+const WEAR={
+ spring:{erika:['jumper','dungarees'],magnus:['colourblock','stripes']},
+ summer:{erika:['jumper','wellies','jumper','dress'],magnus:['colourblock','tee','colourblock','stripes']},
+ autumn:{erika:['jumper','pinafore'],magnus:['colourblock','rugby']},
+ winter:{erika:['duffle','skijacket'],magnus:['duffle','skijacket']}};
+const putOn=()=>[[ERI,'erika'],[MAG,'magnus']].forEach(([k,who])=>{const list=WEAR[season][who],name=list[Math.max(0,(S.day||1)-1)%list.length];
+ if(k.outfit!==name){k.outfit=name;dressKid(k,WARDROBE[who][name])}});
+perFrame.push(putOn);onSeason.push(putOn);putOn();
 
 /* ===== boot ===== */
 let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
