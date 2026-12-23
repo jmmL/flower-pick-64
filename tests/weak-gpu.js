@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..'), shots = path.join(__dirname, 'shots');
 const html = fs.readFileSync(process.env.PAGE || path.join(root, 'index.html'), 'utf8').replace('})();</script></body>', 'window.__t=c=>eval(c);})();</script></body>');
-const three = require.resolve('three/build/three.min.js');
+const three = path.join(__dirname, '..', 'three.min.js');
 
 // Pixel 8a, upright and sideways, with Chrome's bars showing.
 const PHONES = { 'pixel-8a': [412, 765], 'pixel-8a-sideways': [846, 340] };

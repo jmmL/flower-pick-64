@@ -6,7 +6,7 @@ const playwright = require('playwright');
 
 const root = path.join(__dirname, '..'), shots = path.join(__dirname, 'shots');
 const html = fs.readFileSync(process.env.PAGE || path.join(root, 'index.html'), 'utf8').replace('})();</script></body>', 'window.__t=c=>eval(c);})();</script></body>');
-const three = require.resolve('three/build/three.min.js');
+const three = path.join(__dirname, '..', 'three.min.js');
 const engine = process.env.BROWSER || 'chromium', { devices } = playwright;
 
 // The most each place may cost to draw: about a third over what it cost when this was written
@@ -29,9 +29,10 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
   // A fresh phone with the game open. `setup` runs before the game does.
   const open = async ({ device = 'iPhone 14', query = '', setup, arg, three: cdn = true, fonts = true, wait = true } = {}) => {
     const context = await browser.newContext({ ...devices[device], reducedMotion: 'reduce' });
-    await context.route('**/three.min.js', r => cdn ? r.fulfill({ path: three, contentType: 'application/javascript' }) : r.abort());
     if (!fonts) await context.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     await context.route('http://game/**', r => r.fulfill({ body: html, contentType: 'text/html' }));
+    // Registered after the page, so it wins for the library that sits beside it.
+    await context.route('**/three.min.js', r => cdn ? r.fulfill({ path: three, contentType: 'application/javascript' }) : r.abort());
     const page = await context.newPage(), errors = [];
     page.setDefaultTimeout(180000);
     page.on('pageerror', e => errors.push(e.message));

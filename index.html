@@ -268,7 +268,7 @@ body.cine .pad{bottom:max(calc(max(16px,env(safe-area-inset-bottom)) + var(--lif
   <div id="tmenu" class="box" hidden></div>
   <div class="foot">Drag or tap to walk&nbsp;&middot; A to act&nbsp;&middot; B to jump&nbsp;&middot; Book for journal</div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>(async()=>{/* let the loading screen paint before the island is built */await new Promise(r=>setTimeout(r,60));
+<script src="three.min.js"></script><script>(async()=>{/* let the loading screen paint before the island is built */await new Promise(r=>setTimeout(r,60));
 /* ===== core: renderer, post-processing, helpers, textures, sky, light ===== */
 const $=id=>document.getElementById(id);
 /* when each part of loading ended, in ms from opening the page: ?speed lists them */
@@ -6543,6 +6543,10 @@ if(/[?&]speed\b/.test(location.search)){
 LOADED.built=performance.now();
 let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
 setRoles();applySeason(s0);applyTime(.3);snapCam();updSky();
+/* Start every shader before drawing with any: the phone prepares them side by side, where the first draw would
+   have it do one after another. (Needs the change in three.min.js; see the top of that file.) */
+try{R.getContext().getExtension('KHR_parallel_shader_compile');if(post)R.setRenderTarget(rtMain);R.compile(scene,cam);
+if(post)for(const m of[brightM,blurM,compM]){pQuad.material=m;R.compile(pScene,pCam)}R.setRenderTarget(null)}catch(e){console.error(e)}
 /* draw everything once behind the loading screen, seen or not, so nothing has to be prepared the first time Gus walks up to it */
 {const culled=[];scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}});render();culled.forEach(o=>o.frustumCulled=true)}
 if(window.__speed)R.getContext().finish();/* so the time includes the drawing, not just asking for it */

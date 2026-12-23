@@ -2,6 +2,10 @@
 LOADED.built=performance.now();
 let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
 setRoles();applySeason(s0);applyTime(.3);snapCam();updSky();
+/* Start every shader before drawing with any: the phone prepares them side by side, where the first draw would
+   have it do one after another. (Needs the change in three.min.js; see the top of that file.) */
+try{R.getContext().getExtension('KHR_parallel_shader_compile');if(post)R.setRenderTarget(rtMain);R.compile(scene,cam);
+if(post)for(const m of[brightM,blurM,compM]){pQuad.material=m;R.compile(pScene,pCam)}R.setRenderTarget(null)}catch(e){console.error(e)}
 /* draw everything once behind the loading screen, seen or not, so nothing has to be prepared the first time Gus walks up to it */
 {const culled=[];scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}});render();culled.forEach(o=>o.frustumCulled=true)}
 if(window.__speed)R.getContext().finish();/* so the time includes the drawing, not just asking for it */

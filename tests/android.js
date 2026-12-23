@@ -5,7 +5,7 @@ const { chromium, devices } = require('playwright');
 
 const root = path.join(__dirname, '..'), shots = path.join(__dirname, 'shots');
 const html = fs.readFileSync(process.env.PAGE || path.join(root, 'index.html'), 'utf8').replace('})();</script></body>', 'window.__t=c=>eval(c);})();</script></body>');
-const three = require.resolve('three/build/three.min.js');
+const three = path.join(__dirname, '..', 'three.min.js');
 const TYPES = { '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 
 (async () => {
