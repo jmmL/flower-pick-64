@@ -164,6 +164,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await g.page.waitForFunction(() => window.__speed.done, null, { timeout: 400000, polling: 1000 });
     const r = await g.page.evaluate(() => __speed);
     check(r.tour.length === await g.t('TOUR.length') && r.tour.every(p => p.fps >= 0 && p.calls > 0) && !r.errors.length, `speed readout: the tour measures every place ${r.errors.join('; ')}`);
+    check(/^download [\d.]+ · build [\d.]+ · first draw [\d.]+ · fade in [\d.]+$/.test(r.parts), `speed readout: says where the loading time went (${r.parts})`);
     await shot(g, 'speed-results');
     check(await g.page.evaluate(() => localStorage.getItem('fp64save') === '{"coins":77}' && localStorage.getItem('fp64season') === 'autumn'), 'speed readout: the journal and season are untouched');
     await done(g, 'speed readout');

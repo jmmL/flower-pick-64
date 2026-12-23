@@ -1,5 +1,7 @@
 /* ===== core: renderer, post-processing, helpers, textures, sky, light ===== */
 const $=id=>document.getElementById(id);
+/* when each part of loading ended, in ms from opening the page: ?speed lists them */
+const LOADED={script:performance.now()};
 if(!window.THREE){$('loading').remove();$('press').textContent='3D engine failed to load';return}
 const T=THREE;
 const PV='gl_Position = projectionMatrix * mvPosition;',BEND=T.ShaderChunk.project_vertex.includes(PV)?.0026:0;

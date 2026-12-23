@@ -25,8 +25,10 @@ if(/[?&]speed\b/.test(location.search)){
   let frames=[],draws={calls:0,triangles:0},prev=0;
   /* the middle and the slow end of a run of frame times, in ms */
   const sum=list=>{const a=[...list].sort((x,y)=>x-y),total=a.reduce((s,v)=>s+v,0);return a.length?{fps:Math.round(1000*a.length/total),slow:Math.round(a[a.length*.95|0]),worst:Math.round(a[a.length-1])}:null};
-  const tick=t=>{if(!out.load&&!$('loading'))out.load=+(t/1000).toFixed(1);if(prev&&t-prev<2000)frames.push(t-prev);prev=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  const tick=t=>{if(!out.load&&!$('loading')){out.load=+(t/1000).toFixed(1);out.parts=parts()}if(prev&&t-prev<2000)frames.push(t-prev);prev=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);
   perFrame.push(()=>{draws=countDraws()});
+  /* where the loading time went, in seconds */
+  const parts=()=>{const s=(a,b)=>((b-a)/1000).toFixed(1);return`download ${s(0,LOADED.script)} · build ${s(LOADED.script,LOADED.built)} · first draw ${s(LOADED.built,LOADED.drawn)} · fade in ${s(LOADED.drawn,out.load*1000)}`};
   const wait=s=>new Promise(r=>setTimeout(r,s*1000));
   let touring=false;
   setInterval(()=>{out.device=`${innerWidth}x${innerHeight} at ${devicePixelRatio}, drawing ${PW}x${PH}`;if(touring||out.done)return;
@@ -38,6 +40,6 @@ if(/[?&]speed\b/.test(location.search)){
     for(const[name,goTo]of TOUR){timers.length=0;endTalk();cine(false);mode='play';S.intro=true;goTo();updHud();snapCam();text.textContent=`Testing: ${name}...`;await wait(2);frames=[];await wait(6);out.tour.push(Object.assign({name},sum(frames),draws))}
     for(const[k,v]of kept)try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}
     out.done=true;go.hidden=false;go.textContent='Close and play';
-    text.textContent=`${out.device}\nloaded in ${out.load}s\n\n`+'place               fps  slow ms\n'+out.tour.map(r=>`${r.name.padEnd(20)}${String(r.fps).padStart(3)}  ${r.slow}`).join('\n')+(out.errors.length?'\n\nerrors: '+out.errors.join('; '):'\n\nno errors');
+    text.textContent=`${out.device}\nloaded in ${out.load}s\n${out.parts}\n\n`+'place               fps  slow ms\n'+out.tour.map(r=>`${r.name.padEnd(20)}${String(r.fps).padStart(3)}  ${r.slow}`).join('\n')+(out.errors.length?'\n\nerrors: '+out.errors.join('; '):'\n\nno errors');
   });
 }

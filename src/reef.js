@@ -52,12 +52,12 @@ const cush=L(0xa88a4c),bud=L(0xd0b870),spo=L(0xf0b428),hole=L(0x6a4a10);
 const green=L(0x8ccc58),violet=L(0xb060d8);
 [[6,-7.6],[-5.5,-3.8],[7,6],[-1,-8],[-8,-.5],[8.8,7]].forEach(([x,z])=>{const g=new T.Group();prop(g,Sph(.35,10,8),L(0x8a6a50),0,.1,0).scale.y=.5;for(let i=0;i<28;i++){const a=i*2.4,v=(i+1)/28,p=V(Math.cos(a)*v*.25,.2,Math.sin(a)*v*.25),q=V(Math.cos(a)*(.25+v*.55),.75-v*.4+rnd()*.15,Math.sin(a)*(.25+v*.55));limb(g,p,q,.045,green);prop(g,Sph(.055,6,4),violet,q.x,q.y,q.z)}put(g,x,0,z)});
 /* sea urchins in clusters */
-var urchins=[];{const um=[0x2e2036,0x4a2458,0x6a3020].map(c=>L(c)),spine=new T.ConeGeometry(.022,.34,4).translate(0,.17,0),up=new T.Vector3(0,1,0),d=new T.Vector3();
+var urchins=[];{const um=[0x2e2036,0x4a2458,0x6a3020].map(c=>L(c)),thorn=[0x2e2036,0x4a2458,0x6a3020].map(c=>L(c,{opacity:0/* no ink line: see look.js */})),spine=new T.ConeGeometry(.022,.34,4).translate(0,.17,0),up=new T.Vector3(0,1,0),d=new T.Vector3();
 [[-6.5,-1],[2,-7],[7.2,1.2],[-4,5.5]].forEach(([x,z],n)=>{const g=new T.Group();for(let k=0;k<6;k++){const a=k*2.4,r=.36*Math.sqrt(k),px=Math.cos(a)*r,pz=Math.sin(a)*r,s=.75+rnd()*.4,m=um[(n+k)%3];prop(g,Sph(.17*s,10,8),m,px,.14*s,pz).scale.y=.75;
-for(let i=0;i<34;i++){const v=1-i/34*1.25,h=Math.sqrt(Math.max(0,1-v*v)),t=i*2.4,sp=prop(g,spine,m,px,.14*s,pz);d.set(Math.cos(t)*h,v,Math.sin(t)*h);sp.quaternion.setFromUnitVectors(up,d);sp.scale.setScalar(s)}}put(g,x,0,z);urchins.push(rAt(x,z))})}
+for(let i=0;i<34;i++){const v=1-i/34*1.25,h=Math.sqrt(Math.max(0,1-v*v)),t=i*2.4,sp=prop(g,spine,thorn[(n+k)%3],px,.14*s,pz);d.set(Math.cos(t)*h,v,Math.sin(t)*h);sp.quaternion.setFromUnitVectors(up,d);sp.scale.setScalar(s)}}put(g,x,0,z);urchins.push(rAt(x,z))})}
 decor.traverse(m=>{if(m.isMesh)m.receiveShadow=true});weld(decor);
 /* seagrass round the edges, swaying */
-const sway=L(0xffffff,{vertexColors:true,side:T.DoubleSide,opacity:.5/* the thin ink line */});sway.onBeforeCompile=grassM.onBeforeCompile;
+const sway=L(0xffffff,{vertexColors:true,side:T.DoubleSide,opacity:0/* no ink line */});sway.onBeforeCompile=grassM.onBeforeCompile;
 const blade=new T.ConeGeometry(.16,1,3,3).translate(0,.5,0),all=[];
 for(let i=0;i<70;i++){const a=rnd()*Math.PI*2,r=10+rnd()*7,x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>7&&Math.abs(x)<6)continue;const q=rAt(x,z);for(let k=0;k<7;k++){const g=blade.clone().scale(1,.8+rnd()*1.3,.3).rotateY(rnd()*3).translate(q.x+(rnd()-.5),0,q.z+(rnd()-.5));all.push(tint(g,[0x5aa848,0x78bc40,0x409460][k%3]))}}
 const sg=M(merge(all),sway);sg.position.y=RF.floor;reefG.add(sg)}

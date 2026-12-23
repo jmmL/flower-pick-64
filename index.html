@@ -271,6 +271,8 @@ body.cine .pad{bottom:max(calc(max(16px,env(safe-area-inset-bottom)) + var(--lif
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>(async()=>{/* let the loading screen paint before the island is built */await new Promise(r=>setTimeout(r,60));
 /* ===== core: renderer, post-processing, helpers, textures, sky, light ===== */
 const $=id=>document.getElementById(id);
+/* when each part of loading ended, in ms from opening the page: ?speed lists them */
+const LOADED={script:performance.now()};
 if(!window.THREE){$('loading').remove();$('press').textContent='3D engine failed to load';return}
 const T=THREE;
 const PV='gl_Position = projectionMatrix * mvPosition;',BEND=T.ShaderChunk.project_vertex.includes(PV)?.0026:0;
@@ -4398,12 +4400,12 @@ const cush=L(0xa88a4c),bud=L(0xd0b870),spo=L(0xf0b428),hole=L(0x6a4a10);
 const green=L(0x8ccc58),violet=L(0xb060d8);
 [[6,-7.6],[-5.5,-3.8],[7,6],[-1,-8],[-8,-.5],[8.8,7]].forEach(([x,z])=>{const g=new T.Group();prop(g,Sph(.35,10,8),L(0x8a6a50),0,.1,0).scale.y=.5;for(let i=0;i<28;i++){const a=i*2.4,v=(i+1)/28,p=V(Math.cos(a)*v*.25,.2,Math.sin(a)*v*.25),q=V(Math.cos(a)*(.25+v*.55),.75-v*.4+rnd()*.15,Math.sin(a)*(.25+v*.55));limb(g,p,q,.045,green);prop(g,Sph(.055,6,4),violet,q.x,q.y,q.z)}put(g,x,0,z)});
 /* sea urchins in clusters */
-var urchins=[];{const um=[0x2e2036,0x4a2458,0x6a3020].map(c=>L(c)),spine=new T.ConeGeometry(.022,.34,4).translate(0,.17,0),up=new T.Vector3(0,1,0),d=new T.Vector3();
+var urchins=[];{const um=[0x2e2036,0x4a2458,0x6a3020].map(c=>L(c)),thorn=[0x2e2036,0x4a2458,0x6a3020].map(c=>L(c,{opacity:0/* no ink line: see look.js */})),spine=new T.ConeGeometry(.022,.34,4).translate(0,.17,0),up=new T.Vector3(0,1,0),d=new T.Vector3();
 [[-6.5,-1],[2,-7],[7.2,1.2],[-4,5.5]].forEach(([x,z],n)=>{const g=new T.Group();for(let k=0;k<6;k++){const a=k*2.4,r=.36*Math.sqrt(k),px=Math.cos(a)*r,pz=Math.sin(a)*r,s=.75+rnd()*.4,m=um[(n+k)%3];prop(g,Sph(.17*s,10,8),m,px,.14*s,pz).scale.y=.75;
-for(let i=0;i<34;i++){const v=1-i/34*1.25,h=Math.sqrt(Math.max(0,1-v*v)),t=i*2.4,sp=prop(g,spine,m,px,.14*s,pz);d.set(Math.cos(t)*h,v,Math.sin(t)*h);sp.quaternion.setFromUnitVectors(up,d);sp.scale.setScalar(s)}}put(g,x,0,z);urchins.push(rAt(x,z))})}
+for(let i=0;i<34;i++){const v=1-i/34*1.25,h=Math.sqrt(Math.max(0,1-v*v)),t=i*2.4,sp=prop(g,spine,thorn[(n+k)%3],px,.14*s,pz);d.set(Math.cos(t)*h,v,Math.sin(t)*h);sp.quaternion.setFromUnitVectors(up,d);sp.scale.setScalar(s)}}put(g,x,0,z);urchins.push(rAt(x,z))})}
 decor.traverse(m=>{if(m.isMesh)m.receiveShadow=true});weld(decor);
 /* seagrass round the edges, swaying */
-const sway=L(0xffffff,{vertexColors:true,side:T.DoubleSide,opacity:.5/* the thin ink line */});sway.onBeforeCompile=grassM.onBeforeCompile;
+const sway=L(0xffffff,{vertexColors:true,side:T.DoubleSide,opacity:0/* no ink line */});sway.onBeforeCompile=grassM.onBeforeCompile;
 const blade=new T.ConeGeometry(.16,1,3,3).translate(0,.5,0),all=[];
 for(let i=0;i<70;i++){const a=rnd()*Math.PI*2,r=10+rnd()*7,x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>7&&Math.abs(x)<6)continue;const q=rAt(x,z);for(let k=0;k<7;k++){const g=blade.clone().scale(1,.8+rnd()*1.3,.3).rotateY(rnd()*3).translate(q.x+(rnd()-.5),0,q.z+(rnd()-.5));all.push(tint(g,[0x5aa848,0x78bc40,0x409460][k%3]))}}
 const sg=M(merge(all),sway);sg.position.y=RF.floor;reefG.add(sg)}
@@ -5778,7 +5780,8 @@ perFrame.push(()=>{const on=closeUp(),m=rvA(BASE.x,BASE.z,.55,.2),o=rv(0,1),r=rv
    Drawn in the last step of the picture from the depth of each pixel, so it costs the same however much is
    in view. A pixel gets ink when something just beside it is much nearer: the line sits outside the shape.
    Flowers mark themselves in the picture's alpha channel (opacity .5 on an opaque material) and get a
-   thinner line, so small and dark blooms keep their colour. Needs WebGL2; older phones get no lines. */
+   thinner line, so small and dark blooms keep their colour. Things too thin to outline, such as urchin spines
+   and seagrass, use opacity 0 and get none: a line round them breaks up into speckles. Needs WebGL2; older phones get no lines. */
 const O=STYLE.outline;
 if(O.on&&post){
  cam.near=1;cam.updateProjectionMatrix();
@@ -5792,7 +5795,7 @@ if(O.on&&post){
  float here=texture2D(tS,vUv).a,around=min(min(texture2D(tS,vUv-x).a,texture2D(tS,vUv+x).a),min(texture2D(tS,vUv+y).a,texture2D(tS,vUv-y).a));
  float bold=max(smoothstep(.014,.03,wide),smoothstep(.0045,.009,abs(narrow))*lCrease*step(.8,here));
  float fine=smoothstep(.015,.04,narrow)*.85;
- c=mix(c,lInk,mix(fine,bold,step(.8,min(here,around)))*lInkA*(1.-smoothstep(lFade.x,lFade.y,1./near)));}c+=b*k;`);
+ if(around>.46)c=mix(c,lInk,mix(fine,bold,step(.8,min(here,around)))*lInkA*(1.-smoothstep(lFade.x,lFade.y,1./near)));}c+=b*k;`);
  compM.needsUpdate=true;
  const targets=mkTargets;mkTargets=()=>{targets();rtMain.depthTexture=new T.DepthTexture(PW,PH,T.UnsignedShortType);compM.uniforms.tD.value=rtMain.depthTexture;
   const w=O.width*R.getPixelRatio();compM.uniforms.lPx.value.set(w/PW,w/PH)};mkTargets();
@@ -6510,8 +6513,10 @@ if(/[?&]speed\b/.test(location.search)){
   let frames=[],draws={calls:0,triangles:0},prev=0;
   /* the middle and the slow end of a run of frame times, in ms */
   const sum=list=>{const a=[...list].sort((x,y)=>x-y),total=a.reduce((s,v)=>s+v,0);return a.length?{fps:Math.round(1000*a.length/total),slow:Math.round(a[a.length*.95|0]),worst:Math.round(a[a.length-1])}:null};
-  const tick=t=>{if(!out.load&&!$('loading'))out.load=+(t/1000).toFixed(1);if(prev&&t-prev<2000)frames.push(t-prev);prev=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  const tick=t=>{if(!out.load&&!$('loading')){out.load=+(t/1000).toFixed(1);out.parts=parts()}if(prev&&t-prev<2000)frames.push(t-prev);prev=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);
   perFrame.push(()=>{draws=countDraws()});
+  /* where the loading time went, in seconds */
+  const parts=()=>{const s=(a,b)=>((b-a)/1000).toFixed(1);return`download ${s(0,LOADED.script)} · build ${s(LOADED.script,LOADED.built)} · first draw ${s(LOADED.built,LOADED.drawn)} · fade in ${s(LOADED.drawn,out.load*1000)}`};
   const wait=s=>new Promise(r=>setTimeout(r,s*1000));
   let touring=false;
   setInterval(()=>{out.device=`${innerWidth}x${innerHeight} at ${devicePixelRatio}, drawing ${PW}x${PH}`;if(touring||out.done)return;
@@ -6523,15 +6528,18 @@ if(/[?&]speed\b/.test(location.search)){
     for(const[name,goTo]of TOUR){timers.length=0;endTalk();cine(false);mode='play';S.intro=true;goTo();updHud();snapCam();text.textContent=`Testing: ${name}...`;await wait(2);frames=[];await wait(6);out.tour.push(Object.assign({name},sum(frames),draws))}
     for(const[k,v]of kept)try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}
     out.done=true;go.hidden=false;go.textContent='Close and play';
-    text.textContent=`${out.device}\nloaded in ${out.load}s\n\n`+'place               fps  slow ms\n'+out.tour.map(r=>`${r.name.padEnd(20)}${String(r.fps).padStart(3)}  ${r.slow}`).join('\n')+(out.errors.length?'\n\nerrors: '+out.errors.join('; '):'\n\nno errors');
+    text.textContent=`${out.device}\nloaded in ${out.load}s\n${out.parts}\n\n`+'place               fps  slow ms\n'+out.tour.map(r=>`${r.name.padEnd(20)}${String(r.fps).padStart(3)}  ${r.slow}`).join('\n')+(out.errors.length?'\n\nerrors: '+out.errors.join('; '):'\n\nno errors');
   });
 }
 
 /* ===== boot ===== */
+LOADED.built=performance.now();
 let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
 setRoles();applySeason(s0);applyTime(.3);snapCam();updSky();
 /* draw everything once behind the loading screen, seen or not, so nothing has to be prepared the first time Gus walks up to it */
 {const culled=[];scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}});render();culled.forEach(o=>o.frustumCulled=true)}
+if(window.__speed)R.getContext().finish();/* so the time includes the drawing, not just asking for it */
+LOADED.drawn=performance.now();
 flowers.forEach(f=>{if(f.st==='grow')f.t=1});/* already in bloom when first seen */
 requestAnimationFrame(frame);
 /* lift the loading screen once frames are arriving steadily, or after a second and a half regardless */

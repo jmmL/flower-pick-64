@@ -118,7 +118,8 @@ perFrame.push(()=>{const on=closeUp(),m=rvA(BASE.x,BASE.z,.55,.2),o=rv(0,1),r=rv
    Drawn in the last step of the picture from the depth of each pixel, so it costs the same however much is
    in view. A pixel gets ink when something just beside it is much nearer: the line sits outside the shape.
    Flowers mark themselves in the picture's alpha channel (opacity .5 on an opaque material) and get a
-   thinner line, so small and dark blooms keep their colour. Needs WebGL2; older phones get no lines. */
+   thinner line, so small and dark blooms keep their colour. Things too thin to outline, such as urchin spines
+   and seagrass, use opacity 0 and get none: a line round them breaks up into speckles. Needs WebGL2; older phones get no lines. */
 const O=STYLE.outline;
 if(O.on&&post){
  cam.near=1;cam.updateProjectionMatrix();
@@ -132,7 +133,7 @@ if(O.on&&post){
  float here=texture2D(tS,vUv).a,around=min(min(texture2D(tS,vUv-x).a,texture2D(tS,vUv+x).a),min(texture2D(tS,vUv+y).a,texture2D(tS,vUv-y).a));
  float bold=max(smoothstep(.014,.03,wide),smoothstep(.0045,.009,abs(narrow))*lCrease*step(.8,here));
  float fine=smoothstep(.015,.04,narrow)*.85;
- c=mix(c,lInk,mix(fine,bold,step(.8,min(here,around)))*lInkA*(1.-smoothstep(lFade.x,lFade.y,1./near)));}c+=b*k;`);
+ if(around>.46)c=mix(c,lInk,mix(fine,bold,step(.8,min(here,around)))*lInkA*(1.-smoothstep(lFade.x,lFade.y,1./near)));}c+=b*k;`);
  compM.needsUpdate=true;
  const targets=mkTargets;mkTargets=()=>{targets();rtMain.depthTexture=new T.DepthTexture(PW,PH,T.UnsignedShortType);compM.uniforms.tD.value=rtMain.depthTexture;
   const w=O.width*R.getPixelRatio();compM.uniforms.lPx.value.set(w/PW,w/PH)};mkTargets();
