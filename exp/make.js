@@ -21,3 +21,6 @@ fs.writeFileSync('exp/c.html',sub(sub(base(page),warm,variants.a+long),'<head>',
 /* d: as c, but every shader is started before the first one is waited for */
 {const early="lap('start all shaders',()=>{R.getContext().getExtension('KHR_parallel_shader_compile');R.setRenderTarget(rtMain);R.compile(scene,cam);for(const m of[brightM,blurM,compM]){pQuad.material=m;R.compile(pScene,pCam)}R.setRenderTarget(null)});";
 const c=fs.readFileSync('exp/c.html','utf8');fs.writeFileSync('exp/d.html',sub(c,"lap('draw everything'",early+"lap('draw everything'"))}
+/* e: as d, with the library changed so that starting a shader does not wait for it */
+{const d=fs.readFileSync('exp/d.html','utf8'),lib=fs.readFileSync('exp/three.patched.js','utf8');if(lib.includes('</script'))throw new Error('cannot inline');
+fs.writeFileSync('exp/e.html',sub(d,'<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>','<script>'+lib+'</script>'))}
