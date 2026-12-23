@@ -134,10 +134,10 @@ const hairShell=(girl)=>{const tip=(x,at,w)=>Math.max(0,1-Math.abs(x-at)/w),N=96
 const lock=(pts,r,cell=.02)=>{const P=[];for(let i=1;i<pts.length;i++)P.push(clay.limb(pts[i-1],pts[i],r[i-1],r[i],0xf0d27c,{k:.04}));return clay.mesh(P,{cell})};
 function mkKid(o){const g=new T.Group(),b=new T.Group();g.add(b);
 const put=(par,geo,mat,x=0,y=0,z=0)=>{const m=M(geo,mat);m.position.set(x,y,z);par.add(m);return m};
-const legM=o.legM||kSkin,legs=[],knees=[],shoes=[];for(const sx of[-1,1]){const lg=new T.Group(),kn=new T.Group();lg.position.set(sx*.13,.58,0);put(lg,thighG,legM);if(!o.girl)put(lg,shortG,o.botM);
-kn.position.y=-.26;put(kn,shinG,legM);if(!o.girl)put(kn,sockG,creamT);
-const sh=put(kn,shoeG,clay.skin,0,-.25,.04);lg.add(kn);b.add(lg);legs.push(lg);knees.push(kn);shoes.push(sh)}
-if(o.girl){/* a bell of a dress, its hem falling in soft folds, under a round collar */
+const F_=o.fit,legM=o.legM||kSkin,legs=[],knees=[],shoes=[];for(const sx of[-1,1]){const lg=new T.Group(),kn=new T.Group();lg.position.set(sx*.13,.58,0);if(!F_){put(lg,thighG,legM);if(!o.girl)put(lg,shortG,o.botM)}
+kn.position.y=-.26;if(!F_){put(kn,shinG,legM);if(!o.girl)put(kn,sockG,creamT)}
+let sh;if(F_){sh=mkShoe(F_.shoe,sx);sh.position.set(0,-.25,.04);kn.add(sh)}else sh=put(kn,shoeG,clay.skin,0,-.25,.04);lg.add(kn);b.add(lg);legs.push(lg);knees.push(kn);shoes.push(sh)}
+if(!F_){if(o.girl){/* a bell of a dress, its hem falling in soft folds, under a round collar */
 const d=turned([[0,.5],[.38,.49],[.47,.475],[.485,.5],[.45,.56],[.34,.74],[.25,.92],[.215,1.04],[.225,1.13],[.2,1.21],[.13,1.26],[0,1.27]],48),P=d.attributes.position;
 for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),k=1+.055*Math.sin(Math.atan2(x,z)*10)*clay.ss(.8,.48,P.getY(i));P.setXYZ(i,x*k,P.getY(i),z*k)}
 d.computeVertexNormals();put(b,d,o.topM);
@@ -148,11 +148,12 @@ put(b,turned([[0,.7],[.305,.71],[.33,.75],[.312,.8],[.318,.9],[.31,1.02],[.295,1
 put(b,turned([[.308,.925],[.323,.94],[.32,1.015],[.3,1.035]]),o.stripeM);
 put(b,new T.TorusGeometry(.318,.028,8,32).rotateX(Math.PI/2),o.stripeM,0,.748,0);
 put(b,new T.TorusGeometry(.125,.032,8,24).rotateX(Math.PI/2),o.stripeM,0,1.272,0);
-put(b,turned([[0,.55],[.18,.56],[.262,.6],[.29,.68],[.29,.73],[0,.74]]),o.botM)}
+put(b,turned([[0,.55],[.18,.56],[.262,.6],[.29,.68],[.29,.73],[0,.74]]),o.botM)}}
 const arms=[],elbows=[],hands=[];for(const sx of[-1,1]){const ag=new T.Group(),el=new T.Group();ag.position.set(sx*(o.girl?.24:.31),1.17,0);
-if(o.girl){put(ag,puffG,o.topM);put(ag,upperG,kSkin)}else put(ag,upperG,o.topM);
-el.position.y=-.26;put(el,foreG,o.girl?kSkin:o.topM);if(!o.girl)put(el,cuffG,o.stripeM,0,-.215,0);
+if(!F_){if(o.girl){put(ag,puffG,o.topM);put(ag,upperG,kSkin)}else put(ag,upperG,o.topM)}
+el.position.y=-.26;if(!F_){put(el,foreG,o.girl?kSkin:o.topM);if(!o.girl)put(el,cuffG,o.stripeM,0,-.215,0)}
 const h=put(el,handG(sx),clay.skin,0,-.27,0);ag.add(el);ag.rotation.z=sx*(o.girl?.42:.15);b.add(ag);arms.push(ag);elbows.push(el);hands.push(h)}
+if(F_)dress90(o,{b,legs,knees,arms,elbows,put});
 const hd=new T.Group();hd.position.y=1.62;b.add(hd);put(hd,headG,clay.skin);
 put(hd,hairShell(o.girl),hairM);
 const F=clay.field([clay.ball([0,0,0],[.4,.395,.4],0),clay.ball([0,-.1,.05],[.37,.27,.35],0,{k:.12})]),V=(x,y,z)=>new T.Vector3(x,y,z),FWD=V(0,0,1);
@@ -171,7 +172,7 @@ const mouth=M(new T.ExtrudeGeometry(lip,{depth:.02,bevelEnabled:false,curveSegme
 if(o.girl){/* two bunches that fall from their ties and curl out at the ends */
 for(const sx of[-1,1]){put(hd,lock([[sx*.4,.02,-.09],[sx*.5,-.12,-.08],[sx*.49,-.27,-.06],[sx*.55,-.35,-.04]],[.1,.125,.085,.03]),hairM);
  const bow=new T.Group();su(bow);bow.position.set(sx*.45,.09,.03);bow.rotation.z=-sx*.75;hd.add(bow);
- put(bow,Sph(.038,10,8),L(0xd8607c));for(const t of[-1,1])put(bow,Sph(.068,12,8),L(0xe98aa0),t*.075,.005,0).scale.set(1,.68,.5)}
+ put(bow,Sph(.038,10,8),L(F_?F_.bow[0]:0xd8607c));for(const t of[-1,1])put(bow,Sph(.068,12,8),L(F_?F_.bow[1]:0xe98aa0),t*.075,.005,0).scale.set(1,.68,.5)}
 }
 else{/* a tuft that will not lie down (under the beanie in winter) */
 const tuft=su(new T.Group());hd.add(tuft);for(const[a,c,d]of[[[-.02,.39,-.04],[.03,.5,-.02],[.13,.51,.02]],[[-.04,.39,-.02],[-.09,.47,.01],[-.08,.52,.07]]])put(tuft,lock([a,c,d],[.05,.026,.002],.013),hairM)}
@@ -182,7 +183,7 @@ const ros=new T.Group();{const d=M(new T.CylinderGeometry(.11,.11,.04,16),L(0x4a
 const hold=new T.Group();hold.position.set(0,1.05,.42);b.add(hold);
 const shadow=blob(.55,0,0,g);g.scale.setScalar(o.s);shad(g);g.traverse(m=>{if(m.isMesh&&m.material.transparent)m.castShadow=false});scene.add(g);
 [eyes,hb,crown,ros].forEach(p=>weld(p));weld(hd,[eyes,mouth,hb,crown,ros]);weld(b,[hd,hold,ros,...legs,...arms]);
-legs.forEach((l,i)=>{weld(knees[i],[shoes[i]]);weld(l,[knees[i]])});arms.forEach((a,i)=>{weld(elbows[i],[hands[i]]);weld(a,[elbows[i]])});
+legs.forEach((l,i)=>{weld(knees[i],[shoes[i]]);if(F_)weld(shoes[i]);weld(l,[knees[i]])});arms.forEach((a,i)=>{weld(elbows[i],[hands[i]]);weld(a,[elbows[i]])});
 return Object.assign({kind:'kid',g,b,legs,knees,shoes,arms,elbows,hands,eyes,hd,mouth,hold,crown,ros,shadow,x:o.bx,z:o.bz,ang:0,ph:0,st:'base',talk:0,hop:0,pout:0},o)}
 const mTop=L(0x86a85a),mStr=L(0xfff3dc),mBot=L(0x5f6f92),eTop=L(0xec9ea0);recolours(mTop,eTop,mBot);
 const MAG=mkKid({name:'Magnús',s:1.18,topM:mTop,stripeM:mStr,botM:mBot,hatM:L(0x4f8a62),scarfM:L(0xcf5148),bx:rvA(BASE.x,BASE.z,-.9,-.3).x,bz:rvA(BASE.x,BASE.z,-.9,-.3).z});
