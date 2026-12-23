@@ -52,9 +52,10 @@ const autoSong=()=>area==='cave'?'cave':area==='reef'?'reef':isNight()?'night':W
    drag, faster the further you pull, so walking towards you needs no room below him. Holding still walks to
    the spot under the finger. The anchor trails a long drag, so turning back takes only a short pull. */
 const SLOP=12,FULL=60,REACH=70,HOLD=180;
-let press=null;
+let press=null,padWalk=null;/* set by pad.js while its stick is pushed */
 const stickEl=$('stick'),knobEl=stickEl.firstElementChild;
 function steer(){if(press&&(mode!=='play'||!holding)){press=null;holding=false}
+if(padWalk){press=null;holding=false;stickEl.hidden=true;return padWalk}
 const on=!!press&&press.drag;stickEl.hidden=!on;if(!press)return null;
 if(!on){if(!press.walk&&performance.now()-press.t>HOLD){press.walk=true;tgt=ground(press)}return null}
 const x=press.clientX-press.ax,y=press.clientY-press.ay,d=Math.hypot(x,y);
