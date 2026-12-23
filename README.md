@@ -10,6 +10,7 @@ You are Gus the gopher, a naturalist and famously good haggler, looking for 44 r
 
 - **Phone:** drag anywhere to walk that way (further is faster), or tap a spot to go there; **A** and **B** buttons to act and jump.
 - **Computer:** arrow keys or WASD to move, or drag or click with the mouse; **Space** or **Z** to act, **X** or **Shift** to jump, **Enter** for the journal.
+- **Game controller (Xbox and others):** left stick or d-pad to walk, **A** to act, **B** to jump, **Menu** or **Y** for the journal. On menus, move with the stick and choose with **A**; **LB**/**RB** turn journal pages.
 - Progress saves in your browser, on the device you play on.
 
 ## Building
