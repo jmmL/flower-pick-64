@@ -14,3 +14,7 @@ const variants={
   b:`${lap}lap('draw what is seen',()=>render());lap('then the rest',()=>${warm});${report}`,
 };
 for(const[k,v]of Object.entries(variants))fs.writeFileSync(`exp/${k}.html`,sub(base(page),warm,v));
+/* c: as a, but every shader made new each run, so the phone cannot have it saved from before */
+const salt=`<script>{const salt=1+Math.random()*1000|0,bad={n:0};for(const C of[window.WebGL2RenderingContext,window.WebGLRenderingContext])if(C){const src=C.prototype.shaderSource,link=C.prototype.getProgramParameter;C.prototype.shaderSource=function(sh,s){const v=/gl_Position\\s*=/.test(s);return src.call(this,sh,s.replace(/}\\s*$/,(v?'gl_Position.x+=':'gl_FragColor.r+=')+salt+'.*1e-9;}'))};const waits=window.__waits=[];C.prototype.getProgramParameter=function(p,n){const t=performance.now(),r=link.call(this,p,n);waits.push(performance.now()-t);if(n===0x8B86&&!link.call(this,p,0x8B82))bad.n++;return r}}window.__bad=bad}</script>`;
+const long="LOADED.extra+=' | waits over 50ms: '+__waits.filter(w=>w>50).map(w=>Math.round(w)).join(' ')+' | unlinked '+__bad.n+' | parallel '+!!R.getContext().getExtension('KHR_parallel_shader_compile');";
+fs.writeFileSync('exp/c.html',sub(sub(base(page),warm,variants.a+long),'<head>','<head>'+salt));
