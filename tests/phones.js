@@ -16,7 +16,8 @@ const BUDGET = { // [draw calls, triangles]
   'Summer meadow': [1150, 1200000], 'Spring stream, rain': [600, 700000], 'Autumn hill, dusk': [800, 1100000],
   'Winter, snowing': [550, 520000], 'Full moon': [550, 600000], 'Crystal cave': [120, 140000], 'Coral reef': [200, 360000],
 };
-const MEMORY = { geometries: 1050, textures: 90 };
+// (Everything is sent to the graphics chip while loading, hidden things too, so that none of it stalls play.)
+const MEMORY = { geometries: 2100, textures: 110 };
 
 let failed = 0;
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failed++; };

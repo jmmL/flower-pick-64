@@ -1,7 +1,7 @@
 /* ===== spring and autumn: looks, flowers, seasonal plumbing ===== */
 const SNAME={spring:'Spring',summer:'Summer',autumn:'Autumn',winter:'Winter'},SORDER=['spring','summer','autumn','winter'];
 const nextSeason=()=>SORDER[(SORDER.indexOf(season)+1)%4];
-const SPOTS=[],perFrame=[],onSeason=[],onLand=[];
+const SPOTS=[],perFrame=[],onSeason=[],onLand=[],beforeShow=[];/* work done while loading, so it does not stall play */
 /* the word under the clock is not "Sunny" after dark */
 {let was=false;perFrame.push(()=>{const n=isNight();if(n!==was){was=n;updHud()}})}
 /* state added by this update, kept inside the save */

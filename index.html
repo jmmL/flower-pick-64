@@ -3030,7 +3030,7 @@ document.body.classList.toggle("mplay",mode==="play");if(mode!=="haggle"&&!$("ha
 /* ===== spring and autumn: looks, flowers, seasonal plumbing ===== */
 const SNAME={spring:'Spring',summer:'Summer',autumn:'Autumn',winter:'Winter'},SORDER=['spring','summer','autumn','winter'];
 const nextSeason=()=>SORDER[(SORDER.indexOf(season)+1)%4];
-const SPOTS=[],perFrame=[],onSeason=[],onLand=[];
+const SPOTS=[],perFrame=[],onSeason=[],onLand=[],beforeShow=[];/* work done while loading, so it does not stall play */
 /* the word under the clock is not "Sunny" after dark */
 {let was=false;perFrame.push(()=>{const n=isNight();if(n!==was){was=n;updHud()}})}
 /* state added by this update, kept inside the save */
@@ -3909,7 +3909,10 @@ weld(acorns);
 /* each autumn starts them trim again: only the acorns buried this autumn fatten them */
 onSeason.push(n=>{if(n!=='autumn')q4().autumnFrom=q4().acorns});
 const fat=()=>1.1+.9*clamp((q4().acorns-(q4().autumnFrom||0))/240,0,1);
-perFrame.push(dt=>{const out=sqOut();SQ.forEach((s,i)=>{if(i>=out)return;s.t-=dt;const f=autumn()?fat()+(s.jacket?0:(i-2)*.06):1;s.sq.set(sqK(f));s.sq.live(now,i*1.7,s.st==='bury');
+const fatOf=(s,i)=>autumn()?fat()+(s.jacket?0:(i-2)*.06):1,girth=(s,i)=>sqK(fatOf(s,i));
+/* make each squirrel's sitting and running shapes while loading, not the first time it moves */
+beforeShow.push(()=>SQ.forEach((s,i)=>{if(i>=sqOut())return;s.sq.set(girth(s,i));s.sq.pose(1,0);s.sq.pose(0,0)}));
+perFrame.push(dt=>{const out=sqOut();SQ.forEach((s,i)=>{if(i>=out)return;s.t-=dt;const f=fatOf(s,i);s.sq.set(sqK(f));s.sq.live(now,i*1.7,s.st==='bury');
 if(s.st==='tree'){climb(s,dt,2.3/Math.max(1,f),i);return}
 const pt=partyTarget(s);
 if(pt){if(s.st==='bury'){s.st='go';s.nut.visible=true;s.b.rotation.set(0,0,0);s.b.position.y=0}const dx=pt.x-s.x,dz=pt.z-s.z,moving=pt.d>.3;s.low=clamp(s.low+(moving?dt:-dt)*6,0,1);s.tx=s.x;s.tz=s.z;s.t=1;
@@ -6543,12 +6546,22 @@ if(/[?&]speed\b/.test(location.search)){
 LOADED.built=performance.now();
 let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
 setRoles();applySeason(s0);applyTime(.3);snapCam();updSky();
-/* Start every shader before drawing with any: the phone prepares them side by side, where the first draw would
-   have it do one after another. (Needs the change in three.min.js; see the top of that file.) */
+/* Get everything ready behind the loading screen: shaders, shapes and textures, including what is hidden until later
+   (the reef, moon and weather things, other seasons), which otherwise freezes the game the first time it appears. */
+beforeShow.forEach(f=>f());
+{const culled=[],hidden=[],dark=[];
+/* a light that is off stays off: an extra lamp would mean different shaders from the ones the game then uses */
+scene.traverse(o=>{if(o.isLight){for(let p=o;p;p=p.parent)if(!p.visible){dark.push([o,o.visible]);break}}});
+dark.forEach(([o])=>o.visible=false);
+scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}if(!o.visible&&!o.isLight){o.visible=true;hidden.push(o)}});
+/* Start every shader before drawing with any: the phone prepares them side by side, where drawing would have it
+   do one after another. (Needs the change in three.min.js; see the top of that file.) */
 try{R.getContext().getExtension('KHR_parallel_shader_compile');if(post)R.setRenderTarget(rtMain);R.compile(scene,cam);
 if(post)for(const m of[brightM,blurM,compM]){pQuad.material=m;R.compile(pScene,pCam)}R.setRenderTarget(null)}catch(e){console.error(e)}
-/* draw everything once behind the loading screen, seen or not, so nothing has to be prepared the first time Gus walks up to it */
-{const culled=[];scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}});render();culled.forEach(o=>o.frustumCulled=true)}
+render();
+culled.forEach(o=>o.frustumCulled=true);hidden.forEach(o=>o.visible=false);dark.forEach(([o,was])=>o.visible=was);
+render()}
+iconArt(SP[0]);/* and the shaders for the journal pictures */
 if(window.__speed)R.getContext().finish();/* so the time includes the drawing, not just asking for it */
 LOADED.drawn=performance.now();
 flowers.forEach(f=>{if(f.st==='grow')f.t=1});/* already in bloom when first seen */

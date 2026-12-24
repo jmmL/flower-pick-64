@@ -97,7 +97,10 @@ weld(acorns);
 /* each autumn starts them trim again: only the acorns buried this autumn fatten them */
 onSeason.push(n=>{if(n!=='autumn')q4().autumnFrom=q4().acorns});
 const fat=()=>1.1+.9*clamp((q4().acorns-(q4().autumnFrom||0))/240,0,1);
-perFrame.push(dt=>{const out=sqOut();SQ.forEach((s,i)=>{if(i>=out)return;s.t-=dt;const f=autumn()?fat()+(s.jacket?0:(i-2)*.06):1;s.sq.set(sqK(f));s.sq.live(now,i*1.7,s.st==='bury');
+const fatOf=(s,i)=>autumn()?fat()+(s.jacket?0:(i-2)*.06):1,girth=(s,i)=>sqK(fatOf(s,i));
+/* make each squirrel's sitting and running shapes while loading, not the first time it moves */
+beforeShow.push(()=>SQ.forEach((s,i)=>{if(i>=sqOut())return;s.sq.set(girth(s,i));s.sq.pose(1,0);s.sq.pose(0,0)}));
+perFrame.push(dt=>{const out=sqOut();SQ.forEach((s,i)=>{if(i>=out)return;s.t-=dt;const f=fatOf(s,i);s.sq.set(sqK(f));s.sq.live(now,i*1.7,s.st==='bury');
 if(s.st==='tree'){climb(s,dt,2.3/Math.max(1,f),i);return}
 const pt=partyTarget(s);
 if(pt){if(s.st==='bury'){s.st='go';s.nut.visible=true;s.b.rotation.set(0,0,0);s.b.position.y=0}const dx=pt.x-s.x,dz=pt.z-s.z,moving=pt.d>.3;s.low=clamp(s.low+(moving?dt:-dt)*6,0,1);s.tx=s.x;s.tz=s.z;s.t=1;
