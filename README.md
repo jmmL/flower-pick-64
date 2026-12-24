@@ -21,7 +21,7 @@ The game is a single page, `index.html`, built from the files in `src/`:
 ./build.sh
 ```
 
-Edit `src/`, run the build, and commit both. It loads Three.js r128 and a Google font from the web.
+Edit `src/`, run the build, and commit both. It loads Three.js r128 from `three.min.js` beside it (slightly changed; see the top of the file) and Google fonts from the web.
 
 ## Visual tests
 

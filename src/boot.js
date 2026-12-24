@@ -2,8 +2,22 @@
 LOADED.built=performance.now();
 let s0='summer';try{s0=localStorage.getItem('fp64season')||s0}catch(e){}
 setRoles();applySeason(s0);applyTime(.3);snapCam();updSky();
-/* draw everything once behind the loading screen, seen or not, so nothing has to be prepared the first time Gus walks up to it */
-{const culled=[];scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}});render();culled.forEach(o=>o.frustumCulled=true)}
+/* Get everything ready behind the loading screen: shaders, shapes and textures, including what is hidden until later
+   (the reef, moon and weather things, other seasons), which otherwise freezes the game the first time it appears. */
+beforeShow.forEach(f=>f());
+{const culled=[],hidden=[],dark=[];
+/* a light that is off stays off: an extra lamp would mean different shaders from the ones the game then uses */
+scene.traverse(o=>{if(o.isLight){for(let p=o;p;p=p.parent)if(!p.visible){dark.push([o,o.visible]);break}}});
+dark.forEach(([o])=>o.visible=false);
+scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}if(!o.visible&&!o.isLight){o.visible=true;hidden.push(o)}});
+/* Start every shader before drawing with any: the phone prepares them side by side, where drawing would have it
+   do one after another. (Needs the change in three.min.js; see the top of that file.) */
+try{R.getContext().getExtension('KHR_parallel_shader_compile');if(post)R.setRenderTarget(rtMain);R.compile(scene,cam);
+if(post)for(const m of[brightM,blurM,compM]){pQuad.material=m;R.compile(pScene,pCam)}R.setRenderTarget(null)}catch(e){console.error(e)}
+render();
+culled.forEach(o=>o.frustumCulled=true);hidden.forEach(o=>o.visible=false);dark.forEach(([o,was])=>o.visible=was);
+render()}
+iconArt(SP[0]);/* and the shaders for the journal pictures */
 if(window.__speed)R.getContext().finish();/* so the time includes the drawing, not just asking for it */
 LOADED.drawn=performance.now();
 flowers.forEach(f=>{if(f.st==='grow')f.t=1});/* already in bloom when first seen */

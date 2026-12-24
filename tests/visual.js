@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..'), shots = path.join(__dirname, 'shots');
 const file = process.env.PAGE || path.join(root, 'index.html');
 // The game runs inside a closure, so the test copy gets a hook to set up each screen.
 const html = fs.readFileSync(file, 'utf8').replace('})();</script></body>', 'window.__t=c=>eval(c);})();</script></body>');
-const three = require.resolve('three/build/three.min.js');
+const three = path.join(__dirname, '..', 'three.min.js');
 
 // Width, height, then the notch and home-bar margins (top, right, bottom, left) that iPhones reserve.
 const PHONES = {

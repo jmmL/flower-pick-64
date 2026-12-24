@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..'), shots = path.join(__dirname, 'shots');
 const html = fs.readFileSync(process.env.PAGE || path.join(root, 'index.html'), 'utf8').replace('})();</script></body>', 'window.__t=c=>eval(c);})();</script></body>');
-const three = require.resolve('three/build/three.min.js');
+const three = path.join(__dirname, '..', 'three.min.js');
 
 // Pixel 8a, upright and sideways, with Chrome's bars showing.
 const PHONES = { 'pixel-8a': [412, 765], 'pixel-8a-sideways': [846, 340] };
@@ -38,6 +38,7 @@ const APART = 24, ALLOWED = .002;
 // Runs in the page before the game. Frames are stepped by hand so both runs draw the same moment.
 function harness(weak) {
   let seed = 7, clock = 0, queue = [];
+  window.__reseed = () => { seed = 7; };
   Math.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   performance.now = () => clock;
   Date.now = () => 1.8e12 + clock;
@@ -81,10 +82,13 @@ function harness(weak) {
     await page.evaluate(() => document.fonts.ready);
     await page.evaluate(() => {
       __t('window.__draw=render;render=()=>{}');
+      /* journal pictures are drawn on a real clock and use up random numbers, so the two runs would drift apart */
+      __t('iconArt=()=>""');
       __t(`begin(false);timers.length=0;endTalk();cine(false);mode='play'`);
     });
     for (const name of names) {
       await page.evaluate(c => {
+        __reseed();
         __t(`render=()=>{};timers.length=0;${c};updHud();snapCam()`);
         __step(30);
         __t(`hint('',0);$('banner')?.remove();$('loading')?.remove();render=window.__draw;snapCam()`);
