@@ -3,7 +3,7 @@
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:4,
+ VERSION:5,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -23,7 +23,7 @@ const CODE={
   ...['crownAsk','crownDone','fairAsk','fairDone','walled','dived','reefSeen','snork'].map(k=>[k,s=>s.q[k],s=>s.q[k]=1]),
   ['turtle',s=>s.q.turtle,s=>s.q.turtle=1],
   ...['crumbleKnown','frogsMet','jamPaid','key','firstRain'].map(k=>[k,s=>s.q4&&s.q4[k],s=>s.q4[k]=1]),
-  ['opal',s=>s.stats.vis['Opal Butterfly'],s=>s.stats.vis['Opal Butterfly']=1],['robin',s=>s.stats.vis.Robin,s=>s.stats.vis.Robin=1],['nest',s=>s.q.nest,s=>s.q.nest=1]]};
+  ['opal',s=>s.stats.vis['Opal Butterfly'],s=>s.stats.vis['Opal Butterfly']=1],['robin',s=>s.stats.vis.Robin,s=>s.stats.vis.Robin=1],['nest',s=>s.q.nest,s=>s.q.nest=1],['handheld',s=>s.q.handheld,s=>s.q.handheld=1]]};
 /* the check: extra letters on the end that catch any one wrong letter and any two neighbours swapped.
    New codes have two and start with an L, which version 1 never used; version 1 has three */
 const checker=(abc,mod,size)=>body=>{let sum=body.length,w=1;for(const ch of body){w=w*31%mod;sum=(sum+(abc.indexOf(ch)+1)*w)%mod}
@@ -58,6 +58,8 @@ function makeCode(s,seasonNow){let bits='';
  list(CODE.guests.map(id=>q.guests&&q.guests[id]),4);
  /* from version 4: wishes granted, and the flowers in Erika's jam jars */
  if(group(q.wishes)){const jars=(q.jars||[]).map(id=>CODE.flowers.indexOf(id)).filter(k=>k>=0);num(q.wishes);put(jars.length,3);jars.forEach(k=>put(k,6))}
+ /* from version 5: coins earned in all */
+ num(s.earned);
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -101,6 +103,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(get(1))for(let bed=0;bed<9;bed++)if(get(1)){const id=CODE.flowers[get(old?7:6)],g=get(1)?'S':'B';if(SPI[id])s.garden.push({i:bed,id,g,cm:SPI[id].cm,day:s.day})}
   if(version>=3)list(4).forEach(i=>{if(CODE.guests[i])(q.guests||(q.guests={}))[CODE.guests[i]]=1});
   if(version>=4&&get(1)){q.wishes=num();q.jars=[];for(let i=0,k=get(3);i<k;i++){const id=CODE.flowers[get(6)];if(SPI[id])q.jars.push(id)}}
+  if(version>=5)s.earned=num();
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
