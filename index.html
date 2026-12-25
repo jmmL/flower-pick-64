@@ -248,6 +248,13 @@ body.cine .pad{bottom:max(calc(max(16px,env(safe-area-inset-bottom)) + var(--lif
   <div class="jf"><button id="jSet" aria-pressed="false">Code &amp; settings</button><button id="jClose">Resume</button></div>
 </div></div>
 
+<div id="sell" hidden><div class="jp box">
+  <div class="jh"><h2>Sell a sample</h2><span id="scount"></span></div>
+  <div class="jtabs" role="group" aria-label="Sort by"><button id="sort-new">Newest</button><button id="sort-price">Top price</button><button id="sort-name">A to Z</button></div>
+  <div id="sgrid"></div>
+  <button id="sDone">Done</button>
+</div></div>
+
 <div id="code" hidden><div class="box"><h3 id="codeT"></h3><p id="codeP"></p><div id="codeOut"></div><textarea id="codeIn" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Save code"></textarea><p id="codeMsg" role="status"></p><p id="codeHome">On iPhone, the game is safest on your home screen: tap Share, then Add to Home Screen. That copy starts empty, so take this code with you and enter it there.</p><div class="cf"><button id="codeX"></button><button id="codeGo"></button></div></div></div>
 
 <div id="sure" hidden><div class="box"><h3 id="sureT"></h3><p id="sureP"></p><div class="sf"><button id="sureNo"></button><button id="sureYes"></button></div></div></div>
@@ -836,7 +843,7 @@ for(let k=0,n=0;k<600&&n<44;k++){const x=3+(rnd()*2-1)*15,z=-27+(rnd()*2-1)*14;i
 [[-20.4,-27.2],[-19.2,-22.6],[-20,-33],[-19.4,-37],[-23.6,-30.2],[-23.2,-23.6],[-16,-38.6],[-12,-38.8],[-8,-38.6],[-3.6,-37],[-3.4,-33],[-3.2,-29],[-3.6,-25],[-7,-22.2]].forEach(([x,z])=>tree(x,z,.95+rnd()*.3));
 /* the last four have foxgloves and bluebells at their feet, and the first of them the owl */
 tree(0,-20,1);tree(14,-19,1.1);tree(17,-32,.9);tree(-2,-37,1);
-[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-6,2.1).x,cot(-6,2.1).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
+[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-8.2,.4).x,cot(-8.2,.4).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
 topM.onBeforeCompile=shoreM.onBeforeCompile=cloudy;
 /* swaying grass, which bends out of the way of whoever walks through it: uHero is where they are, and how much */
 const grassM=L(0xffffff,{vertexColors:true}),heroU={value:new T.Vector3()};
@@ -2369,8 +2376,8 @@ if(S.coins<10){await say([[SM,'Hints cost ten coins. Club rules.'],[SG,'Five.'],
 const s=pool.sort((a,b)=>a.r-b.r)[S.hintN%pool.length];S.hintN++;S.coins-=10;sfx.coin();updHud();save();
 await say([[SM,'Ten coins, thank you. Okay, lean in...'],[SM,HINTS[s.id]],[SE,"Shh! It's a secret!"]])}
 async function sellFlow(){if(!S.satchel.length){await say([[SM,"Your satchel's empty, Gus! Go and find some flowers."]]);return}
-const opts=S.satchel.map(x=>({t:SPI[x.id].name+(x.id===S.wish?' (wish!)':''),r:GR[x.g][0]+' · '+x.cm+'cm'+(x.vis?' ★':''),icon:SPI[x.id]}));opts.push('Never mind');
-const i=await ask(SM,'Ooh, show us! Which one?',opts);if(i>=S.satchel.length)return;await haggle(i)}
+/* stay at the page until there is nothing left, or Done */
+while(S.satchel.length){const i=await pickSale();if(i<0)return;await haggle(i)}}
 async function hatShop(){if(!S.seen.shop){S.seen.shop=1;await say([[SE,'Welcome to my hat stall! I made them all myself.'],[SM,'Mostly with glue.']])}
 for(;;){const h=S.hat==='auto'?(season==='winter'?'beanie':'straw'):null;const opts=[{t:season==='winter'?'Woolly beanie':'Straw hat',r:S.hat==='auto'?'Wearing':'Free',hat:season==='winter'?'party':'straw'}].concat(HAT_LIST.map(x=>({t:x.n,r:S.hat===x.id?'Wearing':S.hats.includes(x.id)?'Owned':x.p+' coins',hat:x.id})));opts[0].hat='straw';const mask=S.q.reefSeen&&!S.q.snork;if(mask)opts.push({t:'Mask and snorkel',r:PRICE+' coins'});opts.push('Done');
 const i=await ask(SE,'Which one do you like?',opts);if(i===opts.length-1)return;
@@ -2385,7 +2392,7 @@ await say([[SE,`The ${x.n}! ${x.d}`]]);const yes=await ask(SE,`That's ${x.p} coi
 if(!S.seen.disc){S.seen.disc=1;await say([[SG,'How about-'],[SM,"Don't even try. Erika already gave you the Gus discount."],[SE,"It's the same as the normal price."],[SM,'Shh!']])}
 S.coins-=x.p;S.hats.push(x.id);S.hat=x.id;sfx.deal();applyLook();updHud();save(true);burst(pl.x,2.4,pl.z,[0xf2c25c,0xffffff],14);
 await say([[SE,x.id==='crown'?'The Bargain Crown! For the king of haggling!':'It suits you!'],[SM,x.id==='crown'?'He is the king of haggling. It hurts to admit.':'Very dashing, Gus.']]);
-if(!S.seen.stand){S.seen.stand=1;save();await say([[SE,'Dad put a hatstand by your house. For your spare ones!']])}}}
+if(!S.seen.stand){S.seen.stand=1;save();await say([[SE,'Dad put a hatstand and a chest by your house. For your spare ones!']])}}}
 async function giveCrown(){const need=CROWN[season],miss=need.filter(id=>!S.satchel.some(x=>x.id===id));
 if(miss.length){await say([[SE,`I still need a ${miss.map(id=>SPI[id].name).join(' and a ')}.`],[SE,'Bring them in your satchel! Any size is okay.']]);return}
 need.forEach(id=>{const k=S.satchel.findIndex(x=>x.id===id);S.satchel.splice(k,1)});S.q.crownDone=1;save();
@@ -2401,7 +2408,9 @@ const GUSL=['Hmm. I couldn\'t possibly.','Look at these petals, Magnús. LOOK at
 const KIDHIT=[[SM,'Hmm... OFFER?'],[SM,'Okay, OFFER. That\'s my pocket money!'],[SE,'Pleeease Magnús! Give OFFER!'],[SM,'How does he DO that? OFFER.'],[SM,"Erika, don't look at his eyes! ...OFFER."]];
 const KIDMISS=[[SM,'No way!'],[SE,'Too much, Gus!'],[SE,'Hmph!'],[SM,'Nope! Nice try.'],[SM,"Ha! I've been practising!"]];
 const GBUYL=["I'll give you three coins and a compliment.",'Hmm. You\'ve been practising.','A respectable counter. For a five-year-old.','Fine. FINE. You drive a hard bargain, small human.'];
-function haggle(i){return new Promise(r=>{hagRes=r;const x=S.satchel[i],s=SPI[x.id],isW=x.id===S.wish&&playAs!=='erika',gb=playAs==='erika';const V=Math.round(VAL[s.r]*GR[x.g][1]*(isW?1.6:1)*(x.vis?2:1));
+/* what a sample is worth to whoever is buying */
+const worth=x=>Math.round(VAL[SPI[x.id].r]*GR[x.g][1]*(x.id===S.wish&&playAs!=='erika'?1.6:1)*(x.vis?2:1));
+function haggle(i){return new Promise(r=>{hagRes=r;const x=S.satchel[i],s=SPI[x.id],isW=x.id===S.wish&&playAs!=='erika',gb=playAs==='erika';const V=worth(x);
 H={i,V,offer:Math.max(1,Math.round(V*(gb?.55:.75))),max:Math.round(V*(gb?1.5:2.3)),hearts:3,zw:gb?.28:.4,zc:.5,pos:0,dir:1,sp:gb?.9:.7,lock:0,end:0,streak:0,walk:false,isW,gb};newZone();
 mode='haggle';want='haggle';$('dlg').hidden=false;$('dopts').hidden=true;$('hag').hidden=false;renderHag();liftPad();
 if(gb)showLine(SG,`A ${s.name}. Hmm. I'll give you ${H.offer} coins. Generous, frankly.`);
@@ -2449,7 +2458,7 @@ for(;;){const o=['Sell to Gus'];if(S.q.crownDone)o.push('Maypole dance!');o.push
 if(o[i]==='Bye!'){await say([[SG,'Farewell. Come back richer. In flowers.']]);endTalk();return}
 if(o[i]==='Maypole dance!'){await maypoleDance(false);return}
 if(!S.satchel.length){await say([[SG,'Your basket is empty, small human.']]);continue}
-const opts=S.satchel.map(x=>({t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm',icon:SPI[x.id]}));opts.push('Never mind');const k=await ask(SG,'Show me what you have.',opts);if(k<S.satchel.length)await haggle(k)}}
+while(S.satchel.length){const k=await pickSale();if(k<0)break;await haggle(k)}}}
 
 /* ===== particles ===== */
 const parts=[],ppool={glow:[],petal:[],dirt:[]},petalG=(()=>{const s=new T.Shape();s.moveTo(-.1,0);s.quadraticCurveTo(-.01,.1,.1,0);s.quadraticCurveTo(-.01,-.1,-.1,0);return new T.ShapeGeometry(s,5)})(),
@@ -2954,13 +2963,13 @@ else if(n.k==='clover'){if(clover>=3){hint('Your paws are full of clover!',2);re
 else if(n.k==='feed')feedBunny(n.b);else if(n.k==='spot')n.sp.act()}
 else if(mode==='golf')golfA();else if(mode==='mg')MG.a()
 else if(mode==='dialog'){if(optOn)pickOpt(optIdx);else advance()}
-else if(mode==='haggle')hagTap();else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='credits')skipCredits()}
+else if(mode==='sell')sellAct();else if(mode==='haggle')hagTap();else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='credits')skipCredits()}
 function actB(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play'){if(pl.gr&&pl.pose===''){pl.vy=10.6;pl.gr=false;sfx.jump()}}
 else if(mode==='golf')golfStop();else if(mode==='mg')MG.b()
 else if(mode==='dialog'){if(optOn)pickOpt(dCur.o.length-1);else advance()}
-else if(mode==='haggle'){if(H&&!H.end&&H.lock<=0)deal()}
+else if(mode==='sell')sellDone();else if(mode==='haggle'){if(H&&!H.end&&H.lock<=0)deal()}
 else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='credits')skipCredits()}
-function actS(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play')openJournal();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='haggle')walkAway();else if(mode==='credits')skipCredits()}
+function actS(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play')openJournal();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='sell')sellDone();else if(mode==='haggle')walkAway();else if(mode==='credits')skipCredits()}
 $('bA').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();initAudio();act()});
 $('bB').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();actB()});
 $('bS').addEventListener('click',e=>{e.stopPropagation();actS()});
@@ -2990,6 +2999,7 @@ if(sure){e.preventDefault();if(k.startsWith('arrow')||'awsd'.includes(k))surePic
 const ud=k==='arrowup'||k==='arrowdown'||k==='w'||k==='s',dir=k==='arrowup'||k==='w'?-1:1;
 if(mode==='title'&&!$('tmenu').hidden&&ud){tSel=(tSel+dir+tOpts.length)%tOpts.length;renderTitle();sfx.sel();return}
 if(optOn&&ud){const n=dCur.o.length;optIdx=(optIdx+dir+n)%n;markOpt();sfx.sel();e.preventDefault();return}
+if(mode==='sell'){const d={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]}[k];if(d){e.preventDefault();sellKey(...d);return}if(k==='enter'){e.preventDefault();act();return}}
 if(k===' '||k==='z'){e.preventDefault();act()}else if(k==='x'||k==='shift')actB();else if(k==='enter'||k==='escape'||k==='j'){if(mode==='dialog'&&k==='enter')act();else actS()}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(AC)AC.suspend();if(mode!=='title'){S.tday=tday;save()}}else if(AC)AC.resume()});
@@ -5342,46 +5352,73 @@ function hatAct(){if(!pl.gr||area!=='top')return null;
 if(hatOn('wizard')&&S.q.spellDay!==S.day)return{k:'spot',sp:{label:'Spell',act:castSpell}};
 if(hatOn('beret'))return{k:'spot',sp:{label:'Paint',act:paintAtEasel}};return null}
 
-/* ===== the hatstand: a big wooden one in front of the cottage, where Gus's spare hats hang.
-   It arrives with his first bought hat. A there swaps hats without a walk to Erika's stall.
-   The hat he has on leaves its peg empty, and so does every hat he has not got yet. ===== */
-{const at=cot(-6.8,1.8),g=new T.Group(),held=new T.Group(),snow=new T.Group(),wood=L(0x9a6a40),dark=L(0x6a4228),white=L(0xfbf8f2);
-const col={x:at.x,z:at.z,r:.6,off:1};cols.push(col);
-/* a tree of pegs, fanned across the view so no hat hides another: four low, three, two, and the best one on top.
-   Each entry is x, height, how far forward */
-const PEGS=[[0,3.55,0],[-.68,2.65,.12],[.68,2.65,.12],[-1.3,1.78,.2],[0,1.78,.55],[1.3,1.78,.2],[-1.95,.9,.28],[-.66,.9,.6],[.66,.9,.6],[1.95,.9,.28]];
-prop(g,new T.CylinderGeometry(.09,.13,3.5,10),wood,0,1.75,0);
-prop(g,new T.CylinderGeometry(.62,.72,.14,18),dark,0,.07,0);prop(g,new T.CylinderGeometry(.34,.4,.14,14),wood,0,.2,0);
-const up=new T.Vector3(0,1,0),limb=(a,b,r)=>{const d=b.clone().sub(a),o=prop(g,new T.CylinderGeometry(r,r*1.25,d.length(),8),wood,0,0,0);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(up,d.normalize())};
-PEGS.forEach(([x,y,z])=>{const tip=new T.Vector3(x,y,z);if(x||z)limb(new T.Vector3(0,y-.42,0),tip,.045);
-prop(g,Sph(.085,10,8),dark,x,y,z);const s=prop(snow,Sph(.1,8,6),white,x,y+.06,z);s.scale.y=.45});
-g.add(held,snow);g.position.set(at.x,0,at.z);g.rotation.y=CYAW;g.scale.setScalar(1.2);g.visible=false;shad(g,true);ao(g,0,0,1.5,1,.4);scene.add(g);weld(g,[held,snow]);weld(snow);
+/* ===== the hatstand: an old-fashioned one by the cottage, with a chest of hats beside it.
+   It arrives with his first bought hat. Four hats hang on the stand (S.q.stand says which, and he can change them);
+   the rest are tumbling out of the chest. The hat he has on is in neither. A there swaps hats. ===== */
+{const at=cot(-5.9,2),g=new T.Group(),held=new T.Group(),snow=new T.Group(),wood=L(0x7a4a2a),dark=L(0x55331d),brass=L(0xd9a441),white=L(0xfbf8f2);
+const CHEST=-1.45;/* how far to the left of the pole the chest sits */
+const colAt=[[0,0,.4],[CHEST,.35,.6]].map(([x,z,r])=>{const p=rvA(at.x,at.z,x,z),c={x:p.x,z:p.z,r,off:1};cols.push(c);return c});
+/* the stand: a turned pole on four splayed feet, two pairs of curling hooks and a knob on top */
+const tube=(pts,r,m)=>prop(g,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),14,r,7),m,0,0,0);
+prop(g,new T.CylinderGeometry(.065,.085,2.5,10),wood,0,1.4,0);
+for(const[y,r]of[[.55,.12],[1.3,.11],[2.2,.1]])prop(g,Sph(r,12,8),dark,0,y,0).scale.y=.7;
+prop(g,Sph(.12,12,10),dark,0,2.72,0);
+for(let k=0;k<4;k++){const a=k*Math.PI/2+.5,c=Math.cos(a),n=Math.sin(a);tube([[0,.55,0],[c*.2,.34,n*.2],[c*.42,.08,n*.42],[c*.6,.06,n*.6]],.05,dark);prop(g,Sph(.07,8,6),dark,c*.6,.06,n*.6)}
+/* where the four hats rest: x, height, how far forward */
+const HOOKS=[[-.6,2.35,.08],[.6,2.35,.08],[-.66,1.5,.32],[.66,1.5,.32]];
+for(const[x,y,z]of HOOKS){tube([[0,y-.38,0],[x*.45,y-.34,z*.5],[x*.85,y-.2,z*.9],[x,y,z]],.035,wood);prop(g,Sph(.065,10,8),brass,x,y,z);prop(snow,Sph(.08,8,6),white,x,y+.05,z).scale.y=.45}
+prop(snow,Sph(.13,10,6),white,0,2.82,0).scale.y=.4;
+/* the chest, open, with its lid leaning back */
+{const box=(w,h,d,m,x,y,z)=>prop(g,new T.BoxGeometry(w,h,d),m,CHEST+x,y,.35+z);
+box(1.1,.08,.72,dark,0,.06,0);for(const z of[-.34,.34])box(1.1,.46,.07,wood,0,.31,z);for(const x of[-.52,.52])box(.07,.46,.62,wood,x,.31,0);
+for(const x of[-.36,.36])box(.09,.5,.77,dark,x,.3,0);box(.16,.14,.05,brass,0,.4,.4);
+const lid=box(1.1,.09,.72,wood,0,.83,-.57);lid.rotation.x=1.9;for(const x of[-.36,.36]){const b=box(.09,.11,.75,dark,x,.83,-.57);b.rotation.x=1.9}}
+/* hats in the chest: x from its middle, height, forward, lean sideways, lean forward. Heaped inside first, then over the side */
+const HEAP=[[-.22,.55,-.05,.3,.25],[.26,.55,.05,-.35,.2],[.02,.68,-.15,.1,-.1],[-.68,.22,.45,.9,.2],[.3,.12,.72,-.3,.35],[-.25,.1,.78,.2,-.3],[.05,.55,.32,-.1,.75]];
+g.add(held,snow);g.position.set(at.x,0,at.z);g.rotation.y=CYAW;g.visible=false;shad(g,true);ao(g,0,0,.8,.8,.4);ao(g,CHEST,.35,.9,.65,.4);scene.add(g);weld(g,[held,snow]);weld(snow);
 
 /* every hat Gus has: the free one first, then the bought ones in the order he got them */
 const free=()=>season==='winter'?'beanie':'straw';
 const owned=()=>['auto',...S.hats.filter(id=>GUS.hats[id])];
 const nameOf=id=>id==='auto'?(season==='winter'?'Woolly beanie':'Straw hat'):(HAT_LIST.find(h=>h.id===id)||{n:'Hat'}).n;
-let shown='',made=[];
-function fill(){made.forEach(o=>o.geometry.dispose());held.clear();
-/* each hat keeps the peg of its place in the list, so the others do not shuffle along when he swaps */
-owned().forEach((id,i)=>{if(id===S.hat||i>=PEGS.length)return;const k=id==='auto'?free():id,src=GUS.hats[k],c=src.clone(),[x,y,z]=PEGS[i];
-c.visible=true;c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.setScalar(.8);
-const box=new T.Box3().setFromObject(c);/* sit its underside on the knob; the bee veil hangs down round it */
-c.position.set(x,y-(k==='bee'?-.02:box.min.y)+.02,z);c.rotation.x=-.22;held.add(c)});
+/* which four hang on the stand. When he changes hats, here or at the stall, the one he took off
+   goes to the place the new one left, or to a free hook, or else into the chest */
+const arrange=()=>{const have=owned();if(!S.q.stand)S.q.stand=have.filter(id=>id!==S.hat).slice(0,HOOKS.length);
+const up=S.q.stand;for(let i=0;i<up.length;i++)if(up[i]&&!have.includes(up[i]))up[i]=null;
+if(worn!==null&&worn!==S.hat&&have.includes(worn)&&!up.includes(worn)){let i=up.indexOf(S.hat);if(i<0)i=up.indexOf(null);if(i<0&&up.length<HOOKS.length)i=up.length;if(i>=0)up[i]=worn}
+for(let i=0;i<up.length;i++)if(up[i]===S.hat)up[i]=null;worn=S.hat;return up};
+let worn=null,shown='',made=[];
+function hang(id,x,y,z,lx,lz,size,sit){const k=id==='auto'?free():id,c=GUS.hats[k].clone();
+c.visible=true;c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.setScalar(size);const box=new T.Box3().setFromObject(c);
+c.position.set(x,y-(sit?k==='bee'?0:box.min.y:0),z);c.rotation.set(lz,0,lx);held.add(c)}
+function fill(){made.forEach(o=>o.geometry.dispose());held.clear();const up=S.q.stand;
+up.forEach((id,i)=>{if(id){const[x,y,z]=HOOKS[i];hang(id,x,y+.02,z,-x*.2,-.15,.66,true)}});
+owned().filter(id=>id!==S.hat&&!up.includes(id)).forEach((id,i)=>{if(i>=HEAP.length)return;const[x,y,z,lx,lz]=HEAP[i];hang(id,CHEST+x,y,.35+z,lx,lz,.56,false)});
 held.traverse(o=>{if(o.isMesh)o.castShadow=!o.material.transparent});
 made=weld(held)}
-perFrame.push(()=>{const on=S.hats.length>0,key=on?S.hats.join()+'|'+S.hat+'|'+free():'';if(key===shown)return;shown=key;
-g.visible=on;col.off=on?0:1;if(!on)return;
-flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-at.x,f.z-at.z)<2.6){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});fill()});
+perFrame.push(()=>{const on=S.hats.length>0,key=on?[S.hats,S.hat,free(),S.q.stand].join('|'):'';if(key===shown&&(!on||S.q.stand))return;
+g.visible=on;colAt.forEach(c=>c.off=on?0:1);if(!on){shown=key;worn=null;return}
+arrange();shown=[S.hats,S.hat,free(),S.q.stand].join('|');
+flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-at.x,f.z-at.z)<3){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});fill()});
 onSeason.push(s=>{snow.visible=s==='winter'});
-{const before=clearOf;clearOf=(x,z,pad)=>(col.off||Math.hypot(x-at.x,z-at.z)>pad+2.2)&&before(x,z,pad)}
+{const before=clearOf;clearOf=(x,z,pad)=>(colAt[0].off||Math.hypot(x-at.x,z-at.z)>pad+2.6)&&before(x,z,pad)}
 
-async function swap(){sfx.open();const ids=owned();if(!ids.includes(S.hat))ids.push(S.hat);
-const opts=ids.map(id=>({t:nameOf(id),r:id===S.hat?'Wearing':'',hat:id==='auto'?'straw':id}));opts.push('Leave it');
-const i=await ask('','Which hat today?',opts);endTalk();
-if(i>=ids.length||ids[i]===S.hat)return;S.hat=ids[i];applyLook();save();sfx.pop();GUS.hop=.8;burst(pl.x,pl.y+2.4,pl.z,[0xf2c25c,0xffffff],12)}
-const front=cot(-6.8,3.1);
-spot({x:front.x,z:front.z,r:1.7,label:'Hats',on:()=>g.visible&&area==='top'&&HERO===GUS,act:swap})}
+const opt=(id,r)=>({t:nameOf(id),r,hat:id==='auto'?'straw':id}),where=id=>S.q.stand.includes(id)?'On the stand':'In the chest';
+/* the list shows at once, and stays where he was in it */
+const pick=(q,opts,at=0)=>{const p=ask('',q,opts);advance();optIdx=at;markOpt();return p};
+async function choose(){let at=0,full=false;
+for(;;){const up=arrange(),ids=owned().filter(id=>id!==S.hat),n=up.filter(Boolean).length;
+const q=full?'The stand is full. Take one down first.':`Tap a hat to hang it up or take it down. ${n} of ${HOOKS.length} on the stand.`;full=false;
+const i=await pick(q,ids.map(id=>opt(id,where(id))).concat({t:'Done'}),at);if(i>=ids.length)return;at=i;
+const id=ids[i],j=up.indexOf(id);if(j>=0)up[j]=null;else{let k=up.indexOf(null);if(k<0&&up.length<HOOKS.length)k=up.length;if(k<0){full=true;continue}up[k]=id}
+sfx.sel();save()}}
+async function swap(){sfx.open();arrange();const ids=owned();
+const opts=[{t:"Choose the stand's hats"}].concat(ids.map(id=>opt(id,id===S.hat?'Wearing':where(id))),{t:'Leave it'});
+const i=await ask('','Which hat today?',opts);
+if(i===0){await choose();endTalk();return}endTalk();
+const id=ids[i-1];if(!id||id===S.hat)return;S.hat=id;arrange();applyLook();save();sfx.pop();GUS.hop=.8;burst(pl.x,pl.y+2.4,pl.z,[0xf2c25c,0xffffff],12)}
+const front=rvA(at.x,at.z,-.6,1.4);
+spot({x:front.x,z:front.z,r:1.9,label:'Hats',on:()=>g.visible&&area==='top'&&HERO===GUS,act:swap})}
 
 /* ===== the world answers =====
    Small things to try that get something back: talk to the owl or the pigeons, call down the well or in the cave,
@@ -6291,7 +6328,7 @@ function renderMap(grid){const c=document.createElement('canvas');c.id='jmap';c.
 const p=document.createElement('p');p.className='mapnote';p.textContent=area==='top'?'The red dot is you. Walk about to draw more.':area==='reef'?'You are out swimming. The map shows the island.':'You are underground. The map shows the island above.';grid.appendChild(p)}
 
 /* lists that carry on past the bottom (or top) fade out there, so you know to scroll */
-{const lists=['dopts','jgrid','jdet','mgo'].map($);let t=0;const mark=el=>{const up=el.scrollTop>4,down=el.scrollHeight-el.scrollTop-el.clientHeight>4;el.classList.toggle('more-up',up);el.classList.toggle('more-down',down)};
+{const lists=['dopts','sgrid','jgrid','jdet','mgo'].map($);let t=0;const mark=el=>{const up=el.scrollTop>4,down=el.scrollHeight-el.scrollTop-el.clientHeight>4;el.classList.toggle('more-up',up);el.classList.toggle('more-down',down)};
 lists.forEach(el=>el.addEventListener('scroll',()=>mark(el),{passive:true}));
 perFrame.push(dt=>{t-=dt;if(t>0)return;t=.15;lists.forEach(el=>{if(el.clientHeight)mark(el)})})}
 
@@ -6747,6 +6784,57 @@ body.looking #hud .tl,body.looking #hud .tr,body.looking #bS,body.looking #banne
 /* sideways there is height to spare for nothing, so the card stands to one side */
 @media(orientation:landscape) and (max-height:500px){#admire{left:max(12px,env(safe-area-inset-left));transform:none;max-width:25vw;padding:8px 12px}}`;
 
+/* ===== selling: a page of the satchel to pick from, newest first ===== */
+const SORTS={new:['Newest',(a,b)=>b.i-a.i],price:['Top price',(a,b)=>b.v-a.v||b.i-a.i],name:['A to Z',(a,b)=>a.s.name.localeCompare(b.s.name)||b.v-a.v||b.i-a.i]};
+let sellSort='new';try{const v=localStorage.getItem('fp64sort');if(SORTS[v])sellSort=v}catch(e){}
+let sellRes=null,sellAt=0,sellEl=null;
+/* a word on anything you might be sorry to sell */
+function sellTag(x){if(playAs==='erika')return'';
+if(x.id===S.wish)return'Wish';
+if(S.q.crownAsk&&!S.q.crownDone&&CROWN[season].includes(x.id))return'Crown';
+if(S.q.fairAsk&&!S.q.fairDone&&x.g==='S'&&SPI[x.id].r>=3)return'Fair';
+return''}
+/* resolves with the sample's place in the satchel, or -1 */
+function pickSale(){return new Promise(r=>{sellRes=r;sellAt=performance.now();sellEl=null;mode='sell';$('dlg').hidden=true;$('hint').hidden=true;liftPad();$('sell').hidden=false;renderSale();$('sgrid').scrollTop=0})}
+function sellDone(i=-1){if(!sellRes)return;const r=sellRes;sellRes=null;$('sell').hidden=true;mode='dialog';sfx[i<0?'close':'ok']();r(i)}
+function renderSale(){$('scount').textContent=`${S.satchel.length} in your satchel · ${S.coins} coins`;
+for(const k in SORTS)$('sort-'+k).setAttribute('aria-pressed',k===sellSort);
+const grid=$('sgrid');grid.innerHTML='';sellEl=null;
+S.satchel.map((x,i)=>({x,i,s:SPI[x.id],v:worth(x)})).sort(SORTS[sellSort][1]).forEach(it=>{const{x,s}=it,d=document.createElement('button');d.className='jc';
+const add=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;d.appendChild(e);return e};
+const c=add('canvas');c.width=c.height=104;drawIcon(c,s,false);
+add('div','',s.name);add('div','st',GR[x.g][0]+' · '+x.cm+'cm'+(x.vis?' ★':''));
+const p=add('div','price',String(it.v));p.insertAdjacentHTML('afterbegin','<i class="coin"></i>');p.setAttribute('aria-label',`worth ${it.v} coins`);
+const t=sellTag(x);if(t)add('b','tag',t);
+/* the press that opened the page must not also sell something */
+d.addEventListener('click',()=>{if(performance.now()-sellAt>350)sellDone(it.i)});grid.appendChild(d)})}
+/* keys: move about the page, choose */
+function sellKey(dx,dy){const items=padItems($('sell'));if(!items.length)return;
+const to=sellEl&&sellEl.isConnected?padStep(items,sellEl,dx,dy):$('sgrid').firstElementChild;if(!to)return;
+if(sellEl)sellEl.classList.remove('padsel');sellEl=to;to.classList.add('padsel');to.scrollIntoView({block:'nearest'});sfx.sel()}
+const sellAct=()=>{const e=padEl&&padEl.isConnected&&$('sell').contains(padEl)?padEl:sellEl;if(e&&e.isConnected)e.click()};
+for(const k in SORTS)$('sort-'+k).addEventListener('click',()=>{sellSort=k;try{localStorage.setItem('fp64sort',k)}catch(e){}sfx.sel();renderSale();$('sgrid').scrollTop=0});
+$('sDone').addEventListener('click',()=>sellDone());
+
+document.head.appendChild(document.createElement('style')).textContent=`
+#sell{position:fixed;inset:0;background:rgba(30,18,12,.55);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:7}
+#sell[hidden]{display:none}
+#sell .jp{display:flex;flex-direction:column;height:auto;max-height:100%;overflow:hidden}
+#sell .jh,#sell .jtabs,#sell #sDone{flex:none}
+#sell .jtabs button{color:var(--l-ink)}#sell .jtabs button[aria-pressed=true]{color:#fff}
+#sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-rows:max-content;gap:12px 10px;padding:8px 4px 6px;overflow-y:auto;flex:0 1 auto;min-height:0;align-content:start}
+#sgrid .jc{justify-content:flex-start}
+#sgrid canvas{width:58px;height:58px}
+#sgrid .price{display:flex;align-items:center;gap:4px;margin-top:auto;font-size:19px;color:var(--l-heading)}
+#sgrid .price .coin{width:15px;height:15px;flex:none}
+#sgrid .tag{position:absolute;top:8px;right:-3px;background:var(--l-accent);color:#fff;border-radius:999px;padding:1px 7px;font-size:14px;font-weight:700}
+#sDone{align-self:center;min-width:160px;min-height:44px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
+@media(max-width:600px){#sgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}#sgrid .jc{font-size:16px}}
+@media(max-width:360px){#sgrid canvas{width:46px;height:46px}#sgrid .tag{font-size:12px}}
+/* sideways: the heading and sort buttons share a line, to leave room for flowers */
+@media(orientation:landscape) and (max-height:500px){#sell .jp{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;max-height:100%}
+#sell .jh{grid-area:1/1;align-items:center;justify-content:flex-start}#sell .jtabs{grid-area:1/2}#sgrid{grid-area:2/1/3/3}#sDone{grid-area:3/1/4/3;justify-self:center;min-height:36px}#sgrid canvas{width:44px;height:44px}}`;
+
 /* ===== game controller (Xbox, or any pad the browser knows) ===== */
 /* Left stick or d-pad walks, A acts, B jumps (hold it with the Propeller Cap), Menu or Y opens the journal.
    On menus the stick or d-pad moves the highlight, A chooses and B goes back. In the games drawn on a card
@@ -6768,7 +6856,7 @@ function padRead(){const b={};let x=0,y=0,ry=0;
  return{b,x,y,ry,m:Math.hypot(x,y)}}
 /* what the pad is talking to, front-most first */
 function padTop(){return sure?'sure':!artBox.hidden?'art':codeOpen()?'code':mode==='title'?($('tmenu').hidden?'press':'title'):mode==='dialog'&&optOn?'opts':mode==='journal'?'journal':mode==='mg'&&!$('mg').hidden?'mg':mode}
-const padRoot={art:()=>artBox,code:()=>$('code'),title:()=>$('tmenu'),journal:()=>$('jour'),mg:()=>$('mg')};
+const padRoot={art:()=>artBox,code:()=>$('code'),title:()=>$('tmenu'),journal:()=>$('jour'),sell:()=>$('sell'),mg:()=>$('mg')};
 const padItems=root=>[...root.querySelectorAll('button,textarea')].filter(e=>e.getClientRects().length);
 const padMid=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
 const padDist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
@@ -6787,7 +6875,7 @@ function padMenu(top,dx,dy){
 function padA(top){if(top==='sure')return sureAct();if(top==='press'||top==='title')return titleA();
  if(top==='opts'){if(performance.now()-optAt>350)pickOpt(optIdx);return}
  if(top==='mg'&&!padDot.hidden)return padTap();
- if(top==='art'||top==='code'||top==='journal'||(top==='mg'&&padEl)){if(!padEl)return;if(padEl.tagName==='TEXTAREA')padEl.focus();else padEl.click();return}
+ if(top==='art'||top==='code'||top==='journal'||top==='sell'||(top==='mg'&&padEl)){if(!padEl)return;if(padEl.tagName==='TEXTAREA')padEl.focus();else padEl.click();return}
  act()}
 function padB(top){if(top==='art')return closeArt();actB()}
 function padTap(){const r=mg.getBoundingClientRect();padDot.style.left=r.left+padCur.x/600*r.width+'px';padDot.style.top=r.top+padCur.y/600*r.height+'px';MG.tap(padCur.x,padCur.y)}
