@@ -2550,7 +2550,8 @@ else{if(b.t<=0){b.t=rand(2,5);const s=meadowSpot(0);if(s){b.tx=s[0];b.tz=s[1]}}t
 const dx=tx-b.x,dz=tz-b.z,d=Math.hypot(dx,dz);/* a bunny covers its ground in the air and barely any while its feet are down: the same speed, taken as hops */
 b.go=0;if(sp>0&&d>.25){b.ph+=dt*(sp>3?14:9);const k=.35+1.02*Math.abs(Math.sin(b.ph));b.x+=dx/d*sp*k*dt;b.z+=dz/d*sp*k*dt;b.go=1;b.ang=Math.atan2(dx,dz)}else if(b.st==='wait'){b.ph=now*5;b.go=.45}
 pushOut(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10))})}
-function updBee(dt){const b=bee;if(b.st==='off'){b.g.visible=false;buzz(0);b.t-=dt;if(b.t>0||mode!=='play'||area!=='top'||isNight())return;
+function updBee(dt){const b=bee;if(area!=='top'&&b.st!=='off'){b.st='off';b.t=rand(12,20)}/* it won't follow him underground or out to sea */
+if(b.st==='off'){b.g.visible=false;buzz(0);b.t-=dt;if(b.t>0||mode!=='play'||area!=='top'||isNight())return;
 const c=flowers.filter(f=>f.st==='idle'&&f.sp.r>=3&&!f.garden&&!inCaveXZ(f.x,f.z)&&Math.hypot(f.x-pl.x,f.z-pl.z)>6);if(!c.length){b.t=12;return}
 c.sort((p,q)=>(S.journal[p.sp.id]?1:0)-(S.journal[q.sp.id]?1:0)||Math.hypot(p.x-pl.x,p.z-pl.z)-Math.hypot(q.x-pl.x,q.z-pl.z));b.tgt=c[0];b.st='lead';b.x=pl.x+2;b.y=pl.y+2.6;b.z=pl.z+1;b.g.visible=true;
 if(!S.seen.bee){S.seen.bee=1;narrate('A bee! Bees always know where the best flowers are. Follow it!')}else hint('A bee! Follow it...',3);return}
@@ -2763,7 +2764,7 @@ if(mode==='play'){if(kx||kz){const kv=rv(kx,kz);dx=kv.x;dz=kv.z;tgt=null;sp=1}el
 else if(talkCam&&(mode==='dialog'||mode==='haggle')){dx=TALK.x-pl.x;dz=TALK.z-pl.z;const d=Math.hypot(dx,dz);sp=d>.1?Math.min(.6,d):0}
 const d=Math.hypot(dx,dz)||1,SPD=area==='reef'?3.8:pl.gr&&pl.y>1&&plat(pl.x,pl.z,LIP)?3.5:6.4;pl.vx+=(dx/d*SPD*sp-pl.vx)*Math.min(1,dt*11);pl.vz+=(dz/d*SPD*sp-pl.vz)*Math.min(1,dt*11);
 if(pl.pose==='dive'||pl.pose==='dig'||mode==='busy'&&pl.gr){pl.vx*=.8;pl.vz*=.8}
-const ox0=pl.x,oz0=pl.z;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pushOut(pl,pl.y);rockEdge(dt,ox0,oz0);rockHelp(dt);
+const ox0=pl.x,oz0=pl.z;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pushOut(pl,pl.y);if(area==='reef')reefSlide(pl,ox0,oz0);rockEdge(dt,ox0,oz0);rockHelp(dt);
 if(tgt&&!holding&&mode==='play'&&sp>.5){stuck=Math.hypot(pl.x-ox0,pl.z-oz0)<dt*1.5?stuck+dt:0;if(stuck>.35){tgt=null;stuck=0}}
 const g=groundAt(pl.x,pl.z,pl.y),prevY=pl.y;let landed=false;
 if(pl.pose==='dive'){pl.y-=dt*3.2;pl.vy=0}else{const fl=floating();pl.vy-=(fl&&pl.vy>0?17:28)*dt;if(fl&&pl.vy<-1.5)pl.vy=-1.5;pl.y+=pl.vy*dt;
@@ -4617,11 +4618,31 @@ var urchins=[];{const um=[0x2e2036,0x4a2458,0x6a3020].map(c=>L(c)),thorn=[0x2e20
 [[-6.5,-1],[2,-7],[7.2,1.2],[-4,5.5]].forEach(([x,z],n)=>{const g=new T.Group();for(let k=0;k<6;k++){const a=k*2.4,r=.36*Math.sqrt(k),px=Math.cos(a)*r,pz=Math.sin(a)*r,s=.75+rnd()*.4,m=um[(n+k)%3];prop(g,Sph(.17*s,10,8),m,px,.14*s,pz).scale.y=.75;
 for(let i=0;i<34;i++){const v=1-i/34*1.25,h=Math.sqrt(Math.max(0,1-v*v)),t=i*2.4,sp=prop(g,spine,thorn[(n+k)%3],px,.14*s,pz);d.set(Math.cos(t)*h,v,Math.sin(t)*h);sp.quaternion.setFromUnitVectors(up,d);sp.scale.setScalar(s)}}put(g,x,0,z);urchins.push(rAt(x,z))})}
 decor.traverse(m=>{if(m.isMesh)m.receiveShadow=true});weld(decor);
+var reefSolid=decor;
 /* seagrass round the edges, swaying */
 const sway=L(0xffffff,{vertexColors:true,side:T.DoubleSide,opacity:0/* no ink line */});sway.onBeforeCompile=grassM.onBeforeCompile;
 const blade=new T.ConeGeometry(.16,1,3,3).translate(0,.5,0),all=[];
 for(let i=0;i<70;i++){const a=rnd()*Math.PI*2,r=10+rnd()*7,x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>7&&Math.abs(x)<6)continue;const q=rAt(x,z);for(let k=0;k<7;k++){const g=blade.clone().scale(1,.8+rnd()*1.3,.3).rotateY(rnd()*3).translate(q.x+(rnd()-.5),0,q.z+(rnd()-.5));all.push(tint(g,[0x5aa848,0x78bc40,0x409460][k%3]))}}
 const sg=M(merge(all),sway);sg.position.y=RF.floor;reefG.add(sg)}
+
+/* --- how high the rocks and corals stand, so that a swimmer goes over or round them, never through --- */
+const CELL=.2,GN=160,G0=CELL*GN/2,tops=new Float32Array(GN*GN).fill(RF.floor);
+{const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),mark=(x,y,z)=>{const i=Math.floor((x-RF.x+G0)/CELL),j=Math.floor((z-RF.z+G0)/CELL);if(i>=0&&j>=0&&i<GN&&j<GN&&y>tops[j*GN+i])tops[j*GN+i]=y};
+reefSolid.updateWorldMatrix(true,true);reefSolid.traverseVisible(m=>{if(!m.isMesh)return;const p=m.geometry.attributes.position,I=m.geometry.index,n=I?I.count:p.count;
+for(let t=0;t<n;t+=3){[a,b,c].forEach((v,k)=>v.fromBufferAttribute(p,I?I.getX(t+k):t+k).applyMatrix4(m.matrixWorld));const s=Math.max(1,Math.ceil(Math.max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a))/CELL));
+for(let i=0;i<=s;i++)for(let j=0;j<=s-i;j++){const u=i/s,v=j/s,w=1-u-v;mark(a.x*w+b.x*u+c.x*v,a.y*w+b.y*u+c.y*v,a.z*w+b.z*u+c.z*v)}}})}
+/* the swimmer as a few balls, measured on the standing figure: x, height, front, radius */
+const BULK=[[0,.55,0,.6],[0,1.05,0,.6],[0,1.55,.1,.55],[-.27,.12,-.3,.3],[.27,.12,-.3,.3],[-.62,1.25,.35,.22],[.62,1.25,.35,.22]];
+const SWIM_LIE=1.3,SWIM_Y=-.3,SWIM_Z=-.9,LIFT=.5;/* the most he rises over something before he has to go round it */
+/* how high he must be, above his usual floating height 0, to clear everything under him */
+function clearance(x,z,ang,lie){const cl=Math.cos(lie),sl=Math.sin(lie),ca=Math.cos(ang),sa=Math.sin(ang);let need=-9;
+for(const[bx,h,f,r]of BULK){const y=SWIM_Y+h*cl-f*sl,fw=SWIM_Z+h*sl+f*cl,wx=x+bx*ca+fw*sa,wz=z-bx*sa+fw*ca;
+const i0=Math.floor((wx-r-RF.x+G0)/CELL),i1=Math.floor((wx+r-RF.x+G0)/CELL),j0=Math.floor((wz-r-RF.z+G0)/CELL),j1=Math.floor((wz+r-RF.z+G0)/CELL);
+for(let j=Math.max(0,j0);j<=Math.min(GN-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(GN-1,i1);i++){const dx=RF.x-G0+(i+.5)*CELL-wx,dz=RF.z-G0+(j+.5)*CELL-wz,q=r*r-dx*dx-dz*dz;if(q>0)need=Math.max(need,tops[j*GN+i]+Math.sqrt(q)-y)}}
+return need}
+/* too tall to float over: slide along it, the way he would along a wall (never stopping him getting away) */
+function reefSlide(o,x0,z0){const at=(x,z)=>clearance(x,z,o.ang,SWIM_LIE),was=Math.max(LIFT,at(x0,z0))+.01,x=o.x,z=o.z;
+if(at(x,z)<=was)return;if(at(x,z0)<=was)o.z=z0;else if(at(x0,z)<=was)o.x=x0;else{o.x=x0;o.z=z0}}
 
 /* --- where the seaweeds grow: open patches of sand, so they stand out from the corals --- */
 [['padina',-5,4.5],['padina',1.5,3],['padina',6,3.6],['padina',-.5,-6.5],['wineglass',-6.2,-4.6],['wineglass',5.6,-5.4],['harpoon',.8,-8.9]].forEach(([id,x,z])=>{const q=rAt(x,z);hab(id,q.x,q.z,null,1,{y:RF.floor})});
@@ -4700,13 +4721,13 @@ g.position.set(0,y,z);g.scale.setScalar(s);g.visible=false;head.add(g);return g}
 const gogG=gear(GUS.head,.1,.53,1,[.55,0,0],[.08,-.27,.06]),gogE=gear(ERI.hd,.03,.45,.85);
 
 /* --- getting in and out --- */
-let deep=0,dive=null,ouch=0,named={};
+let deep=0,dive=null,ouch=0,named={},rideY=0;
 async function goSwim(toReef){mode='busy';tgt=null;pl.vx=pl.vz=0;sfx.splash();burst(pl.x,pl.y+.3,pl.z,[0x9ad8ff,0xffffff],24,{spd:2.5,up:4});await fadeOut();
 if(toReef){S.q.dived=1;area='reef';const q=rAt(0,8);pl.x=q.x;pl.z=q.z;pl.y=0;pl.ang=CYAW+Math.PI;named={};
 flowers.forEach(f=>{if(f.st!=='held'&&!f.sp.sea&&!f.garden){f.st='fade';f.t=0;if(f.hab)f.hab.t=5}});
 if(Math.random()<.05)after(rand(6,20),()=>{if(area==='reef')turtleVisit()})}
 else{area='top';pl.x=SHORE.x;pl.z=SHORE.z;pl.y=groundAt(pl.x,pl.z,0);tur=null;turtle.visible=false}
-deep=0;dive=null;pl.pose='';reefG.visible=area==='reef';snapCam();await fadeIn();mode='play';
+deep=0;rideY=0;dive=null;pl.pose='';reefG.visible=area==='reef';snapCam();await fadeIn();mode='play';
 if(toReef){banner('Coral Reef','Look, but leave the corals be');save()}}
 spot({x:SHORE.x,z:SHORE.z,r:2.4,label:'Look',on:()=>area==='top'&&!hasMask(),act:()=>{S.q.reefSeen=1;save();narrate(pickOne(['The water is very clear here. Something colourful is moving, deep down. If only you could look without getting water up your nose.','Was that a tail? Gophers can hold their breath, but not with their eyes open.']))}});
 spot({x:SHORE.x,z:SHORE.z,r:2.4,label:'Snorkel',on:()=>area==='top'&&hasMask(),act:()=>{if(isNight()){hint('Too dark to see anything down there. Come back in daylight.',4);return}goSwim(true)}});
@@ -4748,8 +4769,13 @@ deep+=(want-deep)*Math.min(1,dt*7);
 ouch-=dt;if(deep>.6&&ouch<=0&&urchins.some(u=>Math.hypot(u.x-pl.x,u.z-pl.z)<1.3)){ouch=3;sfx.hmph();hint('Ouch! Prickly!',2);if(dive)dive={t:dive.len*.75,len:dive.len}}
 if(HERO===GUS){gogG.visible=true;Object.values(GUS.hats).forEach(h=>h.visible=false)}else{gogE.visible=true;HERO.hat&&(HERO.hat.visible=false)}
 /* stretched out flat on the water, legs kicking */
-const A=HERO,mv=Math.hypot(pl.vx,pl.vz)/4,kick=now*(5+mv*7),b=A.b,lie=pl.pose==='show'?.75:1.3+deep*.35;
-b.rotation.x=lie;b.position.set(0,-.3+Math.sin(now*2)*.05,-.9);A.g.position.y=-deep*(dive&&dive.f?2.5:1.9);A.g.visible=true;
+const A=HERO,mv=Math.hypot(pl.vx,pl.vz)/4,kick=now*(5+mv*7),b=A.b,lie=pl.pose==='show'?.75:SWIM_LIE+deep*.35;
+b.rotation.x=lie;b.position.set(0,SWIM_Y+Math.sin(now*2)*.05,SWIM_Z);
+/* as deep as the dive asks, but no further than what lies under him; he lifts quickly and settles gently */
+let clear=clearance(pl.x,pl.z,pl.ang,lie);
+crabs.forEach(c=>{const q=c.g.position;if(Math.hypot(q.x-pl.x,q.z-pl.z)<1.3)clear=Math.max(clear,RF.floor+.7+.9)});
+if(tur&&Math.hypot(turtle.position.x-pl.x,turtle.position.z-pl.z)<1.8)clear=Math.max(clear,turtle.position.y+.6+.7);
+const ride=Math.max(clear,-deep*(dive&&dive.f?2.5:1.9));rideY+=(ride-rideY)*Math.min(1,dt*(ride>rideY?16:8));A.g.position.y=rideY;A.g.visible=true;
 if(A===GUS){A.feet[0].position.set(-.27,.02+Math.max(0,Math.sin(kick))*.1,-.25+Math.sin(kick)*.3);A.feet[1].position.set(.27,.02+Math.max(0,-Math.sin(kick))*.1,-.25-Math.sin(kick)*.3);
 if(pl.pose!=='show')A.arms.forEach((a,i)=>{const s=i?1:-1;a.position.set(s*(.62+Math.sin(now*3+i)*.08*mv),1.3+Math.sin(now*3+i*3)*.25,.35)});A.reachArms();A.head.rotation.x=-.45;A.bend();A.shadow.visible=false}
 else{A.legs[0].rotation.x=Math.sin(kick)*.6;A.legs[1].rotation.x=-Math.sin(kick)*.6;if(pl.pose!=='show')A.arms.forEach((a,j)=>{a.rotation.x=-2.3+Math.sin(now*3+j*3)*.4;a.rotation.z=(j?1:-1)*.5});A.hd.rotation.x=-.6;A.shadow.visible=false}
