@@ -114,7 +114,7 @@ await say([[SE,`The ${x.n}! ${x.d}`]]);const yes=await ask(SE,`That's ${x.p} coi
 if(!S.seen.disc){S.seen.disc=1;await say([[SG,'How about-'],[SM,"Don't even try. Erika already gave you the Gus discount."],[SE,"It's the same as the normal price."],[SM,'Shh!']])}
 S.coins-=x.p;S.hats.push(x.id);S.hat=x.id;sfx.deal();applyLook();updHud();save(true);burst(pl.x,2.4,pl.z,[0xf2c25c,0xffffff],14);
 await say([[SE,x.id==='crown'?'The Bargain Crown! For the king of haggling!':'It suits you!'],[SM,x.id==='crown'?'He is the king of haggling. It hurts to admit.':'Very dashing, Gus.']]);
-if(!S.seen.stand){S.seen.stand=1;save();await say([[SE,'Dad put a hatstand by your house. For your spare ones!']])}}}
+if(!S.seen.stand){S.seen.stand=1;save();await say([[SE,'Dad put a hatstand and a chest by your house. For your spare ones!']])}}}
 async function giveCrown(){const need=CROWN[season],miss=need.filter(id=>!S.satchel.some(x=>x.id===id));
 if(miss.length){await say([[SE,`I still need a ${miss.map(id=>SPI[id].name).join(' and a ')}.`],[SE,'Bring them in your satchel! Any size is okay.']]);return}
 need.forEach(id=>{const k=S.satchel.findIndex(x=>x.id===id);S.satchel.splice(k,1)});S.q.crownDone=1;save();
