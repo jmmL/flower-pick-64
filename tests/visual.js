@@ -66,12 +66,12 @@ function problems(insets) {
 const CODES = `(()=>{const out=[],miss=SP.filter(s=>!CODE.flowers.includes(s.id)).map(s=>s.id).concat(HAT_LIST.filter(h=>!CODE.hats.includes(h.id)).map(h=>h.id));
   if(miss.length)out.push('save codes have no place for '+miss.join(', '));
   const s=fresh();Object.assign(s,{coins:123456,day:77,rank:3,intro:true,hats:['beret','captain'],hat:'captain',garden:[{i:4,id:'ghost',g:'S',cm:9,day:2}],journal:Object.fromEntries(SP.map((f,i)=>[f.id,{n:1,best:i%2?'S':'B',cm:f.cm,day:1}]))});
-  s.q={wishes:19,jars:['poppy','daisy','ghost'],crownAsk:1,walled:1,fish:'Marmalade',stall:3,holes:{wood:1}};
+  s.q={tips:['moon','harpoon'],wishes:19,jars:['poppy','daisy','ghost'],crownAsk:1,walled:1,fish:'Marmalade',stall:3,holes:{wood:1}};
   const code=makeCode(s,'autumn'),r=readCode(code.replace(/(.{4})/g,'$1 '));
   if(typeof r==='string')return out.concat(r);
   const t=r.save,same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   for(const k of['coins','day','rank','intro','hat','hats'])if(!same(t[k],s[k]))out.push('save code loses '+k);
-  if(Object.keys(t.journal).length!==SP.length||t.journal.butter.best!=='S'||t.garden[0].id!=='ghost'||t.q.fish!=='Marmalade'||t.q.wishes!==19||t.q.jars.join()!=='poppy,daisy,ghost'||!t.q.walled||!t.q.holes.wood||r.season!=='autumn')out.push('save code loses progress');
+  if(Object.keys(t.journal).length!==SP.length||t.journal.butter.best!=='S'||t.garden[0].id!=='ghost'||t.q.fish!=='Marmalade'||t.q.wishes!==19||t.q.tips.join()!=='moon,harpoon'||t.q.jars.join()!=='poppy,daisy,ghost'||!t.q.walled||!t.q.holes.wood||r.season!=='autumn')out.push('save code loses progress');
   for(let i=0;i<code.length;i++){const wrong=code.slice(0,i)+CODE.ABC[(CODE.ABC.indexOf(code[i])+1)%CODE.ABC.length]+code.slice(i+1);if(typeof readCode(wrong)!=='string'){out.push('save code accepts a wrong letter');break}}
   /* a version 1 code someone has on paper: 9 flowers, 234 coins, the hat stall open */
   const old=readCode('nkfe xj3c hja7 dwrf p2n4 efkq 3vrh v2v35');

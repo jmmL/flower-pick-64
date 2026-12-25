@@ -273,13 +273,13 @@ if(jTab==='cl')return renderClub(grid,det);
 const list=jTab==='fl'?SP.map(s=>({s,j:S.journal[s.id]})):S.satchel.map(x=>({s:SPI[x.id],x}));
 if(!list.length){const e=document.createElement('div');e.className='jc';e.style.gridColumn='1/-1';e.style.minHeight='60px';e.textContent='Your satchel is empty. Samples you take go here until you sell or plant them.';grid.appendChild(e)}
 list.forEach((it,i)=>{const d=document.createElement('button');d.className='jc'+(i===jSel?' sel':'');const c=document.createElement('canvas');c.width=104;c.height=104;const show=jTab==='sa'||it.j;drawIcon(c,it.s,!show);d.appendChild(c);
-const nm=document.createElement('div');nm.textContent=show?it.s.name:'???';d.appendChild(nm);
+const nm=document.createElement('div');nm.textContent=show||toldTip(it.s.id)?it.s.name:'???';d.appendChild(nm);
 const st=document.createElement('div');st.className='st';st.textContent=jTab==='sa'?GR[it.x.g][0]+' · '+it.x.cm+'cm'+(it.x.vis?' ★':''):'★'.repeat(it.s.r);d.appendChild(st);
 const ss=document.createElement('div');ss.className='ss';ss.textContent=jTab==='sa'?'':seasonLabel(it.s);d.appendChild(ss);
 d.addEventListener('click',()=>{jSel=i;renderJournal()});grid.appendChild(d)});grid.scrollTop=at;/* choosing a flower leaves the page where it was */
 const it=list[jSel];if(!it)return;
 const pic=document.createElement('canvas');pic.className='art';pic.width=pic.height=192;drawIcon(pic,it.s,jTab==='fl'&&!it.j);det.appendChild(pic);det.scrollTop=0;
-if(jTab==='fl'&&!it.j){const b=document.createElement('b');b.textContent='???';det.appendChild(b);det.appendChild(document.createElement('br'));det.append(`Not yet found. ${seasonNote(it.s)} Magnús and Erika sell hints.`);return}
+if(jTab==='fl'&&!it.j){const tip=toldTip(it.s.id),b=document.createElement('b');b.textContent=tip?it.s.name:'???';det.appendChild(b);det.appendChild(document.createElement('br'));det.append(tip?`Not yet found. The robin says: "${tipText(it.s)}"`:`Not yet found. ${seasonNote(it.s)} Magnús and Erika sell hints.`);return}
 const b=document.createElement('b');b.textContent=it.s.name+' ';det.appendChild(b);const la=document.createElement('i');la.textContent=it.s.lat;det.appendChild(la);det.appendChild(document.createElement('br'));
 det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n}. Best: ${GR[it.j.best][0]}. Largest: ${it.j.cm} cm.`:'')+duckNote(it.s.id))}
 function renderClub(grid,det){const w=document.createElement('div');w.className='club';const r=RANKS[S.rank],nx=RANKS[S.rank+1];

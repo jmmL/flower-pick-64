@@ -1996,7 +1996,7 @@ function chirp(){if(!AC)return;const t=AC.currentTime,base=rand(2200,3800),n=2+(
 function cricket(){if(!AC)return;const t=AC.currentTime,f=rand(4200,4800),p=rand(-.9,.9);for(let i=0;i<3;i++){const a=osc('sine',f,t+i*.06),g=gn(0.0001,t+i*.06);g.gain.linearRampToValueAtTime(.012,t+i*.06+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.06+.04);a.connect(g);panTo(g,p,sfxBus);a.start(t+i*.06);a.stop(t+i*.06+.05)}}
 /* voices: formant babble */
 const VOW=[[800,1150],[400,1700],[300,2300],[480,850],[350,1900]];
-const VOX={'Gus':[175,.9],'Magnús':[255,1],'Erika':[370,1.05],'Professor Hoot':[140,.8],'Duck':[520,.7],'':[300,1]};
+const VOX={'Gus':[175,.9],'Magnús':[255,1],'Erika':[370,1.05],'Professor Hoot':[140,.8],'Duck':[520,.7],'Robin':[760,.65],'':[300,1]};
 function voice(who,delay=0){if(!AC)return;const[b,sp]=VOX[who]||VOX[''];const t=at(delay),f0=b*rand(.94,1.15),vw=pickOne(VOW),o=osc('sawtooth',f0,t);
 o.frequency.exponentialRampToValueAtTime(f0*(who==='Gus'?1.18:rand(.86,1.04)),t+.055);
 const g=gn(.0001,t);g.gain.linearRampToValueAtTime(.061,t+.014);g.gain.exponentialRampToValueAtTime(.0001,t+.077*sp);
@@ -2925,13 +2925,13 @@ if(jTab==='cl')return renderClub(grid,det);
 const list=jTab==='fl'?SP.map(s=>({s,j:S.journal[s.id]})):S.satchel.map(x=>({s:SPI[x.id],x}));
 if(!list.length){const e=document.createElement('div');e.className='jc';e.style.gridColumn='1/-1';e.style.minHeight='60px';e.textContent='Your satchel is empty. Samples you take go here until you sell or plant them.';grid.appendChild(e)}
 list.forEach((it,i)=>{const d=document.createElement('button');d.className='jc'+(i===jSel?' sel':'');const c=document.createElement('canvas');c.width=104;c.height=104;const show=jTab==='sa'||it.j;drawIcon(c,it.s,!show);d.appendChild(c);
-const nm=document.createElement('div');nm.textContent=show?it.s.name:'???';d.appendChild(nm);
+const nm=document.createElement('div');nm.textContent=show||toldTip(it.s.id)?it.s.name:'???';d.appendChild(nm);
 const st=document.createElement('div');st.className='st';st.textContent=jTab==='sa'?GR[it.x.g][0]+' · '+it.x.cm+'cm'+(it.x.vis?' ★':''):'★'.repeat(it.s.r);d.appendChild(st);
 const ss=document.createElement('div');ss.className='ss';ss.textContent=jTab==='sa'?'':seasonLabel(it.s);d.appendChild(ss);
 d.addEventListener('click',()=>{jSel=i;renderJournal()});grid.appendChild(d)});grid.scrollTop=at;/* choosing a flower leaves the page where it was */
 const it=list[jSel];if(!it)return;
 const pic=document.createElement('canvas');pic.className='art';pic.width=pic.height=192;drawIcon(pic,it.s,jTab==='fl'&&!it.j);det.appendChild(pic);det.scrollTop=0;
-if(jTab==='fl'&&!it.j){const b=document.createElement('b');b.textContent='???';det.appendChild(b);det.appendChild(document.createElement('br'));det.append(`Not yet found. ${seasonNote(it.s)} Magnús and Erika sell hints.`);return}
+if(jTab==='fl'&&!it.j){const tip=toldTip(it.s.id),b=document.createElement('b');b.textContent=tip?it.s.name:'???';det.appendChild(b);det.appendChild(document.createElement('br'));det.append(tip?`Not yet found. The robin says: "${tipText(it.s)}"`:`Not yet found. ${seasonNote(it.s)} Magnús and Erika sell hints.`);return}
 const b=document.createElement('b');b.textContent=it.s.name+' ';det.appendChild(b);const la=document.createElement('i');la.textContent=it.s.lat;det.appendChild(la);det.appendChild(document.createElement('br'));
 det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n}. Best: ${GR[it.j.best][0]}. Largest: ${it.j.cm} cm.`:'')+duckNote(it.s.id))}
 function renderClub(grid,det){const w=document.createElement('div');w.className='club';const r=RANKS[S.rank],nx=RANKS[S.rank+1];
@@ -3385,7 +3385,7 @@ const foam=Array.from({length:14},()=>prop(scene,new T.CircleGeometry(.16,9).rot
 const fanView={p:V(mouth.x*.78,10,mouth.z*.78),l:V(mouth.x*1.08,-1,mouth.z*1.08)};
 const rainyDay=()=>season==='spring'&&S.wx==='rain'&&tday>.1&&tday<.93;
 const jamDone=()=>q4().jamDay===S.day,pulled=()=>q4().pullDay===S.day?q4().pulls:0,inFlood=()=>rainyDay()&&!jamDone();
-let level=0,silt=0,drawn=-1,peep=2,song=0,beat=0,chirpT=3,close=null;
+let level=0,silt=0,drawn=-1,peep=2,song=0,beat=0,chirpT=3,close=null,talking=false,shout=0;
 const paint=()=>{const ice=season==='winter';bankM.color.setHex(ice?0xc8ccd8:0x8a6a48);waterM.color.setHex(ice?0xc4e4f4:0x5fb0d0).lerp(new T.Color(0x9a7038),level)};
 const shape=()=>{drawn=level;bank.shape(.8,.025,level);water.shape(0,.06,level);paint()};
 const sing=()=>{song=2.4;[[0,2600,3400,.16],[.2,3500,2900,.12],[.36,2400,3900,.22],[.66,3800,3100,.09],[.77,3800,3100,.09],[.88,3800,3100,.09],[1.08,2900,2200,.2],[1.4,2500,3600,.18],[1.66,4100,2700,.26]].forEach(([d,a,b,l])=>tweet(d,a,b,l,.07))};
@@ -3398,19 +3398,35 @@ if(s==='spring'&&mode!=='title'&&!q4().firstRain){q4().firstRain=1;S.wx='rain'}
 level=inFlood()?1:0;silt=level;shape()});
 shape();
 
+/* --- what the robin has to say: a cry for help when the water rises, and a tip worth having when it drops --- */
+const damView={p:V(jp.x-4.6,floor(jp.x,jp.z)+5,jp.z+4.2),l:V(jp.x,floor(jp.x,jp.z),jp.z)};
+async function robinScene(f){unlook();talking=true;tgt=null;pl.vx=pl.vz=0;marker.visible=false;camOv=view;
+try{await f()}finally{talking=false;if(camOv===view||camOv===damView)camOv=null;endTalk()}}
+const plead=()=>robinScene(async()=>{q4().pleaDay=S.day;save();const me=playAs==='erika'?'Erika':'Gus';tweet(0,3600,4300,.1);tweet(.16,3600,4300,.1);
+await say([['Robin',`Peep! Peep! ${me}! Help me, please! The stream is rising, and it is nearly up to my nest!`]]);
+camOv=damView;await say([['Robin',"The beaver's logs are stopping the water. I am far too small to move them. Will you pull them out?"]])});
+const thank=(s,coins)=>robinScene(async()=>{sing();
+await say([['Robin','You did it! My eggs are safe and dry. Thank you, thank you!']].concat(s?
+ [['Robin',`A bird sees a lot from up here. Let me tell you how to find something new: the ${s.name}.`],['Robin',tipText(s)],
+  ['Robin',`Take these too: ${coins} shiny coins. My tip is written in your journal, so you will not forget it.`]]:
+ [['Robin',`There is nothing left on this island that you have not found! So please take these ${coins} shiny coins.`]]))});
+
 spot({x:STAND.x,z:STAND.z,r:2,label:'Robin',on:()=>area==='top',act:async()=>{tgt=null;pl.vx=pl.vz=0;
-if(inFlood()){tweet(0,3600,4300,.1);tweet(.16,3600,4300,.1);await say([['','Peep! Peep! The stream is rising, and it is nearly up to the nest!'],['','Something is stopping the water getting away. What could it be?']]);endTalk();return}
+if(inFlood()){await plead();return}
 lookAt(view);sing();
 hint(season==='winter'?pickOne(['The robin puffs out his red chest and sings, just for you.','Tweedle-ee! Winter is not so bad with company.']):rainyDay()?'His nest is safe and dry. He sings you his very best song.':season==='spring'?'The robin is keeping his eggs warm. He sings a little hello.':'The robin bobs on his branch and sings.',4)}});
 spot({x:mouth.x-3.6,z:mouth.z-2.6,r:2.2,label:'Look',on:()=>area==='top'&&fan.visible,act:()=>{lookAt(fanView);close.t=5;hint('All the mud the flood carried, spread out where the stream meets the sea. That is a fan!',5)}});
 spot({x:jp.x-ds.x*2.8,z:jp.z-ds.z*2.8,r:1.9,label:'Pull',on:()=>area==='top'&&inFlood(),act:()=>{const n=pulled()+1,g=sticks[n-1];mode='busy';pl.pose='dig';sfx.dig();
 after(.7,async()=>{pl.pose='';mode='play';q4().pullDay=S.day;q4().pulls=n;sfx.pop();burst(g.position.x,g.position.y+.2,g.position.z,[0x9ad8ff,0x9a7440],22,{spd:3,up:5,life:1});
 if(n<3){save(true);hint(['Heave! One stick out.','Nearly there. One more!'][n-1],3);return}
-q4().jamDay=S.day;const first=!q4().jamPaid;q4().jamPaid=1;const c=first?25:5;S.coins+=c;updHud();save(true);sfx.fanfare();confetti(PERCH.x,2.2,PERCH.z,40);
-await narrate(`Whoosh! The dam gives way and the water drops away from the nest. The beaver slaps its tail and goes off for more sticks. The robin drops you a shiny thank-you: ${c} coins!`)})}});
+q4().jamDay=S.day;const first=!q4().jamPaid;q4().jamPaid=1;const c=first?25:5;S.coins+=c;
+/* the tip is kept before he says it, so closing the game mid-sentence cannot lose it */
+const s=chooseTip();if(s&&!toldTip(s.id))(S.q.tips||(S.q.tips=[])).push(s.id);updHud();save(true);sfx.fanfare();confetti(PERCH.x,2.2,PERCH.z,40);
+await narrate('Whoosh! The dam gives way and the water drops away from the nest. The beaver slaps its tail and goes off for more sticks.');await thank(s,c)})}});
 
 perFrame.push(dt=>{
 if(close){if((close.v===view?song<=0:(close.t-=dt)<=0)||mode!=='play'||Math.hypot(pl.x-close.x,pl.z-close.z)>.4)unlook();else{HERO.g.visible=false;if(HERO===GUS)GUS.shadow.visible=false}}
+if(talking){HERO.g.visible=false;if(HERO===GUS)GUS.shadow.visible=false}
 const flood=inFlood();
 if(mode!=='title'){level+=((flood?1:0)-level)*Math.min(1,dt*.9);if(Math.abs(level-(flood?1:0))<.01)level=flood?1:0}
 if(Math.abs(level-drawn)>.008||(level!==drawn&&(level===0||level===1)))shape();
@@ -3422,9 +3438,13 @@ drift.forEach((m,i)=>{const k=((now*.08+i*.143)%1+1)%1,p=curve.getPointAt(k),s=s
 foam.forEach((m,i)=>{const k=((now*.11+i*.0714)%1+1)%1,p=curve.getPointAt(k),s=side[Math.round(k*N)],u=(i%2?1:-1)*wide(Math.round(k*N),level)*.43,x=p.x+s.x*u,z=p.z+s.z*u;m.visible=level>.5;m.position.set(x,floor(x,z)+.14,z);m.scale.setScalar(.6+.5*Math.sin(now*3+i*2))});
 if(area!=='top')return;
 const near=Math.hypot(pl.x-PERCH.x,pl.z-PERCH.z);
-if(song>0){song-=dt;beat-=dt;if(beat<=0){beat=.34;puffNote(PERCH.x,PERCH.y+.55,PERCH.z)}bird.rotation.set(-.35+Math.sin(now*22)*.08,close?FACE-.35:CYAW,0);bird.position.set(PERCH.x,PERCH.y+Math.abs(Math.sin(now*11))*.05,PERCH.z)}
+if(song>0){song-=dt;beat-=dt;if(beat<=0){beat=.34;puffNote(PERCH.x,PERCH.y+.55,PERCH.z)}bird.rotation.set(-.35+Math.sin(now*22)*.08,close||talking?FACE-.35:CYAW,0);bird.position.set(PERCH.x,PERCH.y+Math.abs(Math.sin(now*11))*.05,PERCH.z)}
+else if(talking&&flood){/* hovering, to be heard */bird.position.set(PERCH.x,PERCH.y+.25+Math.sin(now*9)*.1,PERCH.z);bird.rotation.set(Math.sin(now*14)*.15,FACE,0)}
 else if(flood){/* in a flap: round and round the nest */const a=now*4.2;bird.position.set(TX+elbow.x+Math.cos(a)*.8,2+Math.sin(now*7)*.22,TZ+Math.sin(a)*.8);bird.rotation.set(0,-a,0);
-if(mode==='play'){peep-=dt;if(peep<=0){peep=rand(2,3.2);if(near<11){tweet(0,3600,4300,.1);tweet(.16,3600,4300,.1)}}}}
+if(mode==='play'){peep-=dt;if(peep<=0){peep=rand(2,3.2);if(near<11){tweet(0,3600,4300,.1);tweet(.16,3600,4300,.1)}}
+/* a cry that can be seen from further off, and, the first time he is near each flood, a proper plea */
+shout-=dt;if(shout<=0&&near<24){shout=1.6;sayAt('Help!',bird.position.x,bird.position.y+.8,bird.position.z,'#ffe08a')}
+if(S.intro&&!inCut&&pl.gr&&q4().pleaDay!==S.day&&(near<9||Math.hypot(pl.x-jp.x,pl.z-jp.z)<7))void plead()}}
 else{bird.position.set(PERCH.x,PERCH.y+Math.max(0,Math.sin(now*2.2)-.93)*1.5,PERCH.z);bird.rotation.set(0,CYAW+Math.sin(now*.7)*.6,0);
 if(season==='winter'&&mode==='play'&&!isNight()){chirpT-=dt;if(chirpT<=0){chirpT=8;if(near<12)sing()}}}})}
 
@@ -4562,6 +4582,59 @@ turtle.rotation.set(Math.sin(now*2.3)*.05,CYAW+Math.PI/2+Math.cos(k*Math.PI)*.19
 if(!tur.seen&&Math.abs(x)<6&&mode==='play'){tur.seen=true;if(!S.q.turtle){S.q.turtle=S.day;save(true);banner('A Sea Turtle!','Hardly anyone sees one');sfx.magic()}}
 if(k>=1){tur=null;turtle.visible=false}}});
 onSeason.push(()=>{if(dive){dive=null;mode='play'}});
+
+/* ===== the robin's tips: exactly how to get each flower. His thank-you for clearing the flood (stream.js). =====
+   Unlike the children's riddles these are meant to be plain. Keep them true to where and when each one grows. */
+const TIPS={
+poppy:'In summer, red poppies come up all over the open meadow. Walk about and you cannot miss them.',
+butter:'In summer, look for glossy yellow buttercups anywhere in the open meadow.',
+corn:'In summer, frilly blue cornflowers grow all over the open meadow.',
+daisy:'White daisies grow in the open meadow all year round, even in the snow.',
+fox:'In summer, go to Oak Wood and look right beside the big trees at its four corners.',
+thrift:'Pink tufts grow on the sand. Walk the shore all the way round, and try the Rock Pools.',
+violet:'In summer, search the far side of Oak Wood, where the trees crowd closest. It is small and purple.',
+edel:'Climb to the very top of The Hill. It is white and woolly.',
+saxi:'Go to Far Rock and jump right up on top of it.',
+moon:'Wait until night, then walk all the way round the edge of the Pond.',
+truffle:'Find a sparkling mound of soil and dig it. Keep digging mounds: it is not in every one.',
+pansy:'Not in winter: walk into the middle of the mushroom ring in Oak Wood.',
+harebell:'Pick some clover and give it to a bunny. Then follow that bunny until it stops.',
+puddle:'On a Rainy morning, not in winter, look in the puddles round the meadow. Not every puddle has one.',
+rainbow:'Not in winter: after a Rainy morning a rainbow comes out. Run to where it touches the ground.',
+mist:'On a Foggy day, go out first thing and search the meadow before the fog lifts.',
+stardrop:'On a Starry night, stay up very late. A star will fall on the island. Go where it landed.',
+selene:'When the sky says Full moon, climb The Hill after dark.',
+crystal:'Take any burrow to the Crystal cave and look around the floor.',
+deepglow:'Take a burrow to the Crystal cave, then jump up onto the high rock ledge.',
+snowdrop:'In winter, little white snowdrops grow all over the snowy meadow.',
+aconite:'In winter, look for little yellow cups on the snow in the meadow.',
+crocus:'In winter, purple crocuses grow in the open meadow.',
+xrose:'In winter, look on the ground beneath the Christmas tree by the Cottage.',
+lotus:'In winter, the Pond freezes. Walk out across the ice to the very middle.',
+yule:'On a winter night, go to Far Rock and jump up on top.',
+snowstar:'In winter, on a Snowy day, search the meadow for little blue stars before evening.',
+primrose:'In spring, pale yellow primroses grow all over the open meadow.',
+tulip:'In spring, bright red tulips stand up all over the open meadow.',
+bluebell:'In spring, go to Oak Wood and look beside the big trees at its four corners.',
+blossom:'In spring, stand right beside a tree and jump. If nothing falls, wait a moment and hop again.',
+dandelion:'In spring, search the meadow between the Cottage and the Great Oak. It is not always up.',
+magnolia:'In spring, climb The Hill at daybreak. It closes again soon after sunrise.',
+michaelmas:'In autumn, shaggy purple daisies grow all over the open meadow.',
+saffron:'In autumn, pink goblets with no leaves grow all over the open meadow.',
+heather:'In autumn, walk out to Heather Moor, beside Far Rock.',
+lantern:'In autumn, look among the pumpkins just past the Orchard.',
+toadlily:'In autumn, look on the grass right beside the Pond.',
+ghost:'In autumn, look behind the Cottage after dark, or on a Foggy morning.',
+lavender:'In summer, purple lavender grows all over the open meadow.',
+sunflower:"In summer, look right beside Gus's Garden.",
+padina:'Snorkel in the bay past Far Rock, by day. Dive for the striped fans on the sea floor.',
+wineglass:'Snorkel in the bay past Far Rock, by day. Look for tiny green parasols out to the sides.',
+harpoon:'Snorkel in the bay past Far Rock, by day. Swim behind the furthest rocks for pink feathers.'};
+/* one he has not found. A common one only when nothing else is left, and one not told before if there is one */
+function chooseTip(){const missing=SP.filter(s=>!S.journal[s.id]),special=missing.filter(s=>!s.common),pool=special.length?special:missing,
+ told=S.q.tips||[],unheard=pool.filter(s=>!told.includes(s.id));return pool.length?pickOne(unheard.length?unheard:pool):null}
+function tipText(s){return TIPS[s.id]+(s.sea&&!hasMask()?" You need a mask first: peer into that bay, then ask at Erika's Hat Stall.":'')}
+const toldTip=id=>(S.q.tips||[]).includes(id);
 
 /* ===== the duck: lives on the pond, quacks a lot, eats duckweed, and tastes whatever you give it ===== */
 /* S.q.duck keeps the score (out of 5) for each thing it has tasted. A flower fed to it leaves the satchel,
@@ -6086,7 +6159,7 @@ document.head.appendChild(document.createElement('style')).textContent=`
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:4,
+ VERSION:5,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -6141,6 +6214,8 @@ function makeCode(s,seasonNow){let bits='';
  list(CODE.guests.map(id=>q.guests&&q.guests[id]),4);
  /* from version 4: wishes granted, and the flowers in Erika's jam jars */
  if(group(q.wishes)){const jars=(q.jars||[]).map(id=>CODE.flowers.indexOf(id)).filter(k=>k>=0);num(q.wishes);put(jars.length,3);jars.forEach(k=>put(k,6))}
+ /* from version 5: the flowers the robin has told the way to */
+ const tips=CODE.flowers.map(id=>(q.tips||[]).includes(id));if(group(tips.some(Boolean)))list(tips,6);
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -6184,6 +6259,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(get(1))for(let bed=0;bed<9;bed++)if(get(1)){const id=CODE.flowers[get(old?7:6)],g=get(1)?'S':'B';if(SPI[id])s.garden.push({i:bed,id,g,cm:SPI[id].cm,day:s.day})}
   if(version>=3)list(4).forEach(i=>{if(CODE.guests[i])(q.guests||(q.guests={}))[CODE.guests[i]]=1});
   if(version>=4&&get(1)){q.wishes=num();q.jars=[];for(let i=0,k=get(3);i<k;i++){const id=CODE.flowers[get(6)];if(SPI[id])q.jars.push(id)}}
+  if(version>=5&&get(1))q.tips=list(6).map(i=>CODE.flowers[i]).filter(id=>SPI[id]);
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
