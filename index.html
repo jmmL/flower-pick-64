@@ -348,6 +348,8 @@ let season='summer';
 const glowT=ctex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.7)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
 const flakeT=glowT;
 const sparkT=ctex(64,64,g=>{g.translate(32,32);const r=g.createRadialGradient(0,0,0,0,0,14);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(-32,-32,64,64);g.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(-2.5,0);g.lineTo(0,-31);g.lineTo(2.5,0);g.fill()}});
+/* the sparkle over a flower: a fat four-point star with a dark edge, so its colour stands out on grass, snow and sky */
+const starT=ctex(64,64,g=>{g.translate(32,32);g.beginPath();g.moveTo(0,-29);for(let i=0;i<4;i++){g.quadraticCurveTo(5,-5,29,0);g.rotate(Math.PI/2)}g.closePath();g.lineJoin='round';g.strokeStyle='#4a3426';g.lineWidth=5;g.stroke();g.fillStyle='#fff';g.fill()});
 
 /* --- textures --- */
 const blots=(g,n,cols,a,b,W)=>{for(let i=0;i<n;i++){const x=rnd()*W,y=rnd()*W,r=a+rnd()*(b-a);g.fillStyle=cols[rnd()*cols.length|0];for(const dx of[-W,0,W])for(const dy of[-W,0,W]){g.beginPath();g.arc(x+dx,y+dy,r,0,7);g.fill()}}};
@@ -2349,7 +2351,7 @@ if(storyDue())return storyMoment();
 if(playAs==='erika')return erikaTalk();
 if(!S.intro)return introTalk();
 while(rankDue()>S.rank){const r=await rankCeremony(S.rank+1);if(r==='exit')return}
-if(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1){S.q.fairAsk=1;save();await say([[SM,"Gus, I need your help. It's the Junior Science Fair soon."],[SM,"Professor Hoot is judging. Last year I brought a rock. It came third. Out of three."],[SM,"This year I want to bring a PERFECT specimen. Three stars or rarer. The sparkly ones!"],[SE,"Perfect ones have sparkles. And they're all the way open."]]);return kidsMenu(false)}
+if(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1){S.q.fairAsk=1;save();await say([[SM,"Gus, I need your help. It's the Junior Science Fair soon."],[SM,"Professor Hoot is judging. Last year I brought a rock. It came third. Out of three."],[SM,"This year I want to bring a PERFECT specimen. Three stars or rarer."],[SE,"Perfect ones sparkle gold! Or orange, if we've never had one before."]]);return kidsMenu(false)}
 if(!S.q.crownAsk&&found()>=5){S.q.crownAsk=1;save();const need=CROWN[season].map(id=>SPI[id].name);await say([[SE,'Gus... can you help me with something? It\'s really important.'],[SE,`I want to make a flower crown! I need a ${need.slice(0,-1).join(', ')} and a ${need[need.length-1]}.`],[SM,"If she gets a crown, she wants a maypole dance. With ribbons. And everyone has to dance."],[SE,'EVERYONE.']]);return kidsMenu(false)}
 return kidsMenu(true)}
 async function kidsMenu(first){if(first)await say(greet());
@@ -2398,7 +2400,7 @@ if(miss.length){await say([[SE,`I still need a ${miss.map(id=>SPI[id].name).join
 need.forEach(id=>{const k=S.satchel.findIndex(x=>x.id===id);S.satchel.splice(k,1)});S.q.crownDone=1;save();
 await say([[SE,'You found them ALL!'],[SE,'Magnús, hold still, I need to tie them... there!'],[SM,'She looks like a flower queen.'],[SE,"It's time for the MAYPOLE!"]]);await maypoleDance(true);return'exit'}
 async function giveFair(){const c=S.satchel.map((x,i)=>({x,i})).filter(o=>o.x.g==='S'&&SPI[o.x.id].r>=3);
-if(!c.length){await say([[SM,"I need a Perfect specimen. Three stars or rarer. Look for the ones that sparkle, and wait till they're fully open!"]]);return}
+if(!c.length){await say([[SM,"I need a Perfect specimen. Three stars or rarer. Look for the ones sparkling gold or orange!"]]);return}
 const i=await ask(SM,'Which one should we enter?',c.map(o=>({t:SPI[o.x.id].name,r:'Perfect · '+o.x.cm+'cm',icon:SPI[o.x.id]})).concat(['Not yet']));if(i>=c.length)return;
 const it=S.satchel.splice(c[i].i,1)[0];S.q.fairDone=1;save();await scienceFair(it);return'exit'}
 
@@ -2461,16 +2463,17 @@ if(!S.satchel.length){await say([[SG,'Your basket is empty, small human.']]);con
 while(S.satchel.length){const k=await pickSale();if(k<0)break;await haggle(k)}}}
 
 /* ===== particles ===== */
-const parts=[],ppool={glow:[],petal:[],dirt:[]},petalG=(()=>{const s=new T.Shape();s.moveTo(-.1,0);s.quadraticCurveTo(-.01,.1,.1,0);s.quadraticCurveTo(-.01,-.1,-.1,0);return new T.ShapeGeometry(s,5)})(),
+const parts=[],ppool={glow:[],shine:[],petal:[],dirt:[]},petalG=(()=>{const s=new T.Shape();s.moveTo(-.1,0);s.quadraticCurveTo(-.01,.1,.1,0);s.quadraticCurveTo(-.01,-.1,-.1,0);return new T.ShapeGeometry(s,5)})(),
 /* 0 right in front of the camera, 1 from nine paces: anything small and close would fill a patch of the screen */
 lensFade=p=>clamp((p.distanceTo(cam.position)-4)/5,0,1),dirtG=Sph(.07,6,4);
-function mkPart(k){if(k==='glow')return new T.Sprite(new T.SpriteMaterial({map:sparkT,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));return M(k==='petal'?petalG:dirtG,L(0xffffff,{side:T.DoubleSide}))}
+/* a shine is painted over what is behind it, so its colour still reads on grass and snow, where a glow turns white */
+function mkPart(k){if(k==='glow'||k==='shine')return new T.Sprite(new T.SpriteMaterial({map:k==='glow'?sparkT:starT,transparent:true,depthWrite:false,blending:k==='glow'?T.AdditiveBlending:T.NormalBlending}));return M(k==='petal'?petalG:dirtG,L(0xffffff,{side:T.DoubleSide}))}
 function burst(x,y,z,col,n,o={}){const k=o.k||'glow',spd=o.spd!=null?o.spd:3,up=o.up!=null?o.up:4,life=o.life||.8,sz=o.sz||1,gr=o.g!=null?o.g:(k==='petal'?1.5:k==='glow'?6:14);
 for(let i=0;i<n;i++){const m=ppool[k].pop()||mkPart(k);m.material.color.setHex(Array.isArray(col)?col[i%col.length]:col);m.position.set(x+(o.spread?rand(-o.spread,o.spread):0),y,z+(o.spread?rand(-o.spread,o.spread):0));scene.add(m);const a=Math.random()*Math.PI*2,s=spd*(.4+Math.random()*.6);
 parts.push({m,k,vx:Math.cos(a)*s,vy:up*(.5+Math.random()*.7),vz:Math.sin(a)*s,l:life*(.7+Math.random()*.5),L:life,s:sz,g:gr,r:Math.random()*6})}}
 function updParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt;p.vy-=p.g*dt;if(p.k==='petal'){p.vx*=.985;p.vz*=.985;p.vy=Math.max(p.vy,-1.2);p.m.rotation.set(now*4+p.r,now*3+p.r,p.r)}
 p.m.position.x+=p.vx*dt;p.m.position.y=Math.max(-.8,p.m.position.y+p.vy*dt);p.m.position.z+=p.vz*dt;const f=Math.max(.01,Math.min(1,p.l/p.L*1.5));
-if(p.k==='glow')p.m.scale.setScalar(.55*p.s*f);else p.m.scale.setScalar(p.s*(p.k==='petal'?Math.min(1,p.l*2)*lensFade(p.m.position):f));if(p.l<=0){scene.remove(p.m);ppool[p.k].push(p.m);parts.splice(i,1)}}}
+if(p.k==='glow'||p.k==='shine')p.m.scale.setScalar(.55*p.s*f);else p.m.scale.setScalar(p.s*(p.k==='petal'?Math.min(1,p.l*2)*lensFade(p.m.position):f));if(p.l<=0){scene.remove(p.m);ppool[p.k].push(p.m);parts.splice(i,1)}}}
 const confetti=(x,y,z,n=50)=>burst(x,y,z,[0xe8845f,0xf2c25c,0x6f94d6,0xeea0b8,0x86a85a,0xffffff],n,{k:'petal',spd:3.5,up:7,life:3,spread:1.5});
 
 /* ===== sampling ===== */
@@ -2836,11 +2839,17 @@ GUS.g.scale.setScalar(1)}
 
 /* ===== flowers & habitats ===== */
 let habT=0;
+/* A flower sparkles silver if its kind is not in the journal yet, gold if it is Perfect and fully open, and mythic
+   orange if both. Common flowers only do it near Gus, or a new island would be nothing but sparkles. */
+const SHINE={fresh:0xc4dcff,perfect:0xffc014,both:0xff6400};
+function sparkle(f,dt){if(f.garden)return;const fresh=!S.journal[f.sp.id],perfect=f.perfect&&f.bloom>=1,rare=f.sp.r>=3;
+if(!fresh&&!perfect||!rare&&Math.hypot(f.x-pl.x,f.z-pl.z)>24)return;
+if(Math.random()<dt*(rare||fresh&&perfect?3:2))burst(f.x+rand(-.4,.4),f.y+f.sp.hy*f.sc+rand(.15,.6),f.z+rand(-.4,.4),fresh?perfect?SHINE.both:SHINE.fresh:SHINE.perfect,1,{k:'shine',spd:.3,up:1,life:.9,g:1,sz:.75})}
 function updFlowers(dt){for(const f of flowers){f.t+=dt;const g=f.g;if(f.st==='held')continue;
 if(f.st==='grow'){if(f.t>0){const k=Math.min(1,f.t/.4),e=1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);g.scale.setScalar(Math.max(.001,e*f.sc));if(k>=1){f.st='idle';f.t=0}}}
 else if(f.st==='idle'){f.bloom=Math.min(1,f.bloom+dt/45);f.hd.rotation.z=Math.sin(now*2+f.ph)*.15+(WX.rain>.3?Math.sin(now*9+f.ph)*.05:0);f.hd.scale.setScalar(.4+.6*f.bloom);
 if(f.hop){f.hop=Math.max(0,f.hop-dt);g.scale.setScalar(f.sc*(1+Math.sin(f.hop*14)*.1*f.hop))}
-if((f.sp.r>=3||f.perfect&&f.bloom>=1)&&!f.garden&&Math.random()<dt*(f.sp.r>=3?3:1.2))burst(f.x+rand(-.3,.3),f.y+1.2,f.z+rand(-.3,.3),f.sp.r>=4?0xf6d36a:0xfff6d0,1,{spd:.4,up:1.2,life:.8,g:1,sz:.7})}
+sparkle(f,dt)}
 else if(f.st==='fade'){const k=Math.min(1,f.t/.5);g.scale.setScalar(f.sc*(1-k)+.001);if(k>=1)f.st='gone'}}
 const gone=flowers.filter(f=>f.st==='gone');if(gone.length){gone.forEach(f=>scene.remove(f.g));flowers=flowers.filter(f=>f.st!=='gone')}
 /* nothing sprouts during a set piece, or it comes up through whoever is standing there */
