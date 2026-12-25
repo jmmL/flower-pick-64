@@ -88,13 +88,63 @@ function eggPath(c,x,y,r){c.beginPath();c.moveTo(x,y-r*1.3);c.bezierCurveTo(x+r*
 /* a flower stencil: the flower's shape, painted in one colour */
 const stencils={};
 function stencil(id,col){const key=id+col;if(!stencils[key]){const k=document.createElement('canvas');k.width=k.height=120;drawIcon(k,SPI[id],false);const c=k.getContext('2d');c.globalCompositeOperation='source-in';c.fillStyle=col;c.fillRect(0,0,120,120);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<60;i++){c.beginPath();c.arc((i*47)%120,(i*71)%120,1.6,0,7);c.fill()}stencils[key]=k}return stencils[key]}
-/* one hit, one crack; a really battered egg loses bits of shell */
-function drawEgg(c,egg,dmg=0){c.save();eggPath(c,300,300,190);c.fillStyle=egg.col;c.fill();c.clip();
+function drawShell(c,egg){c.save();eggPath(c,300,300,190);c.fillStyle=egg.col;c.fill();c.clip();
 egg.marks.forEach(m=>c.drawImage(stencil(m.id,m.col),m.x-60,m.y-60,120,120));
 const sh=c.createRadialGradient(230,190,20,300,320,300);sh.addColorStop(0,'rgba(255,255,255,.4)');sh.addColorStop(.5,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(60,30,20,.35)');c.fillStyle=sh;c.fillRect(0,0,600,600);
-let s=7;const R=()=>(s=s*16807%2147483647)/2147483647;c.strokeStyle='#5a3a2a';c.lineWidth=4;c.lineJoin='round';
-for(let i=0;i<dmg;i++){let x=170+R()*260,y=130+R()*340;c.beginPath();c.moveTo(x,y);for(let k=0;k<5;k++){x+=R()*76-38;y+=R()*64-22;c.lineTo(x,y)}c.stroke();if(i>=5){c.fillStyle='#fbf0d8';c.beginPath();for(let k=0;k<7;k++){const a=k*.9,r=12+R()*26;c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}c.closePath();c.fill();c.stroke()}}
-c.restore();eggPath(c,300,300,190);c.lineWidth=8;c.strokeStyle='#3a241a';c.stroke()}
+c.restore()}
+const eggRim=c=>{eggPath(c,300,300,190);c.lineWidth=8;c.strokeStyle='#3a241a';c.stroke()};
+function drawEgg(c,egg,dmg=0){if(!dmg){drawShell(c,egg);eggRim(c);return}
+if(!egg.broke||egg.broke.dmg!==dmg)egg.broke={dmg,pic:breakEgg(egg,dmg)};c.drawImage(egg.broke.pic,0,0)}
+/* One hit, one break: the shell stars where it was struck, the pieces pull apart, and flecks drop out to show the skin under it.
+   A battered egg loses bigger pieces, and they lie about underneath. Where the hits land is fixed, so the same damage always looks the same. */
+const HITS=[[.2,-.4],[-.42,.2],[.36,.42],[-.2,-.7],[.66,.02],[-.6,-.3],[.02,.72],[-.04,-.04],[.44,-.62],[-.46,.58],[-.12,.36],[.4,-.08]];
+function breakEgg(egg,dmg){const can=()=>{const k=document.createElement('canvas');k.width=k.height=600;return k},pic=can(),c=pic.getContext('2d'),was=can(),wc=was.getContext('2d'),crumbs=[],holes_=[];
+drawShell(c,egg);let s=1;const R=()=>(s=s*16807%2147483647)/2147483647,J=v=>(R()-.5)*v;
+const path=(g,pts)=>{g.beginPath();pts.forEach(p=>g.lineTo(p[0],p[1]));g.closePath()};
+/* broken edges are never straight; the kink depends only on the two ends, so neighbouring pieces still fit */
+const rough=p=>p.flatMap((a,i)=>{const b=p[(i+1)%p.length],h=Math.sin((a[0]+b[0])*12.9+(a[1]+b[1])*78.2)*.16,sg=a[0]+a[1]*7<b[0]+b[1]*7?1:-1;return[a,[(a[0]+b[0])/2-(b[1]-a[1])*h*sg,(a[1]+b[1])/2+(b[0]-a[0])*h*sg]]});
+const mask=can(),mc=mask.getContext('2d'),lay=can(),lc=lay.getContext('2d');
+/* stamp the hole's shape in one colour; with cut, leave only the part that the shape moved by cut does not cover */
+const stamp=(col,dx,dy,cut)=>{lc.globalCompositeOperation='source-over';lc.clearRect(0,0,600,600);lc.drawImage(mask,0,0);if(cut){lc.globalCompositeOperation='destination-out';lc.drawImage(mask,cut[0],cut[1])}lc.globalCompositeOperation='source-in';lc.fillStyle=col;lc.fillRect(0,0,600,600);c.drawImage(lay,dx,dy)};
+/* the shell's white broken edge round it, then the thin skin inside, shaded under the upper edge */
+const hole=ps=>{if(!ps.length)return;mc.clearRect(0,0,600,600);mc.fillStyle=mc.strokeStyle='#000';mc.lineWidth=2;ps.forEach(p=>{path(mc,p);mc.fill();mc.stroke()});
+for(const[dx,dy]of[[-3,0],[3,0],[0,-2],[0,4],[2,3],[-2,3]])stamp('#fff6e2',dx,dy);
+stamp('#dfc096',0,0);stamp('rgba(95,58,34,.6)',0,0,[5,9]);stamp('rgba(255,245,220,.6)',0,0,[-2,-4])};
+const mid=pts=>pts.reduce((m,p)=>[m[0]+p[0]/pts.length,m[1]+p[1]/pts.length],[0,0]);
+/* a hairline crack wandering off, thinning as it goes, with a lit lip beside it */
+const crack=(x,y,a,len,w)=>{const n=Math.max(2,len/11|0);for(let i=0;i<n;i++){a+=J(1.1);const nx=x+Math.cos(a)*len/n,ny=y+Math.sin(a)*len/n;
+for(const[col,o]of[['rgba(255,255,245,.55)',1.6],['#4a2e20',0]]){c.strokeStyle=col;c.lineWidth=Math.max(.8,w*(1-i/n));c.beginPath();c.moveTo(x+o,y+o);c.lineTo(nx+o,ny+o);c.stroke()}
+x=nx;y=ny;if(i===1&&len>40)crack(x,y,a+(R()<.5?-.9:.9),len*.4,w*.7)}};
+c.save();eggPath(c,300,300,190);c.clip();c.lineCap=c.lineJoin='round';
+for(let i=0;i<dmg;i++){s=9173+i*7919;R();R();R();
+const h=HITS[i%HITS.length],x=300+h[0]*170+J(i<12?16:60),y=318+h[1]*190+J(i<12?16:60),n=7,big=Math.min(1.4,1+dmg*.04),turn=R()*6,ring=[],tip=[],half=[],far=[];
+for(let j=0;j<n;j++){const a=turn+(j+J(.5))*6.283/n,r=(27+R()*17)*big,q=r*(1.4+R()*.5);ring.push([x+Math.cos(a)*r,y+Math.sin(a)*r,a]);tip.push([x+Math.cos(a)*q,y+Math.sin(a)*q])}
+for(let j=0;j<n;j++){const k=(j+1)%n,m=mid([[x,y],ring[j]]);half.push([m[0]+J(9),m[1]+J(9)]);const o=mid([tip[j],tip[k]]),t=.78+R()*.3;far.push([x+(o[0]-x)*t,y+(o[1]-y)*t])}
+/* cells: slivers round the point of impact, and larger plates round those */
+const inner=ring.map((p,j)=>{const k=(j+1)%n;return rough([[x,y],half[j],p,ring[k],half[k]])}),outer=ring.map((p,j)=>{const k=(j+1)%n;return rough([p,tip[j],far[j],tip[k],ring[k]])});
+const lost=new Set(),first=R()*n|0,holes=dmg<2?0:dmg<4?2:3;
+for(let h=0;h<holes;h++)lost.add(inner[(first+h)%n]);if(dmg>=6&&(i%2===0||dmg>=9))lost.add(outer[(first+1)%n]);
+wc.clearRect(0,0,600,600);wc.drawImage(pic,0,0);
+const cells=dmg>=4?[...inner,...outer.filter((o,j)=>lost.has(o)||(j+first)%3===0)]:inner;
+/* the dark of the break, under everything that has come loose */
+c.fillStyle='#5e3d28';cells.forEach(p=>{path(c,p);c.fill()});
+/* pieces that fall out are noted here; neighbours leave one ragged hole, not several neat ones */
+lost.forEach(p=>holes_.push(p));lost.forEach(p=>{const m=mid(p);crumbs.push(p.map(q=>[q[0]-m[0],q[1]-m[1]]))});
+cells.filter(p=>!lost.has(p)).forEach(p=>{const m=mid(p);
+/* a loose piece: shoved outwards and tipped a little, showing the thickness of the shell along one edge */
+const dx=m[0]-x,dy=m[1]-y,d=Math.hypot(dx,dy)||1,push=4+R()*4+Math.min(dmg,8)*.3,shrink=.88+R()*.06,tilt=J(.24);
+const move=()=>{c.translate(m[0]+dx/d*push,m[1]+dy/d*push);c.rotate(tilt);c.scale(shrink,shrink);c.translate(-m[0],-m[1])};
+c.save();move();c.translate(2.5,4.5);path(c,p);c.fillStyle='#fff1d6';c.fill();c.restore();
+c.save();move();path(c,p);c.clip();c.drawImage(was,0,0);c.fillStyle=tilt>0?`rgba(255,255,255,${tilt*2.6})`:`rgba(60,30,20,${-tilt*2.6})`;c.fill();c.restore()});
+for(let j=0;j<n;j++){const a=ring[j][2];if(R()<.45)crack(tip[j][0],tip[j][1],a+J(.7),(12+R()*34)*big,2.2);if(R()<.6)crack(ring[j][0],ring[j][1],a,Math.hypot(tip[j][0]-ring[j][0],tip[j][1]-ring[j][1]),3);
+if(R()<.3){const k=(j+1)%n;c.strokeStyle='#4a2e20';c.lineWidth=1.6;c.beginPath();for(const p of[tip[j],far[j],tip[k]])c.lineTo(p[0],p[1]);c.stroke()}}}
+/* last of all, so that no later crack or loose piece runs across a gap */
+hole(holes_);c.restore();eggRim(c);
+/* the flecks that fell off */
+s=4447;R();R();R();crumbs.slice(-16).forEach((p,i)=>{const side=i%2?1:-1,x=300+side*(14+R()*150),y=522+R()*44;c.save();c.translate(x,y);
+c.fillStyle='rgba(58,36,26,.22)';c.beginPath();c.ellipse(2,9,17,6,0,0,7);c.fill();c.scale(1,.6);c.rotate(R()*6.283);
+const up=R()<.65;c.translate(0,3);path(c,p);c.fillStyle='#fff1d6';c.fill();c.lineWidth=2;c.strokeStyle='#3a241a';c.stroke();c.translate(0,-4);path(c,p);c.fillStyle=up?egg.col:'#dfc096';c.fill();c.stroke();c.restore()});
+return pic}
 /* crinkly foil over the egg: k runs from 0 (bare) to 1 (all wrapped) */
 function drawFoil(c,col,k){let s=11;const R=()=>(s=s*16807%2147483647)/2147483647,X=8,Y=10,pt=[];for(let j=0;j<=Y;j++)for(let i=0;i<=X;i++)pt.push([100+i*400/X+R()*36-18,45+j*470/Y+R()*36-18]);
 const tri=[];for(let j=0;j<Y;j++)for(let i=0;i<X;i++){const a=j*(X+1)+i;tri.push([a,a+1,a+X+2],[a,a+X+2,a+X+1])}
