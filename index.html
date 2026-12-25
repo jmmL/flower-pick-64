@@ -5669,6 +5669,8 @@ await wait(2.2);
 await say([[SPH,`HOO-HOOOOO! ${playAs==='erika'?'ERIKA':'GUS'}! DINNER!`]]);endTalk();
 await goSwim(false,HOMEWARD);
 /* goSwim has put him on the path. The others have already gone in. Look at the house for a moment */
+/* nothing tall between us and the window: wild flowers by the front of the house make way */
+flowers.forEach(f=>{if(f.st!=='held'&&!f.garden&&Math.hypot(f.x-HOMEWARD.x,f.z-HOMEWARD.z)<6){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
 NPCS().forEach(k=>{if(k.st!=='cut'){k.st='inside';k.g.visible=false}});
 mode='busy';await fadeOut();pl.ang=Math.atan2(HOUSE.x-pl.x,HOUSE.z-pl.z);camOv=dinnerView;snapCam();await fadeIn();
 banner('Dinner time!');await wait(3.4);camOv=null;mode='play';save()}
