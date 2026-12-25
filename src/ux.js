@@ -74,7 +74,7 @@ function renderMap(grid){const c=document.createElement('canvas');c.id='jmap';c.
 const p=document.createElement('p');p.className='mapnote';p.textContent=area==='top'?'The red dot is you. Walk about to draw more.':area==='reef'?'You are out swimming. The map shows the island.':'You are underground. The map shows the island above.';grid.appendChild(p)}
 
 /* lists that carry on past the bottom (or top) fade out there, so you know to scroll */
-{const lists=['dopts','jgrid','jdet','mgo'].map($);let t=0;const mark=el=>{const up=el.scrollTop>4,down=el.scrollHeight-el.scrollTop-el.clientHeight>4;el.classList.toggle('more-up',up);el.classList.toggle('more-down',down)};
+{const lists=['dopts','sgrid','jgrid','jdet','mgo'].map($);let t=0;const mark=el=>{const up=el.scrollTop>4,down=el.scrollHeight-el.scrollTop-el.clientHeight>4;el.classList.toggle('more-up',up);el.classList.toggle('more-down',down)};
 lists.forEach(el=>el.addEventListener('scroll',()=>mark(el),{passive:true}));
 perFrame.push(dt=>{t-=dt;if(t>0)return;t=.15;lists.forEach(el=>{if(el.clientHeight)mark(el)})})}
 

@@ -173,11 +173,17 @@ GUS.g.scale.setScalar(1)}
 
 /* ===== flowers & habitats ===== */
 let habT=0;
+/* A flower sparkles silver if its kind is not in the journal yet, gold if it is Perfect and fully open, and mythic
+   orange if both. Common flowers only do it near Gus, or a new island would be nothing but sparkles. */
+const SHINE={fresh:0xc4dcff,perfect:0xffc014,both:0xff6400};
+function sparkle(f,dt){if(f.garden)return;const fresh=!S.journal[f.sp.id],perfect=f.perfect&&f.bloom>=1,rare=f.sp.r>=3;
+if(!fresh&&!perfect||!rare&&Math.hypot(f.x-pl.x,f.z-pl.z)>24)return;
+if(Math.random()<dt*(rare||fresh&&perfect?3:2))burst(f.x+rand(-.4,.4),f.y+f.sp.hy*f.sc+rand(.15,.6),f.z+rand(-.4,.4),fresh?perfect?SHINE.both:SHINE.fresh:SHINE.perfect,1,{k:'shine',spd:.3,up:1,life:.9,g:1,sz:.75})}
 function updFlowers(dt){for(const f of flowers){f.t+=dt;const g=f.g;if(f.st==='held')continue;
 if(f.st==='grow'){if(f.t>0){const k=Math.min(1,f.t/.4),e=1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);g.scale.setScalar(Math.max(.001,e*f.sc));if(k>=1){f.st='idle';f.t=0}}}
 else if(f.st==='idle'){f.bloom=Math.min(1,f.bloom+dt/45);f.hd.rotation.z=Math.sin(now*2+f.ph)*.15+(WX.rain>.3?Math.sin(now*9+f.ph)*.05:0);f.hd.scale.setScalar(.4+.6*f.bloom);
 if(f.hop){f.hop=Math.max(0,f.hop-dt);g.scale.setScalar(f.sc*(1+Math.sin(f.hop*14)*.1*f.hop))}
-if((f.sp.r>=3||f.perfect&&f.bloom>=1)&&!f.garden&&Math.random()<dt*(f.sp.r>=3?3:1.2))burst(f.x+rand(-.3,.3),f.y+1.2,f.z+rand(-.3,.3),f.sp.r>=4?0xf6d36a:0xfff6d0,1,{spd:.4,up:1.2,life:.8,g:1,sz:.7})}
+sparkle(f,dt)}
 else if(f.st==='fade'){const k=Math.min(1,f.t/.5);g.scale.setScalar(f.sc*(1-k)+.001);if(k>=1)f.st='gone'}}
 const gone=flowers.filter(f=>f.st==='gone');if(gone.length){gone.forEach(f=>scene.remove(f.g));flowers=flowers.filter(f=>f.st!=='gone')}
 /* nothing sprouts during a set piece, or it comes up through whoever is standing there */
@@ -208,7 +214,7 @@ function setLabels(){let a='',b='',s='';
 if(mode==='play'){a=near?{flower:'Sample',dig:'Dig',talk:'Talk',tunnel:'Burrow',plant:'Plant',tend:'Tend',clover:'Pick',feed:'Feed',spot:near.sp&&near.sp.label}[near.k]:'';b='Jump'}
 else if(mode==='dialog'){a=optOn?'Choose':'Next';b=optOn?'Back':''}
 else if(mode==='haggle'){a='Haggle';b=H&&!H.end?'Deal':'';s=H&&!H.walk&&!H.end?'Walk away':''}
-else if(mode==='card')a='OK';else if(mode==='golf'){a=golfLabel();b='Stop'}else if(mode==='mg'){a=MG.al;b=MG.bl}else if(mode==='sit')a='Get up';else if(mode==='credits')a=creditsT>4?'Skip':'';
+else if(mode==='card')a='OK';else if(mode==='golf'){a=golfLabel();b='Stop'}else if(mode==='mg'){a=MG.al;b=MG.bl}else if(mode==='sit')a='Get up';else if(mode==='look'){a=admiring.items.length>1?'Next':'';b='Done'}else if(mode==='credits')a=creditsT>4?'Skip':'';
 if(a!==labA){labA=a;$('la').textContent=a;$('bA').classList.toggle('dim',!a)}if(b!==labB){labB=b;$('lb').textContent=b;$('bB').classList.toggle('dim',!b)}if(s!==labS){labS=s;$('ls').textContent=s}}
 
 /* ===== haggle meter ===== */
@@ -221,7 +227,7 @@ function leadCam(dt){if(Math.hypot(pl.vx,pl.vz)<1)return;/* stopped: the view st
 const o=rv(0,1),k=clamp((pl.vx*o.x+pl.vz*o.z)/6.4,0,1);camLead+=(k*(area==='cave'?2.5:portrait?6:3.5)-camLead)*Math.min(1,dt*1.6)}
 const camP=new T.Vector3(0,10,30),look=new T.Vector3(),lookT=new T.Vector3(),camT=new T.Vector3();
 function camTarget(){
-if(camOv){const wide=clamp(.68/cam.aspect,1,1.5);// tall phones stand further back so a whole cutscene fits across
+if(camOv){const wide=camOv.exact?1:clamp(.68/cam.aspect,1,1.5);// tall phones stand further back so a whole cutscene fits across
 if(camOv.orbit){const a=now*camOv.sp,o=camOv.orbit;camT.set(o.x+Math.sin(a)*camOv.r,camOv.h,o.z+Math.cos(a)*camOv.r);lookT.set(o.x,camOv.ly,o.z)}else{camT.copy(camOv.p);lookT.copy(camOv.l)}camT.sub(lookT).multiplyScalar(wide).add(lookT);return}
 if(mode==='title'){titleCam();return}
 if(talkCam&&(mode==='dialog'||mode==='haggle')){const mx=(TALK.x+BASE.x)/2,mz=(TALK.z+BASE.z)/2,c=rvA(mx,mz,portrait?.35:-.2,portrait?11:7.4),l=rvA(mx,mz,portrait?.35:-.2,0);camT.set(c.x,portrait?4:3.1,c.z);lookT.set(l.x,portrait?-.4:.7,l.z);return}
@@ -273,13 +279,13 @@ if(jTab==='cl')return renderClub(grid,det);
 const list=jTab==='fl'?SP.map(s=>({s,j:S.journal[s.id]})):S.satchel.map(x=>({s:SPI[x.id],x}));
 if(!list.length){const e=document.createElement('div');e.className='jc';e.style.gridColumn='1/-1';e.style.minHeight='60px';e.textContent='Your satchel is empty. Samples you take go here until you sell or plant them.';grid.appendChild(e)}
 list.forEach((it,i)=>{const d=document.createElement('button');d.className='jc'+(i===jSel?' sel':'');const c=document.createElement('canvas');c.width=104;c.height=104;const show=jTab==='sa'||it.j;drawIcon(c,it.s,!show);d.appendChild(c);
-const nm=document.createElement('div');nm.textContent=show?it.s.name:'???';d.appendChild(nm);
+const nm=document.createElement('div');nm.textContent=show||toldTip(it.s.id)?it.s.name:'???';d.appendChild(nm);
 const st=document.createElement('div');st.className='st';st.textContent=jTab==='sa'?GR[it.x.g][0]+' · '+it.x.cm+'cm'+(it.x.vis?' ★':''):'★'.repeat(it.s.r);d.appendChild(st);
 const ss=document.createElement('div');ss.className='ss';ss.textContent=jTab==='sa'?'':seasonLabel(it.s);d.appendChild(ss);
 d.addEventListener('click',()=>{jSel=i;renderJournal()});grid.appendChild(d)});grid.scrollTop=at;/* choosing a flower leaves the page where it was */
 const it=list[jSel];if(!it)return;
 const pic=document.createElement('canvas');pic.className='art';pic.width=pic.height=192;drawIcon(pic,it.s,jTab==='fl'&&!it.j);det.appendChild(pic);det.scrollTop=0;
-if(jTab==='fl'&&!it.j){const b=document.createElement('b');b.textContent='???';det.appendChild(b);det.appendChild(document.createElement('br'));det.append(`Not yet found. ${seasonNote(it.s)} Magnús and Erika sell hints.`);return}
+if(jTab==='fl'&&!it.j){const tip=toldTip(it.s.id),b=document.createElement('b');b.textContent=tip?it.s.name:'???';det.appendChild(b);det.appendChild(document.createElement('br'));det.append(tip?`Not yet found. The robin says: "${tipText(it.s)}"`:`Not yet found. ${seasonNote(it.s)} Magnús and Erika sell hints.`);return}
 const b=document.createElement('b');b.textContent=it.s.name+' ';det.appendChild(b);const la=document.createElement('i');la.textContent=it.s.lat;det.appendChild(la);det.appendChild(document.createElement('br'));
 det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n}. Best: ${GR[it.j.best][0]}. Largest: ${it.j.cm} cm.`:'')+duckNote(it.s.id))}
 function renderClub(grid,det){const w=document.createElement('div');w.className='club';const r=RANKS[S.rank],nx=RANKS[S.rank+1];
@@ -300,13 +306,13 @@ else if(n.k==='clover'){if(clover>=3){hint('Your paws are full of clover!',2);re
 else if(n.k==='feed')feedBunny(n.b);else if(n.k==='spot')n.sp.act()}
 else if(mode==='golf')golfA();else if(mode==='mg')MG.a()
 else if(mode==='dialog'){if(optOn)pickOpt(optIdx);else advance()}
-else if(mode==='haggle')hagTap();else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='credits')skipCredits()}
+else if(mode==='sell')sellAct();else if(mode==='haggle')hagTap();else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='credits')skipCredits()}
 function actB(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play'){if(pl.gr&&pl.pose===''){pl.vy=10.6;pl.gr=false;sfx.jump()}}
 else if(mode==='golf')golfStop();else if(mode==='mg')MG.b()
 else if(mode==='dialog'){if(optOn)pickOpt(dCur.o.length-1);else advance()}
-else if(mode==='haggle'){if(H&&!H.end&&H.lock<=0)deal()}
+else if(mode==='sell')sellDone();else if(mode==='haggle'){if(H&&!H.end&&H.lock<=0)deal()}
 else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='credits')skipCredits()}
-function actS(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play')openJournal();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='haggle')walkAway();else if(mode==='credits')skipCredits()}
+function actS(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play')openJournal();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='sell')sellDone();else if(mode==='haggle')walkAway();else if(mode==='credits')skipCredits()}
 $('bA').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();initAudio();act()});
 $('bB').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();actB()});
 $('bS').addEventListener('click',e=>{e.stopPropagation();actS()});
@@ -336,6 +342,7 @@ if(sure){e.preventDefault();if(k.startsWith('arrow')||'awsd'.includes(k))surePic
 const ud=k==='arrowup'||k==='arrowdown'||k==='w'||k==='s',dir=k==='arrowup'||k==='w'?-1:1;
 if(mode==='title'&&!$('tmenu').hidden&&ud){tSel=(tSel+dir+tOpts.length)%tOpts.length;renderTitle();sfx.sel();return}
 if(optOn&&ud){const n=dCur.o.length;optIdx=(optIdx+dir+n)%n;markOpt();sfx.sel();e.preventDefault();return}
+if(mode==='sell'){const d={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]}[k];if(d){e.preventDefault();sellKey(...d);return}if(k==='enter'){e.preventDefault();act();return}}
 if(k===' '||k==='z'){e.preventDefault();act()}else if(k==='x'||k==='shift')actB();else if(k==='enter'||k==='escape'||k==='j'){if(mode==='dialog'&&k==='enter')act();else actS()}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(AC)AC.suspend();if(mode!=='title'){S.tday=tday;save()}}else if(AC)AC.resume()});

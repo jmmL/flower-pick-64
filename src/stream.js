@@ -99,32 +99,64 @@ const foam=Array.from({length:14},()=>prop(scene,new T.CircleGeometry(.16,9).rot
 const fanView={p:V(mouth.x*.78,10,mouth.z*.78),l:V(mouth.x*1.08,-1,mouth.z*1.08)};
 const rainyDay=()=>season==='spring'&&S.wx==='rain'&&tday>.1&&tday<.93;
 const jamDone=()=>q4().jamDay===S.day,pulled=()=>q4().pullDay===S.day?q4().pulls:0,inFlood=()=>rainyDay()&&!jamDone();
-let level=0,silt=0,drawn=-1,peep=2,song=0,beat=0,chirpT=3,close=null;
+let level=0,silt=0,drawn=-1,peep=2,song=0,beat=0,chirpT=3,close=null,talking=false,shout=0;
 const paint=()=>{const ice=season==='winter';bankM.color.setHex(ice?0xc8ccd8:0x8a6a48);waterM.color.setHex(ice?0xc4e4f4:0x5fb0d0).lerp(new T.Color(0x9a7038),level)};
 const shape=()=>{drawn=level;bank.shape(.8,.025,level);water.shape(0,.06,level);paint()};
 const sing=()=>{song=2.4;[[0,2600,3400,.16],[.2,3500,2900,.12],[.36,2400,3900,.22],[.66,3800,3100,.09],[.77,3800,3100,.09],[.88,3800,3100,.09],[1.08,2900,2200,.2],[1.4,2500,3600,.18],[1.66,4100,2700,.26]].forEach(([d,a,b,l])=>tweet(d,a,b,l,.07))};
 const unlook=()=>{if(close){if(camOv===close.v)camOv=null;close=null}};
 const lookAt=v=>{tgt=null;pl.vx=pl.vz=0;close={x:pl.x,z:pl.z,v};camOv=v};
+/* --- autumn: a sore throat. Only a marsh mallow from the stream bank brings his voice back. --- */
+/* one grows on each side of his tree, a little way along the water */
+for(const[u,d]of[[.15,2.3],[.66,-2.3]]){const p=curve.getPointAt(u),s=side[Math.round(u*N)];hab('mallow',p.x+s.x*d,p.z+s.z*d)}
+const hoarse=()=>season==='autumn'&&!q4().robinCured;
+const croak=()=>{tweet(0,850,520,.08,.07,'square');tweet(.17,560,400,.16,.05,'sawtooth')};
+let kk=null,kkT=0,cough=2;
+async function soreThroat(){
+/* give him the humblest one in the satchel */
+const rank=x=>'CBAS'.indexOf(x.g)+(x.vis?4:0),mine=S.satchel.filter(x=>x.id==='mallow').sort((a,b)=>rank(a)-rank(b))[0];
+if(!mine){await robinScene(async()=>{croak();kkT=1.3;await say([['','The robin opens his beak to sing... and all that comes out is a tiny, scratchy \u201c...kk.\u201d'],['','Poor thing, his throat is sore. I wonder if anything growing might soothe it?']])});return}
+S.satchel.splice(S.satchel.indexOf(mine),1);q4().robinCured=1;const first=!q4().robinPaid;q4().robinPaid=1;const c=first?25:5;S.coins+=c;updHud();save(true);
+await narrate(`You hold out the marsh mallow. He nibbles a petal, then another, and gives a little cough... Then he drops you a shiny thank-you: ${c} coins!`);
+sfx.fanfare();confetti(PERCH.x,2.2,PERCH.z,40);lookAt(view);sing();hint('His voice is back! He sings you his very best autumn song.',5)}
 onSeason.push(s=>{song=0;unlook();
+/* each new autumn he catches it again */
+if(s!=='autumn'&&S.q4)delete S.q4.robinCured;
 clutch.forEach(e=>e.visible=s==='spring');/* eggs are only for spring */
 /* the first spring anyone sees is a rainy one, so the flood gets met */
 if(s==='spring'&&mode!=='title'&&!q4().firstRain){q4().firstRain=1;S.wx='rain'}
 level=inFlood()?1:0;silt=level;shape()});
 shape();
 
+/* --- what the robin has to say: a cry for help when the water rises, and a tip worth having when it drops --- */
+const damView={p:V(jp.x-4.6,floor(jp.x,jp.z)+5,jp.z+4.2),l:V(jp.x,floor(jp.x,jp.z),jp.z)};
+async function robinScene(f){unlook();talking=true;tgt=null;pl.vx=pl.vz=0;marker.visible=false;camOv=view;
+try{await f()}finally{talking=false;if(camOv===view||camOv===damView)camOv=null;endTalk()}}
+const plead=()=>robinScene(async()=>{q4().pleaDay=S.day;save();const me=playAs==='erika'?'Erika':'Gus';tweet(0,3600,4300,.1);tweet(.16,3600,4300,.1);
+await say([['Robin',`Peep! Peep! ${me}! Help me, please! The stream is rising, and it is nearly up to my nest!`]]);
+camOv=damView;await say([['Robin',"The beaver's logs are stopping the water. I am far too small to move them. Will you pull them out?"]])});
+const thank=(s,coins)=>robinScene(async()=>{sing();
+await say([['Robin','You did it! My eggs are safe and dry. Thank you, thank you!']].concat(s?
+ [['Robin',`A bird sees a lot from up here. Let me tell you how to find something new: the ${s.name}.`],['Robin',tipText(s)],
+  ['Robin',`Take these too: ${coins} shiny coins. My tip is written in your journal, so you will not forget it.`]]:
+ [['Robin',`There is nothing left on this island that you have not found! So please take these ${coins} shiny coins.`]]))});
+
 spot({x:STAND.x,z:STAND.z,r:2,label:'Robin',on:()=>area==='top',act:async()=>{tgt=null;pl.vx=pl.vz=0;
-if(inFlood()){tweet(0,3600,4300,.1);tweet(.16,3600,4300,.1);await say([['','Peep! Peep! The stream is rising, and it is nearly up to the nest!'],['','Something is stopping the water getting away. What could it be?']]);endTalk();return}
+if(inFlood()){await plead();return}
+if(hoarse()){await soreThroat();return}
 lookAt(view);sing();
 hint(season==='winter'?pickOne(['The robin puffs out his red chest and sings, just for you.','Tweedle-ee! Winter is not so bad with company.']):rainyDay()?'His nest is safe and dry. He sings you his very best song.':season==='spring'?'The robin is keeping his eggs warm. He sings a little hello.':'The robin bobs on his branch and sings.',4)}});
 spot({x:mouth.x-3.6,z:mouth.z-2.6,r:2.2,label:'Look',on:()=>area==='top'&&fan.visible,act:()=>{lookAt(fanView);close.t=5;hint('All the mud the flood carried, spread out where the stream meets the sea. That is a fan!',5)}});
 spot({x:jp.x-ds.x*2.8,z:jp.z-ds.z*2.8,r:1.9,label:'Pull',on:()=>area==='top'&&inFlood(),act:()=>{const n=pulled()+1,g=sticks[n-1];mode='busy';pl.pose='dig';sfx.dig();
 after(.7,async()=>{pl.pose='';mode='play';q4().pullDay=S.day;q4().pulls=n;sfx.pop();burst(g.position.x,g.position.y+.2,g.position.z,[0x9ad8ff,0x9a7440],22,{spd:3,up:5,life:1});
 if(n<3){save(true);hint(['Heave! One stick out.','Nearly there. One more!'][n-1],3);return}
-q4().jamDay=S.day;const first=!q4().jamPaid;q4().jamPaid=1;const c=first?25:5;S.coins+=c;updHud();save(true);sfx.fanfare();confetti(PERCH.x,2.2,PERCH.z,40);
-await narrate(`Whoosh! The dam gives way and the water drops away from the nest. The beaver slaps its tail and goes off for more sticks. The robin drops you a shiny thank-you: ${c} coins!`)})}});
+q4().jamDay=S.day;const first=!q4().jamPaid;q4().jamPaid=1;const c=first?25:5;S.coins+=c;
+/* the tip is kept before he says it, so closing the game mid-sentence cannot lose it */
+const s=chooseTip();if(s&&!toldTip(s.id))(S.q.tips||(S.q.tips=[])).push(s.id);updHud();save(true);sfx.fanfare();confetti(PERCH.x,2.2,PERCH.z,40);
+await narrate('Whoosh! The dam gives way and the water drops away from the nest. The beaver slaps its tail and goes off for more sticks.');await thank(s,c)})}});
 
 perFrame.push(dt=>{
 if(close){if((close.v===view?song<=0:(close.t-=dt)<=0)||mode!=='play'||Math.hypot(pl.x-close.x,pl.z-close.z)>.4)unlook();else{HERO.g.visible=false;if(HERO===GUS)GUS.shadow.visible=false}}
+if(talking){HERO.g.visible=false;if(HERO===GUS)GUS.shadow.visible=false}
 const flood=inFlood();
 if(mode!=='title'){level+=((flood?1:0)-level)*Math.min(1,dt*.9);if(Math.abs(level-(flood?1:0))<.01)level=flood?1:0}
 if(Math.abs(level-drawn)>.008||(level!==drawn&&(level===0||level===1)))shape();
@@ -134,10 +166,19 @@ if(season!=='winter')streaks.offset.y-=dt*(.22+level*.7);
 sticks.forEach((s,i)=>s.visible=flood&&i>=pulled());dam.position.y=floor(jp.x,jp.z)+level*.3;/* the bank of mud rides up with the water */busyBeaver(dt,flood);
 drift.forEach((m,i)=>{const k=((now*.08+i*.143)%1+1)%1,p=curve.getPointAt(k),s=side[Math.round(k*N)],k2=Math.round(k*N),u=Math.sin(i*2.7)*wide(k2,level)*.36;m.visible=level>.5;m.position.set(p.x+s.x*u,floor(p.x+s.x*u,p.z+s.z*u)+.09+swell(k2,level)*.9,p.z+s.z*u);m.rotation.y=now+i});
 foam.forEach((m,i)=>{const k=((now*.11+i*.0714)%1+1)%1,p=curve.getPointAt(k),s=side[Math.round(k*N)],u=(i%2?1:-1)*wide(Math.round(k*N),level)*.43,x=p.x+s.x*u,z=p.z+s.z*u;m.visible=level>.5;m.position.set(x,floor(x,z)+.14,z);m.scale.setScalar(.6+.5*Math.sin(now*3+i*2))});
+if(kkT>0){kkT-=dt;if(!kk){kk=word('...kk','#d8d4c8');scene.add(kk)}kk.position.set(PERCH.x+.35,PERCH.y+.75+(1.3-kkT)*.3,PERCH.z);kk.material.opacity=Math.min(1,kkT*2)}
+if(kk)kk.visible=kkT>0&&hoarse()&&area==='top';
 if(area!=='top')return;
 const near=Math.hypot(pl.x-PERCH.x,pl.z-PERCH.z);
-if(song>0){song-=dt;beat-=dt;if(beat<=0){beat=.34;puffNote(PERCH.x,PERCH.y+.55,PERCH.z)}bird.rotation.set(-.35+Math.sin(now*22)*.08,close?FACE-.35:CYAW,0);bird.position.set(PERCH.x,PERCH.y+Math.abs(Math.sin(now*11))*.05,PERCH.z)}
+if(song>0){song-=dt;beat-=dt;if(beat<=0){beat=.34;puffNote(PERCH.x,PERCH.y+.55,PERCH.z)}bird.rotation.set(-.35+Math.sin(now*22)*.08,close||talking?FACE-.35:CYAW,0);bird.position.set(PERCH.x,PERCH.y+Math.abs(Math.sin(now*11))*.05,PERCH.z)}
+else if(talking&&flood){/* hovering, to be heard */bird.position.set(PERCH.x,PERCH.y+.25+Math.sin(now*9)*.1,PERCH.z);bird.rotation.set(Math.sin(now*14)*.15,FACE,0)}
 else if(flood){/* in a flap: round and round the nest */const a=now*4.2;bird.position.set(TX+elbow.x+Math.cos(a)*.8,2+Math.sin(now*7)*.22,TZ+Math.sin(a)*.8);bird.rotation.set(0,-a,0);
-if(mode==='play'){peep-=dt;if(peep<=0){peep=rand(2,3.2);if(near<11){tweet(0,3600,4300,.1);tweet(.16,3600,4300,.1)}}}}
+if(mode==='play'){peep-=dt;if(peep<=0){peep=rand(2,3.2);if(near<11){tweet(0,3600,4300,.1);tweet(.16,3600,4300,.1)}}
+/* a cry that can be seen from further off, and, the first time he is near each flood, a proper plea */
+shout-=dt;if(shout<=0&&near<24){shout=1.6;sayAt('Help!',bird.position.x,bird.position.y+.8,bird.position.z,'#ffe08a')}
+if(S.intro&&!inCut&&pl.gr&&q4().pleaDay!==S.day&&(near<9||Math.hypot(pl.x-jp.x,pl.z-jp.z)<7))void plead()}}
+else if(hoarse()){/* hunched and fluffed up, with a scratchy little cough now and then */
+if(mode==='play'&&!isNight()){cough-=dt;if(cough<=0){cough=rand(3.5,5);if(near<11){croak();kkT=1.3}}}
+const jolt=kkT>1?Math.abs(Math.sin(now*26))*.1:0;bird.position.set(PERCH.x,PERCH.y-.06+jolt,PERCH.z);bird.rotation.set(.32+jolt,CYAW+Math.sin(now*.4)*.25,0)}
 else{bird.position.set(PERCH.x,PERCH.y+Math.max(0,Math.sin(now*2.2)-.93)*1.5,PERCH.z);bird.rotation.set(0,CYAW+Math.sin(now*.7)*.6,0);
-if(season==='winter'&&mode==='play'&&!isNight()){chirpT-=dt;if(chirpT<=0){chirpT=8;if(near<12)sing()}}}})}
+if((season==='winter'||season==='autumn')&&mode==='play'&&!isNight()){chirpT-=dt;if(chirpT<=0){chirpT=8;if(near<12)sing()}}}})}
