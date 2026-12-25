@@ -173,11 +173,17 @@ GUS.g.scale.setScalar(1)}
 
 /* ===== flowers & habitats ===== */
 let habT=0;
+/* A flower sparkles silver if its kind is not in the journal yet, gold if it is Perfect and fully open, and mythic
+   orange if both. Common flowers only do it near Gus, or a new island would be nothing but sparkles. */
+const SHINE={fresh:0xc4dcff,perfect:0xffc014,both:0xff6400};
+function sparkle(f,dt){if(f.garden)return;const fresh=!S.journal[f.sp.id],perfect=f.perfect&&f.bloom>=1,rare=f.sp.r>=3;
+if(!fresh&&!perfect||!rare&&Math.hypot(f.x-pl.x,f.z-pl.z)>24)return;
+if(Math.random()<dt*(rare||fresh&&perfect?3:2))burst(f.x+rand(-.4,.4),f.y+f.sp.hy*f.sc+rand(.15,.6),f.z+rand(-.4,.4),fresh?perfect?SHINE.both:SHINE.fresh:SHINE.perfect,1,{k:'shine',spd:.3,up:1,life:.9,g:1,sz:.75})}
 function updFlowers(dt){for(const f of flowers){f.t+=dt;const g=f.g;if(f.st==='held')continue;
 if(f.st==='grow'){if(f.t>0){const k=Math.min(1,f.t/.4),e=1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);g.scale.setScalar(Math.max(.001,e*f.sc));if(k>=1){f.st='idle';f.t=0}}}
 else if(f.st==='idle'){f.bloom=Math.min(1,f.bloom+dt/45);f.hd.rotation.z=Math.sin(now*2+f.ph)*.15+(WX.rain>.3?Math.sin(now*9+f.ph)*.05:0);f.hd.scale.setScalar(.4+.6*f.bloom);
 if(f.hop){f.hop=Math.max(0,f.hop-dt);g.scale.setScalar(f.sc*(1+Math.sin(f.hop*14)*.1*f.hop))}
-if((f.sp.r>=3||f.perfect&&f.bloom>=1)&&!f.garden&&Math.random()<dt*(f.sp.r>=3?3:1.2))burst(f.x+rand(-.3,.3),f.y+1.2,f.z+rand(-.3,.3),f.sp.r>=4?0xf6d36a:0xfff6d0,1,{spd:.4,up:1.2,life:.8,g:1,sz:.7})}
+sparkle(f,dt)}
 else if(f.st==='fade'){const k=Math.min(1,f.t/.5);g.scale.setScalar(f.sc*(1-k)+.001);if(k>=1)f.st='gone'}}
 const gone=flowers.filter(f=>f.st==='gone');if(gone.length){gone.forEach(f=>scene.remove(f.g));flowers=flowers.filter(f=>f.st!=='gone')}
 /* nothing sprouts during a set piece, or it comes up through whoever is standing there */

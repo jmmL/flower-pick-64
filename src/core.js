@@ -70,6 +70,8 @@ let season='summer';
 const glowT=ctex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.7)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
 const flakeT=glowT;
 const sparkT=ctex(64,64,g=>{g.translate(32,32);const r=g.createRadialGradient(0,0,0,0,0,14);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(-32,-32,64,64);g.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(-2.5,0);g.lineTo(0,-31);g.lineTo(2.5,0);g.fill()}});
+/* the sparkle over a flower: a fat four-point star with a dark edge, so its colour stands out on grass, snow and sky */
+const starT=ctex(64,64,g=>{g.translate(32,32);g.beginPath();g.moveTo(0,-29);for(let i=0;i<4;i++){g.quadraticCurveTo(5,-5,29,0);g.rotate(Math.PI/2)}g.closePath();g.lineJoin='round';g.strokeStyle='#4a3426';g.lineWidth=5;g.stroke();g.fillStyle='#fff';g.fill()});
 
 /* --- textures --- */
 const blots=(g,n,cols,a,b,W)=>{for(let i=0;i<n;i++){const x=rnd()*W,y=rnd()*W,r=a+rnd()*(b-a);g.fillStyle=cols[rnd()*cols.length|0];for(const dx of[-W,0,W])for(const dy of[-W,0,W]){g.beginPath();g.arc(x+dx,y+dy,r,0,7);g.fill()}}};
