@@ -55,6 +55,11 @@ function problems(insets) {
     }
     apart('#banner small', '#hint');
   }
+  if (box('#sell')) {
+    ['#sell .jh', '#sell .jtabs', '#sDone'].forEach(onScreen);
+    apart('#sgrid', '#sDone'); apart('#sgrid', '#sell .jtabs');
+    for (const c of document.querySelectorAll('#sgrid .jc')) if (c.scrollHeight > c.clientHeight + 1) { out.push('sell card text spills out'); break; }
+  }
   if (box('.mgp')) {
     ['.mgp', '#mgc', '#mgA', '#mgB', '#mgt'].forEach(onScreen);
     apart('#mgc', '.mgf'); apart('#mgc', '#mgo'); apart('#mgo', '.mgf');
@@ -92,7 +97,7 @@ const SCREENS = [
   ['enter-code', `closeCode();enterCode()`],
   ['are-you-sure', `askSure('Change to autumn?','The whole island changes, and so do its flowers. Your journal is kept.','Stay in summer','Change',()=>{})`],
   ['specimen-card', `closeCode();sureEnd(false);closeJournal();jTab='fl';takeSample(mkFlower(SPI.rainbow,pl.x,pl.z,{bloom:1}))`],
-  ['sell', `closeCard();hint('',0);sellFlow();advance()`],
+  ['sell', `closeCard();hint('',0);sellFlow()`],
   ['haggle', `pickOpt(0);advance()`],
   ['hat-shop', `H=null;hagRes=null;endTalk();S.seen.shop=1;hatShop();advance()`],
   ['kids-menu', `endTalk();S.seen.disc=1;S.satchel=[];kidsTalk();advance()`],
