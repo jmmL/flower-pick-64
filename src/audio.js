@@ -250,6 +250,10 @@ const sfx={
  munch:()=>{if(!AC)return;for(let i=0;i<5;i++)nz(at(i*.11),.05,.08,'bandpass',2500,2,sfxBus)},
  star:()=>{if(!AC)return;const s=AC.createBufferSource();s.buffer=noiseB;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=4;f.frequency.setValueAtTime(6000,at(0));f.frequency.exponentialRampToValueAtTime(900,at(1.2));const g=gn(.0001,at(0));g.gain.linearRampToValueAtTime(.08,at(.3));g.gain.exponentialRampToValueAtTime(.0001,at(1.3));s.connect(f);f.connect(g);g.connect(sfxBus);s.start();s.stop(at(1.4));INST.bell(91,at(1.1),1,.05,sfxBus)},
  hoot:()=>{if(!AC)return;[0,.35].forEach(d=>{const a=osc('sine',420,at(d));a.frequency.linearRampToValueAtTime(360,at(d+.25));const g=gn(.0001,at(d));g.gain.linearRampToValueAtTime(.1,at(d+.05));g.gain.exponentialRampToValueAtTime(.0001,at(d+.3));a.connect(g);g.connect(sfxBus);a.start(at(d));a.stop(at(d+.35))})},
+ /* Professor Hoot at the top of his voice: hoo, hoo, HOOOO. The upper partials are what a phone speaker can
+    carry, and the music makes way for him */
+ bigHoot:()=>{if(!AC)return;const t=AC.currentTime;duckMusic(.15,2.1);
+ [[0,.34],[.55,.34],[1.1,.85]].forEach(([d,len])=>[[1,.3],[2,.16],[3,.06]].forEach(([k,v])=>{const a=osc('sine',430*k,t+d);a.frequency.linearRampToValueAtTime(365*k,t+d+len);const g=gn(.0001,t+d);g.gain.linearRampToValueAtTime(v,t+d+.05);g.gain.setValueAtTime(v,t+d+len*.6);g.gain.exponentialRampToValueAtTime(.0001,t+d+len);a.connect(g);g.connect(sfxBus);a.start(t+d);a.stop(t+d+len+.05)}))},
  cheer:()=>{if(!AC)return;for(let i=0;i<8;i++)voice(i%2?'Erika':'Magnús',i*.06)}};
 let buzzG=null,buzzP=null;
 /* A bee: two soft voices a few Hz apart so the hum throbs, a quick wing flutter, and a pitch that wanders as it
