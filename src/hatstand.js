@@ -35,6 +35,6 @@ onSeason.push(s=>{snow.visible=s==='winter'});
 async function swap(){sfx.open();const ids=owned();if(!ids.includes(S.hat))ids.push(S.hat);
 const opts=ids.map(id=>({t:nameOf(id),r:id===S.hat?'Wearing':'',hat:id==='auto'?'straw':id}));opts.push('Leave it');
 const i=await ask('','Which hat today?',opts);endTalk();
-if(i>=ids.length||ids[i]===S.hat)return;S.hat=ids[i];applyLook();save();sfx.pop();GUS.hop=.8;burst(pl.x,pl.y+2.4,pl.z,[0xf2c25c,0xffffff],12)}
+if(i>=ids.length||ids[i]===S.hat)return;S.hat=ids[i];applyLook();save();sfx.pop();HERO.hop=.8;burst(pl.x,pl.y+2.4,pl.z,[0xf2c25c,0xffffff],12)}
 const front=cot(-6.8,3.1);
-spot({x:front.x,z:front.z,r:1.7,label:'Hats',on:()=>g.visible&&area==='top'&&HERO===GUS,act:swap})}
+spot({x:front.x,z:front.z,r:1.7,label:'Hats',on:()=>g.visible&&area==='top'&&(HERO===GUS||!!S.ng),act:swap})}

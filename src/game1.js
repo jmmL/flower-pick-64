@@ -5,13 +5,17 @@ const keys={};
 let playAs='gus';try{playAs=localStorage.getItem('fp64as')||'gus'}catch(e){}
 let HERO=GUS,PART=ERI;
 function setRoles(){if(playAs==='erika'&&!S.erika)playAs='gus';HERO=playAs==='erika'?ERI:GUS;PART=playAs==='erika'?GUS:ERI;
-{const q=rvA(BASE.x,BASE.z,.5,.4);Object.assign(PART,{bx:q.x,bz:q.z,x:q.x,z:q.z,st:'base'})}GUS.shadow.visible=true;GUS.g.scale.setScalar(1)}
+{const q=S.ng?STALLSPOT:rvA(BASE.x,BASE.z,.5,.4);Object.assign(PART,{bx:q.x,bz:q.z,x:q.x,z:q.z,st:'base'})}GUS.shadow.visible=true;GUS.g.scale.setScalar(1)}
 const NPCS=()=>[MAG,PART];
 const fresh=()=>({coins:0,journal:{},satchel:[],wish:null,intro:false,hintN:0,day:1,tday:.08,hat:'auto',hats:[],garden:[],q:{},rank:0,badges:{},stats:{sold:0,best:0,vis:{}},wx:'clear',firstSnow:false,credits:false,erika:false,seen:{}});
 let S=fresh();
-function load(){try{const d=JSON.parse(localStorage.getItem('fp64save')||'null');if(!d)return false;S=Object.assign(fresh(),d);S.q=S.q||{};S.badges=S.badges||{};S.stats=Object.assign({sold:0,best:0,vis:{}},S.stats);S.seen=S.seen||{};return true}catch(e){return false}}
-let savedT=0;function save(show){try{localStorage.setItem('fp64save',JSON.stringify(S));if(show){$('saved').classList.add('on');savedT=1.6}}catch(e){}}
-const hasSave=()=>{try{return!!localStorage.getItem('fp64save')}catch(e){return false}};
+/* two journals are kept side by side: the first game, and New Game+ (ngplus.js). slot says which is being played */
+let slot='';try{slot=localStorage.getItem('fp64slot')||''}catch(e){}
+const keyOf=s=>s==='plus'?'fp64plus':'fp64save',saveKey=()=>keyOf(slot),readSave=s=>{try{return JSON.parse(localStorage.getItem(keyOf(s))||'null')}catch(e){return null}};
+function setSlot(s){slot=s;try{localStorage.setItem('fp64slot',s)}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(saveKey())||'null');if(!d)return false;S=Object.assign(fresh(),d);S.q=S.q||{};S.badges=S.badges||{};S.stats=Object.assign({sold:0,best:0,vis:{}},S.stats);S.seen=S.seen||{};return true}catch(e){return false}}
+let savedT=0;function save(show){try{localStorage.setItem(saveKey(),JSON.stringify(S));if(show){$('saved').classList.add('on');savedT=1.6}}catch(e){}}
+const hasSave=()=>{try{return!!localStorage.getItem(saveKey())}catch(e){return false}};
 const RANKS=[{n:'Young Naturalist',c:0x86a85a,at:0},{n:'Senior Naturalist',c:0xc8ccd8,at:8},{n:'Master Naturalist',c:0xf2c25c,at:16},{n:'Grand Naturalist',c:0xe98aa0,at:27}];
 const found=()=>Object.keys(S.journal).length;
 const rankDue=()=>{let r=0;RANKS.forEach((k,i)=>{if(found()>=k.at)r=i});return r};
@@ -131,7 +135,7 @@ const KIDHIT=[[SM,'Hmm... OFFER?'],[SM,'Okay, OFFER. That\'s my pocket money!'],
 const KIDMISS=[[SM,'No way!'],[SE,'Too much, Gus!'],[SE,'Hmph!'],[SM,'Nope! Nice try.'],[SM,"Ha! I've been practising!"]];
 const GBUYL=["I'll give you three coins and a compliment.",'Hmm. You\'ve been practising.','A respectable counter. For a five-year-old.','Fine. FINE. You drive a hard bargain, small human.'];
 function haggle(i){return new Promise(r=>{hagRes=r;const x=S.satchel[i],s=SPI[x.id],isW=x.id===S.wish&&playAs!=='erika',gb=playAs==='erika';const V=Math.round(VAL[s.r]*GR[x.g][1]*(isW?1.6:1)*(x.vis?2:1));
-H={i,V,offer:Math.max(1,Math.round(V*(gb?.55:.75))),max:Math.round(V*(gb?1.5:2.3)),hearts:3,zw:gb?.28:.4,zc:.5,pos:0,dir:1,sp:gb?.9:.7,lock:0,end:0,streak:0,walk:false,isW,gb};newZone();
+H={i,V,offer:Math.max(1,Math.round(V*(gb?.55:.75))),max:Math.round(V*(gb&&!S.ng?1.5:2.3)),hearts:3,zw:gb?.28:.4,zc:.5,pos:0,dir:1,sp:gb?.9:.7,lock:0,end:0,streak:0,walk:false,isW,gb};newZone();
 mode='haggle';want='haggle';$('dlg').hidden=false;$('dopts').hidden=true;$('hag').hidden=false;renderHag();liftPad();
 if(gb)showLine(SG,`A ${s.name}. Hmm. I'll give you ${H.offer} coins. Generous, frankly.`);
 else showLine(SM,isW?`A ${s.name}?! Erika, look! Okay, okay... ${H.offer} coins.`:`A ${s.name}, ${GR[x.g][0].toLowerCase()} one. I'll give you ${H.offer} coins.`);
@@ -157,7 +161,7 @@ showLine(SG,pickOne(["Well. I suppose I'll take it elsewhere.","Gus sighs, and s
 after(1.15,()=>{if(!H)return;H.offer=Math.min(H.max,H.offer+Math.round(H.V*.25));sfx.coin();NPCS().forEach(k=>k.hop=.5);showLine(SM,pickOne([`WAIT! Come back! ${H.offer} coins!`,`Okay okay okay! ${H.offer}! Don't go!`]));renderHag()})}
 async function deal(){if(!H||H.done)return;H.done=1;H.end=1;const x=S.satchel.splice(H.i,1)[0],s=SPI[x.id];S.coins+=H.offer;S.stats.sold++;sfx.deal();updHud();
 const ratio=H.offer/H.V;if(ratio>S.stats.best)S.stats.best=+ratio.toFixed(2);const wasW=H.isW,gb=H.gb,amt=H.offer,V=H.V;if(wasW){keepWish(x.id);S.wish=wishFor()}save(true);
-NPCS().forEach(k=>k.hop=1.2);const f=mkFlowerModel(s);const holder=gb?MAG.hold:ERI.hold;holder.add(f);after(4,()=>holder.remove(f));
+NPCS().forEach(k=>k.hop=1.2);const f=mkFlowerModel(s);const holder=S.ng?GUS.held:gb?MAG.hold:ERI.hold;holder.add(f);after(4,()=>holder.remove(f));
 H=null;$('hag').hidden=true;mode='dialog';want=autoSong();
 if(gb)await say([[SG,`${amt} coins. Pleasure doing business. Mostly mine.`],[SM,'Erika, you did really well!']]);
 else{await say([[SM,amt>=V*2?`${amt} coins. That's... more than double what it's worth.`:amt>V*1.3?`${amt} coins. You drive a hard bargain, Gus!`:pickOne([`Deal! ${amt} coins.`,`Pleasure doing business! ${amt} coins.`])],[SE,wasW?`My ${s.name}! I'm going to keep it forever, in a jam jar by the cottage!`:pickOne(['Yaaay! Flowers!','Thank you, Mr Gopher!','I love it!'])]]);
