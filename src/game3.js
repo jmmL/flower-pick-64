@@ -300,13 +300,13 @@ else if(n.k==='clover'){if(clover>=3){hint('Your paws are full of clover!',2);re
 else if(n.k==='feed')feedBunny(n.b);else if(n.k==='spot')n.sp.act()}
 else if(mode==='golf')golfA();else if(mode==='mg')MG.a()
 else if(mode==='dialog'){if(optOn)pickOpt(optIdx);else advance()}
-else if(mode==='haggle')hagTap();else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='credits')skipCredits()}
+else if(mode==='sell')sellAct();else if(mode==='haggle')hagTap();else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='credits')skipCredits()}
 function actB(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play'){if(pl.gr&&pl.pose===''){pl.vy=10.6;pl.gr=false;sfx.jump()}}
 else if(mode==='golf')golfStop();else if(mode==='mg')MG.b()
 else if(mode==='dialog'){if(optOn)pickOpt(dCur.o.length-1);else advance()}
-else if(mode==='haggle'){if(H&&!H.end&&H.lock<=0)deal()}
+else if(mode==='sell')sellDone();else if(mode==='haggle'){if(H&&!H.end&&H.lock<=0)deal()}
 else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='credits')skipCredits()}
-function actS(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play')openJournal();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='haggle')walkAway();else if(mode==='credits')skipCredits()}
+function actS(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play')openJournal();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='sell')sellDone();else if(mode==='haggle')walkAway();else if(mode==='credits')skipCredits()}
 $('bA').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();initAudio();act()});
 $('bB').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();actB()});
 $('bS').addEventListener('click',e=>{e.stopPropagation();actS()});
@@ -336,6 +336,7 @@ if(sure){e.preventDefault();if(k.startsWith('arrow')||'awsd'.includes(k))surePic
 const ud=k==='arrowup'||k==='arrowdown'||k==='w'||k==='s',dir=k==='arrowup'||k==='w'?-1:1;
 if(mode==='title'&&!$('tmenu').hidden&&ud){tSel=(tSel+dir+tOpts.length)%tOpts.length;renderTitle();sfx.sel();return}
 if(optOn&&ud){const n=dCur.o.length;optIdx=(optIdx+dir+n)%n;markOpt();sfx.sel();e.preventDefault();return}
+if(mode==='sell'){const d={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]}[k];if(d){e.preventDefault();sellKey(...d);return}if(k==='enter'){e.preventDefault();act();return}}
 if(k===' '||k==='z'){e.preventDefault();act()}else if(k==='x'||k==='shift')actB();else if(k==='enter'||k==='escape'||k==='j'){if(mode==='dialog'&&k==='enter')act();else actS()}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(AC)AC.suspend();if(mode!=='title'){S.tday=tday;save()}}else if(AC)AC.resume()});

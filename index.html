@@ -248,6 +248,13 @@ body.cine .pad{bottom:max(calc(max(16px,env(safe-area-inset-bottom)) + var(--lif
   <div class="jf"><button id="jSet" aria-pressed="false">Code &amp; settings</button><button id="jClose">Resume</button></div>
 </div></div>
 
+<div id="sell" hidden><div class="jp box">
+  <div class="jh"><h2>Sell a sample</h2><span id="scount"></span></div>
+  <div class="jtabs" role="group" aria-label="Sort by"><button id="sort-new">Newest</button><button id="sort-price">Top price</button><button id="sort-name">A to Z</button></div>
+  <div id="sgrid"></div>
+  <button id="sDone">Done</button>
+</div></div>
+
 <div id="code" hidden><div class="box"><h3 id="codeT"></h3><p id="codeP"></p><div id="codeOut"></div><textarea id="codeIn" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Save code"></textarea><p id="codeMsg" role="status"></p><p id="codeHome">On iPhone, the game is safest on your home screen: tap Share, then Add to Home Screen. That copy starts empty, so take this code with you and enter it there.</p><div class="cf"><button id="codeX"></button><button id="codeGo"></button></div></div></div>
 
 <div id="sure" hidden><div class="box"><h3 id="sureT"></h3><p id="sureP"></p><div class="sf"><button id="sureNo"></button><button id="sureYes"></button></div></div></div>
@@ -2369,8 +2376,8 @@ if(S.coins<10){await say([[SM,'Hints cost ten coins. Club rules.'],[SG,'Five.'],
 const s=pool.sort((a,b)=>a.r-b.r)[S.hintN%pool.length];S.hintN++;S.coins-=10;sfx.coin();updHud();save();
 await say([[SM,'Ten coins, thank you. Okay, lean in...'],[SM,HINTS[s.id]],[SE,"Shh! It's a secret!"]])}
 async function sellFlow(){if(!S.satchel.length){await say([[SM,"Your satchel's empty, Gus! Go and find some flowers."]]);return}
-const opts=S.satchel.map(x=>({t:SPI[x.id].name+(x.id===S.wish?' (wish!)':''),r:GR[x.g][0]+' · '+x.cm+'cm'+(x.vis?' ★':''),icon:SPI[x.id]}));opts.push('Never mind');
-const i=await ask(SM,'Ooh, show us! Which one?',opts);if(i>=S.satchel.length)return;await haggle(i)}
+/* stay at the page until there is nothing left, or Done */
+while(S.satchel.length){const i=await pickSale();if(i<0)return;await haggle(i)}}
 async function hatShop(){if(!S.seen.shop){S.seen.shop=1;await say([[SE,'Welcome to my hat stall! I made them all myself.'],[SM,'Mostly with glue.']])}
 for(;;){const h=S.hat==='auto'?(season==='winter'?'beanie':'straw'):null;const opts=[{t:season==='winter'?'Woolly beanie':'Straw hat',r:S.hat==='auto'?'Wearing':'Free',hat:season==='winter'?'party':'straw'}].concat(HAT_LIST.map(x=>({t:x.n,r:S.hat===x.id?'Wearing':S.hats.includes(x.id)?'Owned':x.p+' coins',hat:x.id})));opts[0].hat='straw';const mask=S.q.reefSeen&&!S.q.snork;if(mask)opts.push({t:'Mask and snorkel',r:PRICE+' coins'});opts.push('Done');
 const i=await ask(SE,'Which one do you like?',opts);if(i===opts.length-1)return;
@@ -2400,7 +2407,9 @@ const GUSL=['Hmm. I couldn\'t possibly.','Look at these petals, Magnús. LOOK at
 const KIDHIT=[[SM,'Hmm... OFFER?'],[SM,'Okay, OFFER. That\'s my pocket money!'],[SE,'Pleeease Magnús! Give OFFER!'],[SM,'How does he DO that? OFFER.'],[SM,"Erika, don't look at his eyes! ...OFFER."]];
 const KIDMISS=[[SM,'No way!'],[SE,'Too much, Gus!'],[SE,'Hmph!'],[SM,'Nope! Nice try.'],[SM,"Ha! I've been practising!"]];
 const GBUYL=["I'll give you three coins and a compliment.",'Hmm. You\'ve been practising.','A respectable counter. For a five-year-old.','Fine. FINE. You drive a hard bargain, small human.'];
-function haggle(i){return new Promise(r=>{hagRes=r;const x=S.satchel[i],s=SPI[x.id],isW=x.id===S.wish&&playAs!=='erika',gb=playAs==='erika';const V=Math.round(VAL[s.r]*GR[x.g][1]*(isW?1.6:1)*(x.vis?2:1));
+/* what a sample is worth to whoever is buying */
+const worth=x=>Math.round(VAL[SPI[x.id].r]*GR[x.g][1]*(x.id===S.wish&&playAs!=='erika'?1.6:1)*(x.vis?2:1));
+function haggle(i){return new Promise(r=>{hagRes=r;const x=S.satchel[i],s=SPI[x.id],isW=x.id===S.wish&&playAs!=='erika',gb=playAs==='erika';const V=worth(x);
 H={i,V,offer:Math.max(1,Math.round(V*(gb?.55:.75))),max:Math.round(V*(gb?1.5:2.3)),hearts:3,zw:gb?.28:.4,zc:.5,pos:0,dir:1,sp:gb?.9:.7,lock:0,end:0,streak:0,walk:false,isW,gb};newZone();
 mode='haggle';want='haggle';$('dlg').hidden=false;$('dopts').hidden=true;$('hag').hidden=false;renderHag();liftPad();
 if(gb)showLine(SG,`A ${s.name}. Hmm. I'll give you ${H.offer} coins. Generous, frankly.`);
@@ -2448,7 +2457,7 @@ for(;;){const o=['Sell to Gus'];if(S.q.crownDone)o.push('Maypole dance!');o.push
 if(o[i]==='Bye!'){await say([[SG,'Farewell. Come back richer. In flowers.']]);endTalk();return}
 if(o[i]==='Maypole dance!'){await maypoleDance(false);return}
 if(!S.satchel.length){await say([[SG,'Your basket is empty, small human.']]);continue}
-const opts=S.satchel.map(x=>({t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm',icon:SPI[x.id]}));opts.push('Never mind');const k=await ask(SG,'Show me what you have.',opts);if(k<S.satchel.length)await haggle(k)}}
+while(S.satchel.length){const k=await pickSale();if(k<0)break;await haggle(k)}}}
 
 /* ===== particles ===== */
 const parts=[],ppool={glow:[],petal:[],dirt:[]},petalG=(()=>{const s=new T.Shape();s.moveTo(-.1,0);s.quadraticCurveTo(-.01,.1,.1,0);s.quadraticCurveTo(-.01,-.1,-.1,0);return new T.ShapeGeometry(s,5)})(),
@@ -2952,13 +2961,13 @@ else if(n.k==='clover'){if(clover>=3){hint('Your paws are full of clover!',2);re
 else if(n.k==='feed')feedBunny(n.b);else if(n.k==='spot')n.sp.act()}
 else if(mode==='golf')golfA();else if(mode==='mg')MG.a()
 else if(mode==='dialog'){if(optOn)pickOpt(optIdx);else advance()}
-else if(mode==='haggle')hagTap();else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='credits')skipCredits()}
+else if(mode==='sell')sellAct();else if(mode==='haggle')hagTap();else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='credits')skipCredits()}
 function actB(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play'){if(pl.gr&&pl.pose===''){pl.vy=10.6;pl.gr=false;sfx.jump()}}
 else if(mode==='golf')golfStop();else if(mode==='mg')MG.b()
 else if(mode==='dialog'){if(optOn)pickOpt(dCur.o.length-1);else advance()}
-else if(mode==='haggle'){if(H&&!H.end&&H.lock<=0)deal()}
+else if(mode==='sell')sellDone();else if(mode==='haggle'){if(H&&!H.end&&H.lock<=0)deal()}
 else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='credits')skipCredits()}
-function actS(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play')openJournal();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='haggle')walkAway();else if(mode==='credits')skipCredits()}
+function actS(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play')openJournal();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='sell')sellDone();else if(mode==='haggle')walkAway();else if(mode==='credits')skipCredits()}
 $('bA').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();initAudio();act()});
 $('bB').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();actB()});
 $('bS').addEventListener('click',e=>{e.stopPropagation();actS()});
@@ -2988,6 +2997,7 @@ if(sure){e.preventDefault();if(k.startsWith('arrow')||'awsd'.includes(k))surePic
 const ud=k==='arrowup'||k==='arrowdown'||k==='w'||k==='s',dir=k==='arrowup'||k==='w'?-1:1;
 if(mode==='title'&&!$('tmenu').hidden&&ud){tSel=(tSel+dir+tOpts.length)%tOpts.length;renderTitle();sfx.sel();return}
 if(optOn&&ud){const n=dCur.o.length;optIdx=(optIdx+dir+n)%n;markOpt();sfx.sel();e.preventDefault();return}
+if(mode==='sell'){const d={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]}[k];if(d){e.preventDefault();sellKey(...d);return}if(k==='enter'){e.preventDefault();act();return}}
 if(k===' '||k==='z'){e.preventDefault();act()}else if(k==='x'||k==='shift')actB();else if(k==='enter'||k==='escape'||k==='j'){if(mode==='dialog'&&k==='enter')act();else actS()}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(AC)AC.suspend();if(mode!=='title'){S.tday=tday;save()}}else if(AC)AC.resume()});
@@ -6051,7 +6061,7 @@ function renderMap(grid){const c=document.createElement('canvas');c.id='jmap';c.
 const p=document.createElement('p');p.className='mapnote';p.textContent=area==='top'?'The red dot is you. Walk about to draw more.':area==='reef'?'You are out swimming. The map shows the island.':'You are underground. The map shows the island above.';grid.appendChild(p)}
 
 /* lists that carry on past the bottom (or top) fade out there, so you know to scroll */
-{const lists=['dopts','jgrid','jdet','mgo'].map($);let t=0;const mark=el=>{const up=el.scrollTop>4,down=el.scrollHeight-el.scrollTop-el.clientHeight>4;el.classList.toggle('more-up',up);el.classList.toggle('more-down',down)};
+{const lists=['dopts','sgrid','jgrid','jdet','mgo'].map($);let t=0;const mark=el=>{const up=el.scrollTop>4,down=el.scrollHeight-el.scrollTop-el.clientHeight>4;el.classList.toggle('more-up',up);el.classList.toggle('more-down',down)};
 lists.forEach(el=>el.addEventListener('scroll',()=>mark(el),{passive:true}));
 perFrame.push(dt=>{t-=dt;if(t>0)return;t=.15;lists.forEach(el=>{if(el.clientHeight)mark(el)})})}
 
@@ -6422,6 +6432,57 @@ const putOn=()=>[[ERI,'erika'],[MAG,'magnus']].forEach(([k,who])=>{const list=WE
  if(k.outfit!==name){k.outfit=name;dressKid(k,WARDROBE[who][name])}});
 perFrame.push(putOn);onSeason.push(putOn);putOn();
 
+/* ===== selling: a page of the satchel to pick from, newest first ===== */
+const SORTS={new:['Newest',(a,b)=>b.i-a.i],price:['Top price',(a,b)=>b.v-a.v||b.i-a.i],name:['A to Z',(a,b)=>a.s.name.localeCompare(b.s.name)||b.v-a.v||b.i-a.i]};
+let sellSort='new';try{const v=localStorage.getItem('fp64sort');if(SORTS[v])sellSort=v}catch(e){}
+let sellRes=null,sellAt=0,sellEl=null;
+/* a word on anything you might be sorry to sell */
+function sellTag(x){if(playAs==='erika')return'';
+if(x.id===S.wish)return'Wish';
+if(S.q.crownAsk&&!S.q.crownDone&&CROWN[season].includes(x.id))return'Crown';
+if(S.q.fairAsk&&!S.q.fairDone&&x.g==='S'&&SPI[x.id].r>=3)return'Fair';
+return''}
+/* resolves with the sample's place in the satchel, or -1 */
+function pickSale(){return new Promise(r=>{sellRes=r;sellAt=performance.now();sellEl=null;mode='sell';$('dlg').hidden=true;$('hint').hidden=true;liftPad();$('sell').hidden=false;renderSale();$('sgrid').scrollTop=0})}
+function sellDone(i=-1){if(!sellRes)return;const r=sellRes;sellRes=null;$('sell').hidden=true;mode='dialog';sfx[i<0?'close':'ok']();r(i)}
+function renderSale(){$('scount').textContent=`${S.satchel.length} in your satchel · ${S.coins} coins`;
+for(const k in SORTS)$('sort-'+k).setAttribute('aria-pressed',k===sellSort);
+const grid=$('sgrid');grid.innerHTML='';sellEl=null;
+S.satchel.map((x,i)=>({x,i,s:SPI[x.id],v:worth(x)})).sort(SORTS[sellSort][1]).forEach(it=>{const{x,s}=it,d=document.createElement('button');d.className='jc';
+const add=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;d.appendChild(e);return e};
+const c=add('canvas');c.width=c.height=104;drawIcon(c,s,false);
+add('div','',s.name);add('div','st',GR[x.g][0]+' · '+x.cm+'cm'+(x.vis?' ★':''));
+const p=add('div','price',String(it.v));p.insertAdjacentHTML('afterbegin','<i class="coin"></i>');p.setAttribute('aria-label',`worth ${it.v} coins`);
+const t=sellTag(x);if(t)add('b','tag',t);
+/* the press that opened the page must not also sell something */
+d.addEventListener('click',()=>{if(performance.now()-sellAt>350)sellDone(it.i)});grid.appendChild(d)})}
+/* keys: move about the page, choose */
+function sellKey(dx,dy){const items=padItems($('sell'));if(!items.length)return;
+const to=sellEl&&sellEl.isConnected?padStep(items,sellEl,dx,dy):$('sgrid').firstElementChild;if(!to)return;
+if(sellEl)sellEl.classList.remove('padsel');sellEl=to;to.classList.add('padsel');to.scrollIntoView({block:'nearest'});sfx.sel()}
+const sellAct=()=>{const e=padEl&&padEl.isConnected&&$('sell').contains(padEl)?padEl:sellEl;if(e&&e.isConnected)e.click()};
+for(const k in SORTS)$('sort-'+k).addEventListener('click',()=>{sellSort=k;try{localStorage.setItem('fp64sort',k)}catch(e){}sfx.sel();renderSale();$('sgrid').scrollTop=0});
+$('sDone').addEventListener('click',()=>sellDone());
+
+document.head.appendChild(document.createElement('style')).textContent=`
+#sell{position:fixed;inset:0;background:rgba(30,18,12,.55);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:7}
+#sell[hidden]{display:none}
+#sell .jp{display:flex;flex-direction:column;height:auto;max-height:100%;overflow:hidden}
+#sell .jh,#sell .jtabs,#sell #sDone{flex:none}
+#sell .jtabs button{color:var(--l-ink)}#sell .jtabs button[aria-pressed=true]{color:#fff}
+#sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-rows:max-content;gap:12px 10px;padding:8px 4px 6px;overflow-y:auto;flex:0 1 auto;min-height:0;align-content:start}
+#sgrid .jc{justify-content:flex-start}
+#sgrid canvas{width:58px;height:58px}
+#sgrid .price{display:flex;align-items:center;gap:4px;margin-top:auto;font-size:19px;color:var(--l-heading)}
+#sgrid .price .coin{width:15px;height:15px;flex:none}
+#sgrid .tag{position:absolute;top:8px;right:-3px;background:var(--l-accent);color:#fff;border-radius:999px;padding:1px 7px;font-size:14px;font-weight:700}
+#sDone{align-self:center;min-width:160px;min-height:44px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
+@media(max-width:600px){#sgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}#sgrid .jc{font-size:16px}}
+@media(max-width:360px){#sgrid canvas{width:46px;height:46px}#sgrid .tag{font-size:12px}}
+/* sideways: the heading and sort buttons share a line, to leave room for flowers */
+@media(orientation:landscape) and (max-height:500px){#sell .jp{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;max-height:100%}
+#sell .jh{grid-area:1/1;align-items:center;justify-content:flex-start}#sell .jtabs{grid-area:1/2}#sgrid{grid-area:2/1/3/3}#sDone{grid-area:3/1/4/3;justify-self:center;min-height:36px}#sgrid canvas{width:44px;height:44px}}`;
+
 /* ===== game controller (Xbox, or any pad the browser knows) ===== */
 /* Left stick or d-pad walks, A acts, B jumps (hold it with the Propeller Cap), Menu or Y opens the journal.
    On menus the stick or d-pad moves the highlight, A chooses and B goes back. In the games drawn on a card
@@ -6443,7 +6504,7 @@ function padRead(){const b={};let x=0,y=0,ry=0;
  return{b,x,y,ry,m:Math.hypot(x,y)}}
 /* what the pad is talking to, front-most first */
 function padTop(){return sure?'sure':!artBox.hidden?'art':codeOpen()?'code':mode==='title'?($('tmenu').hidden?'press':'title'):mode==='dialog'&&optOn?'opts':mode==='journal'?'journal':mode==='mg'&&!$('mg').hidden?'mg':mode}
-const padRoot={art:()=>artBox,code:()=>$('code'),title:()=>$('tmenu'),journal:()=>$('jour'),mg:()=>$('mg')};
+const padRoot={art:()=>artBox,code:()=>$('code'),title:()=>$('tmenu'),journal:()=>$('jour'),sell:()=>$('sell'),mg:()=>$('mg')};
 const padItems=root=>[...root.querySelectorAll('button,textarea')].filter(e=>e.getClientRects().length);
 const padMid=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
 const padDist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
@@ -6462,7 +6523,7 @@ function padMenu(top,dx,dy){
 function padA(top){if(top==='sure')return sureAct();if(top==='press'||top==='title')return titleA();
  if(top==='opts'){if(performance.now()-optAt>350)pickOpt(optIdx);return}
  if(top==='mg'&&!padDot.hidden)return padTap();
- if(top==='art'||top==='code'||top==='journal'||(top==='mg'&&padEl)){if(!padEl)return;if(padEl.tagName==='TEXTAREA')padEl.focus();else padEl.click();return}
+ if(top==='art'||top==='code'||top==='journal'||top==='sell'||(top==='mg'&&padEl)){if(!padEl)return;if(padEl.tagName==='TEXTAREA')padEl.focus();else padEl.click();return}
  act()}
 function padB(top){if(top==='art')return closeArt();actB()}
 function padTap(){const r=mg.getBoundingClientRect();padDot.style.left=r.left+padCur.x/600*r.width+'px';padDot.style.top=r.top+padCur.y/600*r.height+'px';MG.tap(padCur.x,padCur.y)}
