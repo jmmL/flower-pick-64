@@ -216,6 +216,11 @@ ghost(){const c=(u)=>mix(0xa8ffd0,0xfaffff,u*1.6),w=(az,up,len,wid)=>petal(len,w
 const tail=(sg)=>{const pts=[[sg*.04,-.08,.04],[sg*.17,-.16,.07],[sg*.2,-.31,.08],[sg*.11,-.43,.08],[sg*.16,-.52,.08]];return stalk(pts,.022,0xd8ffe8)};
 return{hy:.74,face:1,head:[w(0,1.57,.3,.13),w(0,.35,.34,.1),w(0,2.79,.34,.1),w(0,-.5,.22,.09),w(0,3.64,.22,.09),petal(.18,.26,c,{shape:'broad',cup:.3}).rotateX(Math.PI/2).rotateZ(-Math.PI/2).translate(0,0,.05),...tail(1),...tail(-1),ball(.045,0xf8ffc0,0,0,.07,1,1)],
 stem:[...stalk([[0,0,0],[.09,.3,-.04],[-.06,.55,-.05],[0,.74,-.02]],.013,[1.8,2,2]),...ring(5,()=>merge(stalk([[0,.03,0],[.14,.06,0],[.27,.01,0]],.014,[2.4,2.2,2.2])))]}},
+/* autumn: tall velvety spires set with wide pale-pink cups, each with a plum-dark centre */
+mallow(){const bloom=(x,y,z,s,l)=>place([...ring(5,i=>petal(.21,.19,(u)=>u<.3?0x8a1860:mix(0xf0609c,0xffc4e0,(u-.3)*1.5),{shape:'heart',cup:.3,lift:.06+i%2*.02,nu:5}).translate(.02,i%2*.01,0)),...stalk([[0,0,0],[0,.11,0]],.014,0xf8d0e8),ball(.032,0xfff0c0,0,.12,0,1,1)],x,y,z,0,s);
+const spire=(x,h,z)=>stalk([[0,0,0],[x*.6,h*.55,z*.6],[x,h,z]],.02,LEAF);
+return{hy:.62,tilt:.7,face:1,head:[...bloom(0,.14,.03,1.2),...bloom(-.24,-.04,.05,.95),...bloom(.23,.0,.02,1),ball(.045,0xd05890,-.09,.27,-.03,1.3),ball(.035,0xd05890,.12,.25,-.03,1.3)],
+stem:[...spire(0,.74,0),...spire(-.23,.57,.04),...spire(.22,.6,.02),...[[.08,.3],[.2,2.5],[.3,4.4],[.42,1.2],[.5,3.5]].map(([y,a])=>leaf(.27,.2,PALE,0,y,0,a,.35,{shape:'heart',tooth:.02}))]}},
 /* summer: a sheaf of thin grey stalks, each topped with a stacked spike of violet-blue */
 lavender(){const head=[];[[-.24,.5,.02],[-.11,.66,-.06],[.02,.76,.02],[.13,.62,.06],[.25,.52,-.02],[0,.54,.12]].forEach(([x,y,z],k)=>{head.push(...stalk([[x*.15,-.1,z*.15],[x,y,z]],.009,0x8aa078));
 for(let j=0;j<6;j++){const t=1-j*.07,px=x*(.15+.85*t),py=-.1+(y+.1)*t,pz=z*(.15+.85*t);for(let i=0;i<3;i++){const a=i*2.1+j+k;head.push(ball(.028,j===0?0xb8a8ff:(i+j)%2?0x6a58d8:0x8a70f0,px+Math.cos(a)*.028,py,pz+Math.sin(a)*.028,1.35))}}});
