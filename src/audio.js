@@ -157,7 +157,7 @@ function chirp(){if(!AC)return;const t=AC.currentTime,base=rand(2200,3800),n=2+(
 function cricket(){if(!AC)return;const t=AC.currentTime,f=rand(4200,4800),p=rand(-.9,.9);for(let i=0;i<3;i++){const a=osc('sine',f,t+i*.06),g=gn(0.0001,t+i*.06);g.gain.linearRampToValueAtTime(.012,t+i*.06+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.06+.04);a.connect(g);panTo(g,p,sfxBus);a.start(t+i*.06);a.stop(t+i*.06+.05)}}
 /* voices: formant babble */
 const VOW=[[800,1150],[400,1700],[300,2300],[480,850],[350,1900]];
-const VOX={'Gus':[175,.9],'Magnús':[255,1],'Erika':[370,1.05],'Professor Hoot':[140,.8],'Duck':[520,.7],'':[300,1]};
+const VOX={'Gus':[175,.9],'Magnús':[255,1],'Erika':[370,1.05],'Professor Hoot':[140,.8],'Duck':[520,.7],'Robin':[760,.65],'':[300,1]};
 function voice(who,delay=0){if(!AC)return;const[b,sp]=VOX[who]||VOX[''];const t=at(delay),f0=b*rand(.94,1.15),vw=pickOne(VOW),o=osc('sawtooth',f0,t);
 o.frequency.exponentialRampToValueAtTime(f0*(who==='Gus'?1.18:rand(.86,1.04)),t+.055);
 const g=gn(.0001,t);g.gain.linearRampToValueAtTime(.061,t+.014);g.gain.exponentialRampToValueAtTime(.0001,t+.077*sp);

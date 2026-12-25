@@ -249,6 +249,13 @@ body.cine .pad{bottom:max(calc(max(16px,env(safe-area-inset-bottom)) + var(--lif
   <div class="jf"><button id="jSet" aria-pressed="false">Code &amp; settings</button><button id="jClose">Resume</button></div>
 </div></div>
 
+<div id="sell" hidden><div class="jp box">
+  <div class="jh"><h2>Sell a sample</h2><span id="scount"></span></div>
+  <div class="jtabs" role="group" aria-label="Sort by"><button id="sort-new">Newest</button><button id="sort-price">Top price</button><button id="sort-name">A to Z</button></div>
+  <div id="sgrid"></div>
+  <button id="sDone">Done</button>
+</div></div>
+
 <div id="code" hidden><div class="box"><h3 id="codeT"></h3><p id="codeP"></p><div id="codeOut"></div><textarea id="codeIn" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Save code"></textarea><p id="codeMsg" role="status"></p><p id="codeHome">On iPhone, the game is safest on your home screen: tap Share, then Add to Home Screen. That copy starts empty, so take this code with you and enter it there.</p><div class="cf"><button id="codeX"></button><button id="codeGo"></button></div></div></div>
 
 <div id="sure" hidden><div class="box"><h3 id="sureT"></h3><p id="sureP"></p><div class="sf"><button id="sureNo"></button><button id="sureYes"></button></div></div></div>
