@@ -3,7 +3,7 @@
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:6,
+ VERSION:7,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -24,7 +24,8 @@ const CODE={
   ['turtle',s=>s.q.turtle,s=>s.q.turtle=1],
   ...['crumbleKnown','frogsMet','jamPaid','key','firstRain'].map(k=>[k,s=>s.q4&&s.q4[k],s=>s.q4[k]=1]),
   ['opal',s=>s.stats.vis['Opal Butterfly'],s=>s.stats.vis['Opal Butterfly']=1],['robin',s=>s.stats.vis.Robin,s=>s.stats.vis.Robin=1],['nest',s=>s.q.nest,s=>s.q.nest=1],
-  ...['robinCured','robinPaid'].map(k=>[k,s=>s.q4&&s.q4[k],s=>s.q4[k]=1])]};
+  ...['robinCured','robinPaid'].map(k=>[k,s=>s.q4&&s.q4[k],s=>s.q4[k]=1]),
+  ['handheld',s=>s.q.handheld,s=>s.q.handheld=1]]};
 /* the check: extra letters on the end that catch any one wrong letter and any two neighbours swapped.
    New codes have two and start with an L, which version 1 never used; version 1 has three */
 const checker=(abc,mod,size)=>body=>{let sum=body.length,w=1;for(const ch of body){w=w*31%mod;sum=(sum+(abc.indexOf(ch)+1)*w)%mod}
@@ -63,6 +64,8 @@ function makeCode(s,seasonNow){let bits='';
  const tips=CODE.flowers.map(id=>(q.tips||[]).includes(id));if(group(tips.some(Boolean)))list(tips,6);
  /* from version 6: the urchin shells collected, green, pink and purple */
  if(group(q.shells))['g','p','v'].forEach(k=>num(q.shells[k]));
+ /* from version 7: coins earned in all */
+ num(s.earned);
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -108,6 +111,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(version>=4&&get(1)){q.wishes=num();q.jars=[];for(let i=0,k=get(3);i<k;i++){const id=CODE.flowers[get(6)];if(SPI[id])q.jars.push(id)}}
   if(version>=5&&get(1))q.tips=list(6).map(i=>CODE.flowers[i]).filter(id=>SPI[id]);
   if(version>=6&&get(1)){q.shells={};['g','p','v'].forEach(k=>{const n=num();if(n)q.shells[k]=n})}
+  if(version>=7)s.earned=num();
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 

@@ -2365,6 +2365,7 @@ if(S.q.crownAsk&&!S.q.crownDone)o.push(['Give Erika the crown flowers',giveCrown
 if(S.q.fairAsk&&!S.q.fairDone)o.push(['Give Magnús a perfect specimen',giveFair]);
 if(S.q.crownDone)o.push(['Maypole dance!',()=>maypoleDance(false)]);
 if(picnicFood())o.push(['Picnic at the well',picnic]);
+if(S.q.handheld)o.push(["Peek at Magnús's game",peekGame]);
 o.push(['Buy a hint (10 coins)',buyHint],["What's Erika wishing for?",askWish],['See you later!',null]);
 const i=await ask(SM,first?'What can we do for you?':'Anything else?',o.map(x=>x[0]));first=false;
 if(!o[i][1]){await say([[SE,pickOne(['Bye bye!','See you, Gus!','Bring pretty ones!','Bye Gussy!'])]]);endTalk();return}
@@ -5836,7 +5837,8 @@ scene.fog.color.multiplyScalar(1-.24*nf);R.setClearColor(scene.fog.color);
 for(const k of KEYS)skyU[k].value.multiplyScalar(1-.24*nf);skyU.haze.value.copy(scene.fog.color)};
 
 /* ===== story moments: the hat stall opens, Magnús gets a goldfish, Erika gets a black cat =====
-   All three are kept in S.q: stall (day it opened), fish and cat (their names). */
+   All three are kept in S.q: stall (day it opened), fish and cat (their names).
+   A fourth, Magnús's handheld, is in handheld.js. */
 
 /* the maypole's ribbons (game2.js) follow the dancers' hands */
 perFrame.push(drawRibbons);
@@ -5846,6 +5848,7 @@ function storyNext(){if(!S.intro)return null;
 if(!S.q.cat&&season==='winter')return catMoment;
 /* saves from before this update that already used the stall get the opening straight away, and keep their hats */
 if(!S.q.stall&&(found()>=4||S.hats.length||S.seen.shop))return stallMoment;
+if(!S.q.handheld&&S.earned>=HANDHELD_AT)return handheldMoment;
 if(S.q.stall&&!S.q.fish&&found()>=7&&S.day>S.q.stall)return fishMoment;
 return null}
 function storyDue(){return!!storyNext()}
@@ -5980,6 +5983,101 @@ purr();burst(q.x,.9,q.z,0xff9ab0,12,{spd:.8,up:2,life:1});ERI.hop=1.5;
 await say([[SE,`${names[i]}! Hello, ${names[i]}. You live with me now. For ever.`],['','Purrrrrrr.']]);save(true);await storyEnd()}
 const catSpot=spot({x:0,z:0,r:1.25,label:'Stroke',on:()=>!!S.q.cat&&catG.visible&&HERO!==ERI&&area==='top',act:()=>{purr();cat.purr=1.8;burst(cat.x,.9,cat.z,0xff9ab0,6,{spd:.6,up:1.8,life:1});hint(pickOne([`${S.q.cat} purrs like a tiny engine.`,`${S.q.cat} bumps your paw with her head.`,`${S.q.cat} allows it. For now.`]),3)}});
 perFrame.push(()=>{catSpot.x=cat.x;catSpot.z=cat.z});
+
+/* ===== Magnús's handheld: once 250 coins have been earned, he buys a little folding console with two
+   screens and a copy of Germ Warfare. Kept in S.q.handheld. It has no name or maker's mark. */
+const HANDHELD_AT=250;
+/* every coin ever earned, spent or not, in S.earned. A save from before this was counted starts from
+   what it still has plus what it can be seen to have spent */
+let earnBook=null,earnSeen=0;
+function tallyCoins(){if(earnBook!==S){earnBook=S;earnSeen=S.coins;
+ if(S.earned===undefined)S.earned=S.coins+10*S.hintN+(S.q.snork?PRICE:0)+S.hats.reduce((t,id)=>t+((HAT_LIST.find(h=>h.id===id)||{}).p||0),0)}
+ S.earned+=Math.max(0,S.coins-earnSeen);earnSeen=S.coins}
+{const before=save;save=show=>{tallyCoins();before(show)}}
+perFrame.push(tallyCoins);
+
+/* --- the games he owns. To add one: push {id,name,has,draw} here, where draw(top,bottom,t) paints the two
+   GW by GH screens, and give it its own story moment and flag. The screens show the last one he has --- */
+const HANDHELD_GAMES=[{id:'germ',name:'Germ Warfare',has:()=>!!S.q.handheld,draw:drawGermWar}];
+function drawGame(t){const g=HANDHELD_GAMES.filter(g=>g.has()).pop()||HANDHELD_GAMES[0];g.draw(...gwScreens.map(c=>c.getContext('2d')),t)}
+
+/* --- Germ Warfare on its screens, in its own look: stained-slide pink, purple germs, a white blood cell --- */
+const GW=96,GH=72,gwScreens=[0,1].map(()=>{const c=document.createElement('canvas');c.width=GW;c.height=GH;return c});
+/* just the letters of the name, 5 wide and 5 tall, one number a row */
+const GWFONT={G:[15,16,19,17,15],E:[31,16,30,16,31],R:[30,17,30,18,17],M:[17,27,21,17,17],W:[17,17,21,27,17],A:[14,17,31,17,17],F:[31,16,30,16,16]};
+function gwWord(g,word,y){let x=(GW-word.length*7+2)>>1;for(const ch of word){GWFONT[ch].forEach((row,j)=>{for(let i=0;i<5;i++)if(row&(16>>i)){g.fillStyle='#e0518a';g.fillRect(x+i+1,y+j*2+1,1,2);g.fillStyle='#fff';g.fillRect(x+i,y+j*2,1,2)}});x+=7}}
+const gwDisc=(g,x,y,r,fill,edge)=>{for(const[rr,col]of[[r,edge],[r-1,fill]]){g.fillStyle=col;for(let j=-rr;j<=rr;j++){const w=Math.round(Math.sqrt(rr*rr-j*j+rr*.8));g.fillRect(Math.round(x)-w,Math.round(y)+j,w*2+1,1)}}};
+/* a short chain of cocci */
+function gwGerm(g,x,y,n,a){for(let i=0;i<n;i++){const px=x+Math.cos(a)*i*4,py=y+Math.sin(a)*i*4+(i&1);gwDisc(g,px,py,3,'#7b35b5','#35104f');g.fillStyle='#c48ae8';g.fillRect(Math.round(px)-1,Math.round(py)-1,1,1)}}
+function gwSlide(g,scroll){g.fillStyle='#c39aab';g.fillRect(0,0,GW,GH);g.fillStyle='#b88a9e';
+for(let j=-1;j<6;j++)for(let i=0;i<7;i++){const x=i*18+(j&1)*9-6,y=j*16+scroll%32;g.fillRect(x,y,14,1);g.fillRect(x,y,1,11);g.fillStyle='#a8748c';g.fillRect(x+6,y+5,3,3);g.fillStyle='#b88a9e'}}
+function drawGermWar(a,b,t){
+/* top screen: the name, and more germs on their way */
+gwSlide(a,t*9);for(let i=0;i<4;i++)gwGerm(a,(i*29+13+Math.sin(t*1.4+i*2)*5)%GW,(i*23+t*8)%(GH+16)-8,2+i%3,i*1.7+t*.6);
+a.fillStyle='rgba(30,16,48,.82)';a.fillRect(0,4,GW,36);gwWord(a,'GERM',9);gwWord(a,'WARFARE',25);
+/* bottom screen: a neutrophil holding them off */
+gwSlide(b,t*9);const hx=48+Math.sin(t*1.1)*26,hy=56;
+for(let i=0;i<3;i++){const k=(t*.55+i/3)%1,x=16+i*31+Math.sin(t*2+i)*4,y=k*40-4;if(k<.78)gwGerm(b,x,y,2+i%2,i*2+t);
+ else{b.fillStyle='#ffd24a';for(let j=0;j<8;j++){const q=j*.785,r=(k-.78)*55;b.fillRect(Math.round(x+Math.cos(q)*r),Math.round(y+Math.sin(q)*r),2,2)}}}
+for(let i=0;i<4;i++){const k=(t*2.2+i/4)%1;gwDisc(b,48+Math.sin((t-k*.45)*1.1)*26,hy-8-k*48,2,'#fff2a8','#d9791f')}
+gwDisc(b,hx,hy+Math.sin(t*5),8,'#f6dbe8','#a9467c');for(const[dx,dy]of[[-3,-1],[1,-3],[3,1],[-1,3]])gwDisc(b,hx+dx,hy+dy+Math.sin(t*5),3,'#6f78c8','#3c3f8c');
+b.fillStyle='rgba(30,16,48,.82)';b.fillRect(0,GH-7,GW,7);b.fillStyle='#e0518a';b.fillRect(3,GH-5,42,3);b.fillStyle='#ffd24a';for(let i=0;i<3;i++)b.fillRect(GW-6-i*6,GH-5,4,3)}
+drawGame(0);
+
+/* --- the handheld itself, small enough for his hands --- */
+const ds=new T.Group(),gwTex=gwScreens.map(c=>{const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;return t});
+{const shell=L(0x3f6fb5),dark=L(0x22242c),lid=new T.Group(),box=(p,w,h,d,m,x,y,z)=>prop(p,new T.BoxGeometry(w,h,d),m,x,y,z);
+const screen=(p,i,x,y,z,rx)=>{box(p,.29,.012,.22,dark,x,y,z).rotation.x=rx;const s=prop(p,new T.PlaneGeometry(.26,.195),B(0xffffff,{map:gwTex[i]}),x,y,z);s.rotation.x=rx-Math.PI/2;s.translateZ(.008)};
+/* the near half lies flat in his paws: screen, a cross on the left, four buttons on the right */
+box(ds,.54,.05,.3,shell,0,0,0);screen(ds,1,0,.022,0,0);
+box(ds,.07,.02,.025,dark,-.205,.03,.01);box(ds,.025,.02,.07,dark,-.205,.03,.01);
+for(const[x,z,c]of[[0,-.032,0x4fb06a],[0,.032,0xf2c25c],[-.032,0,0x5a8ae0],[.032,0,0xe0564a]])prop(ds,new T.CylinderGeometry(.017,.017,.02,10),L(c),.205+x,.03,.01+z);
+/* the far half stands up from the hinge and leans away from him */
+lid.position.set(0,.02,.165);lid.rotation.x=-1.27;box(lid,.54,.04,.3,shell,0,0,.15);
+box(lid,.29,.006,.22,dark,0,.021,.15);
+const s=prop(lid,new T.PlaneGeometry(.26,.195),B(0xffffff,{map:gwTex[0]}),0,.026,.15);s.rotation.set(-Math.PI/2,0,Math.PI);
+prop(lid,Sph(.012,8,6),B(0x8affb0),.19,-.022,.04);
+ds.add(lid);ds.scale.setScalar(1.15);shad(ds);ds.traverse(m=>{if(m.isMesh)m.receiveShadow=false})}
+
+/* He sits over it whenever he is at the club with nothing else to do */
+let dsShow=false;/* true while the scene brings it out */
+const dsWanted=()=>(dsShow||!!S.q.handheld&&MAG.st==='base'&&!isNight())&&!MAG.pose&&!(MAG.hop>0)&&MAG.hold.children.every(c=>c===ds);
+{const before=animKid;animKid=(k,dt)=>{if(k===MAG){const want=dsWanted();if(want!==(ds.parent===MAG.hold))want?MAG.hold.add(ds):MAG.hold.remove(ds)}
+before(k,dt);if(k===MAG&&ds.parent&&!(k.talk>0))k.hd.rotation.x=.3}}
+
+/* --- a close look, held up above the talk box --- */
+let dsBig=null,gwT=0,gwDrawn=0;
+document.head.appendChild(document.createElement('style')).textContent=`
+#ds{position:fixed;z-index:5;left:8px;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 8vh);bottom:calc(var(--lift,0px) + max(12px,env(safe-area-inset-bottom)) + 14px);display:flex;align-items:center;justify-content:center;pointer-events:none}
+#ds canvas{max-width:100%;max-height:100%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+@media(max-height:500px){#ds{top:8px}}`;
+function drawHandheld(){const g=dsBig.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,500,560);
+const panel=(x,y,w,h,r,fill)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fillStyle=fill;g.fill();g.lineWidth=5;g.strokeStyle='#22140e';g.stroke()};
+const dot=(x,y,r,fill)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=fill;g.fill();g.lineWidth=3;g.strokeStyle='#22140e';g.stroke()};
+panel(20,6,460,262,26,'#3f6fb5');panel(130,262,240,18,8,'#2c5590');panel(4,276,492,278,30,'#4a7cc4');
+panel(98,24,304,232,8,'#22242c');g.drawImage(gwScreens[0],106,32,288,216);
+panel(98,296,304,232,8,'#22242c');g.drawImage(gwScreens[1],106,304,288,216);
+panel(30,388,42,14,3,'#22242c');panel(44,374,14,42,3,'#22242c');g.fillStyle='#22242c';g.fillRect(33,391,36,8);
+for(const[x,y,c]of[[0,-22,'#4fb06a'],[0,22,'#f2c25c'],[-22,0,'#5a8ae0'],[22,0,'#e0564a']])dot(449+x,395+y,11,c);
+for(const x of[44,56,68])for(const y of[80,92,104,116]){dot(x,y,2,'#22242c');dot(500-x,y,2,'#22242c')}
+dot(456,252,5,'#8affb0')}
+function showHandheld(on){if(!on){if(dsBig)dsBig.parentNode.remove();dsBig=null;return}
+if(dsBig)return;const d=document.createElement('div');d.id='ds';dsBig=document.createElement('canvas');dsBig.width=500;dsBig.height=560;dsBig.setAttribute('role','img');dsBig.setAttribute('aria-label','A little two-screen console playing Germ Warfare');d.appendChild(dsBig);document.body.appendChild(d);drawHandheld()}
+/* redraw a dozen times a second, and only while someone can see it */
+perFrame.push(dt=>{gwT+=dt;if(dsBig&&mode==='title')showHandheld(false);
+if(gwT-gwDrawn<.08||!dsBig&&!(ds.parent&&area==='top'&&Math.hypot(pl.x-MAG.x,pl.z-MAG.z)<14))return;gwDrawn=gwT;
+drawGame(gwT);gwTex.forEach(t=>t.needsUpdate=true);if(dsBig)drawHandheld()});
+const bleeps=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tweet(i*.09,f,f,.08,.05,'square'));
+
+async function handheldMoment(){
+await storyStart(BASE.x,BASE.z,[.2,2.7,5.2],[0,1,0],[[MAG,.1,.3,0],[ERI,-1.35,.1,.6],[GUS,1.5,.7,-1.2]],CYAW,[-1.6,1.2]);
+await say([[SE,'Gus has had SO many coins off us. I did a sum.'],[SM,'So I counted mine. I have been saving since for ever.']]);
+dsShow=true;sfx.magic();burst(MAG.x,1.3,MAG.z,[0xfff6d0,0x9ad8ff,0xffc0d8],26,{spd:1.6,up:2.5});MAG.hop=.6;await wait(.9);
+showHandheld(true);bleeps();
+await say([[SM,'LOOK. It folds. It has two screens. TWO.'],[SM,'And I got a game. Germ Warfare! You are a white blood cell, and you zap germs.'],[SE,'Is that germ me? I had a cold.'],[SM,"It's very educational. I can say neutrophil now."],[SG,'What would you take for it?'],[SM,'NO.']]);
+showHandheld(false);S.q.handheld=1;save(true);await storyEnd();dsShow=false}
+async function peekGame(){showHandheld(true);bleeps();
+await say([[SM,pickOne(['No touching. You have soil on your paws.','I am on the lungs. It is extremely serious down there.','Watch this! Zap. ZAP. Did you see?','I nearly beat the big one. Then Mum said tea.'])]]);showHandheld(false)}
 
 /* ===== garden visitors: what is planted in Gus's Garden decides who turns up ===== */
 /* The game never lists the recipes. The sign asks questions, the journal keeps who has been, and finding out
@@ -6507,7 +6605,7 @@ document.head.appendChild(document.createElement('style')).textContent=`
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:6,
+ VERSION:7,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -6528,7 +6626,8 @@ const CODE={
   ['turtle',s=>s.q.turtle,s=>s.q.turtle=1],
   ...['crumbleKnown','frogsMet','jamPaid','key','firstRain'].map(k=>[k,s=>s.q4&&s.q4[k],s=>s.q4[k]=1]),
   ['opal',s=>s.stats.vis['Opal Butterfly'],s=>s.stats.vis['Opal Butterfly']=1],['robin',s=>s.stats.vis.Robin,s=>s.stats.vis.Robin=1],['nest',s=>s.q.nest,s=>s.q.nest=1],
-  ...['robinCured','robinPaid'].map(k=>[k,s=>s.q4&&s.q4[k],s=>s.q4[k]=1])]};
+  ...['robinCured','robinPaid'].map(k=>[k,s=>s.q4&&s.q4[k],s=>s.q4[k]=1]),
+  ['handheld',s=>s.q.handheld,s=>s.q.handheld=1]]};
 /* the check: extra letters on the end that catch any one wrong letter and any two neighbours swapped.
    New codes have two and start with an L, which version 1 never used; version 1 has three */
 const checker=(abc,mod,size)=>body=>{let sum=body.length,w=1;for(const ch of body){w=w*31%mod;sum=(sum+(abc.indexOf(ch)+1)*w)%mod}
@@ -6567,6 +6666,8 @@ function makeCode(s,seasonNow){let bits='';
  const tips=CODE.flowers.map(id=>(q.tips||[]).includes(id));if(group(tips.some(Boolean)))list(tips,6);
  /* from version 6: the urchin shells collected, green, pink and purple */
  if(group(q.shells))['g','p','v'].forEach(k=>num(q.shells[k]));
+ /* from version 7: coins earned in all */
+ num(s.earned);
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -6612,6 +6713,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(version>=4&&get(1)){q.wishes=num();q.jars=[];for(let i=0,k=get(3);i<k;i++){const id=CODE.flowers[get(6)];if(SPI[id])q.jars.push(id)}}
   if(version>=5&&get(1))q.tips=list(6).map(i=>CODE.flowers[i]).filter(id=>SPI[id]);
   if(version>=6&&get(1)){q.shells={};['g','p','v'].forEach(k=>{const n=num();if(n)q.shells[k]=n})}
+  if(version>=7)s.earned=num();
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
