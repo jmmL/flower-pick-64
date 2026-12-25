@@ -19,7 +19,7 @@ function padRead(){const b={};let x=0,y=0,ry=0;
  return{b,x,y,ry,m:Math.hypot(x,y)}}
 /* what the pad is talking to, front-most first */
 function padTop(){return sure?'sure':!artBox.hidden?'art':codeOpen()?'code':mode==='title'?($('tmenu').hidden?'press':'title'):mode==='dialog'&&optOn?'opts':mode==='journal'?'journal':mode==='mg'&&!$('mg').hidden?'mg':mode}
-const padRoot={art:()=>artBox,code:()=>$('code'),title:()=>$('tmenu'),journal:()=>$('jour'),mg:()=>$('mg')};
+const padRoot={art:()=>artBox,code:()=>$('code'),title:()=>$('tmenu'),journal:()=>$('jour'),sell:()=>$('sell'),mg:()=>$('mg')};
 const padItems=root=>[...root.querySelectorAll('button,textarea')].filter(e=>e.getClientRects().length);
 const padMid=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
 const padDist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
@@ -38,7 +38,7 @@ function padMenu(top,dx,dy){
 function padA(top){if(top==='sure')return sureAct();if(top==='press'||top==='title')return titleA();
  if(top==='opts'){if(performance.now()-optAt>350)pickOpt(optIdx);return}
  if(top==='mg'&&!padDot.hidden)return padTap();
- if(top==='art'||top==='code'||top==='journal'||(top==='mg'&&padEl)){if(!padEl)return;if(padEl.tagName==='TEXTAREA')padEl.focus();else padEl.click();return}
+ if(top==='art'||top==='code'||top==='journal'||top==='sell'||(top==='mg'&&padEl)){if(!padEl)return;if(padEl.tagName==='TEXTAREA')padEl.focus();else padEl.click();return}
  act()}
 function padB(top){if(top==='art')return closeArt();actB()}
 function padTap(){const r=mg.getBoundingClientRect();padDot.style.left=r.left+padCur.x/600*r.width+'px';padDot.style.top=r.top+padCur.y/600*r.height+'px';MG.tap(padCur.x,padCur.y)}

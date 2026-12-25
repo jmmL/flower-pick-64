@@ -248,6 +248,13 @@ body.cine .pad{bottom:max(calc(max(16px,env(safe-area-inset-bottom)) + var(--lif
   <div class="jf"><button id="jSet" aria-pressed="false">Code &amp; settings</button><button id="jClose">Resume</button></div>
 </div></div>
 
+<div id="sell" hidden><div class="jp box">
+  <div class="jh"><h2>Sell a sample</h2><span id="scount"></span></div>
+  <div class="jtabs" role="group" aria-label="Sort by"><button id="sort-new">Newest</button><button id="sort-price">Top price</button><button id="sort-name">A to Z</button></div>
+  <div id="sgrid"></div>
+  <button id="sDone">Done</button>
+</div></div>
+
 <div id="code" hidden><div class="box"><h3 id="codeT"></h3><p id="codeP"></p><div id="codeOut"></div><textarea id="codeIn" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Save code"></textarea><p id="codeMsg" role="status"></p><p id="codeHome">On iPhone, the game is safest on your home screen: tap Share, then Add to Home Screen. That copy starts empty, so take this code with you and enter it there.</p><div class="cf"><button id="codeX"></button><button id="codeGo"></button></div></div></div>
 
 <div id="sure" hidden><div class="box"><h3 id="sureT"></h3><p id="sureP"></p><div class="sf"><button id="sureNo"></button><button id="sureYes"></button></div></div></div>
@@ -341,6 +348,8 @@ let season='summer';
 const glowT=ctex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.7)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
 const flakeT=glowT;
 const sparkT=ctex(64,64,g=>{g.translate(32,32);const r=g.createRadialGradient(0,0,0,0,0,14);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(-32,-32,64,64);g.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(-2.5,0);g.lineTo(0,-31);g.lineTo(2.5,0);g.fill()}});
+/* the sparkle over a flower: a fat four-point star with a dark edge, so its colour stands out on grass, snow and sky */
+const starT=ctex(64,64,g=>{g.translate(32,32);g.beginPath();g.moveTo(0,-29);for(let i=0;i<4;i++){g.quadraticCurveTo(5,-5,29,0);g.rotate(Math.PI/2)}g.closePath();g.lineJoin='round';g.strokeStyle='#4a3426';g.lineWidth=5;g.stroke();g.fillStyle='#fff';g.fill()});
 
 /* --- textures --- */
 const blots=(g,n,cols,a,b,W)=>{for(let i=0;i<n;i++){const x=rnd()*W,y=rnd()*W,r=a+rnd()*(b-a);g.fillStyle=cols[rnd()*cols.length|0];for(const dx of[-W,0,W])for(const dy of[-W,0,W]){g.beginPath();g.arc(x+dx,y+dy,r,0,7);g.fill()}}};
@@ -836,7 +845,7 @@ for(let k=0,n=0;k<600&&n<44;k++){const x=3+(rnd()*2-1)*15,z=-27+(rnd()*2-1)*14;i
 [[-20.4,-27.2],[-19.2,-22.6],[-20,-33],[-19.4,-37],[-23.6,-30.2],[-23.2,-23.6],[-16,-38.6],[-12,-38.8],[-8,-38.6],[-3.6,-37],[-3.4,-33],[-3.2,-29],[-3.6,-25],[-7,-22.2]].forEach(([x,z])=>tree(x,z,.95+rnd()*.3));
 /* the last four have foxgloves and bluebells at their feet, and the first of them the owl */
 tree(0,-20,1);tree(14,-19,1.1);tree(17,-32,.9);tree(-2,-37,1);
-[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-6,2.1).x,cot(-6,2.1).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
+[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-8.2,.4).x,cot(-8.2,.4).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
 topM.onBeforeCompile=shoreM.onBeforeCompile=cloudy;
 /* swaying grass, which bends out of the way of whoever walks through it: uHero is where they are, and how much */
 const grassM=L(0xffffff,{vertexColors:true}),heroU={value:new T.Vector3()};
@@ -1709,6 +1718,11 @@ ghost(){const c=(u)=>mix(0xa8ffd0,0xfaffff,u*1.6),w=(az,up,len,wid)=>petal(len,w
 const tail=(sg)=>{const pts=[[sg*.04,-.08,.04],[sg*.17,-.16,.07],[sg*.2,-.31,.08],[sg*.11,-.43,.08],[sg*.16,-.52,.08]];return stalk(pts,.022,0xd8ffe8)};
 return{hy:.74,face:1,head:[w(0,1.57,.3,.13),w(0,.35,.34,.1),w(0,2.79,.34,.1),w(0,-.5,.22,.09),w(0,3.64,.22,.09),petal(.18,.26,c,{shape:'broad',cup:.3}).rotateX(Math.PI/2).rotateZ(-Math.PI/2).translate(0,0,.05),...tail(1),...tail(-1),ball(.045,0xf8ffc0,0,0,.07,1,1)],
 stem:[...stalk([[0,0,0],[.09,.3,-.04],[-.06,.55,-.05],[0,.74,-.02]],.013,[1.8,2,2]),...ring(5,()=>merge(stalk([[0,.03,0],[.14,.06,0],[.27,.01,0]],.014,[2.4,2.2,2.2])))]}},
+/* autumn: tall velvety spires set with wide pale-pink cups, each with a plum-dark centre */
+mallow(){const bloom=(x,y,z,s,l)=>place([...ring(5,i=>petal(.21,.19,(u)=>u<.3?0x8a1860:mix(0xf0609c,0xffc4e0,(u-.3)*1.5),{shape:'heart',cup:.3,lift:.06+i%2*.02,nu:5}).translate(.02,i%2*.01,0)),...stalk([[0,0,0],[0,.11,0]],.014,0xf8d0e8),ball(.032,0xfff0c0,0,.12,0,1,1)],x,y,z,0,s);
+const spire=(x,h,z)=>stalk([[0,0,0],[x*.6,h*.55,z*.6],[x,h,z]],.02,LEAF);
+return{hy:.62,tilt:.7,face:1,head:[...bloom(0,.14,.03,1.2),...bloom(-.24,-.04,.05,.95),...bloom(.23,.0,.02,1),ball(.045,0xd05890,-.09,.27,-.03,1.3),ball(.035,0xd05890,.12,.25,-.03,1.3)],
+stem:[...spire(0,.74,0),...spire(-.23,.57,.04),...spire(.22,.6,.02),...[[.08,.3],[.2,2.5],[.3,4.4],[.42,1.2],[.5,3.5]].map(([y,a])=>leaf(.27,.2,PALE,0,y,0,a,.35,{shape:'heart',tooth:.02}))]}},
 /* summer: a sheaf of thin grey stalks, each topped with a stacked spike of violet-blue */
 lavender(){const head=[];[[-.24,.5,.02],[-.11,.66,-.06],[.02,.76,.02],[.13,.62,.06],[.25,.52,-.02],[0,.54,.12]].forEach(([x,y,z],k)=>{head.push(...stalk([[x*.15,-.1,z*.15],[x,y,z]],.009,0x8aa078));
 for(let j=0;j<6;j++){const t=1-j*.07,px=x*(.15+.85*t),py=-.1+(y+.1)*t,pz=z*(.15+.85*t);for(let i=0;i<3;i++){const a=i*2.1+j+k;head.push(ball(.028,j===0?0xb8a8ff:(i+j)%2?0x6a58d8:0x8a70f0,px+Math.cos(a)*.028,py,pz+Math.sin(a)*.028,1.35))}}});
@@ -2346,7 +2360,7 @@ if(storyDue())return storyMoment();
 if(playAs==='erika')return erikaTalk();
 if(!S.intro)return introTalk();
 while(rankDue()>S.rank){const r=await rankCeremony(S.rank+1);if(r==='exit')return}
-if(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1){S.q.fairAsk=1;save();await say([[SM,"Gus, I need your help. It's the Junior Science Fair soon."],[SM,"Professor Hoot is judging. Last year I brought a rock. It came third. Out of three."],[SM,"This year I want to bring a PERFECT specimen. Three stars or rarer. The sparkly ones!"],[SE,"Perfect ones have sparkles. And they're all the way open."]]);return kidsMenu(false)}
+if(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1){S.q.fairAsk=1;save();await say([[SM,"Gus, I need your help. It's the Junior Science Fair soon."],[SM,"Professor Hoot is judging. Last year I brought a rock. It came third. Out of three."],[SM,"This year I want to bring a PERFECT specimen. Three stars or rarer."],[SE,"Perfect ones sparkle gold! Or orange, if we've never had one before."]]);return kidsMenu(false)}
 if(!S.q.crownAsk&&found()>=5){S.q.crownAsk=1;save();const need=CROWN[season].map(id=>SPI[id].name);await say([[SE,'Gus... can you help me with something? It\'s really important.'],[SE,`I want to make a flower crown! I need a ${need.slice(0,-1).join(', ')} and a ${need[need.length-1]}.`],[SM,"If she gets a crown, she wants a maypole dance. With ribbons. And everyone has to dance."],[SE,'EVERYONE.']]);return kidsMenu(false)}
 return kidsMenu(true)}
 async function kidsMenu(first){if(first)await say(greet());
@@ -2373,8 +2387,8 @@ if(S.coins<10){await say([[SM,'Hints cost ten coins. Club rules.'],[SG,'Five.'],
 const s=pool.sort((a,b)=>a.r-b.r)[S.hintN%pool.length];S.hintN++;S.coins-=10;sfx.coin();updHud();save();
 await say([[SM,'Ten coins, thank you. Okay, lean in...'],[SM,HINTS[s.id]],[SE,"Shh! It's a secret!"]])}
 async function sellFlow(){if(!S.satchel.length){await say([[SM,"Your satchel's empty, Gus! Go and find some flowers."]]);return}
-const opts=S.satchel.map(x=>({t:SPI[x.id].name+(x.id===S.wish?' (wish!)':''),r:GR[x.g][0]+' · '+x.cm+'cm'+(x.vis?' ★':''),icon:SPI[x.id]}));opts.push('Never mind');
-const i=await ask(SM,'Ooh, show us! Which one?',opts);if(i>=S.satchel.length)return;await haggle(i)}
+/* stay at the page until there is nothing left, or Done */
+while(S.satchel.length){const i=await pickSale();if(i<0)return;await haggle(i)}}
 async function hatShop(){if(!S.seen.shop){S.seen.shop=1;await say([[SE,'Welcome to my hat stall! I made them all myself.'],[SM,'Mostly with glue.']])}
 for(;;){const h=S.hat==='auto'?(season==='winter'?'beanie':'straw'):null;const opts=[{t:season==='winter'?'Woolly beanie':'Straw hat',r:S.hat==='auto'?'Wearing':'Free',hat:season==='winter'?'party':'straw'}].concat(HAT_LIST.map(x=>({t:x.n,r:S.hat===x.id?'Wearing':S.hats.includes(x.id)?'Owned':x.p+' coins',hat:x.id})));opts[0].hat='straw';const mask=S.q.reefSeen&&!S.q.snork;if(mask)opts.push({t:'Mask and snorkel',r:PRICE+' coins'});opts.push('Done');
 const i=await ask(SE,'Which one do you like?',opts);if(i===opts.length-1)return;
@@ -2389,13 +2403,13 @@ await say([[SE,`The ${x.n}! ${x.d}`]]);const yes=await ask(SE,`That's ${x.p} coi
 if(!S.seen.disc){S.seen.disc=1;await say([[SG,'How about-'],[SM,"Don't even try. Erika already gave you the Gus discount."],[SE,"It's the same as the normal price."],[SM,'Shh!']])}
 S.coins-=x.p;S.hats.push(x.id);S.hat=x.id;sfx.deal();applyLook();updHud();save(true);burst(pl.x,2.4,pl.z,[0xf2c25c,0xffffff],14);
 await say([[SE,x.id==='crown'?'The Bargain Crown! For the king of haggling!':'It suits you!'],[SM,x.id==='crown'?'He is the king of haggling. It hurts to admit.':'Very dashing, Gus.']]);
-if(!S.seen.stand){S.seen.stand=1;save();await say([[SE,'Dad put a hatstand by your house. For your spare ones!']])}}}
+if(!S.seen.stand){S.seen.stand=1;save();await say([[SE,'Dad put a hatstand and a chest by your house. For your spare ones!']])}}}
 async function giveCrown(){const need=CROWN[season],miss=need.filter(id=>!S.satchel.some(x=>x.id===id));
 if(miss.length){await say([[SE,`I still need a ${miss.map(id=>SPI[id].name).join(' and a ')}.`],[SE,'Bring them in your satchel! Any size is okay.']]);return}
 need.forEach(id=>{const k=S.satchel.findIndex(x=>x.id===id);S.satchel.splice(k,1)});S.q.crownDone=1;save();
 await say([[SE,'You found them ALL!'],[SE,'Magnús, hold still, I need to tie them... there!'],[SM,'She looks like a flower queen.'],[SE,"It's time for the MAYPOLE!"]]);await maypoleDance(true);return'exit'}
 async function giveFair(){const c=S.satchel.map((x,i)=>({x,i})).filter(o=>o.x.g==='S'&&SPI[o.x.id].r>=3);
-if(!c.length){await say([[SM,"I need a Perfect specimen. Three stars or rarer. Look for the ones that sparkle, and wait till they're fully open!"]]);return}
+if(!c.length){await say([[SM,"I need a Perfect specimen. Three stars or rarer. Look for the ones sparkling gold or orange!"]]);return}
 const i=await ask(SM,'Which one should we enter?',c.map(o=>({t:SPI[o.x.id].name,r:'Perfect · '+o.x.cm+'cm',icon:SPI[o.x.id]})).concat(['Not yet']));if(i>=c.length)return;
 const it=S.satchel.splice(c[i].i,1)[0];S.q.fairDone=1;save();await scienceFair(it);return'exit'}
 
@@ -2405,7 +2419,9 @@ const GUSL=['Hmm. I couldn\'t possibly.','Look at these petals, Magnús. LOOK at
 const KIDHIT=[[SM,'Hmm... OFFER?'],[SM,'Okay, OFFER. That\'s my pocket money!'],[SE,'Pleeease Magnús! Give OFFER!'],[SM,'How does he DO that? OFFER.'],[SM,"Erika, don't look at his eyes! ...OFFER."]];
 const KIDMISS=[[SM,'No way!'],[SE,'Too much, Gus!'],[SE,'Hmph!'],[SM,'Nope! Nice try.'],[SM,"Ha! I've been practising!"]];
 const GBUYL=["I'll give you three coins and a compliment.",'Hmm. You\'ve been practising.','A respectable counter. For a five-year-old.','Fine. FINE. You drive a hard bargain, small human.'];
-function haggle(i){return new Promise(r=>{hagRes=r;const x=S.satchel[i],s=SPI[x.id],isW=x.id===S.wish&&playAs!=='erika',gb=playAs==='erika';const V=Math.round(VAL[s.r]*GR[x.g][1]*(isW?1.6:1)*(x.vis?2:1));
+/* what a sample is worth to whoever is buying */
+const worth=x=>Math.round(VAL[SPI[x.id].r]*GR[x.g][1]*(x.id===S.wish&&playAs!=='erika'?1.6:1)*(x.vis?2:1));
+function haggle(i){return new Promise(r=>{hagRes=r;const x=S.satchel[i],s=SPI[x.id],isW=x.id===S.wish&&playAs!=='erika',gb=playAs==='erika';const V=worth(x);
 H={i,V,offer:Math.max(1,Math.round(V*(gb?.55:.75))),max:Math.round(V*(gb&&!S.ng?1.5:2.3)),hearts:3,zw:gb?.28:.4,zc:.5,pos:0,dir:1,sp:gb?.9:.7,lock:0,end:0,streak:0,walk:false,isW,gb};newZone();
 mode='haggle';want='haggle';$('dlg').hidden=false;$('dopts').hidden=true;$('hag').hidden=false;renderHag();liftPad();
 if(gb)showLine(SG,`A ${s.name}. Hmm. I'll give you ${H.offer} coins. Generous, frankly.`);
@@ -2453,19 +2469,20 @@ for(;;){const o=['Sell to Gus'];if(S.q.crownDone)o.push('Maypole dance!');o.push
 if(o[i]==='Bye!'){await say([[SG,'Farewell. Come back richer. In flowers.']]);endTalk();return}
 if(o[i]==='Maypole dance!'){await maypoleDance(false);return}
 if(!S.satchel.length){await say([[SG,'Your basket is empty, small human.']]);continue}
-const opts=S.satchel.map(x=>({t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm',icon:SPI[x.id]}));opts.push('Never mind');const k=await ask(SG,'Show me what you have.',opts);if(k<S.satchel.length)await haggle(k)}}
+while(S.satchel.length){const k=await pickSale();if(k<0)break;await haggle(k)}}}
 
 /* ===== particles ===== */
-const parts=[],ppool={glow:[],petal:[],dirt:[]},petalG=(()=>{const s=new T.Shape();s.moveTo(-.1,0);s.quadraticCurveTo(-.01,.1,.1,0);s.quadraticCurveTo(-.01,-.1,-.1,0);return new T.ShapeGeometry(s,5)})(),
+const parts=[],ppool={glow:[],shine:[],petal:[],dirt:[]},petalG=(()=>{const s=new T.Shape();s.moveTo(-.1,0);s.quadraticCurveTo(-.01,.1,.1,0);s.quadraticCurveTo(-.01,-.1,-.1,0);return new T.ShapeGeometry(s,5)})(),
 /* 0 right in front of the camera, 1 from nine paces: anything small and close would fill a patch of the screen */
 lensFade=p=>clamp((p.distanceTo(cam.position)-4)/5,0,1),dirtG=Sph(.07,6,4);
-function mkPart(k){if(k==='glow')return new T.Sprite(new T.SpriteMaterial({map:sparkT,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));return M(k==='petal'?petalG:dirtG,L(0xffffff,{side:T.DoubleSide}))}
+/* a shine is painted over what is behind it, so its colour still reads on grass and snow, where a glow turns white */
+function mkPart(k){if(k==='glow'||k==='shine')return new T.Sprite(new T.SpriteMaterial({map:k==='glow'?sparkT:starT,transparent:true,depthWrite:false,blending:k==='glow'?T.AdditiveBlending:T.NormalBlending}));return M(k==='petal'?petalG:dirtG,L(0xffffff,{side:T.DoubleSide}))}
 function burst(x,y,z,col,n,o={}){const k=o.k||'glow',spd=o.spd!=null?o.spd:3,up=o.up!=null?o.up:4,life=o.life||.8,sz=o.sz||1,gr=o.g!=null?o.g:(k==='petal'?1.5:k==='glow'?6:14);
 for(let i=0;i<n;i++){const m=ppool[k].pop()||mkPart(k);m.material.color.setHex(Array.isArray(col)?col[i%col.length]:col);m.position.set(x+(o.spread?rand(-o.spread,o.spread):0),y,z+(o.spread?rand(-o.spread,o.spread):0));scene.add(m);const a=Math.random()*Math.PI*2,s=spd*(.4+Math.random()*.6);
 parts.push({m,k,vx:Math.cos(a)*s,vy:up*(.5+Math.random()*.7),vz:Math.sin(a)*s,l:life*(.7+Math.random()*.5),L:life,s:sz,g:gr,r:Math.random()*6})}}
 function updParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt;p.vy-=p.g*dt;if(p.k==='petal'){p.vx*=.985;p.vz*=.985;p.vy=Math.max(p.vy,-1.2);p.m.rotation.set(now*4+p.r,now*3+p.r,p.r)}
 p.m.position.x+=p.vx*dt;p.m.position.y=Math.max(-.8,p.m.position.y+p.vy*dt);p.m.position.z+=p.vz*dt;const f=Math.max(.01,Math.min(1,p.l/p.L*1.5));
-if(p.k==='glow')p.m.scale.setScalar(.55*p.s*f);else p.m.scale.setScalar(p.s*(p.k==='petal'?Math.min(1,p.l*2)*lensFade(p.m.position):f));if(p.l<=0){scene.remove(p.m);ppool[p.k].push(p.m);parts.splice(i,1)}}}
+if(p.k==='glow'||p.k==='shine')p.m.scale.setScalar(.55*p.s*f);else p.m.scale.setScalar(p.s*(p.k==='petal'?Math.min(1,p.l*2)*lensFade(p.m.position):f));if(p.l<=0){scene.remove(p.m);ppool[p.k].push(p.m);parts.splice(i,1)}}}
 const confetti=(x,y,z,n=50)=>burst(x,y,z,[0xe8845f,0xf2c25c,0x6f94d6,0xeea0b8,0x86a85a,0xffffff],n,{k:'petal',spd:3.5,up:7,life:3,spread:1.5});
 
 /* ===== sampling ===== */
@@ -2831,11 +2848,17 @@ GUS.g.scale.setScalar(1)}
 
 /* ===== flowers & habitats ===== */
 let habT=0;
+/* A flower sparkles silver if its kind is not in the journal yet, gold if it is Perfect and fully open, and mythic
+   orange if both. Common flowers only do it near Gus, or a new island would be nothing but sparkles. */
+const SHINE={fresh:0xc4dcff,perfect:0xffc014,both:0xff6400};
+function sparkle(f,dt){if(f.garden)return;const fresh=!S.journal[f.sp.id],perfect=f.perfect&&f.bloom>=1,rare=f.sp.r>=3;
+if(!fresh&&!perfect||!rare&&Math.hypot(f.x-pl.x,f.z-pl.z)>24)return;
+if(Math.random()<dt*(rare||fresh&&perfect?3:2))burst(f.x+rand(-.4,.4),f.y+f.sp.hy*f.sc+rand(.15,.6),f.z+rand(-.4,.4),fresh?perfect?SHINE.both:SHINE.fresh:SHINE.perfect,1,{k:'shine',spd:.3,up:1,life:.9,g:1,sz:.75})}
 function updFlowers(dt){for(const f of flowers){f.t+=dt;const g=f.g;if(f.st==='held')continue;
 if(f.st==='grow'){if(f.t>0){const k=Math.min(1,f.t/.4),e=1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);g.scale.setScalar(Math.max(.001,e*f.sc));if(k>=1){f.st='idle';f.t=0}}}
 else if(f.st==='idle'){f.bloom=Math.min(1,f.bloom+dt/45);f.hd.rotation.z=Math.sin(now*2+f.ph)*.15+(WX.rain>.3?Math.sin(now*9+f.ph)*.05:0);f.hd.scale.setScalar(.4+.6*f.bloom);
 if(f.hop){f.hop=Math.max(0,f.hop-dt);g.scale.setScalar(f.sc*(1+Math.sin(f.hop*14)*.1*f.hop))}
-if((f.sp.r>=3||f.perfect&&f.bloom>=1)&&!f.garden&&Math.random()<dt*(f.sp.r>=3?3:1.2))burst(f.x+rand(-.3,.3),f.y+1.2,f.z+rand(-.3,.3),f.sp.r>=4?0xf6d36a:0xfff6d0,1,{spd:.4,up:1.2,life:.8,g:1,sz:.7})}
+sparkle(f,dt)}
 else if(f.st==='fade'){const k=Math.min(1,f.t/.5);g.scale.setScalar(f.sc*(1-k)+.001);if(k>=1)f.st='gone'}}
 const gone=flowers.filter(f=>f.st==='gone');if(gone.length){gone.forEach(f=>scene.remove(f.g));flowers=flowers.filter(f=>f.st!=='gone')}
 /* nothing sprouts during a set piece, or it comes up through whoever is standing there */
@@ -2958,13 +2981,13 @@ else if(n.k==='clover'){if(clover>=3){hint('Your paws are full of clover!',2);re
 else if(n.k==='feed')feedBunny(n.b);else if(n.k==='spot')n.sp.act()}
 else if(mode==='golf')golfA();else if(mode==='mg')MG.a()
 else if(mode==='dialog'){if(optOn)pickOpt(optIdx);else advance()}
-else if(mode==='haggle')hagTap();else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='credits')skipCredits()}
+else if(mode==='sell')sellAct();else if(mode==='haggle')hagTap();else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='credits')skipCredits()}
 function actB(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play'){if(pl.gr&&pl.pose===''){pl.vy=10.6;pl.gr=false;sfx.jump()}}
 else if(mode==='golf')golfStop();else if(mode==='mg')MG.b()
 else if(mode==='dialog'){if(optOn)pickOpt(dCur.o.length-1);else advance()}
-else if(mode==='haggle'){if(H&&!H.end&&H.lock<=0)deal()}
+else if(mode==='sell')sellDone();else if(mode==='haggle'){if(H&&!H.end&&H.lock<=0)deal()}
 else if(mode==='card')closeCard();else if(mode==='journal')closeJournal();else if(mode==='credits')skipCredits()}
-function actS(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play')openJournal();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='haggle')walkAway();else if(mode==='credits')skipCredits()}
+function actS(){if(sure)return sureEnd(false);if(codeOpen())return closeCode();if(mode==='play')openJournal();else if(mode==='journal')closeJournal();else if(mode==='title')titleA();else if(mode==='sell')sellDone();else if(mode==='haggle')walkAway();else if(mode==='credits')skipCredits()}
 $('bA').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();initAudio();act()});
 $('bB').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();actB()});
 $('bS').addEventListener('click',e=>{e.stopPropagation();actS()});
@@ -2994,6 +3017,7 @@ if(sure){e.preventDefault();if(k.startsWith('arrow')||'awsd'.includes(k))surePic
 const ud=k==='arrowup'||k==='arrowdown'||k==='w'||k==='s',dir=k==='arrowup'||k==='w'?-1:1;
 if(mode==='title'&&!$('tmenu').hidden&&ud){tSel=(tSel+dir+tOpts.length)%tOpts.length;renderTitle();sfx.sel();return}
 if(optOn&&ud){const n=dCur.o.length;optIdx=(optIdx+dir+n)%n;markOpt();sfx.sel();e.preventDefault();return}
+if(mode==='sell'){const d={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]}[k];if(d){e.preventDefault();sellKey(...d);return}if(k==='enter'){e.preventDefault();act();return}}
 if(k===' '||k==='z'){e.preventDefault();act()}else if(k==='x'||k==='shift')actB();else if(k==='enter'||k==='escape'||k==='j'){if(mode==='dialog'&&k==='enter')act();else actS()}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(AC)AC.suspend();if(mode!=='title'){S.tday=tday;save()}}else if(AC)AC.resume()});
@@ -3062,10 +3086,11 @@ const seasonNote=s=>s.s==='r'?'Rare: it needs a special sky.':s.s.length===1&&s.
 {id:'lantern',name:'Chinese Lantern',lat:'Alkekengi lucerna',r:3,s:'a',col:0xff7a08,cen:0xe84000,cm:9,glow:.5,where:'Among the pumpkins in autumn',desc:'A papery orange lamp that glows at dusk.'},
 {id:'toadlily',name:'Toad Lily',lat:'Tricyrtis bufonis',r:3,s:'a',col:0xecdcf8,cen:0x78108a,cm:7,where:'Beside the pond in autumn',desc:'Freckled all over, like the toad it is named for.'},
 {id:'ghost',name:'Ghost Orchid',lat:'Dendrophylax umbrae',r:4,s:'a',col:0xd0ffe8,cen:0xf8ffc0,cm:9,glow:1,where:'Behind the cottage, in autumn fog or after dark',desc:'Pale and shy. Some say it floats.'},
+{id:'mallow',name:'Marsh Mallow',lat:'Althaea officinalis',r:3,s:'a',col:0xff90c4,cen:0x8a1860,cm:28,where:'Beside the stream in autumn',desc:'Pale pink, and soft as velvet. Old singers swear by it.'},
 {id:'lavender',name:'Lavender',lat:'Lavandula aestiva',r:1,s:'s',col:0x7a64e4,cen:0xb8a8ff,cm:30,common:1,where:'Open meadow in summer',desc:'Rub a leaf and your paws smell lovely all day.'},
 {id:'sunflower',name:'Sunflower',lat:'Helianthus gopheri',r:3,s:'s',col:0xffc810,cen:0x4a2408,cm:35,where:'Beside the garden in summer',desc:'Taller than a gopher, and very pleased about it.'}
 ].forEach(s=>{SP.push(s);SPI[s.id]=s;buildFlora(s)});
-Object.assign(HINTS,{primrose:'Primroses are all over the spring meadow. Pale yellow!',tulip:'Red tulips, standing up straight. You cannot miss them.',bluebell:'Look under the trees for blue bells.',blossom:"Spring trees are shy. A good hop might shake something loose.",dandelion:"What time is it? The meadow in spring might know.",magnolia:"Some flowers are early risers. So must you be, and up high.",michaelmas:'Purple shaggy daisies, everywhere in autumn.',saffron:'Pink goblets with no leaves. All over the meadow.',heather:'The moor out by Far Rock goes purple in autumn. Go and see!',lantern:"One of the pumpkins has a little lamp for company.",toadlily:"Somewhere damp, something is as freckly as a toad.",ghost:"Grown-ups say there is no such thing as ghosts. Try looking when it is hard to see.",lavender:'Purple spikes in the summer meadow. Follow your nose.',sunflower:"Something near the garden likes the sun even more than you do."});
+Object.assign(HINTS,{primrose:'Primroses are all over the spring meadow. Pale yellow!',tulip:'Red tulips, standing up straight. You cannot miss them.',bluebell:'Look under the trees for blue bells.',blossom:"Spring trees are shy. A good hop might shake something loose.",dandelion:"What time is it? The meadow in spring might know.",magnolia:"Some flowers are early risers. So must you be, and up high.",michaelmas:'Purple shaggy daisies, everywhere in autumn.',saffron:'Pink goblets with no leaves. All over the meadow.',heather:'The moor out by Far Rock goes purple in autumn. Go and see!',lantern:"One of the pumpkins has a little lamp for company.",toadlily:"Somewhere damp, something is as freckly as a toad.",ghost:"Grown-ups say there is no such thing as ghosts. Try looking when it is hard to see.",mallow:"Down by the running water, something soft and pink is very kind to throats.",lavender:'Purple spikes in the summer meadow. Follow your nose.',sunflower:"Something near the garden likes the sun even more than you do."});
 
 /* --- where the special ones grow --- */
 const spring=()=>season==='spring',autumn=()=>season==='autumn';
@@ -3449,7 +3474,22 @@ const shape=()=>{drawn=level;bank.shape(.8,.025,level);water.shape(0,.06,level);
 const sing=()=>{song=2.4;[[0,2600,3400,.16],[.2,3500,2900,.12],[.36,2400,3900,.22],[.66,3800,3100,.09],[.77,3800,3100,.09],[.88,3800,3100,.09],[1.08,2900,2200,.2],[1.4,2500,3600,.18],[1.66,4100,2700,.26]].forEach(([d,a,b,l])=>tweet(d,a,b,l,.07))};
 const unlook=()=>{if(close){if(camOv===close.v)camOv=null;close=null}};
 const lookAt=v=>{tgt=null;pl.vx=pl.vz=0;close={x:pl.x,z:pl.z,v};camOv=v};
+/* --- autumn: a sore throat. Only a marsh mallow from the stream bank brings his voice back. --- */
+/* one grows on each side of his tree, a little way along the water */
+for(const[u,d]of[[.15,2.3],[.66,-2.3]]){const p=curve.getPointAt(u),s=side[Math.round(u*N)];hab('mallow',p.x+s.x*d,p.z+s.z*d)}
+const hoarse=()=>season==='autumn'&&!q4().robinCured;
+const croak=()=>{tweet(0,850,520,.08,.07,'square');tweet(.17,560,400,.16,.05,'sawtooth')};
+let kk=null,kkT=0,cough=2;
+async function soreThroat(){
+/* give him the humblest one in the satchel */
+const rank=x=>'CBAS'.indexOf(x.g)+(x.vis?4:0),mine=S.satchel.filter(x=>x.id==='mallow').sort((a,b)=>rank(a)-rank(b))[0];
+if(!mine){await robinScene(async()=>{croak();kkT=1.3;await say([['','The robin opens his beak to sing... and all that comes out is a tiny, scratchy \u201c...kk.\u201d'],['','Poor thing, his throat is sore. I wonder if anything growing might soothe it?']])});return}
+S.satchel.splice(S.satchel.indexOf(mine),1);q4().robinCured=1;const first=!q4().robinPaid;q4().robinPaid=1;const c=first?25:5;S.coins+=c;updHud();save(true);
+await narrate(`You hold out the marsh mallow. He nibbles a petal, then another, and gives a little cough... Then he drops you a shiny thank-you: ${c} coins!`);
+sfx.fanfare();confetti(PERCH.x,2.2,PERCH.z,40);lookAt(view);sing();hint('His voice is back! He sings you his very best autumn song.',5)}
 onSeason.push(s=>{song=0;unlook();
+/* each new autumn he catches it again */
+if(s!=='autumn'&&S.q4)delete S.q4.robinCured;
 clutch.forEach(e=>e.visible=s==='spring');/* eggs are only for spring */
 /* the first spring anyone sees is a rainy one, so the flood gets met */
 if(s==='spring'&&mode!=='title'&&!q4().firstRain){q4().firstRain=1;S.wx='rain'}
@@ -3471,6 +3511,7 @@ await say([['Robin','You did it! My eggs are safe and dry. Thank you, thank you!
 
 spot({x:STAND.x,z:STAND.z,r:2,label:'Robin',on:()=>area==='top',act:async()=>{tgt=null;pl.vx=pl.vz=0;
 if(inFlood()){await plead();return}
+if(hoarse()){await soreThroat();return}
 lookAt(view);sing();
 hint(season==='winter'?pickOne(['The robin puffs out his red chest and sings, just for you.','Tweedle-ee! Winter is not so bad with company.']):rainyDay()?'His nest is safe and dry. He sings you his very best song.':season==='spring'?'The robin is keeping his eggs warm. He sings a little hello.':'The robin bobs on his branch and sings.',4)}});
 spot({x:mouth.x-3.6,z:mouth.z-2.6,r:2.2,label:'Look',on:()=>area==='top'&&fan.visible,act:()=>{lookAt(fanView);close.t=5;hint('All the mud the flood carried, spread out where the stream meets the sea. That is a fan!',5)}});
@@ -3494,6 +3535,8 @@ if(season!=='winter')streaks.offset.y-=dt*(.22+level*.7);
 sticks.forEach((s,i)=>s.visible=flood&&i>=pulled());dam.position.y=floor(jp.x,jp.z)+level*.3;/* the bank of mud rides up with the water */busyBeaver(dt,flood);
 drift.forEach((m,i)=>{const k=((now*.08+i*.143)%1+1)%1,p=curve.getPointAt(k),s=side[Math.round(k*N)],k2=Math.round(k*N),u=Math.sin(i*2.7)*wide(k2,level)*.36;m.visible=level>.5;m.position.set(p.x+s.x*u,floor(p.x+s.x*u,p.z+s.z*u)+.09+swell(k2,level)*.9,p.z+s.z*u);m.rotation.y=now+i});
 foam.forEach((m,i)=>{const k=((now*.11+i*.0714)%1+1)%1,p=curve.getPointAt(k),s=side[Math.round(k*N)],u=(i%2?1:-1)*wide(Math.round(k*N),level)*.43,x=p.x+s.x*u,z=p.z+s.z*u;m.visible=level>.5;m.position.set(x,floor(x,z)+.14,z);m.scale.setScalar(.6+.5*Math.sin(now*3+i*2))});
+if(kkT>0){kkT-=dt;if(!kk){kk=word('...kk','#d8d4c8');scene.add(kk)}kk.position.set(PERCH.x+.35,PERCH.y+.75+(1.3-kkT)*.3,PERCH.z);kk.material.opacity=Math.min(1,kkT*2)}
+if(kk)kk.visible=kkT>0&&hoarse()&&area==='top';
 if(area!=='top')return;
 const near=Math.hypot(pl.x-PERCH.x,pl.z-PERCH.z);
 if(song>0){song-=dt;beat-=dt;if(beat<=0){beat=.34;puffNote(PERCH.x,PERCH.y+.55,PERCH.z)}bird.rotation.set(-.35+Math.sin(now*22)*.08,close||talking?FACE-.35:CYAW,0);bird.position.set(PERCH.x,PERCH.y+Math.abs(Math.sin(now*11))*.05,PERCH.z)}
@@ -3503,8 +3546,11 @@ if(mode==='play'){peep-=dt;if(peep<=0){peep=rand(2,3.2);if(near<11){tweet(0,3600
 /* a cry that can be seen from further off, and, the first time he is near each flood, a proper plea */
 shout-=dt;if(shout<=0&&near<24){shout=1.6;sayAt('Help!',bird.position.x,bird.position.y+.8,bird.position.z,'#ffe08a')}
 if(S.intro&&!inCut&&pl.gr&&q4().pleaDay!==S.day&&(near<9||Math.hypot(pl.x-jp.x,pl.z-jp.z)<7))void plead()}}
+else if(hoarse()){/* hunched and fluffed up, with a scratchy little cough now and then */
+if(mode==='play'&&!isNight()){cough-=dt;if(cough<=0){cough=rand(3.5,5);if(near<11){croak();kkT=1.3}}}
+const jolt=kkT>1?Math.abs(Math.sin(now*26))*.1:0;bird.position.set(PERCH.x,PERCH.y-.06+jolt,PERCH.z);bird.rotation.set(.32+jolt,CYAW+Math.sin(now*.4)*.25,0)}
 else{bird.position.set(PERCH.x,PERCH.y+Math.max(0,Math.sin(now*2.2)-.93)*1.5,PERCH.z);bird.rotation.set(0,CYAW+Math.sin(now*.7)*.6,0);
-if(season==='winter'&&mode==='play'&&!isNight()){chirpT-=dt;if(chirpT<=0){chirpT=8;if(near<12)sing()}}}})}
+if((season==='winter'||season==='autumn')&&mode==='play'&&!isNight()){chirpT-=dt;if(chirpT<=0){chirpT=8;if(near<12)sing()}}}})}
 
 /* ===== the big old oak, where the squirrels hang out; the fairy ring sits in its shade ===== */
 /* Its boughs and leaves clear away wherever they come between the camera and whoever is being watched. */
@@ -4645,6 +4691,76 @@ if(!tur.seen&&Math.abs(x)<6&&mode==='play'){tur.seen=true;if(!S.q.turtle){S.q.tu
 if(k>=1){tur=null;turtle.visible=false}}});
 onSeason.push(()=>{if(dive){dive=null;mode='play'}});
 
+/* ===== urchin shells: what is left of an urchin, bare of spines, lying on the reef =====
+   A collection of its own, not flowers: they are not in the journal's count, cannot be sold or planted, and
+   nothing needs them. A few wash up each day. S.q.shellDay is the day they came, S.q.shellsHere the ones still
+   lying there as [spot, kind], and S.q.shells how many have been collected of each kind. */
+const SHELLS={
+ g:{name:'Green Urchin Shell',lat:'Paracentrotus lividus',col:'#8fbf6a',dark:'#5c8c48',bead:'#e2f2c4',chance:.83,desc:'Light as an eggshell once the spines have dropped off.'},
+ p:{name:'Pink Urchin Shell',lat:'Echinus melo',col:'#f07888',dark:'#c23c54',bead:'#ffdcd8',chance:.15,desc:'Rosy as the inside of a seashell. Not one you see every day.'},
+ v:{name:'Purple Urchin Shell',lat:'Sphaerechinus granularis',col:'#9a62d0',dark:'#62349c',bead:'#ecd8ff',chance:.02,desc:'Hardly anybody ever finds one of these.'}};
+/* open sand, clear of the live urchins (which prick), the seaweeds and the rocks */
+const SHELL_SPOTS=[[-3.2,1.2],[3.8,-2.2],[-1,6],[-5.8,3.2],[1.2,-4.4],[4.6,6],[-2.6,-6],[.2,-1.4],[-6.4,-6.6],[6.6,-2]];
+const shellKind=r=>r<SHELLS.v.chance?'v':r<SHELLS.v.chance+SHELLS.p.chance?'p':'g';
+
+/* a flattened dome in ten stripes, each wide one with two rows of little beads, and a hole on top */
+function shellGeo(k){const s=SHELLS[k],R_=.4,H=.6,g=new T.SphereGeometry(R_,40,16,0,Math.PI*2,0,Math.PI*.58).scale(1,H,1),p=g.attributes.position,col=[],C=new T.Color();
+for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i));C.set(Math.floor((a/(Math.PI*2)+1)*20+.5)%4===0?s.dark:s.col);col.push(C.r,C.g,C.b)}
+g.setAttribute('color',new T.Float32BufferAttribute(col,3));
+const parts=[g,tint(new T.CircleGeometry(.085,12).rotateX(-Math.PI/2).translate(0,R_*H+.004,0),0x3a2a22),tint(new T.TorusGeometry(.09,.022,5,14).rotateX(Math.PI/2).translate(0,R_*H-.004,0),s.bead)];
+for(let m=0;m<10;m++)for(const side of[-.11,.11])for(let j=1;j<6;j++){const a=m/10*Math.PI*2+side+.31,t=.2+j*.25,r=Math.sin(t)*R_;
+parts.push(tint(Sph(.022+.008*Math.sin(t),5,4).translate(Math.cos(a)*r,Math.cos(t)*R_*H,Math.sin(a)*r),s.bead))}
+return merge(parts)}
+/* one of each kind ready at every place a shell can lie in a day, and they are only shown and hidden */
+const SHELL_M=L(0xffffff,{vertexColors:true}),SHELL_G={};
+for(const k in SHELLS)SHELL_G[k]=shellGeo(k);
+const shellMesh=k=>{const m=M(SHELL_G[k],SHELL_M);shad(m);return m};
+const shellSlots=[0,1,2].map(()=>{const o={g:new T.Group(),m:{}};for(const k in SHELLS){o.m[k]=shellMesh(k);o.g.add(o.m[k])}o.g.visible=false;reefG.add(o.g);return o});
+
+const shellsHere=()=>S.q.shellsHere||[];
+function washUpShells(){if(S.q.shellDay===S.day)return;S.q.shellDay=S.day;
+const free=SHELL_SPOTS.map((_,i)=>i),n=2+(Math.random()<.5?1:0);
+S.q.shellsHere=Array.from({length:n},()=>[free.splice(Math.random()*free.length|0,1)[0],shellKind(Math.random())])}
+function showShells(){shellSlots.forEach((o,i)=>{const e=shellsHere()[i];o.g.visible=!!e;if(!e)return;
+const s=SHELL_SPOTS[e[0]],q=rAt(s[0],s[1]);o.g.position.set(q.x,RF.floor+.05,q.z);o.g.rotation.set(.12,e[0]*2.1,.08);for(const k in o.m)o.m[k].visible=k===e[1]})}
+{let was=false;perFrame.push(()=>{const on=area==='reef';if(on&&!was){washUpShells();showShells();save()}was=on})}
+
+/* --- the picture for the card and the journal --- */
+function drawShell(c,k){const s=SHELLS[k],g=c.getContext('2d'),w=c.width;g.setTransform(w/100,0,0,w/100,0,0);g.clearRect(0,0,100,100);
+g.lineWidth=3;g.strokeStyle='#4a2e20';g.fillStyle=s.col;g.beginPath();g.ellipse(50,54,40,33,0,0,Math.PI*2);g.fill();g.save();g.clip();
+for(let m=-2;m<=2;m++){g.strokeStyle=s.dark;g.lineWidth=5-Math.abs(m);g.beginPath();g.moveTo(50,32);g.quadraticCurveTo(50+m*25,42,50+m*19,90);g.stroke();
+g.fillStyle=s.bead;for(let j=1;j<6;j++){const t=j/6,u=1-t;for(const d of[-5,5]){const x=u*u*50+2*u*t*(50+m*25)+t*t*(50+m*19)+d*(.3+t*(1-Math.abs(m)*.2)),y=u*u*32+2*u*t*42+t*t*90;g.beginPath();g.arc(x,y,2,0,7);g.fill()}}}
+g.restore();g.strokeStyle='#4a2e20';g.lineWidth=3;g.beginPath();g.ellipse(50,54,40,33,0,0,Math.PI*2);g.stroke();
+g.fillStyle='#3a2a22';g.strokeStyle=s.bead;g.beginPath();g.ellipse(50,30,8,4.5,0,0,Math.PI*2);g.fill();g.stroke()}
+
+/* --- picking one up: he ducks for it as he does for a seaweed --- */
+let shellDive=null,shellHeld=null;
+{const base=updNear;updNear=()=>{base();if(area!=='reef'||mode!=='play')return;let best=null,s=near&&near.k==='flower'?near.s:1;
+shellsHere().forEach((e,i)=>{const q=shellSlots[i].g.position,d=Math.hypot(q.x-pl.x,q.z-pl.z)/1.9;if(d<s){s=d;best=e}});
+if(best){near={k:'shell',s,e:best};setLabels()}}}
+{const base=setLabels;setLabels=()=>{base();if(area!=='reef'||mode!=='play'||!near||near.k!=='shell')return;$('la').textContent=labA='Pick'}}
+{const base=act;act=()=>{if(area!=='reef'||mode!=='play'||!near||near.k!=='shell')return base();
+const e=near.e,q=shellSlots[shellsHere().indexOf(e)].g.position;mode='busy';tgt=null;pl.vx=pl.vz=0;pl.ang=Math.atan2(q.x-pl.x,q.z-pl.z)||pl.ang;sfx.dive();
+dive={t:0,len:1.1,f:e};shellDive={e,d:dive}}}
+/* reef.js sets got on the dive when he reaches the bottom; a prickle or a new season swaps the dive for another */
+perFrame.push(()=>{if(!shellDive)return;const{e,d}=shellDive;if(d.got){shellDive=null;takeShell(e)}else if(dive!==d)shellDive=null});
+
+function takeShell(e){const i=shellsHere().indexOf(e);if(i<0)return;const k=e[1],s=SHELLS[k],have=S.q.shells||(S.q.shells={}),first=!have[k];
+have[k]=(have[k]||0)+1;S.q.shellsHere.splice(i,1);showShells();
+mode='card';pl.vx=pl.vz=0;tgt=null;marker.visible=false;pl.pose='show';
+shellHeld=shellMesh(k);shellHeld.position.set(0,HERO===GUS?.1:.4,0);shellHeld.rotation.x=.5;(HERO===GUS?GUS.held:ERI.hold).add(shellHeld);
+drawShell($('cic'),k);$('cnew').hidden=!first;$('cname').textContent=s.name;$('clat').textContent=s.lat;$('cstars').textContent='';
+$('cgrade').textContent=have[k]===1?'Your first':`You have ${have[k]}`;$('cnote').textContent=first?s.desc:'';
+$('card').hidden=false;sfx.get(k==='v'?4:k==='p'?3:1,first);burst(pl.x,pl.y+2.6,pl.z,[s.col,0xfff6d0],18,{spd:2.5,up:4});save(true)}
+{const base=closeCard;closeCard=()=>{if(shellHeld){shellHeld.parent&&shellHeld.parent.remove(shellHeld);shellHeld=null}base()}}
+
+/* --- the collection, under Club in the journal: only the kinds that have been found are shown --- */
+{const base=renderClub;renderClub=(grid,det)=>{base(grid,det);const have=S.q.shells;if(!have)return;const w=grid.querySelector('.club'),h=document.createElement('h3'),row=document.createElement('div');
+h.textContent='Shell collection';row.className='shells';
+for(const k in SHELLS)if(have[k]){const d=document.createElement('div'),c=document.createElement('canvas');c.width=c.height=104;drawShell(c,k);d.append(c,`${SHELLS[k].name.replace(' Urchin Shell','')} × ${have[k]}`);row.appendChild(d)}
+const at=w.querySelector('.badges').nextSibling;w.insertBefore(h,at);w.insertBefore(row,at)}}
+document.head.appendChild(document.createElement('style')).textContent='.shells{display:flex;gap:14px;flex-wrap:wrap}.shells div{display:flex;flex-direction:column;align-items:center}.shells canvas{width:52px;height:52px}';
+
 /* ===== the robin's tips: exactly how to get each flower. His thank-you for clearing the flood (stream.js). =====
    Unlike the children's riddles these are meant to be plain. Keep them true to where and when each one grows. */
 const TIPS={
@@ -4686,6 +4802,7 @@ saffron:'In autumn, pink goblets with no leaves grow all over the open meadow.',
 heather:'In autumn, walk out to Heather Moor, beside Far Rock.',
 lantern:'In autumn, look among the pumpkins just past the Orchard.',
 toadlily:'In autumn, look on the grass right beside the Pond.',
+mallow:'In autumn, look along the bank of the stream.',
 ghost:'In autumn, look behind the Cottage after dark, or on a Foggy morning.',
 lavender:'In summer, purple lavender grows all over the open meadow.',
 sunflower:"In summer, look right beside Gus's Garden.",
@@ -4714,6 +4831,7 @@ const TASTE={
  primrose:[4,'Soft and mild. Tastes like the first warm day.'],tulip:[3,'A cup with nothing in it. Good chewy cup.'],bluebell:[3,'It rang on the way down.'],blossom:[5,'Pink snow! More pink snow, please!'],
  dandelion:[2,'Pff! Fluff everywhere. Fluff up my nose.'],magnolia:[4,'So big. Lemony. I need a little sit down.'],michaelmas:[3,'A daisy in its autumn coat. Nice.'],saffron:[2,'Much too posh for a duck.'],
  heather:[2,'Twiggy. Like eating a tiny broom.'],lantern:[3,'Pop! There was a berry hiding inside.'],toadlily:[1,'Tastes like it has been sat on by a toad.'],ghost:[4,'BOO! ...Sorry. It was in my throat.'],
+ mallow:[4,'Ooh, smooth. Listen: QUAAACK. What a voice!'],
  lavender:[1,'Soap! I am clean on the inside. Yuck.'],sunflower:[5,'SEEDS! Hundreds of seeds! Best day ever!'],
  padina:[3,'Wavy. Chewy. Tastes of holidays.'],wineglass:[4,'A little salty drink. Cheers!'],harpoon:[2,'Prickly. It argued with me.'],
  apple:[4,'Crunch! Juicy! Some of it even went in my mouth.'],berry:[5,'Squish! Now my beak is purple. Worth it.'],crumble:[5,'HOT. CRUMBLY. FRUITY. I will never be the same duck.'],clover:[3,'Leafy. The bunnies can keep the rest.']};
@@ -5278,46 +5396,73 @@ function hatAct(){if(!pl.gr||area!=='top')return null;
 if(hatOn('wizard')&&S.q.spellDay!==S.day)return{k:'spot',sp:{label:'Spell',act:castSpell}};
 if(hatOn('beret'))return{k:'spot',sp:{label:'Paint',act:paintAtEasel}};return null}
 
-/* ===== the hatstand: a big wooden one in front of the cottage, where Gus's spare hats hang.
-   It arrives with his first bought hat. A there swaps hats without a walk to Erika's stall.
-   The hat he has on leaves its peg empty, and so does every hat he has not got yet. ===== */
-{const at=cot(-6.8,1.8),g=new T.Group(),held=new T.Group(),snow=new T.Group(),wood=L(0x9a6a40),dark=L(0x6a4228),white=L(0xfbf8f2);
-const col={x:at.x,z:at.z,r:.6,off:1};cols.push(col);
-/* a tree of pegs, fanned across the view so no hat hides another: four low, three, two, and the best one on top.
-   Each entry is x, height, how far forward */
-const PEGS=[[0,3.55,0],[-.68,2.65,.12],[.68,2.65,.12],[-1.3,1.78,.2],[0,1.78,.55],[1.3,1.78,.2],[-1.95,.9,.28],[-.66,.9,.6],[.66,.9,.6],[1.95,.9,.28]];
-prop(g,new T.CylinderGeometry(.09,.13,3.5,10),wood,0,1.75,0);
-prop(g,new T.CylinderGeometry(.62,.72,.14,18),dark,0,.07,0);prop(g,new T.CylinderGeometry(.34,.4,.14,14),wood,0,.2,0);
-const up=new T.Vector3(0,1,0),limb=(a,b,r)=>{const d=b.clone().sub(a),o=prop(g,new T.CylinderGeometry(r,r*1.25,d.length(),8),wood,0,0,0);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(up,d.normalize())};
-PEGS.forEach(([x,y,z])=>{const tip=new T.Vector3(x,y,z);if(x||z)limb(new T.Vector3(0,y-.42,0),tip,.045);
-prop(g,Sph(.085,10,8),dark,x,y,z);const s=prop(snow,Sph(.1,8,6),white,x,y+.06,z);s.scale.y=.45});
-g.add(held,snow);g.position.set(at.x,0,at.z);g.rotation.y=CYAW;g.scale.setScalar(1.2);g.visible=false;shad(g,true);ao(g,0,0,1.5,1,.4);scene.add(g);weld(g,[held,snow]);weld(snow);
+/* ===== the hatstand: an old-fashioned one by the cottage, with a chest of hats beside it.
+   It arrives with his first bought hat. Four hats hang on the stand (S.q.stand says which, and he can change them);
+   the rest are tumbling out of the chest. The hat he has on is in neither. A there swaps hats. ===== */
+{const at=cot(-5.9,2),g=new T.Group(),held=new T.Group(),snow=new T.Group(),wood=L(0x7a4a2a),dark=L(0x55331d),brass=L(0xd9a441),white=L(0xfbf8f2);
+const CHEST=-1.45;/* how far to the left of the pole the chest sits */
+const colAt=[[0,0,.4],[CHEST,.35,.6]].map(([x,z,r])=>{const p=rvA(at.x,at.z,x,z),c={x:p.x,z:p.z,r,off:1};cols.push(c);return c});
+/* the stand: a turned pole on four splayed feet, two pairs of curling hooks and a knob on top */
+const tube=(pts,r,m)=>prop(g,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),14,r,7),m,0,0,0);
+prop(g,new T.CylinderGeometry(.065,.085,2.5,10),wood,0,1.4,0);
+for(const[y,r]of[[.55,.12],[1.3,.11],[2.2,.1]])prop(g,Sph(r,12,8),dark,0,y,0).scale.y=.7;
+prop(g,Sph(.12,12,10),dark,0,2.72,0);
+for(let k=0;k<4;k++){const a=k*Math.PI/2+.5,c=Math.cos(a),n=Math.sin(a);tube([[0,.55,0],[c*.2,.34,n*.2],[c*.42,.08,n*.42],[c*.6,.06,n*.6]],.05,dark);prop(g,Sph(.07,8,6),dark,c*.6,.06,n*.6)}
+/* where the four hats rest: x, height, how far forward */
+const HOOKS=[[-.6,2.35,.08],[.6,2.35,.08],[-.66,1.5,.32],[.66,1.5,.32]];
+for(const[x,y,z]of HOOKS){tube([[0,y-.38,0],[x*.45,y-.34,z*.5],[x*.85,y-.2,z*.9],[x,y,z]],.035,wood);prop(g,Sph(.065,10,8),brass,x,y,z);prop(snow,Sph(.08,8,6),white,x,y+.05,z).scale.y=.45}
+prop(snow,Sph(.13,10,6),white,0,2.82,0).scale.y=.4;
+/* the chest, open, with its lid leaning back */
+{const box=(w,h,d,m,x,y,z)=>prop(g,new T.BoxGeometry(w,h,d),m,CHEST+x,y,.35+z);
+box(1.1,.08,.72,dark,0,.06,0);for(const z of[-.34,.34])box(1.1,.46,.07,wood,0,.31,z);for(const x of[-.52,.52])box(.07,.46,.62,wood,x,.31,0);
+for(const x of[-.36,.36])box(.09,.5,.77,dark,x,.3,0);box(.16,.14,.05,brass,0,.4,.4);
+const lid=box(1.1,.09,.72,wood,0,.83,-.57);lid.rotation.x=1.9;for(const x of[-.36,.36]){const b=box(.09,.11,.75,dark,x,.83,-.57);b.rotation.x=1.9}}
+/* hats in the chest: x from its middle, height, forward, lean sideways, lean forward. Heaped inside first, then over the side */
+const HEAP=[[-.22,.55,-.05,.3,.25],[.26,.55,.05,-.35,.2],[.02,.68,-.15,.1,-.1],[-.68,.22,.45,.9,.2],[.3,.12,.72,-.3,.35],[-.25,.1,.78,.2,-.3],[.05,.55,.32,-.1,.75]];
+g.add(held,snow);g.position.set(at.x,0,at.z);g.rotation.y=CYAW;g.visible=false;shad(g,true);ao(g,0,0,.8,.8,.4);ao(g,CHEST,.35,.9,.65,.4);scene.add(g);weld(g,[held,snow]);weld(snow);
 
 /* every hat Gus has: the free one first, then the bought ones in the order he got them */
 const free=()=>season==='winter'?'beanie':'straw';
 const owned=()=>['auto',...S.hats.filter(id=>GUS.hats[id])];
 const nameOf=id=>id==='auto'?(season==='winter'?'Woolly beanie':'Straw hat'):(HAT_LIST.find(h=>h.id===id)||{n:'Hat'}).n;
-let shown='',made=[];
-function fill(){made.forEach(o=>o.geometry.dispose());held.clear();
-/* each hat keeps the peg of its place in the list, so the others do not shuffle along when he swaps */
-owned().forEach((id,i)=>{if(id===S.hat||i>=PEGS.length)return;const k=id==='auto'?free():id,src=GUS.hats[k],c=src.clone(),[x,y,z]=PEGS[i];
-c.visible=true;c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.setScalar(.8);
-const box=new T.Box3().setFromObject(c);/* sit its underside on the knob; the bee veil hangs down round it */
-c.position.set(x,y-(k==='bee'?-.02:box.min.y)+.02,z);c.rotation.x=-.22;held.add(c)});
+/* which four hang on the stand. When he changes hats, here or at the stall, the one he took off
+   goes to the place the new one left, or to a free hook, or else into the chest */
+const arrange=()=>{const have=owned();if(!S.q.stand)S.q.stand=have.filter(id=>id!==S.hat).slice(0,HOOKS.length);
+const up=S.q.stand;for(let i=0;i<up.length;i++)if(up[i]&&!have.includes(up[i]))up[i]=null;
+if(worn!==null&&worn!==S.hat&&have.includes(worn)&&!up.includes(worn)){let i=up.indexOf(S.hat);if(i<0)i=up.indexOf(null);if(i<0&&up.length<HOOKS.length)i=up.length;if(i>=0)up[i]=worn}
+for(let i=0;i<up.length;i++)if(up[i]===S.hat)up[i]=null;worn=S.hat;return up};
+let worn=null,shown='',made=[];
+function hang(id,x,y,z,lx,lz,size,sit){const k=id==='auto'?free():id,c=GUS.hats[k].clone();
+c.visible=true;c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.setScalar(size);const box=new T.Box3().setFromObject(c);
+c.position.set(x,y-(sit?k==='bee'?0:box.min.y:0),z);c.rotation.set(lz,0,lx);held.add(c)}
+function fill(){made.forEach(o=>o.geometry.dispose());held.clear();const up=S.q.stand;
+up.forEach((id,i)=>{if(id){const[x,y,z]=HOOKS[i];hang(id,x,y+.02,z,-x*.2,-.15,.66,true)}});
+owned().filter(id=>id!==S.hat&&!up.includes(id)).forEach((id,i)=>{if(i>=HEAP.length)return;const[x,y,z,lx,lz]=HEAP[i];hang(id,CHEST+x,y,.35+z,lx,lz,.56,false)});
 held.traverse(o=>{if(o.isMesh)o.castShadow=!o.material.transparent});
 made=weld(held)}
-perFrame.push(()=>{const on=S.hats.length>0,key=on?S.hats.join()+'|'+S.hat+'|'+free():'';if(key===shown)return;shown=key;
-g.visible=on;col.off=on?0:1;if(!on)return;
-flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-at.x,f.z-at.z)<2.6){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});fill()});
+perFrame.push(()=>{const on=S.hats.length>0,key=on?[S.hats,S.hat,free(),S.q.stand].join('|'):'';if(key===shown&&(!on||S.q.stand))return;
+g.visible=on;colAt.forEach(c=>c.off=on?0:1);if(!on){shown=key;worn=null;return}
+arrange();shown=[S.hats,S.hat,free(),S.q.stand].join('|');
+flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-at.x,f.z-at.z)<3){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});fill()});
 onSeason.push(s=>{snow.visible=s==='winter'});
-{const before=clearOf;clearOf=(x,z,pad)=>(col.off||Math.hypot(x-at.x,z-at.z)>pad+2.2)&&before(x,z,pad)}
+{const before=clearOf;clearOf=(x,z,pad)=>(colAt[0].off||Math.hypot(x-at.x,z-at.z)>pad+2.6)&&before(x,z,pad)}
 
-async function swap(){sfx.open();const ids=owned();if(!ids.includes(S.hat))ids.push(S.hat);
-const opts=ids.map(id=>({t:nameOf(id),r:id===S.hat?'Wearing':'',hat:id==='auto'?'straw':id}));opts.push('Leave it');
-const i=await ask('','Which hat today?',opts);endTalk();
-if(i>=ids.length||ids[i]===S.hat)return;S.hat=ids[i];applyLook();save();sfx.pop();HERO.hop=.8;burst(pl.x,pl.y+2.4,pl.z,[0xf2c25c,0xffffff],12)}
-const front=cot(-6.8,3.1);
-spot({x:front.x,z:front.z,r:1.7,label:'Hats',on:()=>g.visible&&area==='top'&&(HERO===GUS||!!S.ng),act:swap})}
+const opt=(id,r)=>({t:nameOf(id),r,hat:id==='auto'?'straw':id}),where=id=>S.q.stand.includes(id)?'On the stand':'In the chest';
+/* the list shows at once, and stays where he was in it */
+const pick=(q,opts,at=0)=>{const p=ask('',q,opts);advance();optIdx=at;markOpt();return p};
+async function choose(){let at=0,full=false;
+for(;;){const up=arrange(),ids=owned().filter(id=>id!==S.hat),n=up.filter(Boolean).length;
+const q=full?'The stand is full. Take one down first.':`Tap a hat to hang it up or take it down. ${n} of ${HOOKS.length} on the stand.`;full=false;
+const i=await pick(q,ids.map(id=>opt(id,where(id))).concat({t:'Done'}),at);if(i>=ids.length)return;at=i;
+const id=ids[i],j=up.indexOf(id);if(j>=0)up[j]=null;else{let k=up.indexOf(null);if(k<0&&up.length<HOOKS.length)k=up.length;if(k<0){full=true;continue}up[k]=id}
+sfx.sel();save()}}
+async function swap(){sfx.open();arrange();const ids=owned();
+const opts=[{t:"Choose the stand's hats"}].concat(ids.map(id=>opt(id,id===S.hat?'Wearing':where(id))),{t:'Leave it'});
+const i=await ask('','Which hat today?',opts);
+if(i===0){await choose();endTalk();return}endTalk();
+const id=ids[i-1];if(!id||id===S.hat)return;S.hat=id;arrange();applyLook();save();sfx.pop();HERO.hop=.8;burst(pl.x,pl.y+2.4,pl.z,[0xf2c25c,0xffffff],12)}
+const front=rvA(at.x,at.z,-.6,1.4);
+spot({x:front.x,z:front.z,r:1.9,label:'Hats',on:()=>g.visible&&area==='top'&&(HERO===GUS||!!S.ng),act:swap})}
 
 /* ===== the world answers =====
    Small things to try that get something back: talk to the owl or the pigeons, call down the well or in the cave,
@@ -6228,7 +6373,7 @@ function renderMap(grid){const c=document.createElement('canvas');c.id='jmap';c.
 const p=document.createElement('p');p.className='mapnote';p.textContent=area==='top'?'The red dot is you. Walk about to draw more.':area==='reef'?'You are out swimming. The map shows the island.':'You are underground. The map shows the island above.';grid.appendChild(p)}
 
 /* lists that carry on past the bottom (or top) fade out there, so you know to scroll */
-{const lists=['dopts','jgrid','jdet','mgo'].map($);let t=0;const mark=el=>{const up=el.scrollTop>4,down=el.scrollHeight-el.scrollTop-el.clientHeight>4;el.classList.toggle('more-up',up);el.classList.toggle('more-down',down)};
+{const lists=['dopts','sgrid','jgrid','jdet','mgo'].map($);let t=0;const mark=el=>{const up=el.scrollTop>4,down=el.scrollHeight-el.scrollTop-el.clientHeight>4;el.classList.toggle('more-up',up);el.classList.toggle('more-down',down)};
 lists.forEach(el=>el.addEventListener('scroll',()=>mark(el),{passive:true}));
 perFrame.push(dt=>{t-=dt;if(t>0)return;t=.15;lists.forEach(el=>{if(el.clientHeight)mark(el)})})}
 
@@ -6263,12 +6408,12 @@ document.head.appendChild(document.createElement('style')).textContent=`
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:6,
+ VERSION:7,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
  OLD_ABC:'23456789ACDEFGHJKMNPQRTVWXY',
- flowers:'poppy butter corn daisy fox thrift violet edel saxi moon truffle pansy snowdrop aconite crocus xrose lotus yule harebell puddle rainbow mist stardrop selene snowstar crystal deepglow primrose tulip bluebell blossom dandelion magnolia michaelmas saffron heather lantern toadlily ghost lavender sunflower padina wineglass harpoon'.split(' '),
+ flowers:'poppy butter corn daisy fox thrift violet edel saxi moon truffle pansy snowdrop aconite crocus xrose lotus yule harebell puddle rainbow mist stardrop selene snowstar crystal deepglow primrose tulip bluebell blossom dandelion magnolia michaelmas saffron heather lantern toadlily ghost lavender sunflower padina wineglass harpoon mallow'.split(' '),
  hats:'party beret pith prop top wizard crown captain bee'.split(' '),
  holes:'meadow hill pond wood orchard far beach'.split(' '),
  /* weather the Wizard Hat has ordered for tomorrow */
@@ -6283,7 +6428,8 @@ const CODE={
   ...['crownAsk','crownDone','fairAsk','fairDone','walled','dived','reefSeen','snork'].map(k=>[k,s=>s.q[k],s=>s.q[k]=1]),
   ['turtle',s=>s.q.turtle,s=>s.q.turtle=1],
   ...['crumbleKnown','frogsMet','jamPaid','key','firstRain'].map(k=>[k,s=>s.q4&&s.q4[k],s=>s.q4[k]=1]),
-  ['opal',s=>s.stats.vis['Opal Butterfly'],s=>s.stats.vis['Opal Butterfly']=1],['robin',s=>s.stats.vis.Robin,s=>s.stats.vis.Robin=1],['nest',s=>s.q.nest,s=>s.q.nest=1]]};
+  ['opal',s=>s.stats.vis['Opal Butterfly'],s=>s.stats.vis['Opal Butterfly']=1],['robin',s=>s.stats.vis.Robin,s=>s.stats.vis.Robin=1],['nest',s=>s.q.nest,s=>s.q.nest=1],
+  ...['robinCured','robinPaid'].map(k=>[k,s=>s.q4&&s.q4[k],s=>s.q4[k]=1])]};
 /* the check: extra letters on the end that catch any one wrong letter and any two neighbours swapped.
    New codes have two and start with an L, which version 1 never used; version 1 has three */
 const checker=(abc,mod,size)=>body=>{let sum=body.length,w=1;for(const ch of body){w=w*31%mod;sum=(sum+(abc.indexOf(ch)+1)*w)%mod}
@@ -6320,7 +6466,9 @@ function makeCode(s,seasonNow){let bits='';
  if(group(q.wishes)){const jars=(q.jars||[]).map(id=>CODE.flowers.indexOf(id)).filter(k=>k>=0);num(q.wishes);put(jars.length,3);jars.forEach(k=>put(k,6))}
  /* from version 5: the flowers the robin has told the way to */
  const tips=CODE.flowers.map(id=>(q.tips||[]).includes(id));if(group(tips.some(Boolean)))list(tips,6);
- /* from version 6: whether this is a New Game+ journal, and if so its finds (ngplus.js) */
+ /* from version 6: the urchin shells collected, green, pink and purple */
+ if(group(q.shells))['g','p','v'].forEach(k=>num(q.shells[k]));
+ /* from version 7: whether this is a New Game+ journal, and if so its finds (ngplus.js) */
  if(group(s.ng))list(FINDS.map(f=>(s.notes||{})[f[0]]),7);
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
@@ -6366,7 +6514,8 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(version>=3)list(4).forEach(i=>{if(CODE.guests[i])(q.guests||(q.guests={}))[CODE.guests[i]]=1});
   if(version>=4&&get(1)){q.wishes=num();q.jars=[];for(let i=0,k=get(3);i<k;i++){const id=CODE.flowers[get(6)];if(SPI[id])q.jars.push(id)}}
   if(version>=5&&get(1))q.tips=list(6).map(i=>CODE.flowers[i]).filter(id=>SPI[id]);
-  if(version>=6&&get(1)){s.ng=1;s.erika=true;s.notes={};list(7).forEach(i=>{if(FINDS[i])s.notes[FINDS[i][0]]=s.day})}
+  if(version>=6&&get(1)){q.shells={};['g','p','v'].forEach(k=>{const n=num();if(n)q.shells[k]=n})}
+  if(version>=7&&get(1)){s.ng=1;s.erika=true;s.notes={};list(7).forEach(i=>{if(FINDS[i])s.notes[FINDS[i][0]]=s.day})}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
@@ -6686,6 +6835,57 @@ body.looking #hud .tl,body.looking #hud .tr,body.looking #bS,body.looking #banne
 /* sideways there is height to spare for nothing, so the card stands to one side */
 @media(orientation:landscape) and (max-height:500px){#admire{left:max(12px,env(safe-area-inset-left));transform:none;max-width:25vw;padding:8px 12px}}`;
 
+/* ===== selling: a page of the satchel to pick from, newest first ===== */
+const SORTS={new:['Newest',(a,b)=>b.i-a.i],price:['Top price',(a,b)=>b.v-a.v||b.i-a.i],name:['A to Z',(a,b)=>a.s.name.localeCompare(b.s.name)||b.v-a.v||b.i-a.i]};
+let sellSort='new';try{const v=localStorage.getItem('fp64sort');if(SORTS[v])sellSort=v}catch(e){}
+let sellRes=null,sellAt=0,sellEl=null;
+/* a word on anything you might be sorry to sell */
+function sellTag(x){if(playAs==='erika'&&!S.ng)return'';
+if(x.id===S.wish)return'Wish';
+if(S.q.crownAsk&&!S.q.crownDone&&CROWN[season].includes(x.id))return'Crown';
+if(S.q.fairAsk&&!S.q.fairDone&&x.g==='S'&&SPI[x.id].r>=3)return'Fair';
+return''}
+/* resolves with the sample's place in the satchel, or -1 */
+function pickSale(){return new Promise(r=>{sellRes=r;sellAt=performance.now();sellEl=null;mode='sell';$('dlg').hidden=true;$('hint').hidden=true;liftPad();$('sell').hidden=false;renderSale();$('sgrid').scrollTop=0})}
+function sellDone(i=-1){if(!sellRes)return;const r=sellRes;sellRes=null;$('sell').hidden=true;mode='dialog';sfx[i<0?'close':'ok']();r(i)}
+function renderSale(){$('scount').textContent=`${S.satchel.length} in your satchel · ${S.coins} coins`;
+for(const k in SORTS)$('sort-'+k).setAttribute('aria-pressed',k===sellSort);
+const grid=$('sgrid');grid.innerHTML='';sellEl=null;
+S.satchel.map((x,i)=>({x,i,s:SPI[x.id],v:worth(x)})).sort(SORTS[sellSort][1]).forEach(it=>{const{x,s}=it,d=document.createElement('button');d.className='jc';
+const add=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;d.appendChild(e);return e};
+const c=add('canvas');c.width=c.height=104;drawIcon(c,s,false);
+add('div','',s.name);add('div','st',GR[x.g][0]+' · '+x.cm+'cm'+(x.vis?' ★':''));
+const p=add('div','price',String(it.v));p.insertAdjacentHTML('afterbegin','<i class="coin"></i>');p.setAttribute('aria-label',`worth ${it.v} coins`);
+const t=sellTag(x);if(t)add('b','tag',t);
+/* the press that opened the page must not also sell something */
+d.addEventListener('click',()=>{if(performance.now()-sellAt>350)sellDone(it.i)});grid.appendChild(d)})}
+/* keys: move about the page, choose */
+function sellKey(dx,dy){const items=padItems($('sell'));if(!items.length)return;
+const to=sellEl&&sellEl.isConnected?padStep(items,sellEl,dx,dy):$('sgrid').firstElementChild;if(!to)return;
+if(sellEl)sellEl.classList.remove('padsel');sellEl=to;to.classList.add('padsel');to.scrollIntoView({block:'nearest'});sfx.sel()}
+const sellAct=()=>{const e=padEl&&padEl.isConnected&&$('sell').contains(padEl)?padEl:sellEl;if(e&&e.isConnected)e.click()};
+for(const k in SORTS)$('sort-'+k).addEventListener('click',()=>{sellSort=k;try{localStorage.setItem('fp64sort',k)}catch(e){}sfx.sel();renderSale();$('sgrid').scrollTop=0});
+$('sDone').addEventListener('click',()=>sellDone());
+
+document.head.appendChild(document.createElement('style')).textContent=`
+#sell{position:fixed;inset:0;background:rgba(30,18,12,.55);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:7}
+#sell[hidden]{display:none}
+#sell .jp{display:flex;flex-direction:column;height:auto;max-height:100%;overflow:hidden}
+#sell .jh,#sell .jtabs,#sell #sDone{flex:none}
+#sell .jtabs button{color:var(--l-ink)}#sell .jtabs button[aria-pressed=true]{color:#fff}
+#sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-rows:max-content;gap:12px 10px;padding:8px 4px 6px;overflow-y:auto;flex:0 1 auto;min-height:0;align-content:start}
+#sgrid .jc{justify-content:flex-start}
+#sgrid canvas{width:58px;height:58px}
+#sgrid .price{display:flex;align-items:center;gap:4px;margin-top:auto;font-size:19px;color:var(--l-heading)}
+#sgrid .price .coin{width:15px;height:15px;flex:none}
+#sgrid .tag{position:absolute;top:8px;right:-3px;background:var(--l-accent);color:#fff;border-radius:999px;padding:1px 7px;font-size:14px;font-weight:700}
+#sDone{align-self:center;min-width:160px;min-height:44px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:17px}
+@media(max-width:600px){#sgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}#sgrid .jc{font-size:16px}}
+@media(max-width:360px){#sgrid canvas{width:46px;height:46px}#sgrid .tag{font-size:12px}}
+/* sideways: the heading and sort buttons share a line, to leave room for flowers */
+@media(orientation:landscape) and (max-height:500px){#sell .jp{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;max-height:100%}
+#sell .jh{grid-area:1/1;align-items:center;justify-content:flex-start}#sell .jtabs{grid-area:1/2}#sgrid{grid-area:2/1/3/3}#sDone{grid-area:3/1/4/3;justify-self:center;min-height:36px}#sgrid canvas{width:44px;height:44px}}`;
+
 /* ===== New Game+: a fresh journal played as Erika, with Gus behind the stall =====
    It is a second save kept beside the first game (game1.js). S.ng=1 marks it. Nearly everything it changes is
    here: who says what, what Gus sells and buys, hats on Erika, and the wider journal (finds). */
@@ -6765,8 +6965,7 @@ async function ngHint(){const pool=SP.filter(s=>inSeason(s)&&!S.journal[s.id]&&(
  const s=pool.sort((a,b)=>a.r-b.r)[S.hintN%pool.length];S.hintN++;S.coins-=10;sfx.coin();updHud();save();
  await say([[SG,'Ten coins. A pleasure. Lean in...'],[SG,s.id==='violet'?'Tiny purple things hide where the trees crowd out the sun. So I hear.':s.id==='pansy'?'I am told that fairies like dancers.':HINTS[s.id].replace('Grandma says','My grandmother said').replace('Grandpa says','My grandfather said')]])}
 async function ngSell(){if(!S.satchel.length){await say([[SG,'Your satchel is empty, small human.']]);return}
- const o=S.satchel.map(x=>({t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm'+(x.vis?' ★':''),icon:SPI[x.id]}));o.push('Never mind');
- const i=await ask(SG,'Show me what you have.',o);if(i<S.satchel.length)await haggle(i)}
+ while(S.satchel.length){const i=await pickSale();if(i<0)return;await haggle(i)}}
 async function ngHats(){for(;;){const o=[{t:'No hat',r:S.hat==='auto'?'Wearing':'Free'}].concat(HAT_LIST.map(x=>({t:x.n,r:S.hat===x.id?'Wearing':S.hats.includes(x.id)?'Owned':x.p+' coins',hat:x.id})));
   const mask=S.q.reefSeen&&!S.q.snork;if(mask)o.push({t:'Mask and snorkel',r:PRICE+' coins'});o.push('Done');
   const i=await ask(SG,'Hats. Every one a bargain, for me.',o);if(i===o.length-1)return;
@@ -6913,7 +7112,7 @@ function padRead(){const b={};let x=0,y=0,ry=0;
  return{b,x,y,ry,m:Math.hypot(x,y)}}
 /* what the pad is talking to, front-most first */
 function padTop(){return sure?'sure':!artBox.hidden?'art':codeOpen()?'code':mode==='title'?($('tmenu').hidden?'press':'title'):mode==='dialog'&&optOn?'opts':mode==='journal'?'journal':mode==='mg'&&!$('mg').hidden?'mg':mode}
-const padRoot={art:()=>artBox,code:()=>$('code'),title:()=>$('tmenu'),journal:()=>$('jour'),mg:()=>$('mg')};
+const padRoot={art:()=>artBox,code:()=>$('code'),title:()=>$('tmenu'),journal:()=>$('jour'),sell:()=>$('sell'),mg:()=>$('mg')};
 const padItems=root=>[...root.querySelectorAll('button,textarea')].filter(e=>e.getClientRects().length);
 const padMid=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
 const padDist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
@@ -6932,7 +7131,7 @@ function padMenu(top,dx,dy){
 function padA(top){if(top==='sure')return sureAct();if(top==='press'||top==='title')return titleA();
  if(top==='opts'){if(performance.now()-optAt>350)pickOpt(optIdx);return}
  if(top==='mg'&&!padDot.hidden)return padTap();
- if(top==='art'||top==='code'||top==='journal'||(top==='mg'&&padEl)){if(!padEl)return;if(padEl.tagName==='TEXTAREA')padEl.focus();else padEl.click();return}
+ if(top==='art'||top==='code'||top==='journal'||top==='sell'||(top==='mg'&&padEl)){if(!padEl)return;if(padEl.tagName==='TEXTAREA')padEl.focus();else padEl.click();return}
  act()}
 function padB(top){if(top==='art')return closeArt();actB()}
 function padTap(){const r=mg.getBoundingClientRect();padDot.style.left=r.left+padCur.x/600*r.width+'px';padDot.style.top=r.top+padCur.y/600*r.height+'px';MG.tap(padCur.x,padCur.y)}

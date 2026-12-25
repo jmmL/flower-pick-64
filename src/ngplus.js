@@ -77,8 +77,7 @@ async function ngHint(){const pool=SP.filter(s=>inSeason(s)&&!S.journal[s.id]&&(
  const s=pool.sort((a,b)=>a.r-b.r)[S.hintN%pool.length];S.hintN++;S.coins-=10;sfx.coin();updHud();save();
  await say([[SG,'Ten coins. A pleasure. Lean in...'],[SG,s.id==='violet'?'Tiny purple things hide where the trees crowd out the sun. So I hear.':s.id==='pansy'?'I am told that fairies like dancers.':HINTS[s.id].replace('Grandma says','My grandmother said').replace('Grandpa says','My grandfather said')]])}
 async function ngSell(){if(!S.satchel.length){await say([[SG,'Your satchel is empty, small human.']]);return}
- const o=S.satchel.map(x=>({t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm'+(x.vis?' ★':''),icon:SPI[x.id]}));o.push('Never mind');
- const i=await ask(SG,'Show me what you have.',o);if(i<S.satchel.length)await haggle(i)}
+ while(S.satchel.length){const i=await pickSale();if(i<0)return;await haggle(i)}}
 async function ngHats(){for(;;){const o=[{t:'No hat',r:S.hat==='auto'?'Wearing':'Free'}].concat(HAT_LIST.map(x=>({t:x.n,r:S.hat===x.id?'Wearing':S.hats.includes(x.id)?'Owned':x.p+' coins',hat:x.id})));
   const mask=S.q.reefSeen&&!S.q.snork;if(mask)o.push({t:'Mask and snorkel',r:PRICE+' coins'});o.push('Done');
   const i=await ask(SG,'Hats. Every one a bargain, for me.',o);if(i===o.length-1)return;
