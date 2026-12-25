@@ -4,8 +4,8 @@ const here=s=>()=>season===s&&area==='top';
 const prop=(parent,geo,mat,x,y,z)=>{const m=M(geo,mat);m.position.set(x,y,z);parent.add(m);return m};
 const solid=(g,x,z,r,parent)=>{g.position.set(x,0,z);shad(g);ao(g,0,0,r,r,.4);parent.add(g);return g};
 const mg=$('mgc'),mgx=mg.getContext('2d');
-const noTap=()=>{},MG={al:'',bl:'',a(){},b(){},x:null,tap:noTap,tick:null};
-function openMg(o){mode='mg';tgt=null;pl.vx=pl.vz=0;Object.assign(MG,{al:'OK',bl:'Back',a(){},b:closeMg,x:null,tap:noTap,tick:null},o);$('mgX').hidden=!MG.x;$('mg').hidden=false;$('hint').hidden=true;$('mgt').textContent=o.title;mgNote(o.note||'');$('mgo').innerHTML='';$('mgA').textContent=MG.al;$('mgB').textContent=MG.bl}
+const noTap=()=>{},MG={al:'',bl:'',a(){},b(){},x:null,tap:noTap,tick:null,turn:null};
+function openMg(o){mode='mg';tgt=null;pl.vx=pl.vz=0;Object.assign(MG,{al:'OK',bl:'Back',a(){},b:closeMg,x:null,tap:noTap,tick:null,turn:null},o);$('mgX').hidden=!MG.x;$('mg').hidden=false;$('hint').hidden=true;$('mgt').textContent=o.title;mgNote(o.note||'');$('mgo').innerHTML='';$('mgA').textContent=MG.al;$('mgB').textContent=MG.bl}
 function closeMg(){$('mg').hidden=true;MG.tick=null;mode='play'}
 const mgNote=t=>$('mgs').textContent=t;
 function mgChips(list,draw,pick){const box=$('mgo');box.innerHTML='';list.forEach((it,i)=>{const b=document.createElement('button'),c=document.createElement('canvas');c.width=c.height=96;draw(c.getContext('2d'),it);b.appendChild(c);b.setAttribute('aria-label',it.name||String(i+1));b.addEventListener('click',()=>{[...box.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');pick(it,i)});box.appendChild(b)});if(box.firstChild)box.firstChild.classList.add('sel')}
@@ -84,67 +84,6 @@ onSeason.push(()=>{if(game){stop();closeMg()}else reset()})}
 /* Where it all happens: the rabbit, the painting table and the tee. Move TEE and everything follows. */
 const TEE={x:-12,z:-19},FAR={x:-31,z:11},HOST='Egg Rolling Rabbit';
 const EGGCOL=['#f6b0c8','#9ad0f0','#fbe37a','#c0a8f0','#a8e0a0','#fff6e6'],PAINT=['#c8243c','#2f6fc0','#2f8a4c','#7a3ab0','#e07818','#fffaf0'],FOILC=['#e8c050','#70a8e8','#e87098'];
-function eggPath(c,x,y,r){c.beginPath();c.moveTo(x,y-r*1.3);c.bezierCurveTo(x+r*.7,y-r*1.3,x+r,y-r*.35,x+r,y+r*.2);c.bezierCurveTo(x+r,y+r*.8,x+r*.55,y+r*1.1,x,y+r*1.1);c.bezierCurveTo(x-r*.55,y+r*1.1,x-r,y+r*.8,x-r,y+r*.2);c.bezierCurveTo(x-r,y-r*.35,x-r*.7,y-r*1.3,x,y-r*1.3);c.closePath()}
-/* a flower stencil: the flower's shape, painted in one colour */
-const stencils={};
-function stencil(id,col){const key=id+col;if(!stencils[key]){const k=document.createElement('canvas');k.width=k.height=120;drawIcon(k,SPI[id],false);const c=k.getContext('2d');c.globalCompositeOperation='source-in';c.fillStyle=col;c.fillRect(0,0,120,120);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<60;i++){c.beginPath();c.arc((i*47)%120,(i*71)%120,1.6,0,7);c.fill()}stencils[key]=k}return stencils[key]}
-function drawShell(c,egg){c.save();eggPath(c,300,300,190);c.fillStyle=egg.col;c.fill();c.clip();
-egg.marks.forEach(m=>c.drawImage(stencil(m.id,m.col),m.x-60,m.y-60,120,120));
-const sh=c.createRadialGradient(230,190,20,300,320,300);sh.addColorStop(0,'rgba(255,255,255,.4)');sh.addColorStop(.5,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(60,30,20,.35)');c.fillStyle=sh;c.fillRect(0,0,600,600);
-c.restore()}
-const eggRim=c=>{eggPath(c,300,300,190);c.lineWidth=8;c.strokeStyle='#3a241a';c.stroke()};
-function drawEgg(c,egg,dmg=0){if(!dmg){drawShell(c,egg);eggRim(c);return}
-if(!egg.broke||egg.broke.dmg!==dmg)egg.broke={dmg,pic:breakEgg(egg,dmg)};c.drawImage(egg.broke.pic,0,0)}
-/* One hit, one break: the shell stars where it was struck, the pieces pull apart, and flecks drop out to show the skin under it.
-   A battered egg loses bigger pieces, and they lie about underneath. Where the hits land is fixed, so the same damage always looks the same. */
-const HITS=[[.2,-.4],[-.42,.2],[.36,.42],[-.2,-.7],[.66,.02],[-.6,-.3],[.02,.72],[-.04,-.04],[.44,-.62],[-.46,.58],[-.12,.36],[.4,-.08]];
-function breakEgg(egg,dmg){const can=()=>{const k=document.createElement('canvas');k.width=k.height=600;return k},pic=can(),c=pic.getContext('2d'),was=can(),wc=was.getContext('2d'),crumbs=[],holes_=[];
-drawShell(c,egg);let s=1;const R=()=>(s=s*16807%2147483647)/2147483647,J=v=>(R()-.5)*v;
-const path=(g,pts)=>{g.beginPath();pts.forEach(p=>g.lineTo(p[0],p[1]));g.closePath()};
-/* broken edges are never straight; the kink depends only on the two ends, so neighbouring pieces still fit */
-const rough=p=>p.flatMap((a,i)=>{const b=p[(i+1)%p.length],h=Math.sin((a[0]+b[0])*12.9+(a[1]+b[1])*78.2)*.16,sg=a[0]+a[1]*7<b[0]+b[1]*7?1:-1;return[a,[(a[0]+b[0])/2-(b[1]-a[1])*h*sg,(a[1]+b[1])/2+(b[0]-a[0])*h*sg]]});
-const mask=can(),mc=mask.getContext('2d'),lay=can(),lc=lay.getContext('2d');
-/* stamp the hole's shape in one colour; with cut, leave only the part that the shape moved by cut does not cover */
-const stamp=(col,dx,dy,cut)=>{lc.globalCompositeOperation='source-over';lc.clearRect(0,0,600,600);lc.drawImage(mask,0,0);if(cut){lc.globalCompositeOperation='destination-out';lc.drawImage(mask,cut[0],cut[1])}lc.globalCompositeOperation='source-in';lc.fillStyle=col;lc.fillRect(0,0,600,600);c.drawImage(lay,dx,dy)};
-/* the shell's white broken edge round it, then the thin skin inside, shaded under the upper edge */
-const hole=ps=>{if(!ps.length)return;mc.clearRect(0,0,600,600);mc.fillStyle=mc.strokeStyle='#000';mc.lineWidth=2;ps.forEach(p=>{path(mc,p);mc.fill();mc.stroke()});
-for(const[dx,dy]of[[-3,0],[3,0],[0,-2],[0,4],[2,3],[-2,3]])stamp('#fff6e2',dx,dy);
-stamp('#dfc096',0,0);stamp('rgba(95,58,34,.6)',0,0,[5,9]);stamp('rgba(255,245,220,.6)',0,0,[-2,-4])};
-const mid=pts=>pts.reduce((m,p)=>[m[0]+p[0]/pts.length,m[1]+p[1]/pts.length],[0,0]);
-/* a hairline crack wandering off, thinning as it goes, with a lit lip beside it */
-const crack=(x,y,a,len,w)=>{const n=Math.max(2,len/11|0);for(let i=0;i<n;i++){a+=J(1.1);const nx=x+Math.cos(a)*len/n,ny=y+Math.sin(a)*len/n;
-for(const[col,o]of[['rgba(255,255,245,.55)',1.6],['#4a2e20',0]]){c.strokeStyle=col;c.lineWidth=Math.max(.8,w*(1-i/n));c.beginPath();c.moveTo(x+o,y+o);c.lineTo(nx+o,ny+o);c.stroke()}
-x=nx;y=ny;if(i===1&&len>40)crack(x,y,a+(R()<.5?-.9:.9),len*.4,w*.7)}};
-c.save();eggPath(c,300,300,190);c.clip();c.lineCap=c.lineJoin='round';
-for(let i=0;i<dmg;i++){s=9173+i*7919;R();R();R();
-const h=HITS[i%HITS.length],x=300+h[0]*170+J(i<12?16:60),y=318+h[1]*190+J(i<12?16:60),n=7,big=Math.min(1.4,1+dmg*.04),turn=R()*6,ring=[],tip=[],half=[],far=[];
-for(let j=0;j<n;j++){const a=turn+(j+J(.5))*6.283/n,r=(27+R()*17)*big,q=r*(1.4+R()*.5);ring.push([x+Math.cos(a)*r,y+Math.sin(a)*r,a]);tip.push([x+Math.cos(a)*q,y+Math.sin(a)*q])}
-for(let j=0;j<n;j++){const k=(j+1)%n,m=mid([[x,y],ring[j]]);half.push([m[0]+J(9),m[1]+J(9)]);const o=mid([tip[j],tip[k]]),t=.78+R()*.3;far.push([x+(o[0]-x)*t,y+(o[1]-y)*t])}
-/* cells: slivers round the point of impact, and larger plates round those */
-const inner=ring.map((p,j)=>{const k=(j+1)%n;return rough([[x,y],half[j],p,ring[k],half[k]])}),outer=ring.map((p,j)=>{const k=(j+1)%n;return rough([p,tip[j],far[j],tip[k],ring[k]])});
-const lost=new Set(),first=R()*n|0,holes=dmg<2?0:dmg<4?2:3;
-for(let h=0;h<holes;h++)lost.add(inner[(first+h)%n]);if(dmg>=6&&(i%2===0||dmg>=9))lost.add(outer[(first+1)%n]);
-wc.clearRect(0,0,600,600);wc.drawImage(pic,0,0);
-const cells=dmg>=4?[...inner,...outer.filter((o,j)=>lost.has(o)||(j+first)%3===0)]:inner;
-/* the dark of the break, under everything that has come loose */
-c.fillStyle='#5e3d28';cells.forEach(p=>{path(c,p);c.fill()});
-/* pieces that fall out are noted here; neighbours leave one ragged hole, not several neat ones */
-lost.forEach(p=>holes_.push(p));lost.forEach(p=>{const m=mid(p);crumbs.push(p.map(q=>[q[0]-m[0],q[1]-m[1]]))});
-cells.filter(p=>!lost.has(p)).forEach(p=>{const m=mid(p);
-/* a loose piece: shoved outwards and tipped a little, showing the thickness of the shell along one edge */
-const dx=m[0]-x,dy=m[1]-y,d=Math.hypot(dx,dy)||1,push=4+R()*4+Math.min(dmg,8)*.3,shrink=.88+R()*.06,tilt=J(.24);
-const move=()=>{c.translate(m[0]+dx/d*push,m[1]+dy/d*push);c.rotate(tilt);c.scale(shrink,shrink);c.translate(-m[0],-m[1])};
-c.save();move();c.translate(2.5,4.5);path(c,p);c.fillStyle='#fff1d6';c.fill();c.restore();
-c.save();move();path(c,p);c.clip();c.drawImage(was,0,0);c.fillStyle=tilt>0?`rgba(255,255,255,${tilt*2.6})`:`rgba(60,30,20,${-tilt*2.6})`;c.fill();c.restore()});
-for(let j=0;j<n;j++){const a=ring[j][2];if(R()<.45)crack(tip[j][0],tip[j][1],a+J(.7),(12+R()*34)*big,2.2);if(R()<.6)crack(ring[j][0],ring[j][1],a,Math.hypot(tip[j][0]-ring[j][0],tip[j][1]-ring[j][1]),3);
-if(R()<.3){const k=(j+1)%n;c.strokeStyle='#4a2e20';c.lineWidth=1.6;c.beginPath();for(const p of[tip[j],far[j],tip[k]])c.lineTo(p[0],p[1]);c.stroke()}}}
-/* last of all, so that no later crack or loose piece runs across a gap */
-hole(holes_);c.restore();eggRim(c);
-/* the flecks that fell off */
-s=4447;R();R();R();crumbs.slice(-16).forEach((p,i)=>{const side=i%2?1:-1,x=300+side*(14+R()*150),y=522+R()*44;c.save();c.translate(x,y);
-c.fillStyle='rgba(58,36,26,.22)';c.beginPath();c.ellipse(2,9,17,6,0,0,7);c.fill();c.scale(1,.6);c.rotate(R()*6.283);
-const up=R()<.65;c.translate(0,3);path(c,p);c.fillStyle='#fff1d6';c.fill();c.lineWidth=2;c.strokeStyle='#3a241a';c.stroke();c.translate(0,-4);path(c,p);c.fillStyle=up?egg.col:'#dfc096';c.fill();c.stroke();c.restore()});
-return pic}
 /* crinkly foil over the egg: k runs from 0 (bare) to 1 (all wrapped) */
 function drawFoil(c,col,k){let s=11;const R=()=>(s=s*16807%2147483647)/2147483647,X=8,Y=10,pt=[];for(let j=0;j<=Y;j++)for(let i=0;i<=X;i++)pt.push([100+i*400/X+R()*36-18,45+j*470/Y+R()*36-18]);
 const tri=[];for(let j=0;j<Y;j++)for(let i=0;i<X;i++){const a=j*(X+1)+i;tri.push([a,a+1,a+X+2],[a,a+X+2,a+X+1])}
@@ -154,8 +93,8 @@ const crinkle=()=>{if(AC)for(let i=0;i<9;i++)nz(at(i*.09+Math.random()*.04),.05,
 function paintEgg(){return new Promise(done=>{const egg={col:EGGCOL[0],marks:[]},ids=Object.keys(S.journal);let st=ids[0],ink=PAINT[0];
 const draw=()=>{mgx.clearRect(0,0,600,600);drawEgg(mgx,egg)};
 function wrap(){let k=0;crinkle();openMg({title:'Wrap it up',note:'Scrunch, scrunch. Nobody peeks until the end!',al:'Tee off!',bl:'Back',a:()=>{closeMg();done(egg)},b:paint,tick:dt=>{if(k>=1)return;k=Math.min(1,k+dt*.8);draw();drawFoil(mgx,FOILC[0],k)}});draw()}
-function paint(){openMg({title:'Paint your egg',note:ids.length?'Pick a colour and a flower stencil, then tap the egg.':'No stencils yet! Collect flowers to stamp them. You can still colour your egg.',al:'Wrap it!',bl:'Egg colour',x:()=>{closeMg();done(null);hint(`No egg today. The ${HOST} will keep your place.`,3)},
-a:wrap,b:()=>{egg.col=EGGCOL[(EGGCOL.indexOf(egg.col)+1)%EGGCOL.length];draw()},tap:(x,y)=>{if(!st||Math.hypot(x-300,(y-290)/1.25)>200)return;egg.marks.push({id:st,col:ink,x,y});if(egg.marks.length>24)egg.marks.shift();sfx.ok();draw()}});
+function paint(){openMg({title:'Paint your egg',note:ids.length?'Tap the egg to stamp a flower. Drag to turn it and paint all round.':'No stencils yet! Collect flowers to stamp them. You can still colour your egg.',al:'Wrap it!',bl:'Egg colour',x:()=>{closeMg();done(null);hint(`No egg today. The ${HOST} will keep your place.`,3)},
+a:wrap,b:()=>{egg.col=EGGCOL[(EGGCOL.indexOf(egg.col)+1)%EGGCOL.length];draw()},turn:{drag:(dx,dy)=>{turnEgg(egg,dx,dy);draw()},tap:(x,y)=>{if(st&&stampEgg(egg,st,ink,x,y)){sfx.ok();draw()}}}});
 if(ids.length){mgChips(ids.map(id=>SPI[id]),(c,s)=>drawIcon({width:96,getContext:()=>c},s,false),s=>st=s.id);st=ids[0];
 const row=document.createElement('div');row.style.cssText='display:flex;gap:4px;width:100%;justify-content:center;padding:2px 0';PAINT.forEach((col,i)=>{const b=document.createElement('button');b.style.background=col;b.setAttribute('aria-label',['Red','Blue','Green','Purple','Orange','White'][i]+' paint');if(col===ink)b.className='sel';b.addEventListener('click',()=>{ink=col;[...row.children].forEach(x=>x.classList.toggle('sel',x===b))});row.appendChild(b)});$('mgo').prepend(row)}
 draw()}
@@ -188,10 +127,12 @@ NPCS().forEach(k=>{k.st='base';k.x=k.bx;k.z=k.bz;k.mv=0});pl.x=FRONT.x;pl.z=FRON
 function golfEnd(w){const me=G.b[0],egg=G.egg,hits=me.hits,dmg=me.hits+me.bumps,names=G.names;golfClear();const win=w===0,first=win&&daily('golfDay'),prize=first?40:5;
 S.coins+=prize;if(win){q4().golfWins=(q4().golfWins||0)+1;sfx.fanfare();confetti(pl.x,3,pl.z,50)}else sfx.coin();updHud();save(true);
 const verdict=dmg<=1?'Barely a scratch!':dmg<=3?'Just a few little cracks. Still a beautiful egg!':dmg<=5?'Quite a few cracks, but holding together.':dmg<=7?'Rather battered, but still an egg.':'Oh dear. More crack than egg.';
-let k=1,opening=false,done=false;
+let k=1,opening=false,done=false,spin=true,since=0;egg.R=null;egg.hard=me.bumps;egg.broke=null;
 openMg({title:win?'You win!':`${names[w]} wins!`,note:`The ${HOST} declares ${win?'you':names[w]} the winner. You hit your egg ${hits} time${hits===1?'':'s'}. Unwrap it to see how it survived.`,al:'Unwrap',bl:'Close',b:closeMg,
 a:()=>{if(done){closeMg();return}if(!opening){opening=true;crinkle()}},
-tick:dt=>{if(!opening||done)return;k=Math.max(0,k-dt*.8);mgx.clearRect(0,0,600,600);drawEgg(mgx,egg,dmg);drawFoil(mgx,FOILC[0],k);if(!k){done=true;sfx.magic();mgNote(`The ${HOST} gives it a long, careful sniff. ${verdict} You get ${prize} coins.`);$('mgA').textContent=MG.al='Done'}}});
+turn:{drag:(dx,dy)=>{if(done){spin=false;turnEgg(egg,dx,dy);show()}}},
+tick:dt=>{if(done){const was=since;since+=dt;if(spin&&dmg)turnEgg(egg,dt*110,0);if(spin&&dmg||was<4)show();return}if(!opening)return;k=Math.max(0,k-dt*.8);show();drawFoil(mgx,FOILC[0],k);if(!k){done=true;sfx.magic();mgNote(`The ${HOST} gives it a long, careful sniff. ${verdict} You get ${prize} coins. Drag the egg to see all round.`);$('mgA').textContent=MG.al='Done'}}});
+function show(){mgx.clearRect(0,0,600,600);drawEgg(mgx,egg,dmg);if(done&&dmg)eggBits(mgx,egg,since)}
 mgx.clearRect(0,0,600,600);drawFoil(mgx,FOILC[0],1)}
 function golfRoll(b,dt){const n=Math.ceil(dt/.008);for(let i=0;i<n;i++){const d=dt/n;b.x+=b.vx*d;b.z+=b.vz*d;const k=Math.pow(.2,d);b.vx*=k;b.vz*=k;
 /* bumps are with things on the island, so step out into island places for them */

@@ -71,7 +71,7 @@ if(storyDue())return storyMoment();
 if(playAs==='erika')return erikaTalk();
 if(!S.intro)return introTalk();
 while(rankDue()>S.rank){const r=await rankCeremony(S.rank+1);if(r==='exit')return}
-if(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1){S.q.fairAsk=1;save();await say([[SM,"Gus, I need your help. It's the Junior Science Fair soon."],[SM,"Professor Hoot is judging. Last year I brought a rock. It came third. Out of three."],[SM,"This year I want to bring a PERFECT specimen. Three stars or rarer. The sparkly ones!"],[SE,"Perfect ones have sparkles. And they're all the way open."]]);return kidsMenu(false)}
+if(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1){S.q.fairAsk=1;save();await say([[SM,"Gus, I need your help. It's the Junior Science Fair soon."],[SM,"Professor Hoot is judging. Last year I brought a rock. It came third. Out of three."],[SM,"This year I want to bring a PERFECT specimen. Three stars or rarer."],[SE,"Perfect ones sparkle gold! Or orange, if we've never had one before."]]);return kidsMenu(false)}
 if(!S.q.crownAsk&&found()>=5){S.q.crownAsk=1;save();const need=CROWN[season].map(id=>SPI[id].name);await say([[SE,'Gus... can you help me with something? It\'s really important.'],[SE,`I want to make a flower crown! I need a ${need.slice(0,-1).join(', ')} and a ${need[need.length-1]}.`],[SM,"If she gets a crown, she wants a maypole dance. With ribbons. And everyone has to dance."],[SE,'EVERYONE.']]);return kidsMenu(false)}
 return kidsMenu(true)}
 async function kidsMenu(first){if(first)await say(greet());
@@ -121,7 +121,7 @@ if(miss.length){await say([[SE,`I still need a ${miss.map(id=>SPI[id].name).join
 need.forEach(id=>{const k=S.satchel.findIndex(x=>x.id===id);S.satchel.splice(k,1)});S.q.crownDone=1;save();
 await say([[SE,'You found them ALL!'],[SE,'Magnús, hold still, I need to tie them... there!'],[SM,'She looks like a flower queen.'],[SE,"It's time for the MAYPOLE!"]]);await maypoleDance(true);return'exit'}
 async function giveFair(){const c=S.satchel.map((x,i)=>({x,i})).filter(o=>o.x.g==='S'&&SPI[o.x.id].r>=3);
-if(!c.length){await say([[SM,"I need a Perfect specimen. Three stars or rarer. Look for the ones that sparkle, and wait till they're fully open!"]]);return}
+if(!c.length){await say([[SM,"I need a Perfect specimen. Three stars or rarer. Look for the ones sparkling gold or orange!"]]);return}
 const i=await ask(SM,'Which one should we enter?',c.map(o=>({t:SPI[o.x.id].name,r:'Perfect · '+o.x.cm+'cm',icon:SPI[o.x.id]})).concat(['Not yet']));if(i>=c.length)return;
 const it=S.satchel.splice(c[i].i,1)[0];S.q.fairDone=1;save();await scienceFair(it);return'exit'}
 
