@@ -208,7 +208,7 @@ function setLabels(){let a='',b='',s='';
 if(mode==='play'){a=near?{flower:'Sample',dig:'Dig',talk:'Talk',tunnel:'Burrow',plant:'Plant',tend:'Tend',clover:'Pick',feed:'Feed',spot:near.sp&&near.sp.label}[near.k]:'';b='Jump'}
 else if(mode==='dialog'){a=optOn?'Choose':'Next';b=optOn?'Back':''}
 else if(mode==='haggle'){a='Haggle';b=H&&!H.end?'Deal':'';s=H&&!H.walk&&!H.end?'Walk away':''}
-else if(mode==='card')a='OK';else if(mode==='golf'){a=golfLabel();b='Stop'}else if(mode==='mg'){a=MG.al;b=MG.bl}else if(mode==='sit')a='Get up';else if(mode==='credits')a=creditsT>4?'Skip':'';
+else if(mode==='card')a='OK';else if(mode==='golf'){a=golfLabel();b='Stop'}else if(mode==='mg'){a=MG.al;b=MG.bl}else if(mode==='sit')a='Get up';else if(mode==='look'){a=admiring.items.length>1?'Next':'';b='Done'}else if(mode==='credits')a=creditsT>4?'Skip':'';
 if(a!==labA){labA=a;$('la').textContent=a;$('bA').classList.toggle('dim',!a)}if(b!==labB){labB=b;$('lb').textContent=b;$('bB').classList.toggle('dim',!b)}if(s!==labS){labS=s;$('ls').textContent=s}}
 
 /* ===== haggle meter ===== */
@@ -221,7 +221,7 @@ function leadCam(dt){if(Math.hypot(pl.vx,pl.vz)<1)return;/* stopped: the view st
 const o=rv(0,1),k=clamp((pl.vx*o.x+pl.vz*o.z)/6.4,0,1);camLead+=(k*(area==='cave'?2.5:portrait?6:3.5)-camLead)*Math.min(1,dt*1.6)}
 const camP=new T.Vector3(0,10,30),look=new T.Vector3(),lookT=new T.Vector3(),camT=new T.Vector3();
 function camTarget(){
-if(camOv){const wide=clamp(.68/cam.aspect,1,1.5);// tall phones stand further back so a whole cutscene fits across
+if(camOv){const wide=camOv.exact?1:clamp(.68/cam.aspect,1,1.5);// tall phones stand further back so a whole cutscene fits across
 if(camOv.orbit){const a=now*camOv.sp,o=camOv.orbit;camT.set(o.x+Math.sin(a)*camOv.r,camOv.h,o.z+Math.cos(a)*camOv.r);lookT.set(o.x,camOv.ly,o.z)}else{camT.copy(camOv.p);lookT.copy(camOv.l)}camT.sub(lookT).multiplyScalar(wide).add(lookT);return}
 if(mode==='title'){titleCam();return}
 if(talkCam&&(mode==='dialog'||mode==='haggle')){const mx=(TALK.x+BASE.x)/2,mz=(TALK.z+BASE.z)/2,c=rvA(mx,mz,portrait?.35:-.2,portrait?11:7.4),l=rvA(mx,mz,portrait?.35:-.2,0);camT.set(c.x,portrait?4:3.1,c.z);lookT.set(l.x,portrait?-.4:.7,l.z);return}

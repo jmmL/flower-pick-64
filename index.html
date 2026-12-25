@@ -2507,9 +2507,10 @@ const opts=dry.map(x=>({t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm',icon:SPI[
 const x=S.satchel.splice(S.satchel.indexOf(dry[i]),1)[0],e={i:k,id:x.id,g:x.g,cm:x.cm,day:S.day};S.garden.push(e);gardenFlower(e);sfx.magic();save(true);endTalk();burst(gardenSpots[k].x,.5,gardenSpots[k].z,[0xfff6d0,0x86a85a],14,{spd:1.5,up:3});
 if(!S.seen.garden){S.seen.garden=1;hint('Planted! It will bloom in your garden in every season.',5)}}
 async function tendAt(k){const sp=gardenSpots[k],e=S.garden.find(g=>g.i===k);if(!e)return;const s=SPI[e.id];
-const i=await ask('',`Your ${GR[e.g][0].toLowerCase()} ${s.name}, ${e.cm} cm. Planted on day ${e.day}.`,['Water it','Dig it up (back to satchel)','Leave it']);endTalk();
+const i=await ask('',`Your ${GR[e.g][0].toLowerCase()} ${s.name}, ${e.cm} cm. Planted on day ${e.day}.`,['Water it','Look closer','Dig it up (back to satchel)','Leave it']);endTalk();
 if(i===0){burst(sp.x,1.4,sp.z,0x9ad8ff,16,{spd:1,up:1.5,life:.9,sz:.7});if(sp.f){sp.f.hop=1}sfx.ok()}
-else if(i===1){S.garden=S.garden.filter(g=>g!==e);if(sp.f){sp.f.st='fade';sp.f.t=0}sp.f=null;S.satchel.push({id:e.id,g:e.g,cm:e.cm});sfx.dig();save(true)}}
+else if(i===1)admireBed(k);
+else if(i===2){S.garden=S.garden.filter(g=>g!==e);if(sp.f){sp.f.st='fade';sp.f.t=0}sp.f=null;S.satchel.push({id:e.id,g:e.g,cm:e.cm});sfx.dig();save(true)}}
 
 /* ===== clover, bunnies, bee, visitors ===== */
 function placeClover(c){const s=meadowSpot(30,46);if(!s)return;c.x=s[0];c.z=s[1];c.m.position.set(c.x,0,c.z);c.m.visible=true;c.on=true}
@@ -2861,7 +2862,7 @@ function setLabels(){let a='',b='',s='';
 if(mode==='play'){a=near?{flower:'Sample',dig:'Dig',talk:'Talk',tunnel:'Burrow',plant:'Plant',tend:'Tend',clover:'Pick',feed:'Feed',spot:near.sp&&near.sp.label}[near.k]:'';b='Jump'}
 else if(mode==='dialog'){a=optOn?'Choose':'Next';b=optOn?'Back':''}
 else if(mode==='haggle'){a='Haggle';b=H&&!H.end?'Deal':'';s=H&&!H.walk&&!H.end?'Walk away':''}
-else if(mode==='card')a='OK';else if(mode==='golf'){a=golfLabel();b='Stop'}else if(mode==='mg'){a=MG.al;b=MG.bl}else if(mode==='sit')a='Get up';else if(mode==='credits')a=creditsT>4?'Skip':'';
+else if(mode==='card')a='OK';else if(mode==='golf'){a=golfLabel();b='Stop'}else if(mode==='mg'){a=MG.al;b=MG.bl}else if(mode==='sit')a='Get up';else if(mode==='look'){a=admiring.items.length>1?'Next':'';b='Done'}else if(mode==='credits')a=creditsT>4?'Skip':'';
 if(a!==labA){labA=a;$('la').textContent=a;$('bA').classList.toggle('dim',!a)}if(b!==labB){labB=b;$('lb').textContent=b;$('bB').classList.toggle('dim',!b)}if(s!==labS){labS=s;$('ls').textContent=s}}
 
 /* ===== haggle meter ===== */
@@ -2874,7 +2875,7 @@ function leadCam(dt){if(Math.hypot(pl.vx,pl.vz)<1)return;/* stopped: the view st
 const o=rv(0,1),k=clamp((pl.vx*o.x+pl.vz*o.z)/6.4,0,1);camLead+=(k*(area==='cave'?2.5:portrait?6:3.5)-camLead)*Math.min(1,dt*1.6)}
 const camP=new T.Vector3(0,10,30),look=new T.Vector3(),lookT=new T.Vector3(),camT=new T.Vector3();
 function camTarget(){
-if(camOv){const wide=clamp(.68/cam.aspect,1,1.5);// tall phones stand further back so a whole cutscene fits across
+if(camOv){const wide=camOv.exact?1:clamp(.68/cam.aspect,1,1.5);// tall phones stand further back so a whole cutscene fits across
 if(camOv.orbit){const a=now*camOv.sp,o=camOv.orbit;camT.set(o.x+Math.sin(a)*camOv.r,camOv.h,o.z+Math.cos(a)*camOv.r);lookT.set(o.x,camOv.ly,o.z)}else{camT.copy(camOv.p);lookT.copy(camOv.l)}camT.sub(lookT).multiplyScalar(wide).add(lookT);return}
 if(mode==='title'){titleCam();return}
 if(talkCam&&(mode==='dialog'||mode==='haggle')){const mx=(TALK.x+BASE.x)/2,mz=(TALK.z+BASE.z)/2,c=rvA(mx,mz,portrait?.35:-.2,portrait?11:7.4),l=rvA(mx,mz,portrait?.35:-.2,0);camT.set(c.x,portrait?4:3.1,c.z);lookT.set(l.x,portrait?-.4:.7,l.z);return}
@@ -4309,7 +4310,9 @@ j.position.set((i-(JARS-1)/2)*GAP,Y+.035,0);
 const f=mkFlowerModel(s);f.scale.setScalar(1);f.position.y=0;const b=new T.Box3().setFromObject(f),
 k=Math.min(.66/Math.max(.01,b.max.y),.38/Math.max(.01,b.max.x-b.min.x,b.max.z-b.min.z));f.scale.setScalar(k);
 /* and lifted, if it is a short one, until its head clears the neck of the jar */
-f.position.y=Math.max(.02,.54-b.max.y*k);j.add(f);
+f.position.y=Math.max(.02,.54-b.max.y*k);
+/* a wide or drooping head is raised a little further up its stalk, to sit clear of the rim */
+f.updateWorldMatrix(true,true);const low=new T.Box3().setFromObject(f.children[1]).min.y;f.children[1].position.y+=clamp(.34-low,0,.12)/k;j.add(f);
 for(const[geo,m]of[[waterG,water],[jarG,glass],[neckG,glass],[tieG,tie],[labelG,band]])j.add(M(geo,m));
 j.traverse(o=>{if(o.isMesh)o.castShadow=!o.material.transparent});held.add(j)})};
 let shown='';
@@ -4317,9 +4320,11 @@ perFrame.push(()=>{const ids=S.q.jars||[],key=ids.join();if(key!==shown){shown=k
 onSeason.push(s=>{snow.visible=s==='winter'});
 /* looked at from under the right-hand window, clear of the door, where the autumn oven is */
 const at=cot(1.5,2.9);
-spot({x:at.x,z:at.z,r:1.3,label:'Look',on:()=>g.visible&&area==='top',act:()=>{const ids=S.q.jars||[],n=S.q.wishes||ids.length,
- names=ids.map(id=>SPI[id].name),list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
- return tell(`Erika's jam jars. ${n===1?'One wish':n+' wishes'} granted so far. ${n>ids.length?'The newest':'In the jar'+(ids.length>1?'s':'')}: ${list}.`)}})}
+spot({x:at.x,z:at.z,r:1.3,label:'Look',on:()=>g.visible&&area==='top',act:()=>{const ids=(S.q.jars||[]).filter(id=>SPI[id]),n=S.q.wishes||ids.length,o=cot(0,1),c=cot(0,0);
+ admire({title:"Erika's jam jars",note:`${n===1?'One wish':n+' wishes'} granted so far.${n>ids.length?' The newest are on show.':''}`,from:{x:o.x-c.x,z:o.z-c.z},high:-.12,low:-.08,glow:2,
+ /* the winter lights along the eaves hang between you and the shelf */
+ hide:season==='winter'?bulbs:null,
+  items:held.children.map((j,i)=>({obj:j,turn:j.children[0],name:SPI[ids[i]].name,note:SPI[ids[i]].desc}))})}})}
 
 /* ===== heather moor, rock pools and stepping stones ===== */
 const rockPools=[],inRockPool=(x,z)=>rockPools.some(p=>Math.hypot(p.x-x,p.z-z)<p.r);
@@ -6463,6 +6468,85 @@ const WEAR={
 const putOn=()=>[[ERI,'erika'],[MAG,'magnus']].forEach(([k,who])=>{const list=WEAR[season][who],name=list[Math.max(0,(S.day||1)-1)%list.length];
  if(k.outfit!==name){k.outfit=name;dressKid(k,WARDROBE[who][name])}});
 perFrame.push(putOn);onSeason.push(putOn);putOn();
+
+/* ===== a closer look: the flower bed and the jam jars, up close, to admire what you have gathered =====
+   It opens on the whole collection. A (or a swipe) goes from flower to flower, a tap picks one out, and B
+   goes back to walking. The day holds still while you look. */
+let admiring=null;
+const admireCard=document.createElement('div');admireCard.id='admire';admireCard.hidden=true;document.body.appendChild(admireCard);
+/* `what`: title and note for the whole lot; items: {obj: what to frame, turn: what to turn slowly, name, note};
+   from: the way the camera stands off them, along the ground */
+function admire(what,at){tgt=null;holding=false;press=null;stickEl.hidden=true;pl.vx=pl.vz=0;mode='look';$('hint').hidden=true;
+admiring={...what,i:-1,p:new T.Vector3(),l:new T.Vector3()};camOv={p:admiring.p,l:admiring.l,exact:true};
+document.body.classList.add('looking');what.hide?.forEach(o=>o.visible=false);admireCard.hidden=false;admireShow(what.items.length===1?0:at??-1);sfx.open()}
+function admireShow(i){const a=admiring;admireStill();a.i=i;const it=a.items[i];
+a.turning=it&&it.turn?{o:it.turn,was:it.turn.rotation.y,t:0}:null;
+admireCard.innerHTML='';const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;admireCard.appendChild(e)};
+add('b',it?it.name:a.title);add('span',it?it.note:a.note);if(a.items.length>1)add('small',it?`${i+1} of ${a.items.length}`:'Tap one to look closer');
+admireAim()}
+function admireStill(){const t=admiring&&admiring.turning;if(t)t.o.rotation.y=t.was}
+function admireStep(d){const a=admiring,n=a.items.length;if(n<2)return;admireShow((a.i+1+d+n+1)%(n+1)-1);sfx.sel()}
+function admireDone(){if(!admiring)return;admireStill();admiring.hide?.forEach(o=>o.visible=season==='winter');admiring=null;camOv=null;mode='play';document.body.classList.remove('looking');admireCard.hidden=true;
+flowers.forEach(f=>{if(f.aside){f.g.visible=true;f.aside=false}});buns.forEach(b=>b.g.visible=true);sfx.close()}
+/* stand far enough off that the thing fits, whichever way up the phone is. A long lens, so nothing bulges */
+const ADMIRE_FOV=30,admireBox=new T.Box3(),admireOne=new T.Box3();
+function admireAim(){const a=admiring,it=a.items[a.i],many=!it;admireStill();
+admireBox.makeEmpty();(it?[it]:a.items).forEach(o=>{o.obj.updateWorldMatrix(true,true);admireBox.union(admireOne.setFromObject(o.obj))});
+/* one bloom on its own: its head, and only as much stalk as sets it off */
+if(it&&it.head){admireBox.setFromObject(it.head);admireBox.min.y-=Math.max(.25,(admireBox.max.y-admireBox.min.y)*.7)}
+if(a.turning)a.turning.o.rotation.y=a.turning.was;
+const c=admireBox.getCenter(a.l),s=admireBox.getSize(new T.Vector3()),f=a.from,across=Math.abs(s.x*f.z)+Math.abs(s.z*f.x),deep=Math.abs(s.x*f.x)+Math.abs(s.z*f.z),
+up=many?a.high:a.low,tan=Math.tan(ADMIRE_FOV*Math.PI/360),tall=s.y*Math.cos(up)+deep*Math.sin(up),
+d=clamp(Math.max(tall/2/tan/(portrait?.56:.76),across/2/tan/cam.aspect/.84),1.6,30)+deep/2;
+a.p.set(c.x+f.x*Math.cos(up)*d,c.y+Math.sin(up)*d,c.z+f.z*Math.cos(up)*d)}
+perFrame.push(dt=>{const on=mode==='look'&&!!admiring,want=on?ADMIRE_FOV:portrait?60:48;
+if(cam.fov!==want){cam.fov+=(want-cam.fov)*Math.min(1,dt*3.5);if(Math.abs(cam.fov-want)<.05)cam.fov=want;cam.updateProjectionMatrix()}
+if(!on){if(admiring){/* something else took over, such as a new game */admiring=null;document.body.classList.remove('looking');admireCard.hidden=true}return}
+const a=admiring,it=a.items[a.i];
+/* the one in front of you turns slowly from side to side, so you see all of it */
+if(a.turning){a.turning.t+=dt;a.turning.o.rotation.y=a.turning.was+Math.sin(a.turning.t*.7)*.7}
+if(SW!==a.w||SH!==a.h){a.w=SW;a.h=SH;admireAim()}
+/* nobody stands in the way, and the cottage stays solid behind its jars */
+[GUS,MAG,ERI].forEach(k=>{if(k.g.visible&&Math.hypot(k.g.position.x-a.l.x,k.g.position.z-a.l.z)<14){k.g.visible=false;if(k.shadow)k.shadow.visible=false}});
+buns.forEach(b=>b.g.visible=Math.hypot(b.x-a.l.x,b.z-a.l.z)>6);
+/* a little more light at night, to see the colours by (only brighter lamps: a new one would stall the phone) */
+if(area==='top'){hemi.intensity*=1+(admiring.glow||.8)*nf;fill.intensity*=1+1.5*nf}
+cotMs.forEach(m=>{m.opacity=1;m.transparent=false;m.depthWrite=true});
+/* nor does another flower: close up, only the one you are looking at is left standing anywhere near */
+const c=cam.position,dx=a.l.x-c.x,dz=a.l.z-c.z,len=Math.hypot(dx,dz)||1;
+flowers.forEach(f=>{if(f.st==='held')return;let hide=false;
+ if(!it||it.obj!==f.g){const x=f.x-c.x,z=f.z-c.z,u=(x*dx+z*dz)/len,v=Math.abs(x*dz-z*dx)/len;
+  hide=it&&it.head?Math.hypot(f.x-a.l.x,f.z-a.l.z)<4||u<len&&v<2:!it&&!f.garden&&u<len&&v<3}
+ if(hide){if(f.g.visible){f.g.visible=false;f.aside=true}}else if(f.aside){f.g.visible=true;f.aside=false}});
+const s=typeof padRead==='function'?padRead():null,push=s&&Math.abs(s.x)>.6?Math.sign(s.x):0;if(push&&push!==a.push)admireStep(push);a.push=push});
+/* swipe to go along, tap a flower to pick it out, tap anywhere else to see them all again */
+{let from=null;const v=new T.Vector3();
+cv.addEventListener('pointerdown',e=>{if(mode==='look'){e.preventDefault();from={x:e.clientX,y:e.clientY,id:e.pointerId}}});
+cv.addEventListener('pointerup',e=>{const p=from;from=null;const a=admiring;if(!p||!a||mode!=='look'||e.pointerId!==p.id)return;
+const x=e.clientX-p.x,y=e.clientY-p.y;if(Math.abs(x)>40&&Math.abs(x)>Math.abs(y)){admireStep(x<0?1:-1);return}
+if(Math.hypot(x,y)>SLOP||a.items.length<2)return;
+let best=-1,near_=70;a.items.forEach((it,i)=>{admireOne.setFromObject(it.obj).getCenter(v).project(cam);if(v.z>1)return;
+ const d=Math.hypot((v.x+1)/2*SW-e.clientX,(1-v.y)/2*SH-e.clientY);if(d<near_){near_=d;best=i}});
+if(best===a.i&&a.i>=0)return;if(best>=0||a.i>=0){admireShow(best);sfx.sel()}});}
+addEventListener('keydown',e=>{if(mode!=='look')return;const k=e.key.toLowerCase();if(k==='arrowright'||k==='d')admireStep(1);else if(k==='arrowleft'||k==='a')admireStep(-1)});
+{const a=act,b=actB,c=actS;act=()=>mode==='look'?admireStep(1):a();actB=()=>mode==='look'?admireDone():b();actS=()=>mode==='look'?admireDone():c()}
+/* the flower bed: what is planted, row by row from the back */
+function admireBed(plot){const o=rv(0,1),r=rv(1,0),list=S.garden.map(e=>({e,f:gardenSpots[e.i].f})).filter(x=>x.f),
+along=(x,d)=>(x.f.x-GARDEN.x)*d.x+(x.f.z-GARDEN.z)*d.z;
+list.sort((p,q)=>Math.round(along(p,o))-Math.round(along(q,o))||along(p,r)-along(q,r));
+admire({title:'Your flower bed',note:`${list.length} of ${gardenSpots.length} spaces planted.`,from:o,high:.72,low:.36,
+ items:list.map(({e,f})=>({obj:f.g,turn:f.g,head:f.hd,name:SPI[e.id].name,note:`${GR[e.g][0]} · ${e.cm} cm · planted on day ${e.day}`}))},
+ plot==null?null:list.findIndex(x=>x.e.i===plot))}
+/* from anywhere round the bed, or between its plants. Right on a plot, Tend and Plant come first */
+spot({x:GARDEN.x,z:GARDEN.z,r:3.2,label:'Look',on:()=>area==='top'&&S.garden.length>0&&!gardenSpots.some(s=>Math.hypot(s.x-pl.x,s.z-pl.z)<.55),act:()=>admireBed()});
+document.head.appendChild(document.createElement('style')).textContent=`
+#admire{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 24px));display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 18px;text-align:center;pointer-events:none;background:var(--l-paper);color:var(--l-ink);border:2px solid var(--l-ink);border-radius:18px;box-shadow:0 3px 0 var(--l-ink);font-family:var(--l-font)}
+#admire b{font-size:21px;color:var(--l-heading)}
+#admire span{font-weight:700;font-size:15px}
+#admire small{font-size:13px;opacity:.7}
+body.looking #hud .tl,body.looking #hud .tr,body.looking #bS,body.looking #banner{visibility:hidden}
+/* sideways there is height to spare for nothing, so the card stands to one side */
+@media(orientation:landscape) and (max-height:500px){#admire{left:max(12px,env(safe-area-inset-left));transform:none;max-width:25vw;padding:8px 12px}}`;
 
 /* ===== game controller (Xbox, or any pad the browser knows) ===== */
 /* Left stick or d-pad walks, A acts, B jumps (hold it with the Propeller Cap), Menu or Y opens the journal.
