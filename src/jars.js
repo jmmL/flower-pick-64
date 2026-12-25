@@ -25,7 +25,9 @@ j.position.set((i-(JARS-1)/2)*GAP,Y+.035,0);
 const f=mkFlowerModel(s);f.scale.setScalar(1);f.position.y=0;const b=new T.Box3().setFromObject(f),
 k=Math.min(.66/Math.max(.01,b.max.y),.38/Math.max(.01,b.max.x-b.min.x,b.max.z-b.min.z));f.scale.setScalar(k);
 /* and lifted, if it is a short one, until its head clears the neck of the jar */
-f.position.y=Math.max(.02,.54-b.max.y*k);j.add(f);
+f.position.y=Math.max(.02,.54-b.max.y*k);
+/* a wide or drooping head is raised a little further up its stalk, to sit clear of the rim */
+f.updateWorldMatrix(true,true);const low=new T.Box3().setFromObject(f.children[1]).min.y;f.children[1].position.y+=clamp(.34-low,0,.12)/k;j.add(f);
 for(const[geo,m]of[[waterG,water],[jarG,glass],[neckG,glass],[tieG,tie],[labelG,band]])j.add(M(geo,m));
 j.traverse(o=>{if(o.isMesh)o.castShadow=!o.material.transparent});held.add(j)})};
 let shown='';
@@ -33,6 +35,8 @@ perFrame.push(()=>{const ids=S.q.jars||[],key=ids.join();if(key!==shown){shown=k
 onSeason.push(s=>{snow.visible=s==='winter'});
 /* looked at from under the right-hand window, clear of the door, where the autumn oven is */
 const at=cot(1.5,2.9);
-spot({x:at.x,z:at.z,r:1.3,label:'Look',on:()=>g.visible&&area==='top',act:()=>{const ids=S.q.jars||[],n=S.q.wishes||ids.length,
- names=ids.map(id=>SPI[id].name),list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
- return tell(`Erika's jam jars. ${n===1?'One wish':n+' wishes'} granted so far. ${n>ids.length?'The newest':'In the jar'+(ids.length>1?'s':'')}: ${list}.`)}})}
+spot({x:at.x,z:at.z,r:1.3,label:'Look',on:()=>g.visible&&area==='top',act:()=>{const ids=(S.q.jars||[]).filter(id=>SPI[id]),n=S.q.wishes||ids.length,o=cot(0,1),c=cot(0,0);
+ admire({title:"Erika's jam jars",note:`${n===1?'One wish':n+' wishes'} granted so far.${n>ids.length?' The newest are on show.':''}`,from:{x:o.x-c.x,z:o.z-c.z},high:-.12,low:-.08,glow:2,
+ /* the winter lights along the eaves hang between you and the shelf */
+ hide:season==='winter'?bulbs:null,
+  items:held.children.map((j,i)=>({obj:j,turn:j.children[0],name:SPI[ids[i]].name,note:SPI[ids[i]].desc}))})}})}

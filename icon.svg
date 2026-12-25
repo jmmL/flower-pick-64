@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+<radialGradient id="sky" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#3f8fe8"/><stop offset="1" stop-color="#134a9e"/></radialGradient>
+<radialGradient id="fur" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="#eba55c"/><stop offset=".6" stop-color="#cf8440"/><stop offset="1" stop-color="#a95f2b"/></radialGradient>
+<radialGradient id="cream" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#fffaea"/><stop offset="1" stop-color="#f6d9a6"/></radialGradient>
+<linearGradient id="straw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe277"/><stop offset="1" stop-color="#f6b326"/></linearGradient>
+<radialGradient id="pom" cx=".38" cy=".32" r=".7"><stop offset="0" stop-color="#ffc4cd"/><stop offset="1" stop-color="#ee6d85"/></radialGradient>
+<clipPath id="head"><path id="h" d="M256 176C345 176 401 232 405 296C434 318 428 352 402 364C380 423 322 450 256 450C190 450 132 423 110 364C84 352 78 318 107 296C111 232 167 176 256 176Z"/></clipPath>
+</defs>
+<rect width="512" height="512" fill="url(#sky)"/>
+<g stroke="#2a160c" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="125" cy="243" r="43" fill="url(#fur)"/><circle cx="387" cy="243" r="43" fill="url(#fur)"/>
+<circle cx="121" cy="243" r="20" fill="#f19b91" stroke="none"/><circle cx="391" cy="243" r="20" fill="#f19b91" stroke="none"/>
+<use href="#h" fill="url(#fur)"/>
+</g>
+<g clip-path="url(#head)">
+<!-- shadow the brim throws -->
+<path d="M60 150H452V226Q256 276 60 226Z" fill="#6e3412" opacity=".42"/>
+<path d="M256 328C293 307 371 331 366 381C362 428 307 442 256 442C205 442 150 428 146 381C141 331 219 307 256 328Z" fill="url(#cream)"/>
+<ellipse cx="137" cy="344" rx="31" ry="20" fill="#f2787a" opacity=".62"/><ellipse cx="375" cy="344" rx="31" ry="20" fill="#f2787a" opacity=".62"/>
+</g>
+<!-- eyes -->
+<g fill="#2a160c"><ellipse cx="189" cy="294" rx="29" ry="36"/><ellipse cx="323" cy="294" rx="29" ry="36"/></g>
+<g fill="#7a4526"><path d="M168 309Q189 331 210 309Q189 319 168 309Z"/><path d="M302 309Q323 331 344 309Q323 319 302 309Z"/></g>
+<g fill="#fff"><circle cx="178" cy="279" r="12"/><circle cx="312" cy="279" r="12"/><circle cx="200" cy="307" r="5"/><circle cx="334" cy="307" r="5"/></g>
+<g stroke="#2a160c" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M148 372Q114 368 88 376M149 394Q118 399 98 416M364 372Q398 368 424 376M363 394Q394 399 414 416" stroke-width="7"/>
+<path d="M230 388V421Q230 434 243 434H269Q282 434 282 421V388Z" fill="#fffdf6" stroke-width="10"/>
+<path d="M256 394V432" stroke-width="7"/>
+<path d="M256 362V386M208 377Q229 401 256 386Q283 401 304 377" stroke-width="11"/>
+</g>
+<path d="M256 322C280 322 295 331 292 343C288 356 270 368 256 368C242 368 224 356 220 343C217 331 232 322 256 322Z" fill="#5a2e1d" stroke="#2a160c" stroke-width="8"/>
+<ellipse cx="242" cy="334" rx="12" ry="6" fill="#d9a291" transform="rotate(-14 242 334)"/>
+<!-- straw hat -->
+<g stroke="#2a160c" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="256" cy="201" rx="189" ry="35" fill="url(#straw)"/>
+<path d="M159 191L168 90Q170 77 188 73Q256 57 324 73Q342 77 344 90L353 191Q256 213 159 191Z" fill="url(#straw)"/>
+<path d="M164 132Q256 155 348 132L352 176Q256 201 160 176Z" fill="#e0412f"/>
+</g>
+<g fill="none" stroke-linecap="round">
+<path d="M190 86Q256 73 322 86" stroke="#fff4ba" stroke-width="11"/>
+<path d="M92 205Q120 221 170 228M342 228Q392 221 420 205" stroke="#c9851a" stroke-width="6"/>
+<path d="M178 152Q215 161 252 162" stroke="#ff8a70" stroke-width="8"/>
+</g>
+<circle cx="348" cy="143" r="33" fill="url(#pom)" stroke="#2a160c" stroke-width="12"/>
+</svg>
