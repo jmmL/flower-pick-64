@@ -117,7 +117,7 @@ if(k.st==='back'&&Math.hypot(k.bx-k.x,k.bz-k.z)<.15)k.st='base';
 const dx=tx-k.x,dz=tz-k.z,d=Math.hypot(dx,dz),mv=Math.min(d,spd*dt);if(d>.05){k.x+=dx/d*mv;k.z+=dz/d*mv}
 const moving=d>.1;k.ph+=moving?dt*spd*2.6:0;k.mv=moving?.5:0;k.y=0;
 const face=moving?Math.atan2(dx,dz):talkCam&&mode!=="play"?turn(Math.atan2(pl.x-k.x,pl.z-k.z),CYAW,.45):Math.atan2(pl.x-k.x,pl.z-k.z);k.ang=turn(k.ang,face,Math.min(1,dt*6))})}
-const HAT_TOP={top:2.37,wizard:2.79,party:2.58,captain:2.43,bee:2.45};
+const HAT_TOP={cap:2.95,top:2.37,wizard:2.79,party:2.58,captain:2.43,bee:2.45};
 /* A waddle: one foot swings through while the other stands, the body rolls onto the standing one, the paws swing
    against the feet and everything gives a little as each foot lands. Standing still he breathes, blinks and looks
    about. It is all for show: how fast he goes and turns is decided in updPlayer and is untouched by any of it. */
@@ -291,7 +291,7 @@ det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n
 function renderClub(grid,det){const w=document.createElement('div');w.className='club';const r=RANKS[S.rank],nx=RANKS[S.rank+1];
 const h=document.createElement('h3');h.textContent=r.n;w.appendChild(h);const p=document.createElement('div');p.textContent=nx?`${found()} species found. ${nx.n} at ${nx.at}${rankDue()>S.rank?' — go and see '+(S.ng?'Magnús':'Magnús and Erika')+'!':'.'}`:'The highest rank there is. Well done, Grand Naturalist.';w.appendChild(p);
 const bs=document.createElement('div');bs.className='badges';const badge=(name,have,col)=>{const d=document.createElement('div');d.className='bd'+(have?'':' no');const i=document.createElement('i');i.style.background=col;d.appendChild(i);d.append(have?name:'???');bs.appendChild(d)};
-RANKS.forEach((k,i)=>badge(k.n,S.rank>=i,hex(k.c)));badge('Golden Tooth',!!S.badges.tooth,'#f2c25c');badge('Science Fair Partner',!!S.q.fairDone,'#4a78d4');badge('Sea Turtle',!!S.q.turtle,'#a85a2c');badge('Flower Crown',!!S.q.crownDone,'#eea0b8');badge('Opal Butterfly card',!!S.stats.vis['Opal Butterfly'],'#9ad8ff');badge('Robin card',!!S.stats.vis.Robin,'#d8583a');
+RANKS.forEach((k,i)=>badge(k.n,S.rank>=i,hex(k.c)));badge(S.ng?"Merchant's Cap":'Golden Tooth',!!S.badges.tooth,S.ng?'#80152f':'#f2c25c');badge('Science Fair Partner',!!S.q.fairDone,'#4a78d4');badge('Sea Turtle',!!S.q.turtle,'#a85a2c');badge('Flower Crown',!!S.q.crownDone,'#eea0b8');badge('Opal Butterfly card',!!S.stats.vis['Opal Butterfly'],'#9ad8ff');badge('Robin card',!!S.stats.vis.Robin,'#d8583a');
 const bh=document.createElement('h3');bh.textContent='Badges';w.appendChild(bh);w.appendChild(bs);
 const sh=document.createElement('h3');sh.textContent='Records';w.appendChild(sh);const st=document.createElement('div');st.textContent=`Samples sold: ${S.stats.sold}. Best bargain: ${S.stats.best?S.stats.best.toFixed(2)+'× what it was worth':'none yet'}. Hats owned: ${S.hats.length} of ${HAT_LIST.length}. Garden: ${S.garden.length} of 9 beds planted.`;w.appendChild(st);
 grid.appendChild(w);det.textContent=S.q.crownAsk&&!S.q.crownDone?`${S.ng?'Your':"Erika's"} crown needs: ${CROWN[season].map(id=>SPI[id].name).join(', ')}.`:S.q.fairAsk&&!S.q.fairDone?'Magnús needs a Perfect specimen of a 3★ or rarer flower for the science fair.':S.ng?'Talk to Magnús at the picnic blanket, or to Gus at his stall.':'Talk to Magnús and Erika at the picnic blanket.'}

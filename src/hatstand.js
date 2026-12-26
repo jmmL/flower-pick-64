@@ -59,9 +59,9 @@ const i=await pick(q,ids.map(id=>opt(id,where(id))).concat({t:'Done'}),at);if(i>
 const id=ids[i],j=up.indexOf(id);if(j>=0)up[j]=null;else{let k=up.indexOf(null);if(k<0&&up.length<HOOKS.length)k=up.length;if(k<0){full=true;continue}up[k]=id}
 sfx.sel();save()}}
 async function swap(){sfx.open();arrange();const ids=owned();
-const opts=[{t:"Choose the stand's hats"}].concat(ids.map(id=>opt(id,id===S.hat?'Wearing':where(id))),{t:'Leave it'});
-const i=await ask('','Which hat today?',opts);
-if(i===0){await choose();endTalk();return}endTalk();
-const id=ids[i-1];if(!id||id===S.hat)return;S.hat=id;arrange();applyLook();save();sfx.pop();HERO.hop=.8;burst(pl.x,pl.y+2.4,pl.z,[0xf2c25c,0xffffff],12)}
+const opts=[{t:"Choose the stand's hats"}].concat(capOwned()?[{t:"Change the cap's velvet and feather",hat:'cap'}]:[],ids.map(id=>opt(id,id===S.hat?'Wearing':where(id))),{t:'Leave it'});
+const i=await ask('','Which hat today?',opts),skip=opts.length-ids.length-1;
+if(i===0){await choose();endTalk();return}if(i<skip){await capDress();endTalk();return}endTalk();
+const id=ids[i-skip];if(!id||id===S.hat)return;S.hat=id;arrange();applyLook();save();sfx.pop();HERO.hop=.8;burst(pl.x,pl.y+2.4,pl.z,[0xf2c25c,0xffffff],12)}
 const front=rvA(at.x,at.z,-.6,1.4);
 spot({x:front.x,z:front.z,r:1.9,label:'Hats',on:()=>g.visible&&area==='top'&&(HERO===GUS||!!S.ng),act:swap})}

@@ -87,8 +87,7 @@ add(g,new T.TorusGeometry(.34,.045,8,32,Math.PI),L(d),-.1,.4,-.05);const a=add(g
 const bread=ball(g,.14,0xe0a85c,-.22,.42,.03,1.7,.9,1);bread.rotation.z=.35;const jug=picnicSpread().children.pop();jug.position.set(.15,.34,-.05);g.add(jug);return pose(g,.45,-.35)},.9);
 art('stream',()=>{const g=G(),b=mkBeaver();cyl(g,.8,.8,.04,0x58b0e0,0,-.04,0,32);for(const[y,z,r,x]of[[.07,.5,.09,0],[.07,.3,.1,.05],[.21,.42,.075,-.08]]){const l=cyl(g,r,r,1,0x8a5a34,x,y,z,10);l.rotation.z=Math.PI/2;for(const s of[-1,1]){const e=cyl(g,r*.7,r*.7,.02,0xe0b878,x+s*.505,y,z,10);e.rotation.z=Math.PI/2}}
 const o=copy(b.g);o.position.set(0,.02,-.15);o.scale.setScalar(1.1);o.rotation.y=-.55;g.add(o);return pose(g,.38,0)},.95);
-art('tooth',()=>{const g=G(),m=gold(),{ball:cb,limb}=clay;const geo=clay.mesh([cb([0,.22,0],[.34,.26,.24],0xf2c25c),cb([-.17,.34,0],[.17,.15,.18],0xf2c25c,{k:.08}),cb([.17,.34,0],[.17,.15,.18],0xf2c25c,{k:.08}),limb([-.17,.12,0],[-.2,-.34,0],.15,.055,0xf2c25c,{k:.07}),limb([.17,.12,0],[.2,-.34,0],.15,.055,0xf2c25c,{k:.07})],{cell:.022});
-add(g,geo,m);for(const[x,y,r]of[[.45,.45,.13],[-.44,-.05,.09],[.38,-.2,.06]])add(g,starGeo(r,.04,4,.3),B(0xfff6c0),x,y,.1);return pose(g,.1,-.35)},.85);
+art('tooth',()=>{const h=copy(GUS.hats.cap);h.rotation.z=-.1;return pose(h,.28,-.8)},.9);
 
 /* --- secrets --- */
 art('cave',()=>{const g=G(),crG=crystalGeo(.19,.66),ms=[0x8ce8ff,0xc8a0ff,0xa0f0e0].map(c=>Ph(c,{shininess:120,specular:0xffffff,emissive:shade(c,.25)}));
