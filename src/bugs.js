@@ -21,9 +21,10 @@ trap.add(lid);shad(trap,true);weld(lid)}
 
 /* --- what falls in. Every creature is built facing +z and about .2 long, so it shows on a phone --- */
 const shine=c=>Ph(c,{shininess:110,specular:0xaaaaaa});
+const rodGeo=new T.CylinderGeometry(1,1,1,5),ballGeo=Sph(1,12,9);/* every leg and body is one of these, stretched */
 function mkBug(kind){const g=new T.Group(),dark=shine(0x1c1620);
-const blob=(m,r,x,y,z,sx=1,sy=1,sz=1)=>{const o=prop(g,Sph(r,12,9),m,x,y,z);o.scale.set(sx,sy,sz);return o};
-const stick=(m,x0,y0,z0,x1,y1,z1,r=.008)=>{const a=new T.Vector3(x0,y0,z0),b=new T.Vector3(x1,y1,z1),o=prop(g,new T.CylinderGeometry(r,r,a.distanceTo(b),5),m,0,0,0);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.sub(a).normalize())};
+const blob=(m,r,x,y,z,sx=1,sy=1,sz=1)=>{const o=prop(g,ballGeo,m,x,y,z);o.scale.set(r*sx,r*sy,r*sz);return o};
+const stick=(m,x0,y0,z0,x1,y1,z1,r=.008)=>{const a=new T.Vector3(x0,y0,z0),b=new T.Vector3(x1,y1,z1),o=prop(g,rodGeo,m,0,0,0);o.scale.set(r,a.distanceTo(b),r);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.sub(a).normalize())};
 const legs=(m,n,len,from,to,r)=>{for(const s of[-1,1])for(let i=0;i<n;i++){const z=lerp(from,to,n>1?i/(n-1):0),out=(i/(n-1||1)-.5)*len*.9;stick(m,s*.02,.04,z,s*len*.6,.06,z+out*.4,r);stick(m,s*len*.6,.06,z+out*.4,s*len,.006,z+out,r)}};
 const feelers=(m,z,len=.07)=>{for(const s of[-1,1])stick(m,s*.02,.06,z,s*.07,.09,z+len,.005)};
 if(kind==='beetle'||kind==='bloody'||kind==='chafer'){const m=shine({beetle:0x34206a,bloody:0x17131c,chafer:0x2fa050}[kind]),fat=kind==='beetle'?.85:1.15;
