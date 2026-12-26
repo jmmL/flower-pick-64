@@ -1818,6 +1818,12 @@ saxi(){const head=[],spots=[[0,.2,0],[-.2,.13,.06],[.19,.14,.05],[-.09,.16,-.16]
 spots.forEach(([x,y,z],i)=>{head.push(...stalk([[x*.5,-.06,z*.5],[x,y,z]],.012,0x9a3040),...place([...ring(5,()=>petal(.1,.08,(u)=>u<.35?0xa00838:mix(0xf04080,0xff98b8,u),{shape:'round',lift:.015,nu:4})),ball(.026,0xffd030,0,.02,0)],x,y,z,.5,i?1:1.25))});
 const mat=[ball(.19,[1.1,1.35,1.3],0,0,0,.55,1)];for(let i=0;i<34;i++){const a=i*2.4,r=.06+.19*Math.sqrt(i/34);mat.push(leaf(.09,.055,i%3?BLUEG:SILVER,Math.cos(a)*r,.1-r*.28,-Math.sin(a)*r,a,.5,{nu:3}))}
 return{hy:.12,face:1,head,stem:mat}},
+/* spring: four wide satin petals of mountain-sky blue round a ruff of gold, nodding on a bristly stalk */
+bluepoppy(){const P=(i)=>petal(.36,.44,(u,v)=>u<.2?0x5a2c9c:mix(0x1470e8,0x6fd0ff,(u-.2)*1.1+Math.abs(v)*.15),{shape:'broad',cup:.42,lift:i%2?.1:.17,frill:.022,nu:8}).translate(.02,i%2*.014,0);
+const head=[...ring(4,P),ball(.055,0x8a9a50,0,.09,0,1.3,1)];for(let i=0;i<22;i++){const a=i*2.4,r=.09+(i%3)*.022;head.push(ball(.024,i%4?0xffc818:0xffe870,Math.cos(a)*r,.1+(i%2)*.02,Math.sin(a)*r))}
+return{hy:.98,tilt:.75,face:1,shiny:1,head,stem:[...stem(.98,.027,PALE),...stalk([[0,.4,0],[.17,.62,.02],[.24,.66,.02]],.015,PALE),ball(.062,[1.2,1.3,1.5],.26,.63,.02,1.5),
+...[...Array(12)].map((_,i)=>ball(.009,SILVER,(i%2?.03:-.03),.12+i*.065,0)),
+...[0,1.7,3.4,4.9].map((a,i)=>leaf(.4-i*.02,.11,BLUEG,0,.03+i*.07,0,a,.6,{tooth:.035,nu:8}))]}},
 /* a shepherd's crook hung with three broad luminous lanterns */
 moon(){const bell=(x,y,z,s)=>{const g=[paint(new T.SphereGeometry(.13,10,5,0,7,0,Math.PI/2),0x9ad8ff),paint(new T.CylinderGeometry(.13,.17,.11,10,1,true),0xd8f4ff).translate(0,-.055,0),ball(.04,0xfff2a0,0,-.13,0)];
 for(let i=0;i<5;i++)g.push(petal(.09,.12,0xf4fcff,{shape:'point',curl:.02,nu:3}).rotateZ(-.9).translate(.15,-.1,0).rotateY(i*1.256));return place(g,x,y,z,0,s)};
@@ -3365,6 +3371,7 @@ const seasonNote=s=>s.s==='r'?'Rare: it needs a special sky.':s.s.length===1&&s.
 {id:'blossom',name:'Cherry Blossom',lat:'Prunus jucunda',r:3,s:'p',col:0xffcce0,cen:0xc82860,cm:5,where:'Shaken loose by jumping beside a tree in spring',desc:'A sprig that floated down when somebody hopped.'},
 {id:'dandelion',name:'Dandelion Clock',lat:'Taraxacum horologium',r:3,s:'p',col:0xf8f8f0,cen:0x9a7a48,cm:8,where:'Here and there in the spring meadow',desc:'Tells the time, if you blow hard enough.'},
 {id:'magnolia',name:'Dawn Magnolia',lat:'Magnolia aurorae',r:4,s:'p',col:0xf890c0,cen:0xd8c050,cm:15,glow:.3,where:'On the hill at first light in spring',desc:'Opens with the sunrise and closes before breakfast.'},
+{id:'bluepoppy',name:'Himalayan Blue Poppy',lat:'Meconopsis montana',r:4,s:'p',col:0x2c98f8,cen:0xffc818,cm:20,glow:.35,where:'Among the rocks on The Hill, on the odd spring night',desc:'Bluer than any sky. It came a very long way from the high mountains, and does not show itself often.'},
 {id:'michaelmas',name:'Michaelmas Daisy',lat:'Aster autumnalis',r:1,s:'a',col:0x9038d8,cen:0xffc020,cm:8,common:1,where:'Open meadow in autumn',desc:'A shaggy purple star for the end of September.'},
 {id:'saffron',name:'Meadow Saffron',lat:'Colchicum pratense',r:1,s:'a',col:0xf090d0,cen:0xf89010,cm:9,common:1,where:'Open meadow in autumn',desc:'Comes up bare, without any leaves to hide behind.'},
 {id:'heather',name:'Heather',lat:'Calluna collina',r:2,s:'a',col:0xb83498,cen:0xe890d0,cm:25,where:'On Heather Moor in autumn',desc:'Springy purple sprigs. The whole moor smells of honey.'},
@@ -3375,7 +3382,7 @@ const seasonNote=s=>s.s==='r'?'Rare: it needs a special sky.':s.s.length===1&&s.
 {id:'lavender',name:'Lavender',lat:'Lavandula aestiva',r:1,s:'s',col:0x7a64e4,cen:0xb8a8ff,cm:30,common:1,where:'Open meadow in summer',desc:'Rub a leaf and your paws smell lovely all day.'},
 {id:'sunflower',name:'Sunflower',lat:'Helianthus gopheri',r:3,s:'s',col:0xffc810,cen:0x4a2408,cm:35,where:'Beside the garden in summer',desc:'Taller than a gopher, and very pleased about it.'}
 ].forEach(s=>{SP.push(s);SPI[s.id]=s;buildFlora(s)});
-Object.assign(HINTS,{primrose:'Primroses are all over the spring meadow. Pale yellow!',tulip:'Red tulips, standing up straight. You cannot miss them.',bluebell:'Look under the trees for blue bells.',blossom:"Spring trees are shy. A good hop might shake something loose.",dandelion:"What time is it? The meadow in spring might know.",magnolia:"Some flowers are early risers. So must you be, and up high.",michaelmas:'Purple shaggy daisies, everywhere in autumn.',saffron:'Pink goblets with no leaves. All over the meadow.',heather:'The moor out by Far Rock goes purple in autumn. Go and see!',lantern:"One of the pumpkins has a little lamp for company.",toadlily:"Somewhere damp, something is as freckly as a toad.",ghost:"Grown-ups say there is no such thing as ghosts. Try looking when it is hard to see.",mallow:"Down by the running water, something soft and pink is very kind to throats.",lavender:'Purple spikes in the summer meadow. Follow your nose.',sunflower:"Something near the garden likes the sun even more than you do."});
+Object.assign(HINTS,{primrose:'Primroses are all over the spring meadow. Pale yellow!',tulip:'Red tulips, standing up straight. You cannot miss them.',bluebell:'Look under the trees for blue bells.',blossom:"Spring trees are shy. A good hop might shake something loose.",dandelion:"What time is it? The meadow in spring might know.",magnolia:"Some flowers are early risers. So must you be, and up high.",michaelmas:'Purple shaggy daisies, everywhere in autumn.',saffron:'Pink goblets with no leaves. All over the meadow.',heather:'The moor out by Far Rock goes purple in autumn. Go and see!',lantern:"One of the pumpkins has a little lamp for company.",toadlily:"Somewhere damp, something is as freckly as a toad.",ghost:"Grown-ups say there is no such thing as ghosts. Try looking when it is hard to see.",bluepoppy:"A piece of mountain sky visits the rocks up high. Are you ever up there after bedtime in spring?",mallow:"Down by the running water, something soft and pink is very kind to throats.",lavender:'Purple spikes in the summer meadow. Follow your nose.',sunflower:"Something near the garden likes the sun even more than you do."});
 
 /* --- where the special ones grow --- */
 const spring=()=>season==='spring',autumn=()=>season==='autumn';
@@ -3383,6 +3390,9 @@ const spring=()=>season==='spring',autumn=()=>season==='autumn';
 for(let i=0;i<4;i++){const a=i*1.45+.4;hab('heather',MOOR.x+Math.cos(a)*4,MOOR.z+Math.sin(a)*4,null,.8)}
 for(let i=0;i<3;i++){const a=i*2.1+3;hab('dandelion',Math.cos(a)*11-6,Math.sin(a)*9+8,null,.7)}
 hab('magnolia',HILL.x-.8,HILL.z+.6,()=>tday>=.93||tday<.14);
+/* the blue poppy: in the rockery after dark, but only on some spring nights, and one a night */
+{const luck=d=>{const x=Math.sin(d*12.9898+4.1)*43758.5453;return x-Math.floor(x)},h=hab('bluepoppy',HILL.x+2.2,HILL.z+.75,()=>isNight()&&luck(S.day)<.34&&q4().bluePicked!==S.day);
+perFrame.push(()=>{if(h.f&&h.f.st==='held')q4().bluePicked=S.day})}
 hab('lantern',-30.5,21,null,.6);hab('toadlily',POND.x+3.6,POND.z-1.4,null,.6);
 {const q=cot(2.6,-3.4);hab('ghost',q.x,q.z,()=>isNight()||WX.fog>.3,.7)}
 hab('sunflower',GARDEN.x+3,GARDEN.z-.5,null,.8);
@@ -5524,6 +5534,7 @@ bluebell:'In spring, go to Oak Wood and look beside the big trees at its four co
 blossom:'In spring, stand right beside a tree and jump. If nothing falls, wait a moment and hop again.',
 dandelion:'In spring, search the meadow between the Cottage and the Great Oak. It is not always up.',
 magnolia:'In spring, climb The Hill at daybreak. It closes again soon after sunrise.',
+bluepoppy:'In spring, climb The Hill after dark and look among the rocks. It does not come every night, so try again the next one.',
 michaelmas:'In autumn, shaggy purple daisies grow all over the open meadow.',
 saffron:'In autumn, pink goblets with no leaves grow all over the open meadow.',
 heather:'In autumn, walk out to Heather Moor, beside Far Rock.',
@@ -5543,6 +5554,79 @@ function chooseTip(){const missing=flowerList().filter(s=>!S.journal[s.id]),spec
 function tipText(s){return TIPS[s.id]+(s.sea&&!hasMask()?` You need a mask first: peer into that bay, then ask at ${S.ng?"Gus's":"Erika's"} Hat Stall.`:'')}
 const toldTip=id=>(S.q.tips||[]).includes(id);
 
+/* ===== the lamb stuck at the side of the stream =====
+   Now and then on a dry spring day a lamb gets stuck in the mud at the water's edge. It bleats, and whoever
+   is playing can pull it free, after which it runs off. q4().lambFreed is the day it was last helped, and
+   q4().lambMet the first day one was seen: until then there is one every dry spring day. Not in save codes. */
+{const curve=new T.CatmullRomCurve3(STREAM.map(([x,z])=>new T.Vector3(x,0,z)),false,'catmullrom',.5);
+/* places along the bank clear of the robin's tree, the beaver and the marsh mallows: [how far down, which side] */
+const PLACES=[[.21,1],[.77,-1],[.85,1]].map(([u,d])=>{const p=curve.getPointAt(u),t=curve.getTangentAt(u),sx=t.z*d,sz=-t.x*d;return{x:p.x+sx*1.3,z:p.z+sz*1.3,sx,sz}});
+const luck=(d,n)=>{const x=Math.sin(d*78.233+n)*43758.5453;return x-Math.floor(x)};
+
+/* --- the model: a woolly skin, with a head, legs and tail that move on their own --- */
+const{ball,limb}=clay,WOOL=0xf8f2e6,SKIN=0x4a3a34,lamb=new T.Group(),body=new T.Group(),head=new T.Group(),tail=new T.Group();
+{const P=[ball([0,.52,-.03],[.24,.22,.34],WOOL)];
+for(let i=0;i<46;i++){const y=1-(i+.5)/46*1.75,r=Math.sqrt(Math.max(0,1-y*y)),a=i*2.39996;P.push(ball([Math.cos(a)*r*.22,.52+y*.2,-.03+Math.sin(a)*r*.31],.085,WOOL,{k:.025}))}
+P.push(limb([0,.6,.2],[0,.76,.33],.14,.1,WOOL,{k:.06}));
+body.add(M(clay.mesh(P,{cell:.022}),clay.skin));
+const H=[ball([0,.02,.04],[.13,.125,.13],SKIN),limb([0,0,.08],[0,-.05,.22],.095,.062,SKIN,{k:.05}),ball([0,.13,-.01],[.11,.075,.1],WOOL,{k:.02}),ball([.05,.15,.04],.05,WOOL,{k:.02}),ball([-.05,.15,.04],.05,WOOL,{k:.02})];
+for(const s of[-1,1])H.push(limb([s*.1,.07,0],[s*.27,.01,.01],.045,.03,SKIN,{k:.02}));
+head.add(M(clay.mesh(H,{cell:.012}),clay.skin));
+const eye=Ph(0x140c08,{shininess:120,specular:0x999999});
+for(const s of[-1,1]){prop(head,Sph(.036,10,8),B(0xfff8ee),s*.072,.045,.135);prop(head,Sph(.024,10,8),eye,s*.076,.043,.162);prop(head,Sph(.008,6,5),B(0xffffff),s*.07,.055,.184);
+prop(head,Sph(.014,6,5),L(0xd89088),s*.028,-.035,.278)}
+head.position.set(0,.8,.38);body.add(head);
+prop(tail,Sph(.085,10,8),L(WOOL),0,-.05,-.04).scale.set(.8,1.3,.8);tail.position.set(0,.6,-.35);body.add(tail)}
+const legGeo=new T.CylinderGeometry(.05,.038,.34,8).translate(0,-.17,0),legM=L(SKIN);
+const legs=[[-.13,.18],[.13,.18],[-.13,-.22],[.13,-.22]].map(([x,z])=>{const g=new T.Group();g.position.set(x,.37,z);prop(g,legGeo,legM,0,0,0);body.add(g);return g});
+lamb.add(body);lamb.scale.setScalar(1.15);shad(lamb);lamb.visible=false;scene.add(lamb);
+const mud=new T.Group(),mudM=L(0x6a5038);
+prop(mud,new T.CircleGeometry(.62,20).rotateX(-Math.PI/2),mudM,0,.085,0).scale.set(1,1,.85);
+for(let i=0;i<8;i++){const a=i*.8;const m=prop(mud,Sph(.13,8,6),mudM,Math.cos(a)*.42,.08,Math.sin(a)*.36);m.scale.set(1.2,.55,1)}
+mud.visible=false;scene.add(mud);
+
+let at=PLACES[0],run=null,pulling=-1,cry=1;
+const stuckToday=()=>season==='spring'&&S.wx!=='rain'&&mode!=='title'&&q4().lambFreed!==S.day&&(!q4().lambMet||q4().lambMet===S.day||luck(S.day,2)<.4);
+/* a wobbly little "maaa" */
+const bleat=()=>{for(let i=0;i<6;i++)tweet(i*.065,i%2?620:700,i%2?680:610,.085,i<5?.05:.025,'sawtooth')};
+const call=()=>{bleat();cry=0;sayAt('Baa!',lamb.position.x,lamb.position.y+1.5,lamb.position.z)};
+let baaing=1;
+
+const free=spot({x:0,z:0,r:2.1,label:'Free',on:()=>area==='top'&&lamb.visible&&!run&&pulling<0,act:()=>{
+mode='busy';tgt=null;pl.vx=pl.vz=0;/* stand a little along the bank, on the far side from the camera, so the lamb can be seen coming out */
+const[gx,gz]=[1,-1].map(k=>[at.x+at.sx*.55-at.sz*k,at.z+at.sz*.55+at.sx*k]).sort((a,b)=>Math.hypot(b[0]-cam.position.x,b[1]-cam.position.z)-Math.hypot(a[0]-cam.position.x,a[1]-cam.position.z))[0];pl.x=gx;pl.z=gz;pl.y=groundAt(pl.x,pl.z,0);pl.ang=Math.atan2(at.x-pl.x,at.z-pl.z);pl.pose='dig';pulling=0;sfx.dig();call();
+after(.6,()=>sfx.dig());
+after(1.3,()=>{pl.pose='';mode='play';pulling=-1;q4().lambFreed=S.day;save(true);sfx.pop();burst(at.x,.5,at.z,[0x8a6a48,0x9ad8ff,0x6a5038],24,{spd:2.5,up:4,life:.9});
+run={t:0,x:at.x,z:at.z,dx:at.sx,dz:at.sz};sfx.ok();hint(pickOne(['Pop! Out comes the lamb, and off it skips.','Squelch! Free at last. Baa to you too.','Out it comes, muddy socks and all. Off it goes!']),4)})}});
+
+perFrame.push(dt=>{
+if(season!=='spring')run=null;
+if(run){/* a hop out of the mud onto the grass, a shake, then away, round anything solid */
+const r=run;r.t+=dt;let y=0,moving=r.t>1.1;
+if(r.t<.45){const k=r.t/.45;r.x=at.x+at.sx*1.5*k;r.z=at.z+at.sz*1.5*k;y=Math.sin(k*Math.PI)*.8-(1-k)*.2}
+else if(!moving){body.rotation.z=Math.sin(r.t*40)*.14*Math.max(0,1-r.t);if(r.t-dt<.6&&r.t>=.6)call()}
+else{body.rotation.z=0;const sp=Math.min(5.5,(r.t-1.1)*9);let x=r.x+r.dx*sp*dt,z=r.z+r.dz*sp*dt;
+for(const c of cols){if(c.off)continue;const d=Math.hypot(x-c.x,z-c.z),min=c.r+.35;if(d<min&&d>.01){x=c.x+(x-c.x)/d*min;z=c.z+(z-c.z)/d*min}}
+/* turns along the beach rather than running into the sea */
+if(shoreD(x,z)>-1){const a=Math.atan2(-z,-x);r.dx=Math.cos(a);r.dz=Math.sin(a)}else{r.x=x;r.z=z}
+y=Math.abs(Math.sin(r.t*11))*.22}
+lamb.position.set(r.x,groundAt(r.x,r.z,0)+y,r.z);lamb.rotation.y=Math.atan2(r.dx,r.dz);
+legs.forEach((l,i)=>l.rotation.x=moving?Math.sin(r.t*22+(i<2?0:Math.PI))*.8:0);head.rotation.x=0;tail.rotation.z=Math.sin(now*20)*.5;
+lamb.scale.setScalar(1.15*clamp((5-r.t)*2,0,1));lamb.visible=area==='top'&&r.t<5;mud.visible=false;if(r.t>=5)run=null;return}
+const there=stuckToday();
+lamb.visible=mud.visible=there&&area==='top';
+if(!there)return;
+at=PLACES[luck(S.day,9)*PLACES.length|0];free.x=at.x+at.sx*.5;free.z=at.z+at.sz*.5;
+const gy=groundAt(at.x,at.z,0),struggle=pulling>=0?(pulling+=dt,1):Math.max(0,Math.sin(now*1.3)-.55)*2;
+mud.position.set(at.x,gy,at.z);lamb.scale.setScalar(1.15);
+/* sunk to the knees, facing the bank and whoever might come along it */
+lamb.position.set(at.x,gy-.24+(pulling>=0?Math.min(.18,pulling*.14):struggle*Math.abs(Math.sin(now*14))*.05),at.z);
+lamb.rotation.y=Math.atan2(at.sx,at.sz)+.7;body.rotation.z=Math.sin(now*14)*.09*struggle;legs.forEach(l=>l.rotation.x=0);tail.rotation.z=Math.sin(now*9)*.25;
+cry+=dt;head.rotation.x=cry<.6?-.5:Math.sin(now*.9)*.08;
+const near=Math.hypot(pl.x-at.x,pl.z-at.z);
+if(mode==='play'){baaing-=dt;if(baaing<=0){baaing=isNight()?rand(7,11):rand(3.5,6);if(near<16)call()}
+if(near<6&&!q4().lambMet){q4().lambMet=S.day;save();hint('Listen! Somebody small is stuck at the edge of the stream.',5)}}});}
+
 /* ===== the duck: lives on the pond, quacks a lot, eats duckweed, and tastes whatever you give it ===== */
 /* S.q.duck keeps the score (out of 5) for each thing it has tasted. A flower fed to it leaves the satchel,
    but stays in the journal. */
@@ -5559,6 +5643,7 @@ const TASTE={
  primrose:[4,'Soft and mild. Tastes like the first warm day.'],tulip:[3,'A cup with nothing in it. Good chewy cup.'],bluebell:[3,'It rang on the way down.'],blossom:[5,'Pink snow! More pink snow, please!'],
  dandelion:[2,'Pff! Fluff everywhere. Fluff up my nose.'],magnolia:[4,'So big. Lemony. I need a little sit down.'],michaelmas:[3,'A daisy in its autumn coat. Nice.'],saffron:[2,'Much too posh for a duck.'],
  heather:[2,'Twiggy. Like eating a tiny broom.'],lantern:[3,'Pop! There was a berry hiding inside.'],toadlily:[1,'Tastes like it has been sat on by a toad.'],ghost:[4,'BOO! ...Sorry. It was in my throat.'],
+ bluepoppy:[5,'Blue! It tastes of snowy mountains. I have never been up one. Now I have.'],
  mallow:[4,'Ooh, smooth. Listen: QUAAACK. What a voice!'],
  lavender:[1,'Soap! I am clean on the inside. Yuck.'],sunflower:[5,'SEEDS! Hundreds of seeds! Best day ever!'],
  padina:[3,'Wavy. Chewy. Tastes of holidays.'],wineglass:[4,'A little salty drink. Cheers!'],harpoon:[2,'Prickly. It argued with me.'],
@@ -7327,7 +7412,7 @@ const CODE={
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
  OLD_ABC:'23456789ACDEFGHJKMNPQRTVWXY',
- flowers:'poppy butter corn daisy fox thrift violet edel saxi moon truffle pansy snowdrop aconite crocus xrose lotus yule harebell puddle rainbow mist stardrop selene snowstar crystal deepglow primrose tulip bluebell blossom dandelion magnolia michaelmas saffron heather lantern toadlily ghost lavender sunflower padina wineglass harpoon mallow carnwhite carnpink carnred'.split(' '),
+ flowers:'poppy butter corn daisy fox thrift violet edel saxi moon truffle pansy snowdrop aconite crocus xrose lotus yule harebell puddle rainbow mist stardrop selene snowstar crystal deepglow primrose tulip bluebell blossom dandelion magnolia michaelmas saffron heather lantern toadlily ghost lavender sunflower padina wineglass harpoon mallow carnwhite carnpink carnred bluepoppy'.split(' '),
  hats:'party beret pith prop top wizard crown captain bee cap'.split(' '),
  holes:'meadow hill pond wood orchard far beach'.split(' '),
  /* weather the Wizard Hat has ordered for tomorrow */
