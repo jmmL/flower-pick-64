@@ -130,6 +130,7 @@ perFrame.push(()=>{talk.x=R.x;talk.z=R.z});
 }
 
 /* --- Sue, a much-loved panda with hardly any fur left --- */
+let sueModel; /* a mended copy, for her journal picture */
 {const g=new T.Group(),w=L(0xe6dccb),k=L(0x4a4440),patch=L(0xbfa880),thread=L(0x8a7a62);
 prop(g,Sph(.34,16,12),w,0,.38,0).scale.y=1.05;const hd=new T.Group();hd.position.y=.93;g.add(hd);prop(hd,Sph(.3,16,12),w,0,0,0);
 for(const s of[-1,1]){prop(hd,Sph(.11,10,8),k,s*.23,.25,0);prop(hd,Sph(.095,10,8),k,s*.11,.03,.24).scale.z=.55;prop(g,Sph(.13,10,8),k,s*.34,.46,.08).scale.set(.7,1.4,.7);prop(g,Sph(.14,10,8),k,s*.2,.1,.24).scale.z=1.4}
@@ -148,6 +149,7 @@ fluff.forEach(f=>weld(f));
 const E={x:1,z:-24.5},eye=new T.Group();prop(eye,Sph(.17,14,10),Ph(0x1a1210,{shininess:120,specular:0xffffff}),0,.15,0).scale.y=.6;prop(eye,Sph(.045,8,6),B(0xffffff),.06,.27,.05);eye.position.set(E.x,0,E.z);autG.add(eye);
 const show=()=>{const s=st();eyeL.visible=!!(s.eye||s.done);wornB.visible=wornH.visible=!s.done;scarf.visible=!!s.done;g.scale.setScalar(s.done?1.6:1.45);eye.visible=!!s.ask&&!s.eye;fluff.forEach((f,i)=>f.visible=!!s.ask&&!(s.fluff&(1<<i)))};
 onSeason.push(show);
+sueModel=()=>{const parts=[eyeL,wornB,wornH,scarf],was=parts.map(o=>o.visible);[true,false,false,true].forEach((v,i)=>parts[i].visible=v);const c=g.clone(true);parts.forEach((o,i)=>o.visible=was[i]);c.children.forEach(o=>o.rotation.set(0,0,0));return c};
 let glint=0;perFrame.push(dt=>{if(!autumn())return;const done=st().done;hd.rotation.z=done?Math.sin(now*4)*.08:.2+Math.sin(now*1.3)*.1;g.position.y=done?Math.abs(Math.sin(now*4))*.14:0;glint-=dt;if(glint<0){glint=.7;if(eye.visible)burst(E.x,.5,E.z,0xfff6d0,2,{spd:.3,up:1,life:.8,sz:.7})}});
 const count=n=>[1,2,4].filter(b=>n&b).length,giver=()=>HERO===ERI?SM:SE;
 spot({x:P.x,z:P.z+1.1,r:1.8,label:'Sue',on:here('autumn'),act:async()=>{const s=st();
