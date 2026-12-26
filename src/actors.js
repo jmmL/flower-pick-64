@@ -163,7 +163,7 @@ const ERI=mkKid({name:'Erika',s:.95,girl:1,bx:rvA(BASE.x,BASE.z,.5,.4).x,bz:rvA(
 Object.assign(GUS,{x:ERI.bx,z:ERI.bz,bx:ERI.bx,bz:ERI.bz,ang:0,ph:0,st:'base',talk:0,hop:0,pout:0});
 const DOOR=cot(0,2.4),TALK=rvA(BASE.x,BASE.z,2.0,.7);
 
-/* bunnies: one little skin, shared by both */
+/* bunnies: one little skin, shared by the first two. The third is a grumpy lop (pets.js), with ears that hang */
 const buns=[],bunBase=new T.Color(0xc9a27e),bunM=(m=>(recolours(m),m))(L(0xffffff,{vertexColors:true})),bunP=(()=>{const{ball,limb}=clay,fur=0xc9a27e,P=[ball([0,.34,-.04],[.35,.31,.43],fur),ball([0,.45,.18],[.22,.23,.22],fur,{k:.1}),ball([0,.7,.3],[.27,.25,.26],fur,{k:.07}),
  ball([0,.64,.5],[.11,.08,.09],0xf6efe4,{k:.05}),ball([-.07,.65,.49],[.09,.08,.075],0xf6efe4,{k:.03}),ball([.07,.65,.49],[.09,.08,.075],0xf6efe4,{k:.03}),ball([0,.42,.34],[.16,.17,.11],0xf6efe4,{k:.07}),ball([0,.42,-.48],[.13,.13,.13],0xf6efe4,{k:.03})];
 for(const s of[-1,1])P.push(limb([s*.1,.88,.27],[s*.14,1.1,.23],.075,.105,fur,{k:.05}),limb([s*.14,1.1,.23],[s*.175,1.31,.19],.105,.05,fur,{k:.02}),ball([s*.24,.25,-.16],[.14,.22,.24],fur,{k:.045}),
@@ -179,16 +179,26 @@ for(const[y,dy,l]of[[.645,.035,.34],[.615,-.03,.31]])whiskers.push(curve([front(
 tube([front(0,.655),front(0,.6)],.0065,line);
 {const pos=[],idx=[];for(const g of whiskers){const o=pos.length/3;pos.push(...g.attributes.position.array);for(const i of g.index.array)idx.push(i+o)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);b.add(M(g,wh))}
 const nz=M(Sph(.036,12,10),B(0xe98a94));nz.scale.set(1.2,.85,.7);nz.position.copy(front(0,.668,.004));b.add(nz);return nz};
-for(let n=0;n<2;n++){const g=new T.Group(),b=new T.Group();g.add(b);
-const geo=bunGeo.clone();b.add(M(geo,bunM));
+/* the lop's skin: the same body, slate grey, its long ears flopped down behind the eyes */
+const lopGeo=(()=>{const{ball,limb}=clay,fur=0x8a8488,pale=0xf6efe4,inner=new T.Color(fur),grey=new T.Color(0xc9a27e);
+const P=bunP.slice(0,8).concat([]);/* body, chest, head, muzzle, bib and scut */
+for(const s of[-1,1])P.push(limb([s*.13,.91,.24],[s*.31,.8,.19],.075,.1,fur,{k:.05}),limb([s*.31,.8,.19],[s*.37,.44,.24],.1,.06,0x6f686e,{k:.025}),ball([s*.24,.25,-.16],[.14,.22,.24],fur,{k:.045}),
+ limb([s*.25,.075,-.18],[s*.27,.065,.19],.09,.072,pale,{k:.05}),limb([s*.125,.38,.3],[s*.135,.09,.42],.11,.082,fur,{k:.06}),ball([s*.135,.065,.47],[.088,.062,.105],pale,{k:.035}));
+/* the colours the two share are swapped for grey */
+return clay.mesh(P,{cell:.026,paint:c=>{if(Math.abs(c.r-grey.r)+Math.abs(c.g-grey.g)+Math.abs(c.b-grey.b)<.3)c.copy(inner)}})})();
+const lopM=L(0xffffff,{vertexColors:true});
+for(let n=0;n<3;n++){const lop=n===2;const g=new T.Group(),b=new T.Group();g.add(b);
+const geo=lop?lopGeo:bunGeo.clone();b.add(M(geo,lop?lopM:bunM));
 /* ears and feet bend out of the one skin (see motion.js) */
-const ear=s=>({at:[s*.1,.9,.27],w:(x,y)=>x*s>0?clay.ss(.9,1.08,y):0});
+const ear=s=>lop?{at:[s*.15,.9,.23],w:(x,y)=>x*s>0?clay.ss(.27,.34,x*s)*clay.ss(.4,.5,y):0}:{at:[s*.1,.9,.27],w:(x,y)=>x*s>0?clay.ss(.9,1.08,y):0};
 const bend=clay.rig(geo,{earL:ear(-1),earR:ear(1),
  hind:{at:[0,.27,-.18],w:(x,y,z)=>clay.ss(.15,.21,Math.abs(x))*clay.ss(.27,.13,y)*clay.ss(.27,.17,z)},
  fore:{at:[0,.36,.32],w:(x,y,z)=>clay.ss(.26,.21,Math.abs(x))*clay.ss(.34,.14,y)*clay.ss(.27,.35,z)}});
 const nz=bunFace(b);
+/* a heavy, unimpressed brow over each eye */
+if(lop)for(const s of[-1,1]){const x=s*.15,y=.805,br=M(new T.CylinderGeometry(.014,.014,.13,6),B(0x2e2628));br.position.set(x,y,clay.reach(bunF,x,y,0,0)+.02);br.rotation.set(0,s*.5,Math.PI/2+s*.42);b.add(br)}
 const rib=new T.Group();b.add(rib);
-blob(.45,0,0,g);shad(g);scene.add(g);weld(b,[rib,nz]);buns.push({g,b,bend,nose:nz,u:0,go:0,amp:0,still:0,sit:0,x:n?12:-16,z:n?20:6,tx:0,tz:0,t:0,ph:0,run:0,st:'wander',ang:0})}
+blob(.45,0,0,g);shad(g);scene.add(g);weld(b,[rib,nz]);buns.push({g,b,bend,nose:nz,u:0,go:0,amp:0,still:0,sit:0,x:[-16,12,-30][n],z:[6,20,16][n],lop,tx:0,tz:0,t:0,ph:0,run:0,st:'wander',ang:0})}
 
 /* bee */
 const bee={g:new T.Group(),on:false,x:0,y:2,z:0,tgt:null,t:30,st:'off',wing:[]};
