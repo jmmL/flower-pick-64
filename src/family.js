@@ -12,7 +12,7 @@ spot({x:q.x,z:q.z,r:2.2,label:'Hello',on:()=>season==='winter'&&area==='top',act
 /* --- the freezer's warm-up line, and Erika's bat: she is sure one flew into the rock with the key under it. It did not. --- */
 {const KEYROCK={x:HILL.x-1.75,z:HILL.z+.25}; /* the rock with the key under it, as rockery.js places it */
 perFrame.push(()=>{if(S.q.bat||q4().key||area!=='top'||mode!=='play')return;if(Math.hypot(pl.x-KEYROCK.x,pl.z-KEYROCK.z)>4.5)return;
- S.q.bat=1;save();say(erikaSays('A bat flew into that rock! I saw it go straight in. Something is under there, I am sure of it.')).then(endTalk)})}
+ S.q.bat=1;save();if(HERO===ERI)startle();say(erikaSays('A bat flew into that rock! I saw it go straight in. Something is under there, I am sure of it.')).then(endTalk)})}
 
 /* --- the pet website: Erika's one-time story, after the first hint is bought. Base game only, Gus is the player. --- */
 async function petSiteTale(){if(S.q.petSite||HERO!==GUS)return;S.q.petSite=1;save();
