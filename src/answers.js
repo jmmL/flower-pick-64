@@ -83,7 +83,7 @@ const beside=(x,z,r)=>Math.hypot(x-pl.x,z-pl.z)<r;
 onLand.push(()=>{if(area!=='top'||mode!=='play')return;
 let kids=0;NPCS().forEach((k,i)=>{if(k.st==='base'&&k.g.visible&&beside(k.x,k.z,3.6)){kids++;after(.25+i*.18,()=>{k.hop=.55;burst(k.x,2.3,k.z,0xfff0a0,4,{spd:.7,up:2,life:.6})})}});
 if(kids){jumps=now-jumpAt<4?jumps+1:1;jumpAt=now;if(jumps===3)after(.8,()=>{if(mode==='play'){sfx.cheer();hint(pickOne(['Magnús: "Are we all jumping now? Is this a Club rule?"','Erika: "AGAIN! Again, Gus!"']),3.5)}})}
-buns.forEach((b,i)=>{if(b.st==='wander'&&beside(b.x,b.z,4.5)){hopUp(b.g,.2+i*.15,.9,.55);after(.2+i*.15,()=>burst(b.x,1.2,b.z,0xff9ab0,4,{spd:.6,up:2,life:.8}))}});
+buns.forEach((b,i)=>{if(!b.lop&&b.st==='wander'&&beside(b.x,b.z,4.5)){hopUp(b.g,.2+i*.15,.9,.55);after(.2+i*.15,()=>burst(b.x,1.2,b.z,0xff9ab0,4,{spd:.6,up:2,life:.8}))}});
 SQUIRRELS.forEach((s,i)=>{if(s.g.visible&&s.st!=='tree'&&beside(s.x,s.z,4))hopUp(s.g,.22+i*.12,.6)});
 if(duck.st!=='eat'&&beside(duck.x,duck.z,5.5)){hopUp(duckG,.3,.7,.55);after(.3,()=>{quack(2,.15);burst(duck.x,.3,duck.z,season==='winter'?0xffffff:0x9ad8ff,14,{spd:1.6,up:3,life:.7})})}
 if(S.q.cat&&catG.visible&&HERO!==ERI&&beside(cat.x,cat.z,3.5)){hopUp(catG,.3,.55);after(.3,miaow)}
