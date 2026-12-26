@@ -72,13 +72,8 @@ const dynHab={};// event habitats, positioned at runtime
 ['puddle','rainbow','mist','stardrop','snowstar','harebell'].forEach(id=>{dynHab[id]=[]});
 const selHab=hab('selene',HILL.x+1.3,HILL.z-.9,()=>isNight()&&WX.type==='fullmoon');
 
-function drawHat(cv,id){const g=cv.getContext('2d'),W=cv.width;g.clearRect(0,0,W,W);g.save();g.scale(W/96,W/96);g.translate(48,56);g.lineJoin='round';g.strokeStyle='#3a241a';g.lineWidth=3;const P=f=>{g.fillStyle=f;g.fill();g.stroke()};
-switch(id){case 'party':g.beginPath();g.moveTo(-18,14);g.lineTo(0,-34);g.lineTo(18,14);g.closePath();P('#f2c25c');g.beginPath();g.arc(0,-36,6,0,7);P('#fff6e6');break;
-case 'beret':g.beginPath();g.ellipse(0,0,32,12,-.15,0,7);P('#8a4a6a');g.beginPath();g.rect(-2,-16,4,6);P('#8a4a6a');break;
-case 'pith':g.beginPath();g.ellipse(0,8,36,8,0,0,7);P('#d8c89a');g.beginPath();g.arc(0,6,24,Math.PI,0);g.closePath();P('#d8c89a');break;
-case 'prop':g.beginPath();g.arc(0,8,24,Math.PI,0);g.closePath();P('#e05050');g.beginPath();g.rect(-26,-24,52,5);P('#f2c25c');break;
-case 'top':g.beginPath();g.ellipse(0,12,32,7,0,0,7);P('#2a2430');g.beginPath();g.rect(-18,-30,36,42);P('#2a2430');g.beginPath();g.rect(-18,2,36,7);P('#c4523f');break;
-case 'wizard':g.beginPath();g.ellipse(0,12,34,7,0,0,7);P('#4a5ab0');g.beginPath();g.moveTo(-20,10);g.lineTo(6,-40);g.lineTo(20,10);g.closePath();P('#4a5ab0');g.fillStyle='#ffe080';g.fillRect(-4,-10,5,5);break;
-case 'crown':g.beginPath();g.moveTo(-24,12);g.lineTo(-24,-14);g.lineTo(-12,-2);g.lineTo(0,-22);g.lineTo(12,-2);g.lineTo(24,-14);g.lineTo(24,12);g.closePath();P('#f2c25c');g.beginPath();g.arc(0,2,4,0,7);P('#e04050');break;
-case 'straw':g.beginPath();g.ellipse(0,8,36,8,0,0,7);P('#ecd08a');g.beginPath();g.arc(0,6,20,Math.PI,0);g.closePath();P('#ecd08a');break}
-g.restore()}
+/* a hat's picture is a portrait of the very model he wears */
+const HAT_TURN={straw:[.42,-.5],beanie:[.3,0],top:[.3,-.35],pith:[.4,-.55],beret:[.55,-.2],prop:[.4,-.55],wizard:[.28,.1],party:[.3,0],crown:[.3,.25],bee:[.3,-.3],captain:[.27,-.1]};
+function drawHat(cv,id){drawModel(cv,'hat:'+id,()=>{const h=GUS.hats[id].clone(),g=new T.Group(),turned=new T.Group(),[tx,ty]=HAT_TURN[id]||[.35,-.4];
+h.visible=true;h.position.set(0,0,0);h.rotation.set(0,0,h.rotation.z);
+h.traverse(m=>{if(m.userData.veil)m.material=L(0xffffff,{side:T.DoubleSide,map:ctex(32,32,c=>{c.fillStyle='#e9dcc0';c.fillRect(0,0,32,32);c.strokeStyle='#a89474';c.lineWidth=2.5;c.strokeRect(0,0,32,32)},34,8)})});turned.add(h);turned.rotation.y=ty;g.add(turned);g.rotation.x=tx;return g})}
