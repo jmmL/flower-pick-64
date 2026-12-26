@@ -1799,6 +1799,8 @@ const SP=[
 {id:'crystal',name:'Crystal Bloom',lat:'Floris crystallinus',r:3,s:'b',col:0x88e0ff,cen:0xc890ff,cm:9,glow:.7,where:'Deep in the crystal cave',desc:'Half flower, half gemstone. Hums faintly if you listen.'},
 {id:'deepglow',name:'Deepglow Lily',lat:'Lilium profundum',r:4,s:'b',col:0x40f0cc,cen:0x8030d8,cm:15,glow:1.2,where:'On the high ledge in the cave',desc:'The brightest thing underground. You will need to jump.'}];
 const SPI={};SP.forEach(s=>SPI[s.id]=s);
+/* the flowers this journal is collecting: a few (ng:1) only exist in New Game+ */
+const flowerList=()=>SP.filter(s=>!s.ng||S.ng);
 const SKEY={spring:'p',summer:'s',autumn:'a',winter:'w'};
 const inSeason=s=>s.s==='b'||s.s==='r'||s.s.includes(SKEY[season]);
 const VAL=[0,8,20,45,90],GR={C:['Bud',.6],B:['Good',1],A:['Fine',1.3],S:['Perfect',1.8]};
@@ -2313,7 +2315,7 @@ const found=()=>Object.keys(S.journal).length;
 const rankDue=()=>{let r=0;RANKS.forEach((k,i)=>{if(found()>=k.at)r=i});return r};
 const CROWN={spring:['primrose','tulip','bluebell','daisy','violet'],autumn:['michaelmas','saffron','heather','daisy','thrift'],summer:['poppy','butter','corn','daisy','fox'],winter:['snowdrop','aconite','crocus','daisy','xrose']};
 const pending=()=>!S.intro||rankDue()>S.rank||(!S.q.crownAsk&&found()>=5)||(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1)||storyDue();
-function updHud(){$('sc').textContent=S.coins;$('spc').textContent=found()+'/'+SP.length;$('clvw').hidden=!clover;$('clvn').textContent=clover;
+function updHud(){$('sc').textContent=S.coins;$('spc').textContent=found()+'/'+flowerList().length;$('clvw').hidden=!clover;$('clvn').textContent=clover;
 const w={clear:season==='winter'?'Crisp':isNight()?'Clear':'Sunny',rain:'Rainy',fog:'Foggy',stars:'Starry',fullmoon:'Full moon',snow:'Snowy'}[S.wx]||'';$('dayl').textContent='Day '+S.day+(w?' · '+w:'')}
 let hintT=0;function hint(t,d=4){$('hint').textContent=t;$('hint').hidden=!t;hintT=d}
 function banner(big,small){const old=$('banner');if(old)old.remove();const d=document.createElement('div');d.id='banner';const b=document.createElement('b');b.textContent=big;d.appendChild(b);if(small){const s=document.createElement('small');s.textContent=small;d.appendChild(s)}document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
@@ -2390,7 +2392,7 @@ async function introTalk(){S.intro=true;save();await say([[SM,"Hi Gus! It's me, 
 async function askWish(){const s=SPI[S.wish];await say([[SE,`I really really want a ${s.name}!`],[SM,`If you bring her one, we'll pay extra. Please don't haggle too hard. It's for her.`],[SM,S.journal[s.id]?`Our book says: "${s.where}."`:"We haven't found one yet, so our book has an empty page."]])}
 const HINTS={fox:"Foxgloves like shade. Look right up against the tree trunks.",thrift:"Some flowers like to hear the waves.",violet:"Erika says tiny purple things hide where the trees crowd out the sun.",edel:"Something white likes to look down on everybody.",saxi:"Stone-breaker grows where no one can walk. Could anyone jump there?",moon:"Something by the water only wakes when we are asleep.",truffle:"Not every flower grows upwards to begin with. A gopher would know.",pansy:"Grandma says fairies like dancers.",snowdrop:"Snowdrops grow all over the snow. Look for little white bells.",aconite:"Little yellow cups pop up through the snow.",crocus:"There are purple crocuses in the snow somewhere, but not many.",xrose:"Some presents under the tree are not wrapped.",lotus:"When you can walk on the water, look in the middle.",yule:"One star fell. It likes high places and cold nights.",poppy:"Red poppies are everywhere in summer.",butter:"Yellow buttercups grow all over the meadow.",corn:"The blue frilly ones are cornflowers. They're all over.",daisy:"Daisies grow everywhere, even in winter!",
 harebell:"Somebody small and hoppy knows where something blue hides. But they only think about food.",puddle:"Some flowers only drink from the ground on the wettest days.",rainbow:"Grandpa says there is treasure where the colours end.",mist:"Something pale hides when you can hardly see your own nose.",stardrop:"Make a wish on a falling star. Then go and see where it went.",selene:"When the night is at its roundest, climb.",snowstar:"In the thickest snow, look for scraps of blue sky on the ground.",crystal:"Not every garden has a sky. Gophers know the way down.",deepglow:"It's very dark down in that cave. Dark, and ever so shiny."};
-async function buyHint(){const pool=SP.filter(s=>inSeason(s)&&!S.journal[s.id]&&(!s.sea||hasMask()));if(!pool.length){await say([[SM,"You've found every flower there is this season! You're a real naturalist, Gus."],[SE,'Try the other season! Ask the snow!']]);return}
+async function buyHint(){const pool=flowerList().filter(s=>inSeason(s)&&!S.journal[s.id]&&(!s.sea||hasMask()));if(!pool.length){await say([[SM,"You've found every flower there is this season! You're a real naturalist, Gus."],[SE,'Try the other season! Ask the snow!']]);return}
 if(S.coins<10){await say([[SM,'Hints cost ten coins. Club rules.'],[SG,'Five.'],[SM,"Ten. Don't start."]]);return}
 const s=pool.sort((a,b)=>a.r-b.r)[S.hintN%pool.length];S.hintN++;S.coins-=10;sfx.coin();updHud();save();
 await say([[SM,'Ten coins, thank you. Okay, lean in...'],[SM,HINTS[s.id]],[SE,"Shh! It's a secret!"]])}
@@ -2505,7 +2507,7 @@ drawIcon($('cic'),s,false);$('cnew').hidden=!first;$('cname').textContent=s.name
 $('cgrade').textContent=`${GR[g][0]} specimen · ${f.size} cm`;$('cnote').textContent=vOn?`★ With a ${vname} resting on it! Worth double.`:s.r>=3?'Found: '+s.where.toLowerCase():(s.id===S.wish&&!S.ng?"Erika's wish!":'');
 $('card').hidden=false;sfx.get(Math.max(1,s.r),first);burst(pl.x,pl.y+2.6,pl.z,[s.col,0xfff6d0],18,{spd:2.5,up:4});updHud();save(true)}
 function closeCard(){$('card').hidden=true;if(cardF){cardF.g.parent&&cardF.g.parent.remove(cardF.g);flowers=flowers.filter(f=>f!==cardF);cardF=null}mode='play';pl.pose='';
-if(pending()&&found()>=3&&!S.seen['p'+found()]){S.seen['p'+found()]=1;hint(found()===SP.length?'Every species found! Go and see Magnús and Erika!':S.ng?'Magnús wants to see you!':'Magnús and Erika want to see you!',5)}}
+if(pending()&&found()>=3&&!S.seen['p'+found()]){S.seen['p'+found()]=1;hint(found()===flowerList().length?'Every species found! Go and see Magnús and Erika!':S.ng?'Magnús wants to see you!':'Magnús and Erika want to see you!',5)}}
 function placeDig(d){for(let k=0;k<20;k++){const s=meadowSpot(30,46);/* out of sight, so it is not seen arriving */if(s){d.x=s[0];d.z=s[1];d.g.position.set(d.x,0,d.z);d.g.visible=true;d.on=true;return}}}
 const digM=L(0x9a7050),digs=[];
 for(let i=0;i<3;i++){const g=new T.Group(),m=M(new T.SphereGeometry(.55,16,8,0,Math.PI*2,0,Math.PI/2),digM);m.scale.y=.6;g.add(m);for(let k=0;k<4;k++){const c=M(Sph(.12,6,4),digM);c.position.set(Math.cos(k*1.7)*.6,.05,Math.sin(k*1.7)*.6);g.add(c)}shad(g,true);scene.add(g);g.visible=false;digs.push({g,x:0,z:0,on:false,t:i*8+3})}
@@ -2531,13 +2533,13 @@ if(area==='cave'&&!S.seen.cave){S.seen.cave=1;banner('Crystal Cave','Deep under 
 /* ===== garden ===== */
 function gardenFlower(e){const sp=gardenSpots[e.i];const f=mkFlower(SPI[e.id],sp.x,sp.z,{bloom:e.g==='C'?.5:1,garden:e,y:.16});f.perfect=e.g==='S';f.size=e.cm;f.t=0;sp.f=f;return f}
 function spawnGarden(){gardenSpots.forEach(s=>s.f=null);S.garden.forEach(e=>{const f=gardenFlower(e);f.st='idle';f.g.scale.setScalar(f.sc)})}
-async function plantAt(k){const dry=S.satchel.filter(x=>!SPI[x.id].sea);if(!dry.length){await narrate(S.satchel.length?'Seaweed will not grow in a flower bed. It needs the sea.':'Your satchel is empty. Take a sample first, then plant it here!');return}
+async function plantAt(k){const dry=S.satchel.filter(x=>!SPI[x.id].sea);if(!dry.length){await narrate(S.satchel.some(x=>x.id==='carnred')?'A red carnation grows under the sea. It will not take in a flower bed.':S.satchel.length?'Seaweed will not grow in a flower bed. It needs the sea.':'Your satchel is empty. Take a sample first, then plant it here!');return}
 const opts=dry.map(x=>({t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm',icon:SPI[x.id]}));opts.push('Never mind');const i=await ask('','Plant which sample?',opts);if(i>=dry.length){endTalk();return}
 const x=S.satchel.splice(S.satchel.indexOf(dry[i]),1)[0],e={i:k,id:x.id,g:x.g,cm:x.cm,day:S.day};S.garden.push(e);gardenFlower(e);sfx.magic();save(true);endTalk();burst(gardenSpots[k].x,.5,gardenSpots[k].z,[0xfff6d0,0x86a85a],14,{spd:1.5,up:3});
 if(!S.seen.garden){S.seen.garden=1;hint('Planted! It will bloom in your garden in every season.',5)}}
 async function tendAt(k){const sp=gardenSpots[k],e=S.garden.find(g=>g.i===k);if(!e)return;const s=SPI[e.id];
-const i=await ask('',`Your ${GR[e.g][0].toLowerCase()} ${s.name}, ${e.cm} cm. Planted on day ${e.day}.`,['Water it','Look closer','Dig it up (back to satchel)','Leave it']);endTalk();
-if(i===0){burst(sp.x,1.4,sp.z,0x9ad8ff,16,{spd:1,up:1.5,life:.9,sz:.7});if(sp.f){sp.f.hop=1}sfx.ok()}
+const i=await ask('',`Your ${GR[e.g][0].toLowerCase()} ${s.name}, ${e.cm} cm. Planted on day ${e.day}.${waterNote(e)}`,['Water it','Look closer','Dig it up (back to satchel)','Leave it']);endTalk();
+if(i===0){burst(sp.x,1.4,sp.z,0x9ad8ff,16,{spd:1,up:1.5,life:.9,sz:.7});if(sp.f){sp.f.hop=1}sfx.ok();waterPerfect(e,sp)}
 else if(i===1)admireBed(k);
 else if(i===2){S.garden=S.garden.filter(g=>g!==e);if(sp.f){sp.f.st='fade';sp.f.t=0}sp.f=null;S.satchel.push({id:e.id,g:e.g,cm:e.cm});sfx.dig();save(true)}}
 
@@ -2675,7 +2677,7 @@ let owlMode='',creditsRes=null,creditsT=0;
 async function rollCredits(){await cutStart();mode='credits';want='credits';area='top';camOv={orbit:{x:-16,z:-4},r:30,h:15,ly:0,sp:.12};snapCam();
 const cr=$('croll');cr.innerHTML='';const add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;cr.appendChild(e)};
 add('div','Flower Pick 64','big');add('h4','Starring');add('div',S.ng?'Erika':'Gus the Gopher');add('h4','Co-starring');add('div','Magnús');add('div',S.ng?'Gus the Gopher':'Erika');add('h4','Special guest judge');add('div','Professor Hoot');
-add('h4','Featuring');['The Bunnies','A Very Helpful Bee','An Opal Butterfly','A Robin','Three Snails'].forEach(t=>add('div',t));add('h4','The Flora');SP.forEach(s=>add('div',s.name));
+add('h4','Featuring');['The Bunnies','A Very Helpful Bee','An Opal Butterfly','A Robin','Three Snails'].forEach(t=>add('div',t));add('h4','The Flora');flowerList().forEach(s=>add('div',s.name));
 add('h4','Haggling consultant');add('div','Gus');add('h4','Hats');add('div',S.ng?'Gus (sold at a profit)':'Erika (mostly glue)');add('h4','Thank you for playing!');add('div','Your Flora Journal is complete.');add('div','THE END?','big');
 $('credits').hidden=false;$('croll').style.animation='none';void $('croll').offsetWidth;$('croll').style.animation='';await fadeIn();creditsT=0;
 await new Promise(r=>{creditsRes=r;after(46,()=>{if(creditsRes){creditsRes=null;r()}})});
@@ -2955,12 +2957,12 @@ ambT-=dt;if(ambT<=0&&top&&mode!=='credits'){ambT=rand(1.2,4);if(nf<.4&&WX.rain<.
 let jTab='fl',jSel=0;
 function openJournal(){mode='journal';sfx.open();$('jour').hidden=false;renderJournal()}
 function closeJournal(){$('jour').hidden=true;mode='play';sfx.close()}
-function renderJournal(){$('jcount').textContent=`${found()} of ${SP.length} species · ${S.coins} coins · Day ${S.day}`;
+function renderJournal(){$('jcount').textContent=`${found()} of ${flowerList().length} species · ${S.coins} coins · Day ${S.day}`;
 ['fl','sa','ma','cl','se'].forEach(t=>$({fl:'tFl',sa:'tSa',ma:'tMa',cl:'tCl',se:'jSet'}[t]).setAttribute('aria-pressed',jTab===t));const grid=$('jgrid'),at=grid.dataset.tab===jTab?grid.scrollTop:0;grid.dataset.tab=jTab;grid.innerHTML='';const det=$('jdet');det.innerHTML='';det.hidden=jTab==='ma';
 if(jTab==='ma')return renderMap(grid);
 if(jTab==='se')return renderSettings(grid,det);
 if(jTab==='cl')return renderClub(grid,det);
-const list=jTab==='fl'?SP.map(s=>({s,j:S.journal[s.id]})):S.satchel.map(x=>({s:SPI[x.id],x}));
+const list=jTab==='fl'?flowerList().map(s=>({s,j:S.journal[s.id]})):S.satchel.map(x=>({s:SPI[x.id],x}));
 if(!list.length){const e=document.createElement('div');e.className='jc';e.style.gridColumn='1/-1';e.style.minHeight='60px';e.textContent='Your satchel is empty. Samples you take go here until you sell or plant them.';grid.appendChild(e)}
 list.forEach((it,i)=>{const d=document.createElement('button');d.className='jc'+(i===jSel?' sel':'');const c=document.createElement('canvas');c.width=104;c.height=104;const show=jTab==='sa'||it.j;drawIcon(c,it.s,!show);d.appendChild(c);
 const nm=document.createElement('div');nm.textContent=show||toldTip(it.s.id)?it.s.name:'???';d.appendChild(nm);
@@ -4805,6 +4807,24 @@ if(!tur.seen&&Math.abs(x)<6&&mode==='play'){tur.seen=true;if(!S.q.turtle){S.q.tu
 if(k>=1){tur=null;turtle.visible=false}}});
 onSeason.push(()=>{if(dive){dive=null;mode='play'}});
 
+/* ===== the three carnations, New Game+ only =====
+   An Oxford custom: a white carnation for your first exam, pink for the ones between, red for the last.
+   White grows in the secret garden under a full moon, pink in the cave, red on the sea floor. */
+[{id:'carnwhite',name:'White Carnation',lat:'Dianthus primus',r:4,s:'b',col:0xfffaf2,cen:0xe8f0d0,cm:8,ng:1,glow:.3,where:'In the secret garden, under a full moon',desc:'Ruffled and snowy. Worn for a first exam.'},
+{id:'carnpink',name:'Pink Carnation',lat:'Dianthus medius',r:4,s:'b',col:0xff86b4,cen:0xffd0e0,cm:8,ng:1,glow:.3,where:'In the crystal cave',desc:'Frilly and cheerful. Worn for every exam in the middle.'},
+{id:'carnred',name:'Red Carnation',lat:'Dianthus ultimus',r:4,s:'b',col:0xe01830,cen:0x90101c,cm:8,ng:1,sea:1,where:'On the floor of the coral reef',desc:'Deep red, and quite happy under water. Worn for the very last exam.'}
+].forEach(s=>{
+ /* placeholder shape: rings of toothed, frilled petals over a long green cup */
+ FLORA[s.id]=()=>{const c=(u)=>mix(s.cen,s.col,u*2.2),P=(len,up)=>petal(len,len*.95,c,{shape:'broad',cup:.3,frill:.035,tooth:.05,lift:up,nu:5});
+  return{hy:.8,tilt:.6,face:1,head:[...ring(9,i=>P(.29,i%2?.07:.1).translate(.02,0,0)),...ring(8,()=>P(.23,.16),.5).map(g=>g.translate(0,.03,0)),...ring(6,()=>P(.15,.19),.25).map(g=>g.translate(0,.05,0)),ball(.05,s.col,0,.12,0,.9,1)],
+  stem:[...stem(.72,.026,BLUEG),paint(new T.CylinderGeometry(.09,.045,.17,7),[.9,1,1]).translate(0,.74,0),...[[.12,0],[.12,3.14],[.36,1.6],[.36,4.7]].map(([y,a])=>leaf(.32,.05,BLUEG,0,y,0,a,.85))]}};
+ SP.push(s);SPI[s.id]=s;buildFlora(s)});
+Object.assign(HINTS,{carnwhite:'Something white waits behind old walls for the roundest of moons.',carnpink:'Something pink and ruffled likes it underground, among the crystals.',carnred:'Something red is dressed for an exam, and it is under water.'});
+{const red=rAt(-2.5,2),ng=()=>!!S.ng;
+ hab('carnred',red.x,red.z,ng,1,{y:RF.floor});
+ hab('carnpink',CAVE.x-6,CAVE.z+3.5,ng);
+ hab('carnwhite',GARDENAT.x-.5,GARDENAT.z-1,()=>!!S.ng&&isNight()&&WX.type==='fullmoon')}
+
 /* ===== urchin shells: what is left of an urchin, bare of spines, lying on the reef =====
    A collection of its own, not flowers: they are not in the journal's count, cannot be sold or planted, and
    nothing needs them. A few wash up each day. S.q.shellDay is the day they came, S.q.shellsHere the ones still
@@ -4922,9 +4942,10 @@ lavender:'In summer, purple lavender grows all over the open meadow.',
 sunflower:"In summer, look right beside Gus's Garden.",
 padina:'Snorkel in the bay past Far Rock, by day. Dive for the striped fans on the sea floor.',
 wineglass:'Snorkel in the bay past Far Rock, by day. Look for tiny green parasols out to the sides.',
-harpoon:'Snorkel in the bay past Far Rock, by day. Swim behind the furthest rocks for pink feathers.'};
+harpoon:'Snorkel in the bay past Far Rock, by day. Swim behind the furthest rocks for pink feathers.',
+carnwhite:'Go to the secret garden at night when the moon is full.',carnpink:'Look in the crystal cave, down any burrow.',carnred:'Snorkel in the bay past Far Rock, by day. Look on the sand for something red.'};
 /* one he has not found. A common one only when nothing else is left, and one not told before if there is one */
-function chooseTip(){const missing=SP.filter(s=>!S.journal[s.id]),special=missing.filter(s=>!s.common),pool=special.length?special:missing,
+function chooseTip(){const missing=flowerList().filter(s=>!S.journal[s.id]),special=missing.filter(s=>!s.common),pool=special.length?special:missing,
  told=S.q.tips||[],unheard=pool.filter(s=>!told.includes(s.id));return pool.length?pickOne(unheard.length?unheard:pool):null}
 function tipText(s){return TIPS[s.id]+(s.sea&&!hasMask()?` You need a mask first: peer into that bay, then ask at ${S.ng?"Gus's":"Erika's"} Hat Stall.`:'')}
 const toldTip=id=>(S.q.tips||[]).includes(id);
@@ -6660,12 +6681,12 @@ document.head.appendChild(document.createElement('style')).textContent=`
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:8,
+ VERSION:9,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
  OLD_ABC:'23456789ACDEFGHJKMNPQRTVWXY',
- flowers:'poppy butter corn daisy fox thrift violet edel saxi moon truffle pansy snowdrop aconite crocus xrose lotus yule harebell puddle rainbow mist stardrop selene snowstar crystal deepglow primrose tulip bluebell blossom dandelion magnolia michaelmas saffron heather lantern toadlily ghost lavender sunflower padina wineglass harpoon mallow'.split(' '),
+ flowers:'poppy butter corn daisy fox thrift violet edel saxi moon truffle pansy snowdrop aconite crocus xrose lotus yule harebell puddle rainbow mist stardrop selene snowstar crystal deepglow primrose tulip bluebell blossom dandelion magnolia michaelmas saffron heather lantern toadlily ghost lavender sunflower padina wineglass harpoon mallow carnwhite carnpink carnred'.split(' '),
  hats:'party beret pith prop top wizard crown captain bee'.split(' '),
  holes:'meadow hill pond wood orchard far beach'.split(' '),
  /* weather the Wizard Hat has ordered for tomorrow */
@@ -7212,6 +7233,7 @@ async function ngTalkKids(){if(storyDue())return storyMoment();
  while(rankDue()>S.rank){if(await ngRank(S.rank+1)==='exit')return}
  if(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1){S.q.fairAsk=1;save();await say([[SM,"Erika, it's the Junior Science Fair soon. Professor Hoot is judging."],[SM,"Last year I brought a rock. This year I want a PERFECT specimen. Three stars or rarer."],[SE,"I'll find it. You can hold the jar."]])}
  else if(!S.q.crownAsk&&found()>=5){S.q.crownAsk=1;save();const need=CROWN[season].map(id=>SPI[id].name);await say([[SE,'Magnús, I want to make a flower crown.'],[SM,`You'd need a ${need.slice(0,-1).join(', ')} and a ${need[need.length-1]}. Then I suppose there has to be a maypole.`],[SE,'And EVERYONE has to dance.']])}
+ else if(!S.seen.perf){S.seen.perf=1;save();await say([[SM,"You're a Grand Naturalist already, so here is the grown-up part. Every flower has a PERFECT one."],[SM,"A bud that glints gold is going to be Perfect. Wait till it's wide open."],[SM,"Or plant one and water it on three different days. Perfect things like being looked after."],[SE,'Like me.'],[SM,'You get a gold star in your journal for each one.']])}
  else await say([[SM,pickOne(['How is the journal going?','Found anything good? Show me.','Has Gus got all your pocket money yet?','I am guarding the blanket. It is important work.'])]]);
  for(;;){const o=[];
   if(S.q.crownAsk&&!S.q.crownDone)o.push(['Make the flower crown',ngCrown]);
@@ -7362,7 +7384,7 @@ function renderFinds(grid,det){const at=grid.dataset.tab==='fi'?grid.scrollTop:0
 const tFi=document.createElement('button');tFi.id='tFi';tFi.textContent='Finds';$('tCl').before(tFi);
 tFi.addEventListener('click',()=>{jTab='fi';jSel=0;renderJournal()});
 {const before=renderJournal;renderJournal=()=>{tFi.hidden=!S.ng;if(jTab==='fi'&&!S.ng)jTab='fl';tFi.setAttribute('aria-pressed',jTab==='fi');
- before();if(S.ng){$('jcount').textContent=`New Game+ · ${found()} of ${SP.length} species · ${findsGot()} of ${FINDS.length} finds · ${S.coins} coins · Day ${S.day}`;
+ before();if(S.ng){$('jcount').textContent=`New Game+ · ${found()} of ${flowerList().length} species · ${findsGot()} of ${FINDS.length} finds · ${S.coins} coins · Day ${S.day}`;
   if(jTab==='fi')renderFinds($('jgrid'),$('jdet'))}}}
 /* a badge for the game that came before */
 {const before=renderClub;renderClub=(grid,det)=>{before(grid,det);const list=grid.querySelector('.badges');if(!S.ng||!list)return;const d=document.createElement('div');d.className='bd';const i=document.createElement('i');i.style.background='#e8845f';d.append(i,'First journal finished');list.appendChild(d)}}
@@ -7384,6 +7406,38 @@ const NGGAMES=[{k:'feast',at:500,say:[[SM,'Erika. Gus has been VERY generous lat
 async function ngGameMoment(g){await storyStart(BASE.x,BASE.z,[.2,2.7,5.2],[0,1,0],[[MAG,.1,.3,0],[ERI,-1.35,.1,.6],[GUS,1.5,.7,-1.2]],CYAW,[-1.6,1.2]);
  S.q[g.k]=1;dsShow=true;sfx.magic();MAG.hop=.6;await wait(.9);showHandheld(true);bleeps();await say(g.say);showHandheld(false);save(true);await storyEnd();dsShow=false}
 {const before=storyNext;storyNext=()=>{const n=before();if(n||!S.ng||!S.intro||!S.q.handheld)return n;const g=NGGAMES.find(g=>!S.q[g.k]&&S.earned>=g.at);return g?()=>ngGameMoment(g):null}}
+
+/* ===== Perfect flowers, New Game+ =====
+   A Grand Naturalist collects a Perfect one of every flower: S.journal[id].best==='S'. A bud that will be
+   Perfect glints gold while it opens, so it is worth waiting for, and any flower that can be planted turns
+   Perfect if it is watered on three different days. */
+const perfectCount=()=>Object.values(S.journal).filter(j=>j.best==='S').length;
+const WATER_DAYS=3;
+
+{const before=sparkle;sparkle=(f,dt)=>{before(f,dt);
+ if(!S.ng||f.garden||!f.perfect||f.bloom>=1||Math.hypot(f.x-pl.x,f.z-pl.z)>(area==='reef'?8:12))return;
+ if(Math.random()<dt*1.4)burst(f.x+rand(-.2,.2),f.y+f.sp.hy*f.sc+rand(.1,.35),f.z+rand(-.2,.2),SHINE.perfect,1,{k:'shine',spd:.1,up:.5,life:.6,g:.5,sz:.42});
+ if(!S.seen.budp&&mode==='play'&&hintT<=0&&Math.hypot(f.x-pl.x,f.z-pl.z)<6){S.seen.budp=1;save();hint('That bud is glinting gold. Wait until it opens fully, then pick it.',6)}}}
+
+/* called when a planted flower is watered (tendAt, game2.js) */
+function waterPerfect(e,spot){if(!S.ng||e.g==='S'||e.wet===S.day)return;
+ e.wet=S.day;e.n=(e.n||0)+1;const name=SPI[e.id].name,x=spot.x,z=spot.z;
+ if(e.n<WATER_DAYS){save(true);hint(`${name}: watered on ${e.n} of ${WATER_DAYS} days.`,4);return}
+ e.g='S';const j=S.journal[e.id]||(S.journal[e.id]={n:1,best:'B',cm:e.cm,day:S.day});j.best='S';
+ if(spot.f){spot.f.perfect=true;spot.f.bloom=1}
+ save(true);sfx.magic();burst(x,1.2,z,[SHINE.perfect,0xfff6d0],30,{spd:1.8,up:3});banner('Perfect!',`Your ${name} has a gold star`)}
+const waterNote=e=>!S.ng||e.g==='S'?'':` Watered on ${e.n||0} of ${WATER_DAYS} days.`;
+
+/* gold stars in the journal */
+const howPerfect=s=>s.sea||s.id==='carnred'?'Watch for a bud that glints gold, and pick it once it is wide open.':'Watch for a bud that glints gold, or plant one and water it on three different days.';
+{const before=renderJournal;renderJournal=()=>{before();if(!S.ng)return;
+ const n=document.createElement('span');n.id='jperfect';n.textContent=` · ${perfectCount()} Perfect`;$('jcount').appendChild(n);
+ if(jTab!=='fl')return;const list=flowerList();
+ [...$('jgrid').children].forEach((d,i)=>{const s=list[i],j=s&&S.journal[s.id];if(!j||j.best!=='S')return;const b=document.createElement('i');b.className='pf';b.textContent='★';b.title='Perfect';d.appendChild(b)});
+ const s=list[jSel],j=s&&S.journal[s.id];if(!j)return;
+ const line=document.createElement('div');line.className='pfline';line.textContent=j.best==='S'?'★ You have a Perfect one.':'No Perfect one yet. '+howPerfect(s);$('jdet').appendChild(line)}}
+document.head.appendChild(document.createElement('style')).textContent=`.jc{position:relative}.pf{position:absolute;top:1px;right:5px;font:normal 900 20px sans-serif;color:#f2b51c;-webkit-text-stroke:1.5px #3a241a;pointer-events:none}
+.pfline{margin-top:5px;font-weight:800}`;
 
 /* ===== game controller (Xbox, or any pad the browser knows) ===== */
 /* Left stick or d-pad walks, A acts, B jumps (hold it with the Propeller Cap), Menu or Y opens the journal.

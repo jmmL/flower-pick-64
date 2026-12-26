@@ -271,12 +271,12 @@ ambT-=dt;if(ambT<=0&&top&&mode!=='credits'){ambT=rand(1.2,4);if(nf<.4&&WX.rain<.
 let jTab='fl',jSel=0;
 function openJournal(){mode='journal';sfx.open();$('jour').hidden=false;renderJournal()}
 function closeJournal(){$('jour').hidden=true;mode='play';sfx.close()}
-function renderJournal(){$('jcount').textContent=`${found()} of ${SP.length} species · ${S.coins} coins · Day ${S.day}`;
+function renderJournal(){$('jcount').textContent=`${found()} of ${flowerList().length} species · ${S.coins} coins · Day ${S.day}`;
 ['fl','sa','ma','cl','se'].forEach(t=>$({fl:'tFl',sa:'tSa',ma:'tMa',cl:'tCl',se:'jSet'}[t]).setAttribute('aria-pressed',jTab===t));const grid=$('jgrid'),at=grid.dataset.tab===jTab?grid.scrollTop:0;grid.dataset.tab=jTab;grid.innerHTML='';const det=$('jdet');det.innerHTML='';det.hidden=jTab==='ma';
 if(jTab==='ma')return renderMap(grid);
 if(jTab==='se')return renderSettings(grid,det);
 if(jTab==='cl')return renderClub(grid,det);
-const list=jTab==='fl'?SP.map(s=>({s,j:S.journal[s.id]})):S.satchel.map(x=>({s:SPI[x.id],x}));
+const list=jTab==='fl'?flowerList().map(s=>({s,j:S.journal[s.id]})):S.satchel.map(x=>({s:SPI[x.id],x}));
 if(!list.length){const e=document.createElement('div');e.className='jc';e.style.gridColumn='1/-1';e.style.minHeight='60px';e.textContent='Your satchel is empty. Samples you take go here until you sell or plant them.';grid.appendChild(e)}
 list.forEach((it,i)=>{const d=document.createElement('button');d.className='jc'+(i===jSel?' sel':'');const c=document.createElement('canvas');c.width=104;c.height=104;const show=jTab==='sa'||it.j;drawIcon(c,it.s,!show);d.appendChild(c);
 const nm=document.createElement('div');nm.textContent=show||toldTip(it.s.id)?it.s.name:'???';d.appendChild(nm);

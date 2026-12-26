@@ -28,6 +28,8 @@ const SP=[
 {id:'crystal',name:'Crystal Bloom',lat:'Floris crystallinus',r:3,s:'b',col:0x88e0ff,cen:0xc890ff,cm:9,glow:.7,where:'Deep in the crystal cave',desc:'Half flower, half gemstone. Hums faintly if you listen.'},
 {id:'deepglow',name:'Deepglow Lily',lat:'Lilium profundum',r:4,s:'b',col:0x40f0cc,cen:0x8030d8,cm:15,glow:1.2,where:'On the high ledge in the cave',desc:'The brightest thing underground. You will need to jump.'}];
 const SPI={};SP.forEach(s=>SPI[s.id]=s);
+/* the flowers this journal is collecting: a few (ng:1) only exist in New Game+ */
+const flowerList=()=>SP.filter(s=>!s.ng||S.ng);
 const SKEY={spring:'p',summer:'s',autumn:'a',winter:'w'};
 const inSeason=s=>s.s==='b'||s.s==='r'||s.s.includes(SKEY[season]);
 const VAL=[0,8,20,45,90],GR={C:['Bud',.6],B:['Good',1],A:['Fine',1.3],S:['Perfect',1.8]};
