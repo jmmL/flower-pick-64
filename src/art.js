@@ -73,7 +73,7 @@ for(const s of[-1,1])face([[s*.09,.05],[s*.2,.2],[s*.31,.05]],0xffe27a);face([[-
 art('frogs',()=>{const g=G();[[-.5,0,.9,.5],[0,.24,1.05,0],[.5,0,.9,-.5]].forEach(([x,y,s,r])=>{const f=copy(guest('frog').g);f.scale.setScalar(s);f.position.set(x*1.1,y,y?-.3:0);f.rotation.y=r;g.add(f)});
 for(const[x,y]of[[-.55,.85],[.6,.9]]){ball(g,.07,0x4a3a2c,x,y,0,1.25,.95,.7);cyl(g,.015,.015,.3,0x4a3a2c,x+.075,y+.15,0,6);const t=ball(g,.05,0x4a3a2c,x+.12,y+.27,0,1.4,.7,.5);t.rotation.z=-.5}return pose(g,.3,0)});
 art('maypole',()=>{const g=G(),was=mpWrap.scale.y;mpWrap.scale.y=1;g.add(copy(maypole));mpWrap.scale.y=was;const cs=[0xe8845f,0xf2c25c,0x6f94d6,0xeea0b8];
-for(let i=0;i<8;i++){const a=i/8*Math.PI*2,x=Math.sin(a),z=Math.cos(a);tube(g,[[x*.2,4.7,z*.2],[x*1.1,2.9,z*1.1],[x*2,.5,z*2]],.075,cs[i%4],14)}return pose(g,.2,.2)},.9);
+for(let i=0;i<8;i++){const a=i/8*Math.PI*2,x=Math.sin(a),z=Math.cos(a);tube(g,[[x*.17,4.95,z*.17],[x*1.1,3,z*1.1],[x*2,.5,z*2]],.09,cs[i%4],14)}return pose(g,.2,.2)},.9);
 art('fair',()=>{const g=G(),blue=0x3a68d4;for(const s of[-1,1]){const sh=new T.Shape();sh.moveTo(-.13,0);sh.lineTo(.13,0);sh.lineTo(.13,-.7);sh.lineTo(0,-.57);sh.lineTo(-.13,-.7);flat(g,new T.ShapeGeometry(sh),s<0?0x3058b8:0x4a80e0,s*.14,-.12,-.05).rotation.z=s*.28}
 for(let i=0;i<18;i++){const a=i/18*Math.PI*2;ball(g,.12,i%2?0x5a90ec:blue,Math.cos(a)*.38,.1+Math.sin(a)*.38,0,1,1,.35)}
 add(g,new T.CylinderGeometry(.36,.36,.09,32).rotateX(Math.PI/2),L(0x2a4ca8),0,.1,.02);add(g,new T.CylinderGeometry(.29,.29,.04,32).rotateX(Math.PI/2),L(0xfbf4e2),0,.1,.07);
