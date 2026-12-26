@@ -41,7 +41,7 @@ cols.push({x:WELL.x,z:WELL.z,r:1.45});for(let k=0;k<4;k++)for(const d of[-.4,0,.
 perFrame.push(()=>{if(!winter()||area!=='top')return;const tw=Math.floor(now*2);wellBulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%5?b.userData.c:0xfff6e6));wellHaloM.forEach((m,i)=>m.opacity=.18+nf*(.4+.1*Math.sin(now*2.4+i*1.6)))});
 
 /* --- picnics: while Gus has fruit about him, the children ask him to share it at the well --- */
-const picnicFood=()=>{if(HERO!==GUS)return null;const{apples:a,berries:b}=stock();return a||b?(a>=b?'apples':'berries'):null};
+const picnicFood=()=>{if(HERO!==GUS&&!S.ng)return null;const{apples:a,berries:b}=stock();return a||b?(a>=b?'apples':'berries'):null};
 let picnicMenu=false;
 {const before=kidsMenu;kidsMenu=async first=>{const food=picnicFood();if(first&&food&&q4().picnicAsked!==S.day){q4().picnicAsked=S.day;save();
 const i=await ask(SE,food==='apples'?'Gus! You have got an APPLE. Picnic at the well? Please please please?':'Gus! Your paws are all purple. Blackberries! Picnic at the well?',['Yes, picnic!','Not now']);
