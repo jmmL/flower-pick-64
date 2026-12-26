@@ -117,12 +117,13 @@ function mkChoir(){const root=new T.Group(),stage=new T.Group();
   g.scale.setScalar(v.size);g.position.set(v.x,.6,0);root.add(g);return{...o,x:v.x,size:v.size,open:0,y:.6}});
  glowAt(root,moonM,0,1,-.8,7,3.4);root.position.set(OWLSTAGE.x,0,OWLSTAGE.z);root.rotation.y=CYAW;scene.add(root);return{g:root,singers}}
 
-/* one owl, one note: a breathy "hoo" with a little scoop into it. Enough overtones for a phone to carry the bass */
-function owlNote(midi,d,len,v,pan){if(!AC)return;const t=at(d),f=mtof(midi),lp=AC.createBiquadFilter(),g=gn(.0001,t),lfo=osc('sine',5.1+pan,t),lg=gn(f*.008,t);
- lp.type='lowpass';lp.frequency.value=Math.min(1500,Math.max(700,f*3));lp.Q.value=2.5;lfo.connect(lg);
- const os=[['triangle',1],['sawtooth',.28]].map(([type,k])=>{const o=osc(type,f*.96,t),og=gn(k,t);o.frequency.exponentialRampToValueAtTime(f,t+.09);lg.connect(o.frequency);o.connect(og);og.connect(lp);return o});
+/* one owl, one note: a breathy "hoo" with a little scoop into it. A phone speaker loses most of what is under
+   450Hz, so the deeper the note the buzzier it is made, with a throaty boost where the speaker can carry it */
+function owlNote(midi,d,len,v,pan){if(!AC)return;const t=at(d),f=mtof(midi),lp=AC.createBiquadFilter(),throat=AC.createBiquadFilter(),g=gn(.0001,t),lfo=osc('sine',5.1+pan,t),lg=gn(f*.006,t);
+ lp.type='lowpass';lp.frequency.value=clamp(f*5,1500,2000);lp.Q.value=.7;throat.type='peaking';throat.frequency.value=760;throat.Q.value=1.1;throat.gain.value=f<400?11:3;lfo.connect(lg);
+ const os=[['triangle',1],['sawtooth',f<200?.8:f<400?.6:.28]].map(([type,k])=>{const o=osc(type,f*.96,t),og=gn(k,t);o.frequency.exponentialRampToValueAtTime(f,t+.09);lg.connect(o.frequency);o.connect(og);og.connect(lp);return o});
  g.gain.linearRampToValueAtTime(v,t+.07);g.gain.setValueAtTime(v,t+Math.max(.08,len-.12));g.gain.exponentialRampToValueAtTime(.0001,t+len+.08);
- lp.connect(g);panTo(g,pan,sfxBus);[lfo,...os].forEach(o=>{o.start(t);o.stop(t+len+.12)})}
+ lp.connect(throat);throat.connect(g);panTo(g,pan,sfxBus);[lfo,...os].forEach(o=>{o.start(t);o.stop(t+len+.12)})}
 /* the song, two bars to a line. The high owl has the tune as [note, beats]; the others hold the chords */
 const OWLBEAT=.62;
 const OWLTUNE=[[72,1],[74,1],[72,2],[69,1],[70,1],[69,2],[70,1],[72,1],[74,2],[72,3],[69,1],[70,1],[70,1],[74,2],[72,1],[70,1],[67,2],[74,2],[76,2],[77,4]];
@@ -130,9 +131,12 @@ const OWLBARS=[[65,60,53],[65,57,50],[65,58,46],[65,60,53],[67,62,55],[67,64,48]
 const OWLWORDS=['Hoo, the sun has gone to bed,','the stars are out above your head,','so leave the kettle, leave the bread,','and sing the summer night.'];
 function owlSong(){let d=0;OWLTUNE.forEach(([n,b])=>{owlNote(n,d,b*OWLBEAT*.92,.085,-.4);d+=b*OWLBEAT});
  OWLBARS.forEach((c,i)=>{const t=i*4*OWLBEAT,parts=c.length>3?[[c.slice(0,3),t,2],[c.slice(3),t+2*OWLBEAT,2]]:[[c,t,4]];
-  parts.forEach(([[alto,tenor,bass],s,b])=>{owlNote(alto,s,b*OWLBEAT*.95,.038,-.13);owlNote(tenor,s,b*OWLBEAT*.95,.038,.13);
-   for(let k=0;k<b;k+=2)owlNote(bass,s+k*OWLBEAT,i===7?4*OWLBEAT:OWLBEAT*1.2,.085,.4)})});
+  parts.forEach(([[alto,tenor,bass],s,b])=>{owlNote(alto,s,b*OWLBEAT*.95,.057,-.13);owlNote(tenor,s,b*OWLBEAT*.95,.072,.13);
+   /* the deep one goes "bom" twice a bar, and holds the very last */
+   if(i===7)owlNote(bass,s,4*OWLBEAT*.95,.085,.4);else for(let k=0;k<b;k+=2)owlNote(bass,s+k*OWLBEAT,OWLBEAT*1.2,.085,.4)})});
  return 32*OWLBEAT}
+/* the smallest one always has to have the last word */
+const lastHoo=()=>{owlNote(77,0,.22,.085,-.4);owlNote(77,.32,.5,.085,-.4)};
 let singing=0;/* seconds into the song */
 async function concert(){await cutStart();CHOIR=CHOIR||mkChoir();nightHold=tday;want='night';area='top';
  flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-OWLSTAGE.x,f.z-OWLSTAGE.z)<7){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
@@ -144,7 +148,7 @@ async function concert(){await cutStart();CHOIR=CHOIR||mkChoir();nightHold=tday;
  if(!S.q.owlsHeard){await say([['','Four owls, in bow ties. The smallest one coughs politely.']]);endTalk()}
  if(AC)duckMusic(0,32*OWLBEAT+1.5);
  singing=.001;const secs=owlSong();await wait(secs+.6);singing=0;caption('');
- CHOIR.singers[0].open=1;sfx.hoot();await wait(1);CHOIR.singers[0].open=0;
+ CHOIR.singers[0].open=1;lastHoo();await wait(1);CHOIR.singers[0].open=0;
  const P=PART===ERI?SE:SG;
  await say(S.q.owlsHeard?[[SM,pickOne(['I was not crying. An owl got in my eye.','Again! No. It is better if they choose.','I did the low part. Quietly. In my head.'])]]
   :[[SM,'They had no instruments. Not even one!'],[P,'The little one did an extra hoo at the end.'],[SM,'Every choir has one.']]);endTalk();
