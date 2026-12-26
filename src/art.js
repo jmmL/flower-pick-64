@@ -124,13 +124,13 @@ for(const[x,y,r,c]of[[-.75,.9,.11,0xfff0a0],[.55,1.15,.08,0x9ad8ff],[-.6,.25,.07
 /* a box with rounded corners, from z=0 forward */
 const slab=(w,h,d,r)=>{const q=new T.Shape(),x=w/2,y=h/2;q.moveTo(-x+r,-y);q.lineTo(x-r,-y);q.quadraticCurveTo(x,-y,x,-y+r);q.lineTo(x,y-r);q.quadraticCurveTo(x,y,x-r,y);q.lineTo(-x+r,y);q.quadraticCurveTo(-x,y,-x,y-r);q.lineTo(-x,-y+r);q.quadraticCurveTo(-x,-y,-x+r,-y);
 return new T.ExtrudeGeometry(q,{depth:d,bevelEnabled:false,curveSegments:8})};
-const held=draw=>()=>{const g=G(),shell=0x3f6fb5,scr=[0,1].map(()=>{const c=document.createElement('canvas');c.width=GW;c.height=GH;return c});draw(...scr.map(c=>c.getContext('2d')),2.1);
+const held=(draw,k=1)=>()=>{const g=G(),shell=0x3f6fb5,scr=[0,1].map(()=>{const c=document.createElement('canvas');c.width=GW*k;c.height=GH*k;return c});draw(...scr.map(c=>{const x=c.getContext('2d');x.scale(k,k);return x}),2.1);
 const half=(y,rx,i)=>{const h=G();h.position.set(0,y,0);h.rotation.x=rx;g.add(h);add(h,slab(1.2,.82,.12,.1),L(shell),0,0,-.06);
-const tx=new T.CanvasTexture(scr[i]);tx.magFilter=T.NearestFilter;box(h,i?.8:.92,i?.6:.68,.02,0x22242c,0,0,.07);add(h,new T.PlaneGeometry(i?.73:.84,i?.53:.61),B(0xffffff,{map:tx}),0,0,.083);return h};
+const tx=new T.CanvasTexture(scr[i]);if(k===1)tx.magFilter=T.NearestFilter;box(h,i?.8:.92,i?.6:.68,.02,0x22242c,0,0,.07);add(h,new T.PlaneGeometry(i?.73:.84,i?.53:.61),B(0xffffff,{map:tx}),0,0,.083);return h};
 half(.4,.12,0);const low=half(-.44,-.45,1);box(low,.13,.045,.03,0x22242c,-.5,.04,.08);box(low,.045,.13,.03,0x22242c,-.5,.04,.08);
 for(const[x,y,c]of[[.5,.12,0xe0564a],[.5,-.04,0xf2c25c]])add(low,new T.CylinderGeometry(.048,.048,.04,14).rotateX(Math.PI/2),L(c),x,y,.08);
 const hinge=cyl(g,.065,.065,1.05,0x2f558f,0,-.02,-.02,14);hinge.rotation.z=Math.PI/2;return pose(g,.2,-.35)};
-art('germ',held(drawGermWar),.9);art('feast',held(drawFeast),.9);art('fp64',held(drawSelf),.9);
+art('germ',held(drawGermWar),.9);art('feast',held(drawFeast,3),.9);art('fp64',held(drawSelf),.9);
 
 /* --- feathers and Professor Hoot's school --- */
 const feather=(c,dk,tip)=>()=>{const g=G(),vane=petal(1.3,.46,(u,v)=>{const bar=Math.floor((u*11-Math.abs(v)*2.2)+20)%3===0;return u>.82?tip:Math.abs(v)<.09?dk:bar?mix(c,dk,.42):c},{shape:'point',curl:-.14,cup:.14,nu:28}),p=vane.attributes.position;
