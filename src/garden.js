@@ -13,10 +13,10 @@ course(x0,z0,x0,AZ-GAP,1.7);course(x0,AZ+GAP,x0,z1,1.7);
 lots.forEach((a,i)=>{const m=M(merge(a),stone[i]);shad(m,true);scene.add(m)});
 {const m=M(merge(core),L(0x4e4a42));scene.add(m)}
 /* the arch: low, off to one side and smothered in ivy, so it has to be looked for */
-{const g=new T.Group(),ivy=[0x4f7040,0x64854a].map(c=>L(c));
+{const g=new T.Group(),ivy=[0x4f7040,0x64854a].map(c=>L(c,{side:T.DoubleSide}));
 for(const s of[-1,1])for(let y=0;y<6;y++){const m=prop(g,sg,stone[(y+(s>0))%3],0,.16+y*.3,s*GAP);m.scale.set(.36,.2,.34);m.rotation.set(rnd()*.3,rnd()*6,rnd()*.3)}
 for(let i=0;i<=8;i++){const a=i/8*Math.PI,m=prop(g,sg,stone[i%3],0,1.8+Math.sin(a)*GAP*.7,Math.cos(a)*GAP);m.scale.set(.36,.22,.24);m.rotation.x=a-Math.PI/2}
-for(let i=0;i<90;i++){const a=rnd()*Math.PI,low=i<34,side=rnd()<.5?-1:1;const m=prop(g,Sph(.16+rnd()*.17,6,4),ivy[i%2],-.2-rnd()*.2,low?.3+rnd()*1.6:1.75+Math.sin(a)*GAP*.75,low?side*(GAP+rnd()*.5):Math.cos(a)*GAP*(1+rnd()*.15));m.scale.x=.55}
+for(let i=0;i<90;i++){const a=rnd()*Math.PI,low=i<34,side=rnd()<.5?-1:1;const size=(.16+rnd()*.17)/.22,m=prop(g,ivyGeo(),ivy[i%2],-.2-rnd()*.2,low?.3+rnd()*1.6:1.75+Math.sin(a)*GAP*.75,low?side*(GAP+rnd()*.5):Math.cos(a)*GAP*(1+rnd()*.15));m.scale.setScalar(size*1.15)}
 g.position.set(x0,0,AZ);shad(g,true);occ(g,x0,AZ,2);scene.add(g);weld(g)}
 /* moss and herbs: low, soft colours, so the flowers still stand out */
 {const bed=su(new T.Group()),herbs=new T.Group();scene.add(bed,herbs);const moss=[0x6c8a48,0x7d9556].map(c=>L(c)),herb=[0x8ea58a,0x74906c,0x9a93a8].map(c=>L(c));
