@@ -89,6 +89,8 @@ const specs=(g,col)=>{const m=Ph(col,{shininess:90});for(const s of[-1,1])prop(g
 /* Alf: a tweed cap, gold specs and a mustard waistcoat with buttons */
 const alf=elder(1,0xd8a23c,g=>{const tweed=L(0x6a7a4a);prop(g,Sph(.17,16,10),tweed,0,1.07,.01).scale.set(1.05,.42,1.05);prop(g,Sph(.09,12,8),tweed,0,1.055,.17).scale.set(1.3,.2,.9);specs(g,0xe0b040);
  for(const y of[.58,.48,.38])prop(g,Sph(.022,8,6),L(0x6a4428),0,y,.245);for(const s of[-1,1])prop(g,Sph(.06,10,8),L(0xf2eee6),s*.06,.775,.3).scale.set(1.3,.45,.6)});
+/* Grandpa Alf is long and lanky: he stands a good head and shoulders over her */
+alf.g.scale.set(1.28,1.6,1.28);
 /* Mabel: a spotted headscarf, a white apron and a plum cardigan */
 const mabel=elder(0,0x9a5a8a,g=>{const scarf=L(0xd2504a),white=L(0xfbf5e6);prop(g,new T.SphereGeometry(.235,20,10,0,Math.PI*2,0,1.15),scarf,0,.87,-.015).rotation.x=-.35;
  for(let i=0;i<9;i++){const a=i*2.4,r=.25+(i%3)*.25,d=new T.Vector3(Math.sin(r)*Math.cos(a),Math.cos(r),Math.sin(r)*Math.sin(a)).applyAxisAngle(new T.Vector3(1,0,0),-.35);prop(g,Sph(.016,6,5),white,d.x*.236,.87+d.y*.236,-.015+d.z*.236)}
