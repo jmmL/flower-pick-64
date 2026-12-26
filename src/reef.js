@@ -33,7 +33,7 @@ gl_FragColor.rgb+=vec3(.28,.4,.3)*c*(.3+diffuseColor.g*.5)*(1.-smoothstep(-.45,-
 const sandTex=ctex(256,256,g=>{g.fillStyle='#fff';g.fillRect(0,0,256,256);const all=f=>{for(const dx of[-256,0,256])for(const dy of[-256,0,256])f(dx,dy)};
 g.lineCap='round';for(let i=0;i<34;i++){const x=rnd()*256,y=rnd()*256,w=20+rnd()*34;g.strokeStyle='rgba(176,140,88,.22)';g.lineWidth=3+rnd()*3;all((dx,dy)=>{g.beginPath();g.moveTo(x+dx-w,y+dy);g.quadraticCurveTo(x+dx,y+dy-7,x+dx+w,y+dy);g.stroke()})}
 for(let i=0;i<900;i++){const x=rnd()*256,y=rnd()*256,q=.6+rnd()*1.3;g.fillStyle=['rgba(150,110,70,.35)','rgba(255,255,255,.9)','rgba(200,130,110,.35)'][i%3];all((dx,dy)=>{g.beginPath();g.arc(x+dx,y+dy,q,0,7);g.fill()})}},22,22);
-{const g=new T.PlaneGeometry(90,90,110,110).rotateX(-Math.PI/2),p=g.attributes.position,col=[],C=new T.Color(),deepC=new T.Color(0x8cbca8),pale=new T.Color(0xd0d0a4),dry=new T.Color(0xe4c088),wet=new T.Color(0xb08c60);
+{const g=new T.PlaneGeometry(90,90,60,60).rotateX(-Math.PI/2),p=g.attributes.position,col=[],C=new T.Color(),deepC=new T.Color(0x8cbca8),pale=new T.Color(0xd0d0a4),dry=new T.Color(0xe4c088),wet=new T.Color(0xb08c60);
 for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=floorY(x,z);p.setY(i,y);C.copy(deepC).lerp(pale,smooth((y-RF.floor)/2));C.lerp(wet,smooth((y+.6)/.3));C.lerp(dry,smooth((y+.12)/.2));col.push(C.r,C.g,C.b)}
 g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
 const f=M(g.rotateY(CYAW).translate(RF.x,0,RF.z),sunlit(L(0xffffff,{map:sandTex,vertexColors:true})));f.receiveShadow=true;reefG.add(f)}
@@ -73,7 +73,7 @@ for(let i=0;i<=s;i++)for(let j=0;j<=s-i;j++){const u=i/s,v=j/s,w=1-u-v,k=cellAt(
    to the east, and open sand running between them --- */
 const reef_rockM=sunlit(L(0xffffff,{vertexColors:true})),rocks=new T.Group();reefG.add(rocks);
 const knob=(x,y,z,s)=>Math.sin(x*2.3+y*1.1+s)*Math.sin(y*2.7-z*1.7+s*2)*Math.sin(z*2.1+x*1.4+s*3);
-function rockGeo(granite,rx,ry,rz,turnY,s){const g=new T.IcosahedronGeometry(1,3),p=g.attributes.position,nor=[],col=[],C=new T.Color(),v=new T.Vector3();
+function rockGeo(granite,rx,ry,rz,turnY,s){const g=new T.IcosahedronGeometry(1,Math.max(rx,rz)<.5?1:3),p=g.attributes.position,nor=[],col=[],C=new T.Color(),v=new T.Vector3();
 const base=new T.Color(granite?[0xd07c58,0xbc6a50,0xd48e68][s%3]:[0xd4c08c,0xc0aa78,0xe0d0a0][s%3]),sq=a=>Math.sign(a)*Math.pow(Math.abs(a),granite?.88:.62);
 const turf=new T.Color(s%2?0x4e5c24:0x80581e),lilac=new T.Color(0x9c4078),shade=new T.Color(granite?0x60403c:0x5c5444);
 for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();const n1=knob(v.x*1.4,v.y*1.4,v.z*1.4,s),n2=knob(v.x*3.6,v.y*3.6,v.z*3.6,s+4),f=1+(granite?.16*n1+.04*n2:.24*n1+.14*n2);
@@ -109,7 +109,8 @@ ledge(3.6,.6,1,.45,.75,-.3,2);ledge(.2,-12.6,2,.7,1.2,0,2);ledge(12,-5,1.6,.9,1.
 [[-6.9,-1.4],[-7,-5.8],[-6.4,-10],[-8,3.4],[-10.6,6],[-1.2,-3],[-1.6,-10.2],[6,-9.2],[7.6,-4.6],[7.9,-.2],[7.4,5.6],[2.4,.4],[4.9,.9],[1.4,-10],[-11.4,-3.8],[11,2.6]].forEach(([x,z],i)=>{for(let k=0;k<4;k++){const a=k*2.4+i,d=.15+k*.22,s=.16+rnd()*.2,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;if(!taken.some(t=>Math.hypot(t.x-px,t.z-pz)<t.r+s))stone(x<0?reef_G:Lm,px,pz,s*1.2,s*.8,s,s*.3)}});
 /* and on the beach */
 [[-3.4,12.4,.22],[-2.9,12.8,.15],[5.2,12.2,.3],[-7,12.6,.35],[7.8,11.8,.2],[.4,13.6,.12]].forEach(([x,z,s])=>stone(x<0?reef_G:Lm,x,z,s*1.3,s*.7,s,s*.25));
-{const m=M(merge(rockParts),reef_rockM);m.receiveShadow=m.castShadow=true;rocks.add(m)}
+/* pebbles throw no shadow worth drawing */
+for(const big of[true,false]){const m=M(merge(rockParts.filter(g=>g.attributes.position.count>500===big)),reef_rockM);m.receiveShadow=true;m.castShadow=big;rocks.add(m)}
 mark(rocks,rockH);
 const reef_ground=k=>Math.max(sandH[k],rockH[k]);
 
@@ -150,7 +151,7 @@ const anemone=()=>{const g=new T.Group();prop(g,Sph(.3,10,8),reef_stalk,0,.08,0)
 /* sea urchins: in clusters on the rocks, each on its own patch */
 var urchins=[];{const um=[0x241830,0x46205a,0x6a2a1c].map(c=>L(c)),thorn=[0x241830,0x46205a,0x6a2a1c].map(c=>L(c,{opacity:0/* no ink line: see look.js */})),spine=new T.ConeGeometry(.022,.34,4).translate(0,.17,0),up=new T.Vector3(0,1,0),d=new T.Vector3();
 const one=(n)=>{const g=new T.Group(),s=.95+rnd()*.4,m=um[n%3];prop(g,Sph(.17*s,10,8),m,0,.14*s,0).scale.y=.75;
-for(let i=0;i<34;i++){const v=1-i/34*1.25,h=Math.sqrt(Math.max(0,1-v*v)),t=i*2.4,sp=prop(g,spine,thorn[n%3],0,.14*s,0);d.set(Math.cos(t)*h,v,Math.sin(t)*h);sp.quaternion.setFromUnitVectors(up,d);sp.scale.setScalar(s)}return g};
+for(let i=0;i<28;i++){const v=1-i/28*1.25,h=Math.sqrt(Math.max(0,1-v*v)),t=i*2.4,sp=prop(g,spine,thorn[n%3],0,.14*s,0);d.set(Math.cos(t)*h,v,Math.sin(t)*h);sp.quaternion.setFromUnitVectors(up,d);sp.scale.setScalar(s)}return g};
 [[-8.6,-1],[-7.6,-7.2],[-9.6,3.6],[-2.4,-3],[3.6,.6],[9.4,-1.4],[2,-10],[7.6,-7],[-3,-10.4],[9.2,4.6]].forEach(([x,z],n)=>{for(let k=0;k<4;k++){const g=one(n+(k>2));if(settle(g,x+Math.cos(k*2.4)*.5,z+Math.sin(k*2.4)*.5,'rock',{urchin:1,r:.3,base:.34,ceil:-.7}))urchins.push({x:g.position.x,z:g.position.z})}})}
 /* red coral and cups on the rocks, sea fans standing on the sand at their feet */
 [[-8.6,-7.8],[8.2,-7.6],[-2.6,-3.3],[-9.8,4],[3,-10.6],[10,-1.4],[-9.4,-2.2]].forEach(([x,z])=>settle(coral(),x,z,'rock',{base:.3}));
@@ -193,12 +194,12 @@ WEEDS.forEach(([id,x,z])=>{const q=rAt(x,z);hab(id,q.x,q.z,null,1,{y:floorY(x,z)
 
 /* --- fish: one shape and one painted coat per kind, drawn in batches --- */
 /* u runs from nose (0) to tail (1), v from belly (-1) to back (1) */
-function fishGeo(len,deep,coat,tail,fin){const g=new T.SphereGeometry(.5,22,14).rotateX(Math.PI/2),p=g.attributes.position,col=[],C=new T.Color();
+function fishGeo(len,deep,coat,tail,fin){const g=new T.SphereGeometry(.5,14,10).rotateX(Math.PI/2),p=g.attributes.position,col=[],C=new T.Color();
 for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),u=.5-z,v=y*2/Math.max(.05,Math.sqrt(Math.max(0,1-4*z*z)));const k=u>.6?1-(u-.6)*1.7:1;p.setXYZ(i,x*deep*.42*len*k,y*deep*len*k,z*len);C.set(coat(u,clamp(v,-1,1)));col.push(C.r,C.g,C.b)}
 g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
 const flat=(pts,c)=>{const f=new T.BufferGeometry(),a=[];for(let i=1;i<pts.length-1;i++)for(const q of[pts[0],pts[i],pts[i+1]])a.push(0,q[1]*len,q[0]*len);f.setAttribute('position',new T.Float32BufferAttribute(a,3));f.computeVertexNormals();return tint(f,c)};
 const parts=[g,flat([[-.42,0],[-.51,deep*.22],[-.62,deep*.46],[-.71,deep*.5],[-.68,deep*.28],[-.6,0],[-.68,-deep*.28],[-.71,-deep*.5],[-.62,-deep*.46],[-.51,-deep*.22]],tail),flat([[.18,deep*.44],[-.05,deep*.74],[-.32,deep*.3]],fin)];
-for(const s of[-1,1]){parts.push(tint(Sph(.04*len,8,6).translate(s*deep*.14*len,deep*.1*len,.32*len),0xfffaf0),tint(Sph(.027*len,8,6).translate(s*(deep*.14+.022)*len,deep*.1*len,.332*len),0x181008))}
+for(const s of[-1,1]){parts.push(tint(Sph(.04*len,6,5).translate(s*deep*.14*len,deep*.1*len,.32*len),0xfffaf0),tint(Sph(.027*len,6,4).translate(s*(deep*.14+.022)*len,deep*.1*len,.332*len),0x181008))}
 return merge(parts)}
 const fishM=L(0xffffff,{vertexColors:true,side:T.DoubleSide});
 const between=(u,a,b)=>u>a&&u<b;
@@ -281,7 +282,7 @@ for(const s of[-1,1])P.push(limb([s*.27,.2,.18],[s*.47,.22,.34],.07,.06,shell,{k
  limb([s*.48,.3,.51],[s*.53,.38,.66],.058,.04,shell,{k:.025}),limb([s*.53,.38,.66],[s*.39,.37,.77],.04,.012,pale,{k:.02}),limb([s*.43,.2,.52],[s*.36,.2,.73],.046,.012,shell,{k:.02}),
  limb([s*.1,.34,.22],[s*.13,.48,.28],.035,.03,shell,{k:.035}));
 const belly=new T.Color(pale),spot=new T.Color(dk);
-g.add(M(clay.mesh(P,{cell:.02,paint:(c,x,y,z)=>{if(z<.3){c.lerp(belly,ss(.19,.13,y));for(const[a,b,r]of[[0,-.08,.08],[.2,.04,.055],[-.22,0,.06],[.08,.13,.04]])if(y>.3)c.lerp(spot,.6*ss(1.1,.7,Math.hypot(x-a,z-b)/r))}}}),clay.skin));
+g.add(M(clay.mesh(P,{cell:.028,paint:(c,x,y,z)=>{if(z<.3){c.lerp(belly,ss(.19,.13,y));for(const[a,b,r]of[[0,-.08,.08],[.2,.04,.055],[-.22,0,.06],[.08,.13,.04]])if(y>.3)c.lerp(spot,.6*ss(1.1,.7,Math.hypot(x-a,z-b)/r))}}}),clay.skin));
 for(const s of[-1,1]){prop(g,Sph(.058,10,8),B(0xfffaf0),s*.135,.5,.29);prop(g,Sph(.033,8,6),eyeM,s*.14,.505,.335)}
 /* jointed legs, each hinged just inside the shell */
 const up=new T.Vector3(0,1,0),seg=(a,b,r0,r1)=>{const d=b.clone().sub(a),l=d.length(),c=new T.CylinderGeometry(r1,r0,l,6);return c.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(up,d.normalize()))).translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2)};

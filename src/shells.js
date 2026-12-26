@@ -30,7 +30,7 @@ return merge(parts)}
 /* one of each kind ready at every place a shell can lie in a day, and they are only shown and hidden */
 const SHELL_M=L(0xffffff,{vertexColors:true}),SHELL_G={};
 for(const k in SHELLS)SHELL_G[k]=shellGeo(k);
-const shellMesh=k=>{const m=M(SHELL_G[k],SHELL_M);shad(m);return m};
+const shellMesh=k=>{const m=M(SHELL_G[k],SHELL_M);m.receiveShadow=true;/* no shadow of its own: too many points for so small a thing */return m};
 const shellSlots=[0,1,2].map(()=>{const o={g:new T.Group(),m:{}};for(const k in SHELLS){o.m[k]=shellMesh(k);o.g.add(o.m[k])}o.g.visible=false;reefG.add(o.g);return o});
 
 const shellsHere=()=>S.q.shellsHere||[];
