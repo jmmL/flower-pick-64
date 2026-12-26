@@ -3,7 +3,7 @@ const SORTS={new:['Newest',(a,b)=>b.i-a.i],price:['Top price',(a,b)=>b.v-a.v||b.
 let sellSort='new';try{const v=localStorage.getItem('fp64sort');if(SORTS[v])sellSort=v}catch(e){}
 let sellRes=null,sellAt=0,sellEl=null;
 /* a word on anything you might be sorry to sell */
-function sellTag(x){if(playAs==='erika')return'';
+function sellTag(x){if(playAs==='erika'&&!S.ng)return'';
 if(x.id===S.wish)return'Wish';
 if(S.q.crownAsk&&!S.q.crownDone&&CROWN[season].includes(x.id))return'Crown';
 if(S.q.fairAsk&&!S.q.fairDone&&x.g==='S'&&SPI[x.id].r>=3)return'Fair';

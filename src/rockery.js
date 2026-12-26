@@ -65,7 +65,7 @@ for(let i=0;i<17;i++){const t=i/17,p=spine.getPoint(t),d=spine.getTangent(t),len
 for(const side of[-1,0,1]){if(!side&&i%2)continue;const to=d.clone().multiplyScalar(.85).addScaledVector(across,side*.55);to.y+=side?-.12:.2;const q=M(barb,featherM);q.position.copy(p);q.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),to.normalize());q.scale.set(len,len,len);h.add(q)}}
 h.visible=false;shad(h);GUS.head.add(h);weld(h);GUS.hats.captain=h}
 /* it is never for sale: it only joins Erika's list once it has been found */
-const list=()=>{const i=HAT_LIST.indexOf(HAT),has=q4().chest===2;if(has&&i<0)HAT_LIST.push(HAT);else if(!has&&i>=0)HAT_LIST.splice(i,1)};
+const list=()=>{const i=HAT_LIST.indexOf(HAT),has=q4().chest===2||S.hats.includes('captain');if(has&&i<0)HAT_LIST.push(HAT);else if(!has&&i>=0)HAT_LIST.splice(i,1)};
 
 const P=shoreAt(120,2.8),Y=groundAt(P.x,P.z,0),root=new T.Group(),box=new T.Group();root.position.set(P.x,Y,P.z);root.rotation.y=CYAW;root.visible=false;scene.add(root);root.add(box);
 const wood=L(0x8a5a34,{map:barkT}),iron=Ph(0x4a4a52,{shininess:60}),brass=Ph(0xc89a48,{shininess:90,specular:0xffffff});
@@ -92,15 +92,15 @@ spot({x:P.x-1.1,z:P.z,r:1.9,label:'Open',on:()=>area==='top'&&q4().chest===1,act
 if(!q4().key){sfx.hmph();hint('Locked tight. The keyhole is small and rusty. There must be a key somewhere.',4.5);return}
 mode='busy';pl.x=P.x-.7;pl.z=P.z-1.5;pl.y=Y;pl.ang=CYAW+.7;camOv=view;opening=0;sfx.dig();
 after(.9,()=>{sfx.magic();burst(P.x,Y+1,P.z,[0xfff0a0,0xf2c25c,0xffffff],34,{spd:2,up:4,life:1.4});prize.visible=true});
-after(2,async()=>{q4().chest=2;S.hats.push('captain');S.hat='captain';list();applyLook();prize.visible=false;save(true);sfx.fanfare();confetti(pl.x,Y+2.6,pl.z,40);banner("A Captain's Hat!",'Washed up by the flood');
+after(2,async()=>{q4().chest=2;if(!S.hats.includes('captain'))S.hats.push('captain');S.hat='captain';list();applyLook();prize.visible=false;save(true);sfx.fanfare();confetti(pl.x,Y+2.6,pl.z,40);banner("A Captain's Hat!",'Washed up by the flood');
 camOv={p:new T.Vector3(P.x-5,Y+3.4,P.z-.75),l:new T.Vector3(P.x,Y+1,P.z-.75)};pl.ang=CYAW;await wait(1.8);
-await narrate(playAs==='erika'?"The rusty key fits! Inside is a captain's hat. It is waiting for Gus, who will look splendid.":"The rusty key fits! Inside is a real captain's hat, dry as a biscuit. Gus puts it straight on. Erika's stall will look after it for you.");opening=-1;camOv=null})}});
+await narrate(S.ng?"The rusty key fits! Inside is a real captain's hat, dry as a biscuit. Erika puts it straight on. It suits her enormously.":playAs==='erika'?"The rusty key fits! Inside is a captain's hat. It is waiting for Gus, who will look splendid.":"The rusty key fits! Inside is a real captain's hat, dry as a biscuit. Gus puts it straight on. Erika's stall will look after it for you.");opening=-1;camOv=null})}});
 spot({x:P.x-1.1,z:P.z,r:1.7,label:'Look',on:()=>area==='top'&&q4().chest===2&&opening<0,act:()=>hint('An empty old chest. It still smells of the sea.',3)});
 
 perFrame.push(dt=>{
 /* the flood digs it up, whether or not the key has been found yet */
 if(!q4().chest&&mode!=='title'&&season==='spring'&&S.wx==='rain'&&tday>.15&&tday<.93){q4().chest=1;sync();rise=0;save()}
-if(HAT_LIST.includes(HAT)!==(q4().chest===2)||root.visible!==(q4().chest>0))sync();
+if(HAT_LIST.includes(HAT)!==(q4().chest===2||S.hats.includes('captain'))||root.visible!==(q4().chest>0))sync();
 if(rise<1){rise=Math.min(1,rise+dt*.3);box.position.y=(rise-1)*.8}
 if(q4().chest===1&&!q4().chestTold&&mode==='play'&&area==='top'&&rise>=1){q4().chestTold=1;save();hint('The flood has dug something out of the sand, down by the mouth of the stream!',5)}
 if(opening>=0){opening+=dt;lid.rotation.x=-1.9*Math.min(1,Math.max(0,opening-.2)/.7);if(prize.visible){prize.position.y=.3+Math.min(1,(opening-.9)*1.2)*.9;prize.rotation.y=now*2}}})}
