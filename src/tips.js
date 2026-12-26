@@ -45,9 +45,10 @@ lavender:'In summer, purple lavender grows all over the open meadow.',
 sunflower:"In summer, look right beside Gus's Garden.",
 padina:'Snorkel in the bay past Far Rock, by day. Dive for the striped fans on the sea floor.',
 wineglass:'Snorkel in the bay past Far Rock, by day. Look for tiny green parasols out to the sides.',
-harpoon:'Snorkel in the bay past Far Rock, by day. Swim behind the furthest rocks for pink feathers.'};
+harpoon:'Snorkel in the bay past Far Rock, by day. Swim behind the furthest rocks for pink feathers.',
+carnwhite:'Go to the secret garden at night when the moon is full.',carnpink:'Look in the crystal cave, down any burrow.',carnred:'Snorkel in the bay past Far Rock, by day. Look on the sand for something red.'};
 /* one he has not found. A common one only when nothing else is left, and one not told before if there is one */
-function chooseTip(){const missing=SP.filter(s=>!S.journal[s.id]),special=missing.filter(s=>!s.common),pool=special.length?special:missing,
+function chooseTip(){const missing=flowerList().filter(s=>!S.journal[s.id]),special=missing.filter(s=>!s.common),pool=special.length?special:missing,
  told=S.q.tips||[],unheard=pool.filter(s=>!told.includes(s.id));return pool.length?pickOne(unheard.length?unheard:pool):null}
 function tipText(s){return TIPS[s.id]+(s.sea&&!hasMask()?` You need a mask first: peer into that bay, then ask at ${S.ng?"Gus's":"Erika's"} Hat Stall.`:'')}
 const toldTip=id=>(S.q.tips||[]).includes(id);
