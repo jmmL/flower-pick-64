@@ -2958,7 +2958,7 @@ const hoot=async l=>{sfx.hoot();await say([[SPH,l]])};
 await hoot('Hoo-hoo! Ahem. Welcome, welcome, to the Junior Science Fair!');
 await say([[SPH,'First, the volcano.'],[SE,'It exploded on Tuesday.'],[SPH,'...Yes. It certainly did.'],[SPH,'Next, the potato battery.'],[SM,"That's not ours. That's the twins'."],
 [SPH,`And finally... a Perfect ${s.name}. Collected by Magnús, and his assistant, Gus.`],[SG,'Partner.'],[SPH,'Partner. Hoo.']]);
-await hoot('The judges have decided. First prize goes to...');await wait(.6);await say([[SPH,'MAGNÚS!']]);
+await hoot('The judges have decided. First prize goes to...');twizzle();await wait(.6);await say([[SPH,'MAGNÚS!']]);
 S.q.fairDone=1;MAG.ros.visible=true;sfx.fanfare();confetti(fx,2.5,fz-.5,60);MAG.pose='cheer';PART.pose='cheer';MAG.hop=2;PART.hop=2;banner('First Prize!','Blue ribbon for Magnús');
 await say([[SM,'WE WON! Gus! Half this ribbon is yours!'],[SG,"I'll take my half in coins."],[SM,"...You can't haggle over a RIBBON."],[SG,'Thirty coins.'],[SM,'...Fine.']]);
 S.coins+=30;sfx.coin();updHud();save(true);await say([[SE,'I helped! I held the jar!']]);endTalk();
@@ -4425,7 +4425,7 @@ const word=(txt,col)=>{const sp=new T.Sprite(new T.SpriteMaterial({map:ctex(128,
 const auDisc=(c,x,y,r,fill,line=6)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=fill;c.fill();if(line){c.lineWidth=line;c.strokeStyle='#3a241a';c.stroke()}};
 const label=(c,t,x,y,size=32)=>{c.font=`${size}px "Lilita One",sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=8;c.strokeStyle='#3a241a';c.strokeText(t,x,y);c.fillStyle='#fbefd6';c.fillText(t,x,y)};
 
-/* --- apple bobbing: dunk when an apple is underneath; some have worms --- */
+/* --- apple bobbing: dunk when an apple is underneath; some are wasby (Erika's word: there is a wasp in) --- */
 {const P={x:-24,z:13},g=new T.Group();
 /* bulging staves, two iron hoops and a rolled rim */
 const seam=a=>Math.pow(Math.abs(Math.sin(a*8)),.25),stave=(c,a)=>shade(c,(.7+.3*seam(a))*(Math.floor(a*8/Math.PI)%2?.9:1.05)),wood=0x9a6c44;
@@ -4441,19 +4441,26 @@ perFrame.push(()=>{if(autumn())ap.forEach((a,i)=>{const t=now*.5+i*1.26;a.positi
 function head(c,y){if(HERO===ERI){auDisc(c,300,y,66,'#f2cf5a');auDisc(c,300,y+14,48,'#f6cfa8');for(const s of[-1,1])auDisc(c,300+s*18,y+6,7,'#3a241a',0);auDisc(c,300,y+38,9,'#b8584a',0)}
 else{for(const s of[-1,1])auDisc(c,300+s*48,y-44,22,'#b67d4e');auDisc(c,300,y,64,'#b67d4e');c.beginPath();c.ellipse(300,y+22,38,28,0,0,7);c.fillStyle='#f4dfc0';c.fill();for(const s of[-1,1])auDisc(c,300+s*24,y-14,9,'#3a241a',0);auDisc(c,300,y+10,10,'#8a4a3a',0);c.fillStyle='#fffbf2';c.fillRect(287,y+34,26,24);c.lineWidth=4;c.strokeRect(287,y+34,26,24);c.beginPath();c.moveTo(300,y+34);c.lineTo(300,y+58);c.stroke()}}
 function bob(){let t=0,got=0,tries=5,msg='Ready...',dunk=0,bitten=true,held=null,over=false;const splash=[];
-const worms=[1,0,Math.random()<.5,0,0].map(Boolean).sort(()=>Math.random()-.5),A=worms.map((worm,i)=>({x:i*136,worm,red:i%2===0,gone:false}));
-const worm=(c,x,y,big)=>{const w=Math.sin(t*9)*8*big;c.lineCap='round';for(const[lw,col]of[[20*big,'#3a241a'],[12*big,'#f2a0b0']]){c.lineWidth=lw;c.strokeStyle=col;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+22*big+w,y-14*big,x+10*big,y-40*big);c.stroke()}for(const s of[-1,1])auDisc(c,x+10*big+s*5*big,y-42*big,3*big,'#3a241a',0)};
-const apple=(c,a,x,y,r)=>{auDisc(c,x,y,r,a.red?'#d83a30':'#9ac840');c.beginPath();c.ellipse(x-r*.35,y-r*.35,r*.2,r*.32,-.6,0,7);c.fillStyle='rgba(255,255,255,.45)';c.fill();c.lineWidth=6;c.strokeStyle='#5a3a1a';c.beginPath();c.moveTo(x,y-r*.92);c.lineTo(x+8,y-r*1.4);c.stroke();if(a.worm)auDisc(c,x+r*.4,y+r*.1,r*.15,'#4a2a16',0)};
+const wasby=[1,0,Math.random()<.5,0,0].map(Boolean).sort(()=>Math.random()-.5),A=wasby.map((wasp,i)=>({x:i*136,wasp,red:i%2===0,gone:false}));
+/* a wasp: striped tail with its sting, round dark head and two blurred wings */
+const wasp=(c,x,y,k)=>{c.save();c.translate(x,y);c.scale(k,k);const flap=Math.sin(t*46)*.45;
+for(const s of[-1,1]){c.beginPath();c.ellipse(s*9,-20,9,19,s*(.55+flap*.6),0,7);c.fillStyle='rgba(232,246,255,.8)';c.fill();c.lineWidth=3;c.strokeStyle='#3a241a';c.stroke()}
+const tail=()=>{c.beginPath();c.ellipse(13,2,21,14,.25,0,7)};tail();c.fillStyle='#ffcc20';c.fill();c.save();tail();c.clip();c.fillStyle='#2a1a10';for(const dx of[8,22])c.fillRect(dx,-20,7,44);c.restore();tail();c.lineWidth=4;c.stroke();
+c.fillStyle='#2a1a10';c.beginPath();c.moveTo(31,4);c.lineTo(45,11);c.lineTo(30,12);c.fill();
+auDisc(c,-13,-3,13,'#2a1a10',0);for(const s of[-1,1])auDisc(c,-16+s*5,-6,3.2,'#ffe680',0);c.lineWidth=3;for(const s of[-1,1]){c.beginPath();c.moveTo(-16+s*4,-14);c.lineTo(-20+s*10,-27);c.stroke()}c.restore()};
+const bzz=()=>{if(!AC)return;const o=osc('sawtooth',190,at(0)),g=gn(.0001,at(0)),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;
+for(let i=1;i<=10;i++)o.frequency.linearRampToValueAtTime(i%2?232:184,at(i*.06));g.gain.linearRampToValueAtTime(.07,at(.05));g.gain.linearRampToValueAtTime(.05,at(.45));g.gain.linearRampToValueAtTime(.0001,at(.65));o.connect(lp);lp.connect(g);g.connect(sfxBus);o.start(at(0));o.stop(at(.7))};
+const apple=(c,a,x,y,r)=>{auDisc(c,x,y,r,a.red?'#d83a30':'#9ac840');c.beginPath();c.ellipse(x-r*.35,y-r*.35,r*.2,r*.32,-.6,0,7);c.fillStyle='rgba(255,255,255,.45)';c.fill();c.lineWidth=6;c.strokeStyle='#5a3a1a';c.beginPath();c.moveTo(x,y-r*.92);c.lineTo(x+8,y-r*1.4);c.stroke();if(a.wasp)auDisc(c,x+r*.4,y+r*.1,r*.17,'#4a2a16',0)};
 const draw=()=>{const c=mgx;c.clearRect(0,0,600,600);c.fillStyle='#8a5b3a';c.strokeStyle='#3a241a';c.lineWidth=7;c.beginPath();c.moveTo(6,230);c.lineTo(594,230);c.lineTo(550,590);c.lineTo(50,590);c.closePath();c.fill();c.stroke();c.lineWidth=16;c.strokeStyle='#55463a';for(const y of[470,560]){c.beginPath();c.moveTo(30,y);c.lineTo(570,y);c.stroke()}
 c.fillStyle='#6aa8c8';c.fillRect(18,238,564,180);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=4;for(let i=0;i<9;i++){const x=40+i*62,y=262+(i%3)*62+Math.sin(t*2+i)*6;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+20,y-10,x+40,y);c.stroke()}
-const hy=92+Math.sin(dunk*Math.PI)*182;head(c,hy);if(held){apple(c,held,300,hy+84,38);if(held.worm)worm(c,314,hy+90,1.3)}
-A.forEach((a,i)=>{if(a.gone)return;const y=336+Math.sin(t*4+i*1.7)*12;apple(c,a,a.x,y,48);if(a.worm&&Math.sin(t*2.6+i*2)>.2)worm(c,a.x+20,y+5,1)});
+const hy=92+Math.sin(dunk*Math.PI)*182;head(c,hy);if(held){apple(c,held,300,hy+84,38);if(held.wasp)wasp(c,356+Math.sin(t*11)*16,hy+66+Math.cos(t*14)*13,1.25)}
+A.forEach((a,i)=>{if(a.gone)return;const y=336+Math.sin(t*4+i*1.7)*12;apple(c,a,a.x,y,48);if(a.wasp&&Math.sin(t*2.6+i*2)>.2)wasp(c,a.x+28+Math.sin(t*13+i)*5,y-30+Math.cos(t*17+i)*5,.85)});
 splash.forEach(d=>auDisc(c,d.x,d.y,d.r,'#d8f0fa',0));label(c,msg,300,460,34);label(c,`Bites ${'●'.repeat(tries)}${'○'.repeat(5-tries)}`,300,524,30)};
 const finish=()=>{over=true;msg=got?`${got} good apple${got===1?'':'s'}!`:'Not one! Try again?';MG.al='Again';MG.bl='Done';$('mgA').textContent='Again';$('mgB').textContent='Done';mgNote(crumbly()?'Munch! Crumble apples are a different thing: pick those from the tree in summer.':'Munch! Nothing beats an apple straight from the barrel.');if(got>2)sfx.fanfare()};
 const resolve=()=>{bitten=true;const a=A.find(a=>!a.gone&&Math.abs(a.x-300)<62);for(let i=0;i<14;i++)splash.push({x:300+rand(-60,60),y:300,vx:rand(-130,130),vy:rand(-330,-90),r:rand(4,10)});
-if(!a){msg='Splash! Only water.';sfx.hmph();return}a.gone=true;held=a;sfx.pop();if(a.worm){msg='Eww! A worm waved at you!';sfx.hmph()}else{got++;q4().apples++;msg='Crunch! A good one.';sfx.munch();save()}};
+if(!a){msg='Splash! Only water.';sfx.hmph();return}a.gone=true;held=a;sfx.pop();if(a.wasp){msg='Bzzz! A wasby apple!';bzz();sfx.hmph()}else{got++;q4().apples++;msg='Crunch! A good one.';sfx.munch();save()}};
 const bite=()=>{if(over||dunk>0||!tries)return;tries--;dunk=.001;bitten=false;held=null;msg='';sfx.jump()};
-openMg({title:'Apple bobbing',note:'Tap to dunk when an apple is underneath. A dark hole means a worm!',al:'Dunk!',bl:'Stop',a:()=>over?bob():bite(),tap:bite,tick:dt=>{t+=dt;if(dunk>0){dunk+=dt*1.7;if(!bitten&&dunk>=.5)resolve();if(dunk>=1){dunk=0;held=null;if(!tries)finish()}}
+openMg({title:'Apple bobbing',note:`Tap to dunk when an apple is underneath. A dark hole means a wasby apple, ${HERO===ERI?'your':'Erika\u2019s'} name for one with a wasp in!`,al:'Dunk!',bl:'Stop',a:()=>over?bob():bite(),tap:bite,tick:dt=>{t+=dt;if(dunk>0){dunk+=dt*1.7;if(!bitten&&dunk>=.5)resolve();if(dunk>=1){dunk=0;held=null;if(!tries)finish()}}
 A.forEach(a=>{a.x+=135*dt;if(a.x>640)a.x-=680});for(let i=splash.length;i--;){const d=splash[i];d.vy+=800*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.y>330)splash.splice(i,1)}draw()}});draw()}
 spot({x:P.x,z:P.z+1.2,r:1.9,label:'Bob',on:here('autumn'),act:bob})}
 
@@ -4727,7 +4734,7 @@ perFrame.push(()=>{oven.label=crumbly()?'Bake':'Oven'});
 const stump=new T.Group();prop(stump,new T.CylinderGeometry(.42,.5,.6,12),trunkM,0,.3,0);const stumpOwl=mkOwl(),hoot=stumpOwl.g;hoot.position.set(0,.6,0);hoot.rotation.y=CYAW;stump.add(hoot);perFrame.push(dt=>{if(autumn()&&area==='top'&&Math.hypot(pl.x-H0.x,pl.z-H0.z)<30)stumpOwl.live(dt,hootSpeaking())});solid(stump,H0.x,H0.z,.7,autG);
 spot({x:H0.x,z:H0.z+1.1,r:1.7,label:'Hoot',on:here('autumn'),act:async()=>{const q=q4();sfx.hoot();if(!q.crumble){await say(!crumbly()?[[SPH,'Hoo. I have been thinking about pudding.'],[SPH,'Two kinds of fruit. One of them ripens in summer. I shall say no more.']]:stock().apples<need.a?[[SPH,'Hoo. It is crumble weather, and yet I see no apples about you.'],[SPH,'A proper crumble wants summer apples, picked from the tree by the barrel and put by. Bobbed ones go to mush.'],[SPH,'Come summer, gather two. You may turn the season from your journal. I can wait. Not happily.']]:[[SPH,'Hoo. You put summer apples by! Sensible. Now blackberries from the brambles, and the oven at the cottage door. Hoo.']]);endTalk();return}
 const how=q.crumble;q.crumble=0;q.crumbles++;const pay=(q.crumbles===1?40:15)+(how===2?10:0);S.coins+=pay;updHud();save(true);sfx.fanfare();confetti(H0.x,2,H0.z,30);
-await say([[SPH,'Is that... blackberry AND apple? With the crunchy bits?'],[SPH,how===2?'Hoo-HOO! Golden! First class. Highest marks. No worms that I can detect.':how===1?'Hoo. A touch pale. I shall eat every bit regardless.':'Hoo. Somewhat... smoky. I shall call it caramelised.'],[SPH,`Take ${pay} coins for your trouble.`]]);endTalk()}})}
+await say([[SPH,'Is that... blackberry AND apple? With the crunchy bits?'],[SPH,how===2?'Hoo-HOO! Golden! First class. Highest marks. No wasps that I can detect.':how===1?'Hoo. A touch pale. I shall eat every bit regardless.':'Hoo. Somewhat... smoky. I shall call it caramelised.'],[SPH,`Take ${pay} coins for your trouble.`]]);endTalk()}})}
 
 /* --- pumpkins to carve with your finger --- */
 const CARVE=[
@@ -4780,7 +4787,40 @@ onSeason.push(s=>{left=6;back=0;told=false;top.visible=s!=='winter';top.material
 perFrame.push(dt=>{if(!ripe())return;if(back>0){back-=dt;if(back<=0){left=6;hang()}}
 if(!told&&mode==='play'&&area==='top'&&Math.hypot(pl.x-X,pl.z-Z)<4.5){told=true;hint(crumbly()?'Ripe apples! Pick a few now: an autumn crumble will want them.':'Ripe apples! They look like good keepers.',5)}});
 spot({x:X,z:Z,r:2.3,label:'Pick apple',on:()=>ripe()&&area==='top'&&left>0,act:()=>{left--;hang();if(!left)back=90;const q=q4();q.picked=(q.picked||0)+1;save();sfx.pop();burst(X,2.2,Z,0x6f9a4c,10,{k:'petal',spd:1.5,up:2,life:1});
-const n=stock().apples;hint(!crumbly()?(n<2?'One apple put by.':`${n} apples put by.`):n<2?'One apple put by. A crumble needs two.':`${n} apples put by for the autumn crumble.`,3.5)}})}
+const w=fallenState();w.got=Math.min(6,w.got+1);save();
+const n=stock().apples;hint(!crumbly()?(n<2?'One apple put by.':`${n} apples put by.`):n<2?'One apple put by. A crumble needs two.':`${n} apples put by for the autumn crumble.`,3.5)}});
+
+/* --- windfalls: what was not picked in summer lies mouldy under the tree all autumn. The fungus has knitted
+   each one to the grass, so it takes several quick heaves to get it up. --- */
+/* got: how many this summer's picking took. up: which windfalls have been pulled up. */
+function fallenState(){const q=q4();return q.windfall||(q.windfall={got:0,up:0,last:season})}
+const HEAVES=6,appleM=VC(),rot=appleGeo().clone(),brown=new T.Color(0x5e4e2a),dark=new T.Color(0x2e2618),tone=new T.Color();
+{const c=rot.attributes.color,q=rot.attributes.position;for(let i=0;i<c.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),n=Math.sin(x*17+z*9)*Math.sin(y*19-x*7)+Math.sin(z*23+y*5)*.6;
+tone.fromBufferAttribute(c,i).lerp(n>.25?dark:brown,n>.25?.9:.82);c.setXYZ(i,tone.r,tone.g,tone.b)}}
+const fuzz=L(0x8fb8a4),thread=L(0xc6c4a4),stalk=L(0x4a3420),fg=new T.IcosahedronGeometry(.055,0),flat=new T.BoxGeometry(1,.008,.018).translate(.5,0,0),strand=new T.CylinderGeometry(.008,.014,1,4).translate(0,.5,0),nub=new T.CylinderGeometry(.012,.014,.1,5);
+const mouldy=[[1.8,.4],[1.35,1.6],[.2,2.05],[-1.05,1.75],[-1.9,.7],[-1.95,-.6]].map(([dx,dz],i)=>{const x=X+dx,z=Z+dz,g=new T.Group(),a=new T.Group(),mat=new T.Group();
+prop(a,rot,appleM,0,0,0).scale.set(.64,.5,.64);prop(a,nub,stalk,.03,.19,0).rotation.z=-.7;
+for(let k=0;k<10;k++){const t=k*2.4+i,h=.03+(k%3)*.06,r=Math.sqrt(Math.max(0,1-(h/.18)**2))*.25;prop(a,fg,fuzz,Math.cos(t)*r,h,Math.sin(t)*r).scale.set(k%3?1:1.6,.6,k%3?1:1.6)}
+/* faint threads run out flat over the grass */
+for(let k=0;k<9;k++){const t=k*.7+i,m=prop(mat,flat,thread,0,.025,0);m.rotation.y=t;m.scale.x=.32+((k*7+i)%5)*.05}
+/* and more hold it down from underneath, stretching as it comes */
+const ties=[0,1,2,3,4].map(k=>{const t=k*1.26+i,m=prop(g,strand,thread,Math.cos(t)*.24,0,Math.sin(t)*.24);m.rotation.set(Math.sin(t)*-.35,0,Math.cos(t)*.35);return m});
+a.rotation.set(Math.sin(i*2)*.35,i*1.9,Math.cos(i*3)*.35);g.add(a,mat);g.position.set(x,groundAt(x,z,0),z);shad(a);weld(a);weld(mat);autG.add(g);g.visible=false;
+const o={g,a,ties,pull:0,x,z};
+spot({x,z,r:1.05,label:'Tug',on:()=>autumn()&&area==='top'&&g.visible,act:()=>tug(o,i)});return o});
+function tug(o,i){o.pull++;sfx.step('grass',1);burst(o.x,.12,o.z,0x8a6040,3,{k:'dirt',spd:1,up:1.5,life:.4,sz:.5});
+if(o.pull<HEAVES){hint(o.pull<2?'It is stuck fast. The mould has grown right into the grass. Keep tugging!':o.pull<4?'Heave!':'It is starting to give. Heave!',2.5);return}
+const w=fallenState();w.up|=1<<i;o.pull=0;o.g.visible=false;save();sfx.pop();burst(o.x,.3,o.z,0xc8ceb4,18,{spd:1.6,up:2.5,life:1.1,sz:.7});burst(o.x,.15,o.z,0x6a4a26,10,{k:'dirt',spd:2,up:3,life:.6,sz:.8});
+const left=mouldy.filter((_,k)=>k<6-w.got&&!(w.up&(1<<k))).length;hint(left?`Schlorp! Eurgh, it is all squishy. ${left} to go.`:'Schlorp! That is the last one. The grass can breathe again.',3.5)}
+let warned=false;onSeason.push(()=>{warned=false;mouldy.forEach(o=>o.pull=0)});
+perFrame.push(dt=>{const w=fallenState();
+/* a new summer brings a new crop */
+if(mode==='play'&&w.last!==season){if(season==='summer'){w.got=0;w.up=0}w.last=season;save()}
+if(!autumn())return;
+mouldy.forEach((o,i)=>{o.g.visible=i<6-w.got&&!(w.up&(1<<i));if(!o.g.visible)return;
+/* let go for a moment and it settles back down */
+o.pull=Math.max(0,o.pull-dt*.35);const lift=o.pull/HEAVES*.34;o.a.position.y=.15+lift;o.a.position.x=o.pull?Math.sin(now*40)*.012:0;o.ties.forEach(m=>{m.scale.y=.07+lift;m.scale.x=m.scale.z=1-lift*1.8})});
+if(!warned&&mode==='play'&&area==='top'&&mouldy.some(o=>o.g.visible)&&Math.hypot(pl.x-X,pl.z-Z)<4.5){warned=true;hint('Eurgh. The apples nobody picked in summer have fallen and gone mouldy.',5)}})}
 
 /* ===== the upright freezer behind the cottage: fruit not used by the end of a season is kept here, for next season or next year ===== */
 {const q=cot(-3.2,-2.3),X=q.x,Z=q.z,g=new T.Group(),white=Ph(0xeef2f4,{shininess:60}),grey=L(0x9aa4ac),blue=L(0x4a8ac8),dark=L(0x4a4e56);
@@ -7557,7 +7597,7 @@ document.head.appendChild(document.createElement('style')).textContent=`
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:14,
+ VERSION:15,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -7633,7 +7673,9 @@ function makeCode(s,seasonNow){let bits='';
  if(group(q.cap)){put(q.cap.v,3);put(q.cap.f,3)}
  /* from version 13: Erika's hamster, and whether the grumpy rabbit is coming along (pets.js) */
  const h=q.ham;if(group(h)){put(HAMNAMES.indexOf(h.n),2);put(h.s,2);put(h.c,2);num(h.d)}put(q.lop?1:0,1);
- /* from version 14: Sue's secret garden (vineyard.js): weeds pulled, how far the vines are, days until the
+ /* from version 14: how many of Magnús's birthdays have been played, which decides race or water fight (birthday.js) */
+ if(group(q.bday&&q.bday.n))num(q.bday.n);
+ /* from version 15: Sue's secret garden (vineyard.js): weeds pulled, how far the vines are, days until the
     next glass, and whether the duck has had wine or grapes */
  const vn=q.vine;if(group(vn)){put(vn.w,8);put(vn.v,2);put(Math.max(0,5-(s.day-(vn.d||-9))),3);['wine','grape'].forEach(k=>put(q.duck&&q.duck[k]?1:0,1))}
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
@@ -7691,7 +7733,8 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(v>=11&&get(1)){q.duck={};list(6).forEach(i=>{const id=CODE.flowers[i];if(SPI[id])q.duck[id]=(TASTE[id]||[3])[0]})}
   if(v>=12&&get(1))q.cap={v:get(3),f:get(3)};
   if(v>=13){if(get(1))q.ham={n:HAMNAMES[get(2)]||HAMNAMES[0],s:get(2),c:get(2),d:num()};if(get(1))q.lop=1}
-  if(v>=14&&get(1)){q.vine={w:get(8),v:get(2)};const left=get(3);if(left)q.vine.d=s.day-5+left;for(const k of['wine','grape'])if(get(1))(q.duck||(q.duck={}))[k]=TASTE[k][0]}
+  if(v>=14&&get(1))q.bday={n:num()};
+  if(v>=15&&get(1)){q.vine={w:get(8),v:get(2)};const left=get(3);if(left)q.vine.d=s.day-5+left;for(const k of['wine','grape'])if(get(1))(q.duck||(q.duck={}))[k]=TASTE[k][0]}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
@@ -7910,16 +7953,18 @@ body.sitting:not(.settled) #hint{opacity:1}`;
 const erikaSays=t=>HERO===ERI?[SM,'Erika says: '+t]:[SE,t];
 
 /* --- winter: two frogs sit by the freezer behind the cottage, to keep warm. Nothing in summer or autumn. --- */
-{const q=cot(-3.2,-1.05),frogs=[[q.x-.4,q.z],[q.x+.42,q.z+.2]].map(([x,z])=>{const f=frogModel(),g=f.g;g.scale.setScalar(1);g.position.set(x,groundAt(x,z,0),z);g.rotation.y=CYAW;g.visible=false;scene.add(g);return{g,f,t:rand(0,4)}});
+/* one each side of the freezer, outside the brick wall, turned in towards it. A spot each, small enough
+   that the freezer itself can still be opened from in front. */
+{const frogs=[[-4.15,.55],[-2.25,-.55]].map(([x,turn])=>{const q=cot(x,-2.35),f=frogModel(),g=f.g;g.position.set(q.x,groundAt(q.x,q.z,0),q.z);g.rotation.y=CYAW+turn;g.visible=false;scene.add(g);cols.push({x:q.x,z:q.z,r:.3,s:'winter'});return{g,f,x:q.x,z:q.z,t:rand(0,4)}});
 perFrame.push(dt=>{const on=season==='winter'&&area==='top'&&mode!=='title';frogs.forEach(o=>{o.g.visible=on;if(!on)return;o.t+=dt;const t=o.t%4.2,c=t<.5?Math.sin(t/.5*Math.PI):0;o.f.throat.scale.set(1+c*.5,.7+c*.5,.7+c*.5)})});
-spot({x:q.x,z:q.z,r:2.2,label:'Hello',on:()=>season==='winter'&&area==='top',act:async()=>{
+for(const o of frogs)spot({x:o.x,z:o.z,r:1.3,label:'Hello',on:()=>season==='winter'&&area==='top',act:async()=>{
  if(!S.q.frogWinter){S.q.frogWinter=1;save();await say(erikaSays('The frogs moved in by the freezer for the winter. They say it is to keep warm.').concat([[SM,'Frogs do not talk, Erika.']].concat(erikaSays('They do when you are quiet enough.'))));endTalk();return}
  await narrate(pickOne(['The frogs are very warm, by their standards. The freezer hums at them.','One frog opens an eye, decides you are not a fly, and shuts it again.']))}});}
 
 /* --- the freezer's warm-up line, and Erika's bat: she is sure one flew into the rock with the key under it. It did not. --- */
 {const KEYROCK={x:HILL.x-1.75,z:HILL.z+.25}; /* the rock with the key under it, as rockery.js places it */
 perFrame.push(()=>{if(S.q.bat||q4().key||area!=='top'||mode!=='play')return;if(Math.hypot(pl.x-KEYROCK.x,pl.z-KEYROCK.z)>4.5)return;
- S.q.bat=1;save();say(erikaSays('A bat flew into that rock! I saw it go straight in. Something is under there, I am sure of it.')).then(endTalk)})}
+ S.q.bat=1;save();if(HERO===ERI)startle();say(erikaSays('A bat flew into that rock! I saw it go straight in. Something is under there, I am sure of it.')).then(endTalk)})}
 
 /* --- the pet website: Erika's one-time story, after the first hint is bought. Base game only, Gus is the player. --- */
 async function petSiteTale(){if(S.q.petSite||HERO!==GUS)return;S.q.petSite=1;save();
@@ -8879,7 +8924,7 @@ async function hamMoment(){await storyStart(CAGEAT.x,CAGEAT.z,[.4,3,4.1],[.1,.6,
  save(true);await storyEnd();hamShow=false}
 async function hamGone(){const h=S.q.ham,who=S.ng?'Magnús':'Gus';
  await storyStart(CAGEAT.x,CAGEAT.z,[.4,3,4.1],[.1,.6,0],[[ERI,-1.15,.2,.9],[MAG,1.35,-.1,-.9],[GUS,1.5,1.05,-1.7]],CYAW,[-1.4,1.3]);
- h.s=2;h.c=1;sfx.hmph();ERI.hop=1.5;banner('Oh No!',`${h.n} has escaped`);await wait(.8);
+ h.s=2;h.c=1;sfx.hmph();ERI.hop=1.5;banner('Oh No!',`${h.n} has escaped`);twizzle(12);await wait(.8);
  await say([[SE,`${who}! The little door is open. ${h.n} is GONE!`],[SM,'Nobody move. I will stay on the blanket, in case he comes back.'],[SE,'Look! Seed shells. He has left a trail.'],['',HAMCLUE[1]]]);
  save(true);await storyEnd()}
 async function hamFound(){const h=S.q.ham,p=HAMSPOT[3];
@@ -8933,6 +8978,306 @@ perFrame.push(()=>{lopSpot.x=lop.x;lopSpot.z=lop.z});
 
 /* New Game+ journal (the order is part of the save code: only ever add to the end) */
 FINDS.push(['hamster','secret','Hamster found','Asleep in a hat.',()=>hamst().s===3],['lop','secret','A grumpy friend','He would never admit it.',()=>S.q.lop]);
+
+/* ===== the children's rare movements: Erika's gurp (a burp backwards) and Magnús's hair twizzling ===== */
+/* A gurp is what Erika does when something surprises her: she breathes IN, all at once. Both are laid on top of
+   whatever animKid has already done, so they work whether she is playing or standing about. */
+const GURP=1.3,TWIZ=3.6;
+let gurpAt=-99,gurpT=0,twizT=0,twizWant=0,twizAt=-99,boredIn=rand(5,10),knotSide=1;
+
+/* rising, growing and cut off short: a burp played backwards */
+sfx.gurp=()=>{if(!AC)return;const t=AC.currentTime,o=osc('sawtooth',85,t),f=AC.createBiquadFilter(),g=gn(.0001,t),rough=osc('square',31,t),depth=gn(.0001,t),am=gn(1,t);
+o.frequency.exponentialRampToValueAtTime(260,t+.46);f.type='bandpass';f.Q.value=1.3;f.frequency.setValueAtTime(420,t);f.frequency.exponentialRampToValueAtTime(1300,t+.46);
+g.gain.exponentialRampToValueAtTime(.05,t+.18);g.gain.exponentialRampToValueAtTime(.34,t+.44);g.gain.exponentialRampToValueAtTime(.0001,t+.49);
+depth.gain.linearRampToValueAtTime(.55,t+.1);rough.frequency.linearRampToValueAtTime(19,t+.46);rough.connect(depth);depth.connect(am.gain);
+o.connect(f);f.connect(am);am.connect(g);g.connect(sfxBus);swish(t,.47,500,2600,.09,sfxBus);softTone('sine',t+.52,620,300,.07,.08,sfxBus);
+o.start(t);rough.start(t);o.stop(t+.5);rough.stop(t+.5)};
+
+/* Is she there to be seen? Surprise her, though not every time and never twice close together. */
+function startle(chance=1){const near=ERI.g.visible&&area!=='reef'&&(HERO===ERI||area==='top'&&Math.hypot(ERI.x-pl.x,ERI.z-pl.z)<16);
+ if(!near||mode==='title'||gurpT>0||now-gurpAt<20||Math.random()>chance)return false;
+ gurpAt=now;gurpT=GURP;sfx.gurp();sayAt('gurp!',ERI.x,(ERI.y||0)+2.55,ERI.z,'#ffc0d8',.3);return true}
+
+/* little puffs of air on their way in to her mouth */
+const gulps=[0,1,2,3,4,5,6].map(i=>{const m=new T.Mesh(Sph(.035,8,6),B(0xffffff,{transparent:true,opacity:0,depthWrite:false}));m.visible=false;ERI.g.add(m);return m});
+
+/* A knot is left in his hair where he twizzled it, one side and then the other. It works itself out in a minute. */
+const knots=[-1,1].map(sx=>{const g=new T.Group(),curl=(r,w,p,q,x,y,z)=>{const m=M(new T.TorusKnotGeometry(r,w,64,8,p,q),hairM);m.position.set(x,y,z);g.add(m);return m};
+ curl(.056,.022,2,3,0,0,0);curl(.038,.018,3,4,sx*.035,.065,.02).rotation.set(.9,.6,0);
+ /* and the ends that got away */
+ for(const[x,y,z,tilt]of[[.02,.14,0,-.45],[.1,.06,.02,-1.35],[-.04,.11,.02,.5]]){const e=M(new T.ConeGeometry(.022,.13,7),hairM);e.position.set(sx*x,y,z);e.rotation.z=sx*tilt;g.add(e)}
+ g.position.set(sx*.42,.07,.1);g.rotation.y=sx*1.1;g.visible=false;MAG.hd.add(g);return{g,t:0}});
+
+/* He will, as soon as his hands are free (a few seconds from now at most) */
+function twizzle(wait=6){twizWant=Math.max(twizWant,wait)}
+
+const bump=(t,a,b,c,d)=>clamp(Math.min((t-a)/(b-a),(d-t)/(d-c)),0,1);
+function gurpPose(k){const t=GURP-gurpT,puff=bump(t,0,.45,.85,1.15),arm=bump(t,0,.2,.55,.75),hand=bump(t,.6,.85,1.05,GURP),jolt=t>.46&&t<.75?Math.sin((t-.46)*65)*(.75-t)*.14:0;
+ k.b.scale.x=k.b.scale.z=1+.17*puff;k.b.scale.y=(1+.1*puff)*(1+jolt);k.b.position.y+=.1*puff+Math.abs(jolt);
+ k.hd.rotation.x=lerp(k.hd.rotation.x,-.34,puff);k.eyes.scale.y=lerp(k.eyes.scale.y,1.5,Math.max(puff,hand));
+ /* mouth round and wide open while the air goes in */
+ const o=bump(t,0,.12,.46,.55);k.mouth.scale.x=1+.15*o;k.mouth.scale.y=lerp(k.mouth.scale.y,2.3,o);
+ k.arms.forEach((a,j)=>{const sx=j?1:-1,el=k.elbows[j];a.rotation.x=lerp(a.rotation.x,.35,arm);a.rotation.z=lerp(a.rotation.z,sx*1.15,arm);el.rotation.x=lerp(el.rotation.x,-.5,arm)});
+ /* and afterwards, a hand over it */
+ const a=k.arms[0],el=k.elbows[0];a.rotation.x=lerp(a.rotation.x,-1.7,hand);a.rotation.z=lerp(a.rotation.z,.4,hand);el.rotation.x=lerp(el.rotation.x,-.6,hand);el.rotation.z=lerp(el.rotation.z,0,hand);
+ gulps.forEach((m,i)=>{const u=(t-i*.045)/.24,on=u>0&&u<1;m.visible=on;if(!on)return;const an=i*2.4,r=(1-u)*.75;
+  m.position.set(Math.cos(an)*r,1.46+Math.sin(an)*r*.7+(k.b.position.y),.46+r*.55);m.scale.setScalar(.5+1.1*(1-u));m.material.opacity=Math.min(1,u*3)*.85});
+ if(t>=GURP-.02){k.mouth.scale.x=1;k.b.scale.x=k.b.scale.z=1;gulps.forEach(m=>m.visible=false)}}
+
+function twizPose(k){const t=TWIZ-twizT,e=bump(t,0,.45,TWIZ-.5,TWIZ),a=k.arms[1],el=k.elbows[1],w=t*13;
+ a.rotation.x=lerp(a.rotation.x,-.1+Math.sin(w)*.13,e);a.rotation.z=lerp(a.rotation.z,2.6+Math.cos(w)*.07,e);
+ el.rotation.x=lerp(el.rotation.x,-.7+Math.cos(w)*.2,e);el.rotation.z=lerp(el.rotation.z,.4+Math.sin(w)*.12,e);
+ k.hd.rotation.z=lerp(k.hd.rotation.z,-.2,e);k.hd.rotation.y=lerp(k.hd.rotation.y,-.28+Math.sin(now*1.3)*.08,e);k.hd.rotation.x=lerp(k.hd.rotation.x,.12,e);
+ k.mouth.scale.x=1-.35*e;
+ const kn=knots[knotSide>0?1:0];if(t>.5){kn.g.visible=true;kn.t=60+TWIZ-t;const s=Math.min(1,(t-.5)/2.4);kn.g.scale.setScalar(.25+.95*s);kn.g.rotation.z=s<1?w*.5:kn.g.rotation.z}}
+
+{const before=animKid;animKid=(k,dt)=>{before(k,dt);
+ if(k===ERI&&gurpT>0){gurpPose(k);gurpT-=dt;if(gurpT<=0){k.mouth.scale.x=1;k.b.scale.x=k.b.scale.z=1;gulps.forEach(m=>m.visible=false)}}
+ if(k!==MAG)return;
+ knots.forEach(o=>{if(o.t>0&&(o.t-=dt)<=0)o.g.visible=false});
+ const free=!(k.hop>0)&&!(k.mv>.05)&&!k.pose&&!(k.pout>0)&&!k.air;
+ /* bored: standing about with nothing happening, including long spells over his console */
+ if(free&&k.st==='base'&&!(k.talk>0)&&mode==='play'&&!isNight()){boredIn-=dt;if(boredIn<=0){boredIn=rand(35,70);twizzle()}}
+ if(twizWant>0){twizWant-=dt;if(free&&!(twizT>0)&&now-twizAt>12){twizWant=0;twizAt=now;twizT=TWIZ;knotSide=-knotSide}}
+ if(twizT>0){if(!free){twizT=0;k.mouth.scale.x=1;return}twizPose(k);twizT-=dt;if(twizT<=0)k.mouth.scale.x=1}}}
+
+/* What surprises her: big news on the screen, a flower nobody has found before, somebody landing beside her */
+{const before=banner;banner=(big,small)=>{before(big,small);if(!/^Day /.test(big))after(.9,()=>startle(.8))}}
+{const before=sfx.get;sfx.get=(r,first)=>{before(r,first);if(first)after(.9,()=>startle(.5))}}
+onLand.push(()=>{if(area==='top'&&mode==='play'&&HERO!==ERI&&Math.hypot(ERI.x-pl.x,ERI.z-pl.z)<3)after(.15,()=>startle(.35))});
+/* What makes him anxious: losing at haggling */
+perFrame.push(()=>{if(mode==='haggle'&&H&&!H.gb&&(H.walk||H.offer>=H.V))twizzle(2)});
+
+/* ===== Magnús's summer birthday: a water race the first time, a water fight in the years after =====
+   S.q.bday={n: birthdays played to the end, held: this summer's is done, day: the day it was,
+   told: Magnús has announced this one}. A "year" here is one visit to summer: leaving summer readies the
+   next birthday, and so does a long enough summer (BDAY_AGAIN days). On the day itself it can be replayed. */
+const BDAY_AGAIN=20,BDAY_A={x:-20,z:8},BDAY_B={x:12,z:-8},ARENA={x:-6,z:1,r:11.5},NEED=3,TOSCORE=12;
+const bd=()=>S.q.bday||(S.q.bday={n:0});
+const bdayToday=()=>!!bd().held&&bd().day===S.day;
+const bdayDue=()=>season==='summer'&&S.intro&&S.day>=2&&(!bd().held||S.day>=bd().day+BDAY_AGAIN);
+/* which game this birthday is: the race until one has been finished, the fight ever after */
+const bdayKind=()=>bd().n-(bdayToday()?1:0)>0?'fight':'race';
+const bdayOn=()=>season==='summer'&&S.intro&&S.day>=2&&!isNight()&&(bdayDue()||bdayToday());
+const partnerSays=()=>PART===ERI?SE:SG;
+let WG=null;/* the game being played */
+
+/* --- the party corner: a tub of water, balloons and a cake --- */
+const bdayG=new T.Group(),bdayCol={x:BDAY_A.x,z:BDAY_A.z,r:.8,off:true};cols.push(bdayCol);
+const bdWaterM=Ph(0x5cc0e8,{shininess:120,specular:0xffffff}),balloons=[];
+const tub=(r,h,body,band)=>{const g=new T.Group();prop(g,new T.CylinderGeometry(r,r*.86,h,20,1,true),Ph(body,{side:T.DoubleSide,shininess:30}),0,h/2,0);prop(g,new T.CircleGeometry(r*.86,20).rotateX(-Math.PI/2),L(body),0,.03,0);
+for(const y of[h*.2,h])prop(g,new T.TorusGeometry(y===h?r:r*.9,.045,6,28).rotateX(Math.PI/2),L(band),0,y,0);return g};
+{const t=tub(.75,.6,0xb88a5a,0x55463a);prop(t,new T.CircleGeometry(.71,24).rotateX(-Math.PI/2),bdWaterM,0,.5,0);bdayG.add(t);
+const cake=new T.Group();prop(cake,new T.BoxGeometry(.9,.1,.9),L(0xb88a5a),0,.62,0);for(const x of[-.36,.36])for(const z of[-.36,.36])prop(cake,new T.BoxGeometry(.08,.6,.08),L(0x8b6b4c),x,.3,z);
+prop(cake,new T.CylinderGeometry(.34,.34,.26,20),L(0xf6e0c0),0,.8,0);prop(cake,new T.CylinderGeometry(.355,.355,.07,20),L(0xf6a0b4),0,.95,0);
+for(let i=0;i<7;i++){const a=i*.9,x=Math.cos(a)*.22,z=Math.sin(a)*.22;prop(cake,new T.CylinderGeometry(.018,.018,.18,6),L([0xe0604c,0x6f94d6,0xf2c94c][i%3]),x,1.07,z);prop(cake,Sph(.032,8,6),B(0xffd860),x,1.19,z).scale.y=1.5}
+const q=rv(-1.6,.2);cake.position.set(q.x,0,q.z);cake.rotation.y=CYAW;bdayG.add(cake);
+[[1.05,2.3,0xe0604c],[1.4,2.0,0x6f94d6],[1.2,2.75,0xf2c94c]].forEach(([x,y,col],i)=>{const g=new T.Group(),p=rv(x,-.3);prop(g,Sph(.27,14,12),Ph(col,{shininess:100,specular:0xffffff}),0,0,0).scale.y=1.22;
+prop(g,new T.CylinderGeometry(.006,.006,y,4),L(0xfff6e6),0,-y/2-.3,0);g.position.set(p.x,y,p.z);bdayG.add(g);balloons.push({g,y,i})})}
+bdayG.position.set(BDAY_A.x,0,BDAY_A.z);shad(bdayG);bdayG.visible=false;scene.add(bdayG);
+
+/* the three jugs to be filled, at the far side of the island, each with a flag in its owner's colour */
+const jugs=[0xf2c25c,0x4a78d4,0xe87098].map((col,i)=>{const g=tub(.55,1,0xcfe8f4,col);const w=prop(g,new T.CircleGeometry(.5,20).rotateX(-Math.PI/2),bdWaterM,0,.06,0);
+g.children[0].material=Ph(0xdff4ff,{transparent:true,opacity:.35,depthWrite:false,side:T.DoubleSide,shininess:140});
+const fill=prop(g,new T.CylinderGeometry(.47,.45,1,20),Ph(0x5cc0e8,{transparent:true,opacity:.85,shininess:100}),0,0,0);
+prop(g,new T.CylinderGeometry(.035,.035,2.4,6),L(0xfff6e6),0,1.2,-.7);prop(g,new T.BoxGeometry(.7,.42,.04),L(col),.37,2.18,-.7);
+const q=rvA(BDAY_B.x,BDAY_B.z,[0,-1.9,1.9][i],i?.3:-.3);g.position.set(q.x,0,q.z);g.rotation.y=CYAW;g.visible=false;scene.add(g);return{g,w,fill,x:q.x,z:q.z}});
+const setJug=(j,k)=>{k=clamp(k,0,1);j.fill.visible=k>0;j.fill.scale.y=Math.max(.001,k*.92);j.fill.position.y=.04+k*.46;j.w.position.y=.06+k*.92};
+
+/* --- things to hold: a cup of water, and water pistols --- */
+function mkCup(){const g=new T.Group();prop(g,new T.CylinderGeometry(.19,.14,.36,14,1,true),Ph(0xfff6e6,{transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false,shininess:120}),0,.18,0);
+const w=prop(g,new T.CylinderGeometry(.165,.13,1,14),bdWaterM,0,0,0);prop(g,new T.TorusGeometry(.19,.018,6,18).rotateX(Math.PI/2),L(0xe0604c),0,.36,0);
+g.scale.setScalar(1.3);g.userData.set=k=>{w.visible=k>.02;w.scale.y=Math.max(.001,k*.32);w.position.y=k*.16+.01};return g}
+function mkSoaker(big,col){const g=new T.Group(),k=big?1.75:1,body=Ph(col,{shininess:80}),trim=L(0xf2c94c);
+prop(g,new T.BoxGeometry(.13*k,.16*k,.5*k),body,0,0,.1);prop(g,new T.CylinderGeometry(.05*k,.05*k,.36*k,10).rotateX(Math.PI/2),trim,0,.02*k,.5*k);
+prop(g,new T.BoxGeometry(.09*k,.2*k,.1*k),trim,0,-.15*k,-.03);prop(g,new T.CylinderGeometry(.1*k,.1*k,.3*k,12).rotateX(Math.PI/2),Ph(0x7ed0f0,{transparent:true,opacity:.85,shininess:140}),0,.17*k,.04);return g}
+function mkTank(){const g=new T.Group(),m=Ph(0x7ed0f0,{transparent:true,opacity:.85,shininess:140}),cap=L(0xe0604c);
+for(const x of[-.17,.17]){prop(g,new T.CylinderGeometry(.16,.16,.66,14),m,x,0,0);for(const y of[-.33,.33])prop(g,Sph(.16,14,10),m,x,y,0).scale.y=.6;prop(g,new T.CylinderGeometry(.06,.06,.1,8),cap,x,.45,0)}
+prop(g,new T.BoxGeometry(.5,.07,.36),cap,0,.05,0);return g}
+let props=[];
+/* put something in a player's paws or hands; it is taken away again when the game ends */
+function give(A,o,back){if(back){o.position.set(0,.98,-.42);A.b.add(o)}/* out to one side, so it shows from behind as well */else if(A.kind==='gus'){o.position.set(.68,.86,.42);A.b.add(o)}else{o.position.set(.42,-.05,-.12);A.hold.add(o)}shad(o);props.push(o);return o}
+function takeBack(){props.forEach(o=>o.parent&&o.parent.remove(o));props=[]}
+
+/* --- the panel along the top: how everyone is doing, and Stop --- */
+const bdBox=document.createElement('div');bdBox.id='bday';bdBox.className='box';bdBox.hidden=true;
+document.head.appendChild(document.createElement('style')).textContent=`#bday{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 108px);transform:translateX(-50%);width:min(340px,calc(100% - 16px));padding:5px 8px 6px;font-size:14px;z-index:4;text-align:center}
+#bday[hidden]{display:none}#bday .say{min-height:34px;display:flex;align-items:center;justify-content:center;line-height:17px}
+#bday .rows{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px}
+#bday .r{display:flex;flex-direction:column;flex:1;min-width:0}#bday .r span{white-space:nowrap}
+#bday .r i{height:10px;border:2px solid var(--ink);border-radius:8px;background:#fff6e6;overflow:hidden}#bday .r i b{display:block;height:100%;width:0;background:#4ab0e0}
+#bday .r.mine{flex:1 0 100%;flex-direction:row;align-items:center;gap:7px}#bday .r.mine i{flex:1}#bday .r.mine b{background:#2a86c8}
+#bday button{flex:none;min-width:54px;min-height:36px;padding:0 8px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);font:inherit}
+@media (max-height:500px){#bday{left:max(8px,env(safe-area-inset-left));transform:none;top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:min(280px,calc(50% - 20px));font-size:12px;padding:3px 6px 5px}#bday .say{min-height:30px;line-height:15px}#bday button{min-height:30px;min-width:44px}}`;
+const bdSay=document.createElement('div');bdSay.className='say';bdSay.setAttribute('role','status');const bdRows=document.createElement('div');
+const bdStop=document.createElement('button');bdStop.textContent='Stop';bdRows.className='rows';bdBox.append(bdSay,bdRows);document.body.appendChild(bdBox);
+bdStop.addEventListener('pointerdown',e=>e.stopPropagation());bdStop.addEventListener('click',()=>{if(!WG)return;bdEnd();hint('The water will keep.',3)});
+/* the first is your own cup or tank, across the top; the others are side by side under it, with Stop */
+function bdBars(names){bdRows.innerHTML='';const bars=names.map((n,i)=>{const r=document.createElement('div');r.className='r'+(i?'':' mine');const s=document.createElement('span'),m=document.createElement('i'),b=document.createElement('b');s.textContent=n;m.appendChild(b);r.append(s,m);bdRows.appendChild(r);
+let was='';return(k,t='')=>{b.style.width=clamp(k,0,1)*100+'%';const label=t?`${n} ${t}`:n;if(was!==label)s.textContent=was=label}});bdRows.appendChild(bdStop);return bars}
+const tell_=(t,secs=1.6)=>{if(!WG)return;bdSay.textContent=t;WG.msgT=secs};
+
+/* --- the pointer on the grass: which way to go --- */
+const bdArrow=new T.Group();{const m=B(0xfff6e6,{depthTest:false,transparent:true,opacity:.9});prop(bdArrow,new T.ConeGeometry(.34,.7,3).rotateX(Math.PI/2),m,0,0,0).renderOrder=4}bdArrow.visible=false;scene.add(bdArrow);
+
+/* --- both games --- */
+/* the others are walked by hand; they go round things rather than through them */
+function bdWalk(k,dt,tx,tz,sp){const A=k.A,dx=tx-A.x,dz=tz-A.z,d=Math.hypot(dx,dz),mv=Math.min(d,sp*dt);
+if(d>.05){const x0=A.x,z0=A.z;A.x+=dx/d*mv;A.z+=dz/d*mv;pushOut(A);/* stuck on something: slide round it */if(Math.hypot(A.x-x0,A.z-z0)<mv*.5){A.x+=-dz/d*mv;A.z+=dx/d*mv;pushOut(A)}
+A.ang=turn(A.ang,Math.atan2(A.x-x0,A.z-z0),Math.min(1,dt*10))}
+const moving=d>.15&&sp>0;A.mv=moving?clamp(sp/6,.35,1):0;A.ph+=moving?dt*sp*2.1:0;A.st='cut';A.y=0;A.g.visible=true;return d}
+const bdPlace=(A,p,ang)=>{A.st='cut';A.x=p.x;A.z=p.z;A.y=0;A.ang=ang;A.pose='';A.mv=0;A.g.visible=true};
+const standHere=(p,ang)=>{Object.assign(pl,{x:p.x,z:p.z,y:groundAt(p.x,p.z,0),vx:0,vz:0,vy:0,ang,pose:''});tgt=null;holding=false;HERO.x=pl.x;HERO.z=pl.z;HERO.y=pl.y;HERO.ang=ang};
+/* nothing to tread on or pick while the game is on */
+const bdClear=(x,z,r)=>flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-x,f.z-z)<r){f.st='fade';f.t=0;if(f.hab)f.hab.t=60}});
+
+function bdBegin(kind){const others=[MAG,PART];
+WG={kind,t:0,msgT:0,day:tday,ready:2.4,over:false,others:others.map((A,i)=>({A,i,name:A.name}))};
+area='top';mode='play';bdBox.hidden=false;$('hint').hidden=true;
+kind==='race'?raceBegin():fightBegin();snapCam()}
+function bdEnd(){if(!WG)return;takeBack();const race=WG.kind==='race';WG=null;bdBox.hidden=true;bdArrow.visible=false;jugs.forEach(j=>j.g.visible=false);shots.forEach(s=>{s.on=false;s.m.visible=false});
+NPCS().forEach(k=>{k.st='base';k.x=k.bx;k.z=k.bz;k.mv=0;k.pose='';k.hop=0});const q=rvA(BDAY_A.x,BDAY_A.z,.3,1.8);standHere(q,pl.ang);mode='play';snapCam();
+/* the labels on the buttons are worked out afresh */labA=labB='?'}
+/* a finished game, won or not, is a birthday kept */
+function bdDone(winner){const b=bd(),kind=WG.kind,first=!bdayToday(),me=winner===-1;
+if(first){b.n++;b.held=1;b.day=S.day}
+const coins=first?me?25:10:0;S.coins+=coins;if(S.notes||S.ng)(S.notes||(S.notes={})).bday=S.notes.bday||S.day;
+const w=me?null:WG.others[winner],partner=PART;bdEnd();updHud();save(true);
+if(me){sfx.fanfare();confetti(pl.x,2.5,pl.z,60)}else sfx.coin();
+banner(me?'You Win!':`${w.name} Wins!`,coins?`Party bag: ${coins} coins`:'Happy birthday, Magnús!');
+after(1.6,async()=>{if(mode!=='play')return;const P=partner===ERI?SE:SG;
+await say(kind==='race'?(me?[[SM,'You did it! You barely spilled any. Well. You spilled some.'],[P,'My socks are full of race.'],[SM,'Best birthday. Next year I am choosing something even wetter.']]
+ :winner===0?[[SM,'I WON! On my own birthday! Nobody let me. Did anybody let me?'],[P,'Nobody let you. I tried very hard not to.'],[SM,'Next year I am choosing something even wetter.']]
+ :[[P,'Mine is full! Mine is full! Sorry, birthday boy.'],[SM,'It is fine. I was mostly carrying it for the exercise.']])
+ :(me?[[SM,'You got me! Me! With the big one! I am soaked to the middle.'],[P,'It was a very small squirt for such a big shout.'],[SM,'Best birthday. Cake now. Wet cake.']]
+ :winner===0?[[SM,'VICTORY! The tank never lies.'],[P,'The tank nearly tipped you over twice.'],[SM,'Cake now. Winners first.']]
+ :[[P,'I win! Small pistol. Very sneaky.'],[SM,'You hid behind the cake. There are rules about cake.']]));endTalk()})}
+
+/* --- the race. Run, and it slops; walk with care and it stays in. --- */
+const spillRate=v=>v<.06?0:.01+Math.pow(Math.max(0,v-.45),2)*.85;
+function raceBegin(){const toB=Math.atan2(BDAY_B.x-BDAY_A.x,BDAY_B.z-BDAY_A.z),dx=Math.sin(toB),dz=Math.cos(toB),side=k=>({x:BDAY_A.x+dx*1.9-dz*k,z:BDAY_A.z+dz*1.9+dx*k});
+for(let i=0;i<=20;i++){const x=lerp(BDAY_A.x,BDAY_B.x,i/20),z=lerp(BDAY_A.z,BDAY_B.z,i/20);bdClear(x,z,3.2)}
+Object.assign(WG,{cup:1,jug:0,tip:false,bump:0,vx:0,vz:0,dir:toB});standHere(side(0),toB);
+WG.cupG=give(HERO,mkCup());
+WG.others.forEach((o,i)=>{const lane=i?2:-2;bdPlace(o.A,side(lane),toB);
+Object.assign(o,{lane,cup:1,jug:0,full:1,spd:i?4.1:4.4,wait:0,cupG:give(o.A,mkCup())})});
+jugs.forEach(j=>{j.g.visible=true;setJug(j,0)});
+WG.bars=bdBars(['Your cup','Your jug',...WG.others.map(o=>o.name)]);tell_('Ready, steady...',2.4)}
+function raceFrame(dt){const A=BDAY_A,Bp=BDAY_B,go=WG.ready<=0;
+/* the player */
+if(go){const v=Math.hypot(pl.vx,pl.vz)/6.4,jerk=Math.hypot(pl.vx-WG.vx,pl.vz-WG.vz)/6.4;
+if(WG.cup>0){const was=WG.cup;WG.cup-=spillRate(v)*dt+Math.max(0,jerk-dt*3.5)*.09*v;
+ WG.bump-=dt;if(WG.bump<=0&&v>.5&&Math.hypot(pl.x-WG.px,pl.z-WG.pz)<v*6.4*dt*.45){WG.bump=1;WG.cup-=.14;tell_('Bump! Slosh!');sfx.hmph()}
+ WG.cup=Math.max(0,WG.cup);if(was>0&&!WG.cup)tell_('Empty! Back to the tub.',2.5)}
+if(v>.72&&WG.cup>0&&Math.random()<dt*14)burst(pl.x,pl.y+1.4,pl.z,0x9ad8ff,1,{spd:1.4,up:2,life:.5,sz:.8})}
+WG.vx=pl.vx;WG.vz=pl.vz;WG.px=pl.x;WG.pz=pl.z;
+const mine=jugs[0],atTub=Math.hypot(pl.x-A.x,pl.z-A.z)<2.1,atJug=Math.hypot(pl.x-mine.x,pl.z-mine.z)<1.9;
+if(go&&atTub&&WG.cup<.999){WG.cup=1;sfx.pop();burst(A.x,.9,A.z,0x9ad8ff,14,{spd:1.5,up:3,life:.7});tell_('Full to the brim!')}
+if(go&&atJug&&WG.cup>.02){const k=WG.cup;WG.jug+=k;WG.cup=0;sfx.coin();burst(mine.x,1.3,mine.z,0x9ad8ff,18,{spd:1.5,up:3,life:.8});
+ tell_(k>.85?'Splendid! Hardly a drop lost.':k>.5?'In it goes. Back for more!':'Only a dribble. Gently does it!',2.2);setJug(mine,WG.jug/NEED)}
+/* the others */
+if(go)for(const o of WG.others){const j=jugs[o.i+1];if(o.wait>0){o.wait-=dt;bdWalk(o,dt,o.A.x,o.A.z,0);continue}
+const off=o.lane,dx=Bp.x-A.x,dz=Bp.z-A.z,d=Math.hypot(dx,dz),nx=-dz/d,nz_=dx/d;
+let tx=o.full?j.x:A.x+nx*off,tz=o.full?j.z:A.z+nz_*off;
+const left=bdWalk(o,dt,tx,tz,o.full?o.spd*(1+Math.sin(WG.t*.7+o.i*2)*.14):o.spd+1);
+if(o.full)o.cup=Math.max(.1,o.cup-dt*(.045+o.i*.008)*(1+Math.sin(WG.t*1.9+o.i)));
+if(left<(o.full?1.3:.9)){if(o.full){o.jug+=o.cup;setJug(j,o.jug/NEED);o.cup=0;o.full=0}else{o.cup=1;o.full=1}o.wait=1;burst(o.A.x,1.2,o.A.z,0x9ad8ff,8,{spd:1,up:2,life:.6})}}
+else WG.others.forEach(o=>bdWalk(o,dt,o.A.x,o.A.z,0));
+WG.cupG.userData.set(WG.cup);WG.others.forEach(o=>o.cupG.userData.set(o.cup));
+WG.bars[0](WG.cup,Math.round(WG.cup*100)+'%');WG.bars[1](WG.jug/NEED,WG.jug.toFixed(1));WG.others.forEach((o,i)=>WG.bars[i+2](o.jug/NEED,o.jug.toFixed(1)));
+const goal=WG.cup>.02?mine:A;pointAt(goal);
+if(go&&WG.msgT<=0)bdSay.textContent=WG.cup<=.02?'Refill at the tub, by the balloons.':Math.hypot(pl.vx,pl.vz)/6.4>.72?'Slow down, it is slopping!':WG.tip?'Tiptoeing. Carry it to your yellow jug.':'Carry it to your yellow jug.';
+if(go){if(WG.jug>=NEED-.001)return bdDone(-1);const w=WG.others.findIndex(o=>o.jug>=NEED-.001);if(w>=0)bdDone(w)}}
+function pointAt(goal){const dx=goal.x-pl.x,dz=goal.z-pl.z,d=Math.hypot(dx,dz);bdArrow.visible=d>4;if(d>4){bdArrow.position.set(pl.x+dx/d*1.9,groundAt(pl.x,pl.z,pl.y)+.25,pl.z+dz/d*1.9);bdArrow.rotation.y=Math.atan2(dx,dz);bdArrow.scale.setScalar(1+Math.sin(now*6)*.12)}}
+
+/* --- the fight. Everyone has a water pistol; Magnús has by far the biggest, and a tank on his back. --- */
+const shots=Array.from({length:60},()=>{const m=M(Sph(.13,8,6),B(0x9ae0ff));m.visible=false;scene.add(m);return{m,on:false}});
+const TANK=[8,6],squirtSound=()=>{if(AC)nz(at(0),.16,.18,'bandpass',2600,1,sfxBus)};
+function fire(who,x,y,z,ang,big){let drops=big?5:3;for(const s of shots){if(!drops)break;if(s.on)continue;drops--;const a=ang+(big?rand(-.09,.09):rand(-.02,.02)),sp=(big?15:14)-drops*.9;
+Object.assign(s,{on:true,who,x:x+Math.sin(ang)*.7,z:z+Math.cos(ang)*.7,y:y+1.1,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,vy:1.6,t:0,id:WG.volley,big});s.m.visible=true;s.m.scale.setScalar(big?1.4:1)}
+WG.volley++;squirtSound()}
+function fightBegin(){bdClear(ARENA.x,ARENA.z,ARENA.r+1);const at_=(x,z)=>rvA(ARENA.x,ARENA.z,x,z),toward=p=>Math.atan2(ARENA.x-p.x,ARENA.z-p.z);
+Object.assign(WG,{tank:TANK[0],score:0,cool:0,volley:1,safe:0,hit:{}});
+const me=at_(0,7);standHere(me,toward(me));give(HERO,mkSoaker(false,0x5fa04a));
+WG.others.forEach((o,i)=>{const p=at_(i?6:-6,-5);bdPlace(o.A,p,toward(p));give(o.A,mkSoaker(!i,i?0xe87098:0x4a78d4));
+Object.assign(o,{score:0,tank:i?6:14,max:i?6:14,fire:1+i*.6,go:null,goT:0,safe:0,spd:i?5.2:4.2})});
+give(MAG,mkTank(),true);
+const t=tub(1,.55,0x6f94d6,0xf2c94c);prop(t,new T.CircleGeometry(.95,24).rotateX(-Math.PI/2),bdWaterM,0,.45,0);t.position.set(ARENA.x,0,ARENA.z);scene.add(t);shad(t);props.push(t);
+WG.col={x:ARENA.x,z:ARENA.z,r:.6};
+WG.bars=bdBars(['Your tank','You',...WG.others.map(o=>o.name)]);tell_('Ready, steady...',2.4)}
+/* who a squirt goes for: the nearest of them in front and in reach */
+function aimAt(){let best=null,score=1e9;for(const o of WG.others){const dx=o.A.x-pl.x,dz=o.A.z-pl.z,d=Math.hypot(dx,dz);let a=Math.atan2(dx,dz)-pl.ang;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));if(d<8&&a<1.25&&d+a*3<score){score=d+a*3;best={o,d,a:Math.atan2(dx,dz)}}}return best}
+function squirt(){if(!WG||WG.kind!=='fight'||WG.ready>0||WG.cool>0)return;if(!WG.tank){tell_('Empty! Run to the tub to fill up.');sfx.hmph();return}
+WG.tank--;WG.cool=.6;const t=aimAt();if(t){pl.ang=t.a}fire(-1,pl.x,pl.y,pl.z,pl.ang,false)}
+function fightFrame(dt){const go=WG.ready<=0,inRing=p=>{const dx=p.x-ARENA.x,dz=p.z-ARENA.z,d=Math.hypot(dx,dz);if(d>ARENA.r){p.x=ARENA.x+dx/d*ARENA.r;p.z=ARENA.z+dz/d*ARENA.r}else if(d<1.4&&d>.01){p.x=ARENA.x+dx/d*1.4;p.z=ARENA.z+dz/d*1.4}};
+inRing(pl);HERO.x=pl.x;HERO.z=pl.z;WG.cool-=dt;WG.safe-=dt;
+if(go&&Math.hypot(pl.x-ARENA.x,pl.z-ARENA.z)<2.1&&WG.tank<TANK[0]){WG.tank=TANK[0];sfx.pop();burst(ARENA.x,.9,ARENA.z,0x9ad8ff,14,{spd:1.5,up:3,life:.7});tell_('Tank full!')}
+const people=[{x:pl.x,y:pl.y,z:pl.z},...WG.others.map(o=>o.A)];
+for(const o of WG.others){const A=o.A,big=!o.i;if(!go){bdWalk(o,dt,A.x,A.z,0);continue}
+o.goT-=dt;const dry=!o.tank;
+if(dry){o.go={x:ARENA.x,z:ARENA.z}}else if(!o.go||o.goT<=0){o.goT=rand(.8,1.8);const a=rand(0,6.3),d=rand(3.5,7.5);o.go={x:pl.x+Math.sin(a)*d,z:pl.z+Math.cos(a)*d};inRing(o.go)}
+o.safe-=dt;const left=bdWalk(o,dt,o.go.x,o.go.z,o.safe>0?o.spd+1.5:o.spd);inRing(A);
+if(dry&&Math.hypot(A.x-ARENA.x,A.z-ARENA.z)<2.2){o.tank=o.max;o.go=null;continue}
+o.fire-=dt;if(o.fire<=0&&!dry){/* mostly they go for the player, sometimes for each other */
+const k=Math.random()<.8?0:2-o.i,p=people[k],/* a little ahead of anyone running */dx=p.x+(k?0:pl.vx*.25)-A.x,dz=p.z+(k?0:pl.vz*.25)-A.z,d=Math.hypot(dx,dz);
+if(d<(big?11:8.5)){const ang=Math.atan2(dx,dz)+rand(-.08,.08);A.ang=ang;o.tank--;o.fire=big?rand(1.2,1.9):rand(1.3,2.1);fire(o.i,A.x,0,A.z,ang,big)}else o.fire=.25}
+else if(left<.5)A.ang=turn(A.ang,Math.atan2(pl.x-A.x,pl.z-A.z),Math.min(1,dt*6))}
+for(const s of shots){if(!s.on)continue;s.t+=dt;s.x+=s.vx*dt;s.z+=s.vz*dt;s.vy-=5*dt;s.y+=s.vy*dt;s.m.position.set(s.x,s.y,s.z);
+let hit=-2;people.forEach((p,k)=>{const id=k-1;/* just soaked: a moment to get away */if(id===s.who||hit>-2||(id<0?WG.safe:WG.others[id].safe)>0&&!WG.hit[s.id+':'+id])return;/* a good jump goes clean over it */if(Math.hypot(p.x-s.x,p.z-s.z)<.75&&s.y-(p.y||0)>.05&&s.y-(p.y||0)<2.3&&!(id<0&&!pl.gr&&pl.y-groundAt(pl.x,pl.z,0)>.7))hit=id});
+if(hit>-2){s.on=false;s.m.visible=false;burst(s.x,s.y,s.z,0x9ae0ff,10,{spd:2,up:2,life:.5});
+ /* one squirt is one soaking, however many drops of it land */
+ const key=s.id+':'+hit;if(!WG.hit[key]){WG.hit[key]=1;if(s.who<0)WG.score++;else WG.others[s.who].score++;
+ if(hit<0){WG.safe=1;sfx.pop();tell_(s.who?'Splat! A small one, right in the ear.':'SPLOOSH! That was the big one.')}else{const o=WG.others[hit];o.safe=1.3;o.goT=0;o.go=null;o.A.hop=.5;if(s.who<0){sfx.ok();tell_(hit?`Got ${o.name}!`:'Got the birthday boy!')}}}}
+else if(s.y<0||s.t>1){s.on=false;s.m.visible=false}}
+bdArrow.visible=false;if(!WG.tank)pointAt(ARENA);
+WG.bars[0](WG.tank/TANK[0],String(WG.tank));WG.bars[1](WG.score/TOSCORE,String(WG.score));WG.others.forEach((o,i)=>WG.bars[i+2](o.score/TOSCORE,String(o.score)));
+if(go&&WG.msgT<=0)bdSay.textContent=!WG.tank?'Empty! Run to the tub in the middle.':`First to ${TOSCORE} soakings wins.`;
+if(go){if(WG.score>=TOSCORE)return bdDone(-1);const w=WG.others.findIndex(o=>o.score>=TOSCORE);if(w>=0)bdDone(w)}}
+
+perFrame.push(dt=>{if(!WG)return;
+if(mode==='title'||season!=='summer'){const m=mode;bdEnd();mode=m;return}
+if(mode!=='play')return;
+/* the sun waits until the game is over */
+tday=S.tday=WG.day;WG.t+=dt;WG.msgT-=dt;
+/* no bee calls in the middle of a game */
+bee.st='off';bee.t=Math.max(bee.t,8);
+if(WG.ready>0){WG.ready-=dt;pl.vx=pl.vz=0;tgt=null;if(WG.ready<=0){tell_('GO!',1.2);sfx.fanfare()}}
+WG.kind==='race'?raceFrame(dt):fightFrame(dt)});
+
+/* --- the buttons, while a game is on: A squirts, B tiptoes in the race and jumps in the fight --- */
+{const move=updPlayer,near_=updNear,a=act,b=actB,s=actS;
+updPlayer=dt=>{if(!WG)return move(dt);const x0=pl.x,z0=pl.z;if(WG.ready>0){keys.x=0;tgt=null}
+move(dt);if(WG.ready>0){pl.x=x0;pl.z=z0;pl.vx=pl.vz=0}
+else if(WG.tip){const d=Math.hypot(pl.x-x0,pl.z-z0),cap=6.4*.46*dt;if(d>cap){const k=cap/d;pl.x=x0+(pl.x-x0)*k;pl.z=z0+(pl.z-z0)*k;pl.vx*=k;pl.vz*=k;pl.ph-=Math.hypot(pl.vx,pl.vz)*dt*.8}}
+HERO.x=pl.x;HERO.z=pl.z;HERO.mv=Math.min(1,Math.hypot(pl.vx,pl.vz)/6.4)};
+const labels=(la,lb)=>{if(la!==labA){labA=la;$('la').textContent=la;$('bA').classList.toggle('dim',!la)}if(lb!==labB){labB=lb;$('lb').textContent=lb;$('bB').classList.toggle('dim',!lb)}if(labS){labS='';$('ls').textContent=''}};
+updNear=()=>{if(!WG)return near_();near=null;if(mode!=='play')return setLabels();
+WG.kind==='race'?labels('',WG.tip?'Walk':'Tiptoe'):labels('Squirt','Jump')};
+act=()=>{if(!WG||sure||mode!=='play')return a();squirt()};
+actB=()=>{if(!WG||sure||mode!=='play')return b();if(WG.kind==='race'){WG.tip=!WG.tip;sfx.sel()}else b()};
+actS=()=>{if(!WG||sure||mode!=='play')return s();tell_('The book can wait. Stop is just here.')}}
+
+/* --- Magnús says what he wants to do, and the spot by the tub --- */
+async function bdayAnnounce(){const b=bd(),b_=b.n>0;if(b.held){b.held=0;delete b.day}b.told=1;save();
+await say(b_?[[SM,'Guess what day it is. Go on. It is my BIRTHDAY. Again!'],[SM,'Last year was carrying water. This year we THROW it.'],[partnerSays(),'Why is your water pistol bigger than you?'],[SM,'It is not bigger. It is the same size. Plus the tank.'],['','Find the balloons, past the picnic, when you are ready.']]
+:[[SM,'Guess what day it is. Go on. It is my BIRTHDAY!'],[SM,'I have invented a race. Cups of water, right across the island, into a jug.'],[partnerSays(),'What if we spill it?'],[SM,'Then you go back for more. That is the beauty of it.'],['','Find the balloons, past the picnic, when you are ready.']]);
+endTalk()}
+async function bdayPlay(){const b=bd(),kind=bdayKind();if(!bdayToday()&&!b.told)await bdayAnnounce();
+for(;;){const i=await ask(SM,kind==='race'?'The water race! Are you ready?':'The great water fight! Are you ready?',['Ready!','How do we play?','Not yet']);
+if(i===1){await say(kind==='race'?[[SM,'Fill your cup at this tub and pour it in your jug, the one with the yellow flag.'],[SM,'Run and it slops everywhere. Walk gently, or use Tiptoe.'],[SM,'First jug with three cups of water in it wins.']]
+ :[[SM,'Press Squirt. It aims at whoever is in front of you.'],[SM,'Fill up at the tub in the middle. Jump to dodge.'],[SM,`First to ${TOSCORE} soakings wins. It will be me.`]]);continue}
+endTalk();if(i===0){b.told=0;bdBegin(kind)}return}}
+/* one announcement to a chat, after the others have had their turns */
+{const before=storyNext;storyNext=()=>{const n=before();if(n||!S.intro)return n;return bdayDue()&&!bd().told&&!isNight()?bdayAnnounce:null}}
+spot({x:BDAY_A.x,z:BDAY_A.z,r:2.3,label:'Party',on:()=>area==='top'&&bdayG.visible&&!WG,act:()=>{sfx.pop();bdayPlay()}});
+perFrame.push(()=>{const b=S.q.bday;
+/* leaving summer readies the next birthday */
+if(mode==='play'&&season!=='summer'&&b&&(b.held||b.told)){b.held=0;b.told=0;delete b.day}
+const on=!!WG||(mode!=='title'&&bdayOn());bdayG.visible=on&&area==='top';bdayCol.off=!on;
+if(bdayG.visible)balloons.forEach(q=>{q.g.position.y=q.y+Math.sin(now*1.4+q.i*2)*.08;q.g.rotation.z=Math.sin(now*.9+q.i)*.08})});
+
+/* New Game+ journal (the order is part of the save code: only ever add to the end) */
+FINDS.push(['bday','secret','Magnús’s birthday','Wet all over, and worth it.',()=>bd().n>0]);
 
 /* ===== journal pictures of things that are not flowers, hats or shells =====
    drawArt(canvas, id, have) draws the picture for id and returns true; where there is none it returns false and
