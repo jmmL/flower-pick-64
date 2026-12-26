@@ -160,6 +160,9 @@ const gogG=gear(GUS.head,.1,.53,1,[.55,0,0],[.08,-.27,.06]),gogE=gear(ERI.hd,.03
 
 /* --- getting in and out --- */
 let deep=0,dive=null,ouch=0,named={},rideY=0;
+/* dive near a creature and its name comes up, once a swim. S.q.sea keeps every name ever had, for the journal */
+const seaId=n=>n.toLowerCase().replace(/[^a-z]+/g,'-');
+function nameIt(n){if(named[n])return;named[n]=1;hint(n+'!',2.5);const sea=S.q.sea||(S.q.sea={});if(!sea[seaId(n)]){sea[seaId(n)]=1;save()}}
 async function goSwim(toReef,to=SHORE){/* `to`: where on the island to come out */mode='busy';tgt=null;pl.vx=pl.vz=0;sfx.splash();burst(pl.x,pl.y+.3,pl.z,[0x9ad8ff,0xffffff],24,{spd:2.5,up:4});await fadeOut();
 if(toReef){S.q.dived=1;area='reef';const q=rAt(0,8);pl.x=q.x;pl.z=q.z;pl.y=0;pl.ang=CYAW+Math.PI;named={};
 flowers.forEach(f=>{if(f.st!=='held'&&!f.sp.sea&&!f.garden){f.st='fade';f.t=0;if(f.hab)f.hab.t=5}});
@@ -219,7 +222,8 @@ if(pl.pose!=='show')A.arms.forEach((a,i)=>{const s=i?1:-1;a.position.set(s*(.62+
 else{A.legs[0].rotation.x=Math.sin(kick)*.6;A.legs[1].rotation.x=-Math.sin(kick)*.6;if(pl.pose!=='show')A.arms.forEach((a,j)=>{a.rotation.x=-2.3+Math.sin(now*3+j*3)*.4;a.rotation.z=(j?1:-1)*.5});A.hd.rotation.x=-.6;A.shadow.visible=false}
 bub-=dt;if(bub<=0){bub=deep>.3?.08:.5;const q=A.g.position;burst(q.x+Math.sin(pl.ang)*.6,q.y+.3,q.z+Math.cos(pl.ang)*.6,0xdff8ff,deep>.3?3:1,{spd:.3,up:1.6,life:.7,g:-1,sz:.45})}
 /* creatures */
-const seen=swim(dt);if(seen&&deep>.6&&!named[seen.n]){named[seen.n]=1;hint(seen.n+'!',2.5)}
+const seen=swim(dt);if(seen&&deep>.6)nameIt(seen.n);
+if(deep>.6&&crabs.some(c=>Math.hypot(c.g.position.x-pl.x,c.g.position.z-pl.z)<2.4))nameIt('Crab');
 crabs.forEach((c,i)=>{const q0=rAt(c.x,c.z),close=Math.hypot(q0.x-pl.x,q0.z-pl.z)<2.2;c.t-=dt;
 if(close&&c.t<.4){c.t=1;c.v=(Math.hypot(c.x+1-c.hx,c.z-c.hz)<3?1:-1)*3}else if(c.t<=0){c.t=rand(1.5,4);c.v=c.v?0:(c.x>c.hx?-1:1)*.8}
 c.x=clamp(c.x+c.v*dt,c.hx-2.5,c.hx+2.5);const q=rAt(c.x,c.z);c.g.position.set(q.x,RF.floor,q.z);c.g.rotation.y=CYAW;

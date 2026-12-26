@@ -132,14 +132,15 @@ perFrame.push(()=>{if(!S.ng){for(const id in eriHats)eriHats[id].visible=false;r
 /* --- the wider journal: everything that is not a flower. S.notes={id:day}. A find that has not happened yet
    shows only ???, so nothing is given away. The order is part of the save code: only ever ADD to the end --- */
 const GROUPS={sight:['Rare sights','Something you only see if you are lucky.'],guest:['Garden visitors','Somebody might come, if the garden suits them.'],
- game:['Games and wins','There is something to win, or finish, somewhere.'],hat:['Hats','There is a hat you do not have.'],secret:['Secrets','Something is tucked away.'],shell:['Shells','Look on the sea floor.'],console:["Magnús's games",'He is saving up. It helps if money is going round.']};
+ game:['Games and wins','There is something to win, or finish, somewhere.'],hat:['Hats','There is a hat you do not have.'],secret:['Secrets','Something is tucked away.'],shell:['Shells','Look on the sea floor.'],console:["Magnús's games",'He is saving up. It helps if money is going round.'],
+ fish:['Sea creatures','Dive close, and you will know its name.']};
 const sawVis=k=>()=>S.stats.vis[k],hadGuest=id=>()=>S.q.guests&&S.q.guests[id],onTop=f=>()=>area==='top'&&f();
 const FINDS=[
  ['rainbow','sight','Rainbow','All the colours at once, after the rain.',onTop(()=>WX.bow>.4)],
  ['star','sight','Fallen star','A shooting star came all the way down.',onTop(()=>WX.landed)],
  ['moon','sight','Full moon','Round, white and looking in at every window.',onTop(()=>WX.type==='fullmoon'&&isNight())],
  ['snow','sight','Snowfall','The whole island went quiet.',onTop(()=>season==='winter'&&WX.type==='snow')],
- ['turtle','sight','Sea turtle','Hardly anyone sees one.',()=>S.q.turtle],
+ ['turtle','fish','Sea turtle','Hardly anyone sees one.',()=>S.q.turtle],
  ['opal','sight','Opal Butterfly','It only rests on cornflowers.',sawVis('Opal Butterfly')],
  ['robin','sight','Robin','A red breast on a white day.',sawVis('Robin')],
  ['ring','sight','Fairy ring','Somebody danced, and something came up.',onTop(()=>flowers.some(f=>f.sp.id==='pansy'))],
@@ -172,7 +173,10 @@ const FINDS=[
  ...['g','p','v'].map(k=>['shell-'+k,'shell',SHELLS[k].name,SHELLS[k].desc,()=>S.q.shells&&S.q.shells[k],k]),
  ['germ','console','Germ Warfare','You are a white blood cell. Zap.',()=>S.q.handheld],
  ['feast','console','Hundred-Year Feast','A very long dinner.',()=>S.q.feast],
- ['fp64','console','Flower Pick 64','A gopher, looking for flowers. It seems familiar.',()=>S.q.fp64]];
+ ['fp64','console','Flower Pick 64','A gopher, looking for flowers. It seems familiar.',()=>S.q.fp64],
+ ...[['Ornate wrasse','Green, with a red head scribbled in blue.'],['Damselfish','Dark little fish that hang about in a cloud.'],['Young damselfish','Electric blue, until they grow up.'],
+  ['Salema','A silver shoal with golden stripes.'],['Saddled seabream','It wears a black spot by its tail.'],['Two-banded seabream','A black collar and a black band.'],
+  ['Red mullet','It noses along the sand for its supper.'],['Crab','Sideways, and in no mood to chat.']].map(([n,d])=>['fish:'+seaId(n),'fish',n,d,()=>S.q.sea&&S.q.sea[seaId(n)]])];
 {const before=picnic;picnic=async()=>{const out=await before();S.q.picnicked=1;save();return out}}
 const findName=f=>f[2]||(HAT_LIST.find(h=>h.id===f[5])||{n:f[5]==='captain'?"Captain's Hat":'Hat'}).n;
 const notes=()=>S.notes||(S.notes={});
@@ -190,10 +194,12 @@ perFrame.push(dt=>{if(!S.ng||mode==='title'){return}findT-=dt;
 function findIcon(c,f,have){const g=c.getContext('2d'),W=c.width;g.clearRect(0,0,W,W);
  if(f[1]==='hat'&&have){drawHat(c,f[5]);return}
  if(f[1]==='shell'&&have){drawShell(c,f[5]);return}
+ if(f[1]==='fish'&&typeof drawArt==='function'&&drawArt(c,f[0],have))return;
  g.save();g.scale(W/96,W/96);g.lineWidth=4;g.strokeStyle='#3a241a';g.lineJoin=g.lineCap='round';
  const fill=col=>{g.fillStyle=have?col:'#b7a893';g.fill();g.stroke()},circ=(x,y,r,col)=>{g.beginPath();g.arc(x,y,r,0,7);fill(col)};
  if(!have){circ(48,48,30,'');g.fillStyle='#fbefd6';g.font='800 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',48,51)}
  else if(f[1]==='sight'){g.beginPath();for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,r=i%2?17:38;g[i?'lineTo':'moveTo'](48+Math.cos(a)*r,50+Math.sin(a)*r)}g.closePath();fill('#f2c25c')}
+ else if(f[1]==='fish'){g.beginPath();g.ellipse(42,48,27,18,0,0,7);fill('#4aa8b8');g.beginPath();g.moveTo(66,48);g.lineTo(86,31);g.lineTo(86,65);g.closePath();fill('#4aa8b8');g.fillStyle='#3a241a';g.beginPath();g.arc(29,43,4,0,7);g.fill()}
  else if(f[1]==='console'){g.beginPath();g.rect(22,14,52,32);fill('#3f6fb5');g.beginPath();g.rect(18,50,60,34);fill('#4a7cc4');g.fillStyle='#22242c';g.fillRect(31,20,34,20);g.fillRect(34,56,28,20);g.fillRect(22,64,9,3);g.fillRect(25,61,3,9);circ(70,66,3,'#e0564a')}
  else if(f[1]==='guest'){g.beginPath();g.ellipse(48,62,20,17,0,0,7);fill('#c98a5a');for(const[x,y]of[[22,42],[38,26],[58,26],[74,42]])circ(x,y,9,'#c98a5a')}
  else if(f[1]==='game'){g.beginPath();g.moveTo(28,18);g.lineTo(68,18);g.quadraticCurveTo(68,56,48,58);g.quadraticCurveTo(28,56,28,18);fill('#f2c25c');for(const s of[-1,1]){g.beginPath();g.arc(48+s*24,30,10,s>0?-1.5:4.64,s>0?1.7:1.44,s<0);g.stroke()}g.beginPath();g.rect(43,58,10,14);fill('#f2c25c');g.beginPath();g.rect(30,72,36,10);fill('#a9744c')}

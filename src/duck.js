@@ -21,6 +21,9 @@ const TASTE={
 const duckNote=id=>{const n=S.q.duck&&S.q.duck[id];return n?` The duck gave it ${n} quack${n>1?'s':''} out of 5.`:''};
 
 /* --- the model: one skin from tail to crown, with a hinged bill --- */
+/* every flower and what the duck made of it, for the New Game+ journal: n is 0 until it has had one */
+const duckVerdicts=()=>SP.map(s=>{const n=(S.q.duck||{})[s.id]||0;return{id:s.id,name:s.name,n,line:n?(TASTE[s.id]||[3,'Quack.'])[1]:''}});
+
 const duckG=new T.Group(),duckB=new T.Group(),duckNeck=new T.Group(),duckJaw=new T.Group(),duckFeet=new T.Group();
 let duckBend;
 {const{ball,limb}=clay,W=0xf8efda,V=(x,y,z)=>new T.Vector3(x,y,z),PIV=[0,.36,.24];
