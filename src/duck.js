@@ -17,10 +17,14 @@ const TASTE={
  mallow:[4,'Ooh, smooth. Listen: QUAAACK. What a voice!'],
  lavender:[1,'Soap! I am clean on the inside. Yuck.'],sunflower:[5,'SEEDS! Hundreds of seeds! Best day ever!'],
  padina:[3,'Wavy. Chewy. Tastes of holidays.'],wineglass:[4,'A little salty drink. Cheers!'],harpoon:[2,'Prickly. It argued with me.'],
+ carnwhite:[4,'Crisp and clean. I feel very well dressed.'],carnpink:[3,'Frilly. It tickles all the way down.'],carnred:[5,'Salty AND fancy. Ten out of... oh. Five.'],
  apple:[4,'Crunch! Juicy! Some of it even went in my mouth.'],berry:[5,'Squish! Now my beak is purple. Worth it.'],crumble:[5,'HOT. CRUMBLY. FRUITY. I will never be the same duck.'],clover:[3,'Leafy. The bunnies can keep the rest.']};
 const duckNote=id=>{const n=S.q.duck&&S.q.duck[id];return n?` The duck gave it ${n} quack${n>1?'s':''} out of 5.`:''};
 
 /* --- the model: one skin from tail to crown, with a hinged bill --- */
+/* every flower and what the duck made of it, for the New Game+ journal: n is 0 until it has had one */
+function duckVerdicts(){return SP.map(s=>{const n=(S.q.duck||{})[s.id]||0;return{id:s.id,name:s.name,n,line:n?(TASTE[s.id]||[3,'Quack.'])[1]:''}})}
+
 const duckG=new T.Group(),duckB=new T.Group(),duckNeck=new T.Group(),duckJaw=new T.Group(),duckFeet=new T.Group();
 let duckBend;
 {const{ball,limb}=clay,W=0xf8efda,V=(x,y,z)=>new T.Vector3(x,y,z),PIV=[0,.36,.24];
