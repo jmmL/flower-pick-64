@@ -4,6 +4,7 @@
    q4().van = {met, holding (a woozel in the bag), feast (the day it is ready), feasts, first (the first night out is
    sure to have a woozel), tooted}. Not in save codes: nothing is lost that cannot be had again. */
 VOX.Alf=[150,1.15];VOX.Mabel=[290,1.2];
+SPEECH.Alf=[138,8,.8,[3,3,0,2],[0,-2,1,-3]];SPEECH.Mabel=[288,7,1.08,[1,0,4,2],[2,3,-1,1,-2]];
 {const VAN={x:-24.2,z:2.6},at=(x,z)=>rvA(VAN.x,VAN.z,x,z);
 const state=()=>q4().van||(q4().van={});
 const luck=(d,n)=>{const x=Math.sin(d*51.331+n)*43758.5453;return x-Math.floor(x)};

@@ -83,39 +83,88 @@ const SONGS={
  haggle:{bpm:126,sw:.14,ch:'G Em C D7 G Em Am7 D7',m:mel('d5 . g5 . b5 a5 g5 . | e5 . g5 . b5 . e6 . | c6 b5 a5 g5 e5 . c5 . | d5 . f#5 . a5 . c6 . | b5 . a5 . g5 . d5 . | e5 . g5 . b5 a5 g5 e5 | c5 . e5 . g5 . c6 . | a5 . f#5 . d5 . . .'),lead:'clar',sty:'haggle'},
  maypole:{bpm:132,sw:0,ch:'D D G A D G A7 D',m:mel('a5 f#5 a5 d6 a5 f#5 a5 - | b5 a5 g5 f#5 e5 - - - | b5 g5 b5 d6 b5 g5 b5 - | c#6 b5 a5 g5 f#5 - e5 - | a5 f#5 a5 d6 a5 f#5 a5 - | b5 d6 b5 g5 e5 - g5 - | f#5 a5 g5 e5 c#5 - e5 - | d5 - f#5 - d5 - . .'),lead:'fl',sty:'maypole'},
 };
+// Science fair: a small chamber ensemble plays the meadow theme under the judges.
+SONGS.fair={...SONGS.day,bpm:98,sw:.08,lead:'clar',sty:'fair'};
 SONGS.credits={...SONGS.day,bpm:84,sw:.05,lead:'fl',sty:'night'};
 Object.values(SONGS).forEach(s=>s.chs=s.ch.split(' ').map(chord));
 let song=null,songG=null,step=0,nextT=0,musicOn=false,want='day';
-function setSong(id){if(!AC)return;if(song===SONGS[id])return;const old=songG;if(old){old.gain.setTargetAtTime(0.0001,AC.currentTime,.35);setTimeout(()=>old.disconnect(),2500)}
-song=SONGS[id];songG=AC.createGain();songG.gain.setValueAtTime(0.0001,AC.currentTime);songG.gain.setTargetAtTime(1,AC.currentTime,.3);songG.connect(musBus);step=0;nextT=AC.currentTime+.15}
+let beforeHaggle=null;
+function setSong(id){
+ const incoming=SONGS[id];
+ if(!AC||!incoming||song===incoming)return;
+ const old=songG,now=AC.currentTime;
+ if(id==='haggle')beforeHaggle={song,step:Math.ceil(step/16)*16};
+ const resume=song===SONGS.haggle&&beforeHaggle?.song===incoming;
+ // Start the new downbeat on the next unscheduled subdivision. Leave tails
+ // connected while the old instruments decay, even if the tab is suspended.
+ const start=old?Math.max(now+.025,Math.min(nextT,now+.28)):now+.15;
+ if(old){
+  old.gain.setTargetAtTime(.0001,start,.16);
+  const timer=AC.createBufferSource();
+  timer.buffer=AC.createBuffer(1,1,AC.sampleRate);
+  timer.onended=()=>old.disconnect();timer.connect(old);timer.start(start+2)
+ }
+ song=incoming;songG=gn(.0001,now);
+ songG.gain.setTargetAtTime(1,old?start-.025:now,old?.105:.3);
+ songG.connect(musBus);step=resume?beforeHaggle.step:0;nextT=start
+}
 function music(){if(!AC||!musicOn)return;setSong(want);if(!song)return;const S=song,spb=60/S.bpm/4,o=songG;if(nextT<AC.currentTime-.2)nextT=AC.currentTime+.05;
 while(nextT<AC.currentTime+.2){const s=step%(S.chs.length*16),si=s%16,bar=s>>4,C=S.chs[bar],nb=S.chs[(bar+1)%S.chs.length];let t=nextT;if(si%4===2)t+=S.sw*spb;
 const tone=(i,oct)=>(i=Math.floor(i),C.root+C.tones[i%C.tones.length]+12*(oct+Math.floor(i/C.tones.length)));
-if(si%2===0){
+// Every other meadow chorus leaves eight bars for the rhythm section.
+const reprise=S.sty==='day'&&Math.floor(step/(S.chs.length*16))%2===1;
+const interlude=reprise&&bar<8;
+if(si%2===0&&!interlude){
  const e=S.m.ev[(bar*8+si/2)%S.m.n];
  if(e){
   const [pitch,length]=e,d=length*spb*2;
   if(S.sty==='day'){
    // Trade the tune between the seasonal soloist and a second player.
-   const reply=bar%8>=4;
+   const reply=(bar%8>=4)!==reprise;
    const answer=S.lead==='fl'?'wood':'fl';
    const lead=reply?answer:S.lead;
    const accent=si===0||length>1?1:.78;
    if(bar>=8&&si===0)INST.nylon(pitch-12,t+.012,d*.9,.058,o,-.27);
    INST[lead](pitch,t,d*.85,accent*(lead==='fl'?.076:.126),o,reply?.17:-.12)
+  }else if(S.sty==='fair'){
+   if(bar%2===0)INST.clar(pitch-12,t,d*.76,.048,o,-.14);
+   else INST.wood(pitch,t,d*.8,.068,o,.16)
   }else if(S.sty==='haggle')INST.clar(pitch,t,spb*1.4,.09,o,.1);
   else INST[S.lead](pitch,t,d*.95,S.lead==='fl'?.11:S.sty==='cave'?.045:S.lead==='bell'?.09:.12,o,.1)
  }
 }
 switch(S.sty){
+case 'fair':
+ if(si===0||si===8)INST.pizz(C.root-12+(si?7:0),t,spb*2,.115,o);
+ if(si===4||si===12)C.tones.forEach((n,i)=>INST.pizz(C.root+12+n,t+i*.018,spb,.034,o,.25));
+ if(si===14&&bar%4===3)INST.glock(tone(2,2),t,.2,.025,o,-.22);
+ break;
 case 'day':{
  const turnaround=bar%4===3;
  const root=C.root>=48?C.root-12:C.root;
+ if(interlude){
+  // Fingerpick the current chord. Bring the soloist back with a short pickup.
+  if(si===0)INST.bass(root,t,spb*10,.12,o);
+  const strings={0:0,6:2,10:1,14:2};
+  if(si in strings&&(!turnaround||si<10))
+   INST.nylon(tone(strings[si],1),t,spb*6,si===0?.092:.07,o,-.18);
+  if(si===4)INST.ep(tone(1,2),t,spb*6,.045,o,.24);
+  if(bar>=4&&si===8)DR.shk(t,.018,o);
+  if(bar===7&&(si===12||si===14))INST[S.lead](si===12?67:71,t,spb*1.6,.065,o,.1);
+  break
+ }
  if(si===0)INST.bass(root,t,spb*5,.155,o);
  if(si===8&&!turnaround)INST.bass(root+7,t,spb*3,.112,o);
  if(si===14&&bar%4===2)INST.bass(nb.root,t,spb*1.5,.072,o);
  // Close inversions keep the offbeat strums below the melody.
- if(si===2||si===10||(si===6&&bar%2===1)){
+ if(S===SONGS.spring){
+  // Light plucked answers to the flute.
+  if(si===2||si===6||si===10)INST.pizz(tone(si===6?2:1,1),t,spb*2,.087,o,.32);
+  if(si===14&&bar%2===0)INST.glock(tone(2,2),t,.21,.025,o,-.24)
+ }else if(S===SONGS.autumn){
+  if(si===0)C.tones.forEach((n,i)=>INST.ep(C.root+12+n,t+i*.025,spb*11,.036,o,.28));
+  if(si===10)INST.nylon(tone(2,1),t,spb*5,.068,o,-.22)
+ }else if(si===2||si===10||(si===6&&bar%2===1)){
   const notes=C.tones.map(n=>C.root+n+(C.root+n<55?12:0)).sort((a,b)=>a-b);
   notes.forEach((m,i)=>INST.nylon(m,t+i*.014,si===2?.72:.44,si===2?.065:.043,o,.32));
  }
@@ -165,6 +214,55 @@ const hum=osc('sine',f0,t),body=gn(.19,t);
 hum.frequency.exponentialRampToValueAtTime(f0*1.09,t+.04);
 hum.connect(body);body.connect(g);hum.start(t);hum.stop(t+.085);
 vw.forEach((fr,i)=>{const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fr*(who==='Erika'?1.15:1);bp.Q.value=3;const bg=gn(i?.35:1,t);o.connect(bp);bp.connect(bg);bg.connect(g)});g.connect(sfxBus);o.start(t);o.stop(t+.085)}
+// Pitch, syllable spacing in letters, vocal tract scale, vowel pattern, pitch contour (semitones).
+const SPEECH={
+ 'Magnús':[216,6,.94,[3,0,2,1],[1,-2,3,0,-3]],
+ 'Erika':[322,5,1.16,[1,4,0,1],[0,4,2,6,1]],
+ 'Gus':[164,6,.84,[2,3,0,3],[-2,2,-1,0]],
+ 'Professor Hoot':[126,8,.76,[3,2,2,3],[2,-2,-4,0]],
+ 'Sue':[268,7,.98,[4,2,1,3],[1,3,-1,-2]],
+ 'Egg Rolling Rabbit':[284,5,1.07,[0,1,3,1],[3,0,3,-3]],
+ 'Duck':[392,6,1.23,[0,0,1],[2,-3,1]],
+ 'Robin':[604,5,1.38,[4,1,4],[0,5,2]]
+};
+// Follow the text reveal so skipping a line never queues a trail of sounds.
+function chatter(line,n){
+ if(!AC||!line.w||n<(line.nextVoice||0))return;
+ const [base,gap,scale,vowels,curve]=SPEECH[line.w]||[240,6,1,[0,3,1],[0,2,-1]];
+ const text=line.t,i=line.syllable||0,t=AC.currentTime;
+ if(song===SONGS.haggle&&n>=(line.nextDip||0)){
+  duckMusic(.52,.38);line.nextDip=n+12
+ }
+ const ahead=text.slice(n,n+gap),stop=ahead.search(/[,;:.!?…]/);
+ if(!/[\p{L}\p{N}]/u.test(ahead)){line.nextVoice=n+gap;return}
+ const last=stop>=0||n+gap>=text.length;
+ const mark=stop>=0?ahead[stop]:'';
+ line.nextVoice=n+(stop>=0?Math.max(gap,stop+4):gap+(i%3===1?1:0));
+ line.syllable=last?0:i+1;
+ const f=base*2**((curve[i%curve.length]+(mark==='!'?3:0))/12);
+ const d=gap/44*(last?1.04:i%2?.66:.84);
+ const vowel=vowels[(i+text.length)%vowels.length];
+ const bend=mark==='?'?1.38:last?.79:i%2?.93:1.14;
+ const env=gn(.0001,t),body=osc('sine',f,t),reed=osc('sawtooth',f,t);
+ env.gain.linearRampToValueAtTime(i%2?.045:.059,t+.012);
+ env.gain.linearRampToValueAtTime(.033,t+d*.58);
+ env.gain.exponentialRampToValueAtTime(.0001,t+d);
+ env.connect(sfxBus);
+ for(const o of [body,reed]){
+  o.frequency.setValueAtTime(f*.91,t);
+  o.frequency.exponentialRampToValueAtTime(f,t+.018);
+  o.frequency.exponentialRampToValueAtTime(f*bend,t+d*.85);
+  o.start(t);o.stop(t+d)
+ }
+ const hum=gn(.37,t);body.connect(hum);hum.connect(env);
+ VOW[vowel].forEach((hz,j)=>{
+  const filter=AC.createBiquadFilter(),level=gn(j?.54:1.15,t);
+  filter.type='bandpass';filter.Q.value=3;
+  filter.frequency.setValueAtTime(hz*scale,t);
+  filter.frequency.linearRampToValueAtTime(VOW[(vowel+1)%5][j]*scale,t+d);
+  reed.connect(filter);filter.connect(level);level.connect(env)
+ })
+}
 // A rising then falling band of noise gives a swish a soft leading edge.
 function swish(t,d,from,to,vol,out,pan=0){
  const source=AC.createBufferSource(),filter=AC.createBiquadFilter(),g=gn(.0001,t);
@@ -183,14 +281,40 @@ let duckUntil=0,duckLevel=1;
 function duckMusic(level,hold){const t=AC.currentTime,g=musBus.gain;
 duckLevel=t<duckUntil?Math.min(duckLevel,level):level;duckUntil=Math.max(duckUntil,t+hold);
 g.cancelScheduledValues(t);g.setTargetAtTime(MUSIC_LEVEL*duckLevel,t,.035);g.setTargetAtTime(MUSIC_LEVEL,duckUntil,.22)}
+let stemBuffer;
+function pickupTexture(kind,t){
+ if(kind==='sea'){
+  swish(t,.21,480,1900,.09,sfxBus);
+  softTone('sine',t,310,570,.095,.073,sfxBus);
+  softTone('sine',t+.072,660,1010,.075,.042,sfxBus);
+ }else if(kind==='shell'){
+  nz(t,.065,.12,'bandpass',2600,1.3,sfxBus,-.09);
+  softTone('triangle',t,1470,1230,.06,.052,sfxBus);
+  softTone('sine',t+.038,1900,1780,.05,.036,sfxBus);
+ }else{
+  if(!stemBuffer){
+   const bytes=atob(pickPCM);
+   stemBuffer=AC.createBuffer(1,bytes.length/2,24000);
+   const samples=stemBuffer.getChannelData(0);
+   for(let i=0;i<samples.length;i++){
+    const lo=bytes.charCodeAt(i*2),hi=bytes.charCodeAt(i*2+1);
+    samples[i]=((hi>=128?hi-256:hi)*256+lo)/32768
+   }
+  }
+  const stem=AC.createBufferSource();
+  stem.buffer=stemBuffer;stem.playbackRate.value=rand(.89,1.08);
+  const level=gn(.75,t);stem.connect(level);level.connect(sfxBus);stem.start(t)
+ }
+}
 const sfx={
- get:(r,first)=>{if(!AC)return;const t=AC.currentTime;
- swish(t,.105,950,3100,.075,sfxBus);
- if(!first){INST.wood(72,t+.025,.15,.09,sfxBus,-.1);INST.wood(r>2?84:79,t+.11,.29,.085,sfxBus,.1);return}
+ get:(r,first,kind)=>{if(!AC)return;const t=AC.currentTime;
+ pickupTexture(kind,t);
+ const chime=t+.075;
+ if(!first){INST.wood(72,chime,.15,.09,sfxBus,-.1);INST.wood(r>2?84:79,chime+.085,.29,.085,sfxBus,.1);return}
  const seq=[72,74,79,76,84,88,91].slice(0,3+r);
  duckMusic(.52,.16+seq.length*.085);
- seq.forEach((m,i)=>INST.wood(m,t+.025+i*.085,.36,.115,sfxBus,i%2?.18:-.18));
- INST.glock(seq[seq.length-1],t+.025+(seq.length-1)*.085,.3,.046,sfxBus)
+ seq.forEach((m,i)=>INST.wood(m,chime+i*.085,.36,.115,sfxBus,i%2?.18:-.18));
+ INST.glock(seq[seq.length-1],chime+(seq.length-1)*.085,.3,.046,sfxBus)
  },
  coin:()=>{if(!AC)return;const t=AC.currentTime;
   INST.wood(83,t,.14,.072,sfxBus);INST.glock(88,t+.068,.2,.045,sfxBus)},
