@@ -2119,7 +2119,7 @@ const dynHab={};// event habitats, positioned at runtime
 const selHab=hab('selene',HILL.x+1.3,HILL.z-.9,()=>isNight()&&WX.type==='fullmoon');
 
 /* a hat's picture is a portrait of the very model he wears */
-const HAT_TURN={straw:[.42,-.5],beanie:[.3,0],top:[.3,-.35],pith:[.4,-.55],beret:[.55,-.2],prop:[.4,-.55],wizard:[.28,.1],party:[.3,0],crown:[.3,.25],bee:[.3,-.3],captain:[.27,-.1]};
+const HAT_TURN={straw:[.42,-.5],beanie:[.3,0],top:[.3,-.35],pith:[.4,-.55],beret:[.55,-.2],prop:[.4,-.55],wizard:[.28,.1],party:[.3,0],crown:[.3,.25],bee:[.3,-.3],captain:[.27,-.1],cap:[.32,.5]};
 function drawHat(cv,id){drawModel(cv,'hat:'+id,()=>{const h=GUS.hats[id].clone(),g=new T.Group(),turned=new T.Group(),[tx,ty]=HAT_TURN[id]||[.35,-.4];
 h.visible=true;h.position.set(0,0,0);h.rotation.set(0,0,h.rotation.z);
 h.traverse(m=>{if(m.userData.veil)m.material=L(0xffffff,{side:T.DoubleSide,map:ctex(32,32,c=>{c.fillStyle='#e9dcc0';c.fillRect(0,0,32,32);c.strokeStyle='#a89474';c.lineWidth=2.5;c.strokeRect(0,0,32,32)},34,8)})});turned.add(h);turned.rotation.y=ty;g.add(turned);g.rotation.x=tx;return g})}
@@ -3074,7 +3074,7 @@ if(k.st==='back'&&Math.hypot(k.bx-k.x,k.bz-k.z)<.15)k.st='base';
 const dx=tx-k.x,dz=tz-k.z,d=Math.hypot(dx,dz),mv=Math.min(d,spd*dt);if(d>.05){k.x+=dx/d*mv;k.z+=dz/d*mv}
 const moving=d>.1;k.ph+=moving?dt*spd*2.6:0;k.mv=moving?.5:0;k.y=0;
 const face=moving?Math.atan2(dx,dz):talkCam&&mode!=="play"?turn(Math.atan2(pl.x-k.x,pl.z-k.z),CYAW,.45):Math.atan2(pl.x-k.x,pl.z-k.z);k.ang=turn(k.ang,face,Math.min(1,dt*6))})}
-const HAT_TOP={top:2.37,wizard:2.79,party:2.58,captain:2.43,bee:2.45};
+const HAT_TOP={cap:2.95,top:2.37,wizard:2.79,party:2.58,captain:2.43,bee:2.45};
 /* A waddle: one foot swings through while the other stands, the body rolls onto the standing one, the paws swing
    against the feet and everything gives a little as each foot lands. Standing still he breathes, blinks and looks
    about. It is all for show: how fast he goes and turns is decided in updPlayer and is untouched by any of it. */
@@ -3248,7 +3248,7 @@ det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n
 function renderClub(grid,det){const w=document.createElement('div');w.className='club';const r=RANKS[S.rank],nx=RANKS[S.rank+1];
 const h=document.createElement('h3');h.textContent=r.n;w.appendChild(h);const p=document.createElement('div');p.textContent=nx?`${found()} species found. ${nx.n} at ${nx.at}${rankDue()>S.rank?' — go and see '+(S.ng?'Magnús':'Magnús and Erika')+'!':'.'}`:'The highest rank there is. Well done, Grand Naturalist.';w.appendChild(p);
 const bs=document.createElement('div');bs.className='badges';const badge=(name,have,col)=>{const d=document.createElement('div');d.className='bd'+(have?'':' no');const i=document.createElement('i');i.style.background=col;d.appendChild(i);d.append(have?name:'???');bs.appendChild(d)};
-RANKS.forEach((k,i)=>badge(k.n,S.rank>=i,hex(k.c)));badge('Golden Tooth',!!S.badges.tooth,'#f2c25c');badge('Science Fair Partner',!!S.q.fairDone,'#4a78d4');badge('Sea Turtle',!!S.q.turtle,'#a85a2c');badge('Flower Crown',!!S.q.crownDone,'#eea0b8');badge('Opal Butterfly card',!!S.stats.vis['Opal Butterfly'],'#9ad8ff');badge('Robin card',!!S.stats.vis.Robin,'#d8583a');
+RANKS.forEach((k,i)=>badge(k.n,S.rank>=i,hex(k.c)));badge(S.ng?"Merchant's Cap":'Golden Tooth',!!S.badges.tooth,S.ng?'#80152f':'#f2c25c');badge('Science Fair Partner',!!S.q.fairDone,'#4a78d4');badge('Sea Turtle',!!S.q.turtle,'#a85a2c');badge('Flower Crown',!!S.q.crownDone,'#eea0b8');badge('Opal Butterfly card',!!S.stats.vis['Opal Butterfly'],'#9ad8ff');badge('Robin card',!!S.stats.vis.Robin,'#d8583a');
 const bh=document.createElement('h3');bh.textContent='Badges';w.appendChild(bh);w.appendChild(bs);
 const sh=document.createElement('h3');sh.textContent='Records';w.appendChild(sh);const st=document.createElement('div');st.textContent=`Samples sold: ${S.stats.sold}. Best bargain: ${S.stats.best?S.stats.best.toFixed(2)+'× what it was worth':'none yet'}. Hats owned: ${S.hats.length} of ${HAT_LIST.length}. Garden: ${S.garden.length} of 9 beds planted.`;w.appendChild(st);
 grid.appendChild(w);det.textContent=S.q.crownAsk&&!S.q.crownDone?`${S.ng?'Your':"Erika's"} crown needs: ${CROWN[season].map(id=>SPI[id].name).join(', ')}.`:S.q.fairAsk&&!S.q.fairDone?'Magnús needs a Perfect specimen of a 3★ or rarer flower for the science fair.':S.ng?'Talk to Magnús at the picnic blanket, or to Gus at his stall.':'Talk to Magnús and Erika at the picnic blanket.'}
@@ -6217,10 +6217,10 @@ const i=await pick(q,ids.map(id=>opt(id,where(id))).concat({t:'Done'}),at);if(i>
 const id=ids[i],j=up.indexOf(id);if(j>=0)up[j]=null;else{let k=up.indexOf(null);if(k<0&&up.length<HOOKS.length)k=up.length;if(k<0){full=true;continue}up[k]=id}
 sfx.sel();save()}}
 async function swap(){sfx.open();arrange();const ids=owned();
-const opts=[{t:"Choose the stand's hats"}].concat(ids.map(id=>opt(id,id===S.hat?'Wearing':where(id))),{t:'Leave it'});
-const i=await ask('','Which hat today?',opts);
-if(i===0){await choose();endTalk();return}endTalk();
-const id=ids[i-1];if(!id||id===S.hat)return;S.hat=id;arrange();applyLook();save();sfx.pop();HERO.hop=.8;burst(pl.x,pl.y+2.4,pl.z,[0xf2c25c,0xffffff],12)}
+const opts=[{t:"Choose the stand's hats"}].concat(capOwned()?[{t:"Change the cap's velvet and feather",hat:'cap'}]:[],ids.map(id=>opt(id,id===S.hat?'Wearing':where(id))),{t:'Leave it'});
+const i=await ask('','Which hat today?',opts),skip=opts.length-ids.length-1;
+if(i===0){await choose();endTalk();return}if(i<skip){await capDress();endTalk();return}endTalk();
+const id=ids[i-skip];if(!id||id===S.hat)return;S.hat=id;arrange();applyLook();save();sfx.pop();HERO.hop=.8;burst(pl.x,pl.y+2.4,pl.z,[0xf2c25c,0xffffff],12)}
 const front=rvA(at.x,at.z,-.6,1.4);
 spot({x:front.x,z:front.z,r:1.9,label:'Hats',on:()=>g.visible&&area==='top'&&(HERO===GUS||!!S.ng),act:swap})}
 
@@ -6510,7 +6510,7 @@ for(const s of[-1,1]){const st=M(new T.BoxGeometry(.2,.07,.04),strapM);st.positi
 const glint=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xffe2a0,blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:.45}));glint.scale.setScalar(.42);glint.position.z=.12;lamp.add(glint)}
 lamp.visible=false;
 /* where it clips on for each hat, as height and distance forward on Gus's head */
-const LAMP_ON={straw:[.47,.45],beanie:[.27,.53],top:[.47,.39],pith:[.4,.47],beret:[.42,.48],prop:[.36,.47],wizard:[.43,.45],party:[.34,.45],crown:[.52,.32],captain:[.45,.6],bee:[.52,.45]};
+const LAMP_ON={straw:[.47,.45],beanie:[.27,.53],top:[.47,.39],pith:[.4,.47],beret:[.42,.48],prop:[.36,.47],wizard:[.43,.45],party:[.34,.45],crown:[.52,.32],captain:[.45,.6],bee:[.52,.45],cap:[.46,.49]};
 
 const lampFwd=new T.Vector3(),lampAt=new T.Vector3(),lampHue=new T.Color();
 /* Underground there is no sun, so its shadow map is lent to the lamp: it looks out from the lens in the same
@@ -7305,13 +7305,13 @@ document.head.appendChild(document.createElement('style')).textContent=`
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:11,
+ VERSION:12,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
  OLD_ABC:'23456789ACDEFGHJKMNPQRTVWXY',
  flowers:'poppy butter corn daisy fox thrift violet edel saxi moon truffle pansy snowdrop aconite crocus xrose lotus yule harebell puddle rainbow mist stardrop selene snowstar crystal deepglow primrose tulip bluebell blossom dandelion magnolia michaelmas saffron heather lantern toadlily ghost lavender sunflower padina wineglass harpoon mallow carnwhite carnpink carnred'.split(' '),
- hats:'party beret pith prop top wizard crown captain bee'.split(' '),
+ hats:'party beret pith prop top wizard crown captain bee cap'.split(' '),
  holes:'meadow hill pond wood orchard far beach'.split(' '),
  /* weather the Wizard Hat has ordered for tomorrow */
  /* who has been to see the garden (visitors.js), from version 3 */
@@ -7377,6 +7377,8 @@ function makeCode(s,seasonNow){let bits='';
  const t=q.tutor,fe=q.feathers||{};if(group(t)){const l=t.lessons||{};[t.met,l.perfect,l.guests,t.grad].forEach(y=>put(y?1:0,1));put(t.exam||0,2);put(t.quill||0,2);['robin','pigeon','duck','owl'].forEach(k=>put(fe[k]?1:0,1))}
  /* from version 11: which flowers the duck has tasted (what it thought of each is always the same) */
  const tasted=CODE.flowers.map(id=>q.duck&&q.duck[id]);if(group(tasted.some(Boolean)))list(tasted,6);
+ /* from version 12: the velvet and feather of the Merchant's Cap (cap.js) */
+ if(group(q.cap)){put(q.cap.v,3);put(q.cap.f,3)}
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -7430,6 +7432,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(v>=9&&get(1)){const t=q.tutor={lessons:{},exam:0};if(get(1))t.met=1;for(const k of['perfect','guests'])if(get(1))t.lessons[k]=1;if(get(1))t.grad=1;t.exam=get(2);t.quill=get(2);
    for(const k of['robin','pigeon','duck','owl'])if(get(1))(q.feathers||(q.feathers={}))[k]=1}
   if(v>=11&&get(1)){q.duck={};list(6).forEach(i=>{const id=CODE.flowers[i];if(SPI[id])q.duck[id]=(TASTE[id]||[3])[0]})}
+  if(v>=12&&get(1))q.cap={v:get(3),f:get(3)};
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
@@ -7911,7 +7914,7 @@ async function ngHats(){for(;;){const o=[{t:'No hat',r:S.hat==='auto'?'Wearing':
    if(await ask(SG,`${PRICE} coins, and you can put your face in the sea.`,['Buy it','Not today']))continue;
    S.coins-=PRICE;S.q.snork=1;sfx.deal();updHud();save(true);await say([[SG,'Breathe through the tube. Not the other way round.']]);continue}
   if(i===0){S.hat='auto';applyLook();save();sfx.ok();continue}
-  const x=HAT_LIST[i-1];if(S.hats.includes(x.id)){S.hat=x.id;applyLook();save();await say([[SG,pickOne(['Very dashing.','It suits you. It suited me better.','No charge for looking in the mirror.'])]]);continue}
+  const x=HAT_LIST[i-1];if(x.id==='cap'){await capDress();continue}if(S.hats.includes(x.id)){S.hat=x.id;applyLook();save();await say([[SG,pickOne(['Very dashing.','It suits you. It suited me better.','No charge for looking in the mirror.'])]]);continue}
   if(S.coins<x.p){await say([[SG,`The ${x.n} is ${x.p} coins. Come back richer.`]]);continue}
   await say([[SG,`The ${x.n}. ${x.d}`]]);if(await ask(SG,`${x.p} coins. I don't haggle on my own stall.`,['Buy it','Not today']))continue;
   S.coins-=x.p;S.hats.push(x.id);S.hat=x.id;sfx.deal();applyLook();updHud();save(true);burst(pl.x,2.4,pl.z,[0xf2c25c,0xffffff],14);
@@ -7937,11 +7940,12 @@ function ngBluff(){const h=H;showLine(SE,"Then I'll sell it to Magnús instead!"
 async function ngSold(amt,V){const r=amt/V;await say([[SG,r<1?`${amt} coins. Pleasure doing business. All mine.`:`${amt} coins. You are robbing a poor gopher.`],
  [SE,r>=1.5?pickOne(['I got LOTS more than it is worth. I counted.','You taught me that. Sorry.']):r>=1?pickOne(['Deal. I am counting it twice.','That is fair. I checked your paws for extra coins.']):pickOne(['You got me. Next time, Gus.','I wanted more than that. I am doing a face at you.'])]])}
 
-/* the Golden Tooth, when Erika beats him at his own game */
+/* the Merchant's Cap (cap.js), when Erika beats him at his own game */
 {const before=haggle;haggle=async i=>{await before(i);if(!S.ng||S.badges.tooth||S.stats.best<2)return;
- await say([[SG,'Twice what it is worth. Out of MY pocket.'],[SG,'I have been keeping this for somebody who could do that. I did not think it would be somebody so short.']]);
- S.badges.tooth=1;save(true);sfx.fanfare();burst(pl.x,pl.y+1.2,pl.z+.5,[0xf2c25c,0xfff6d0],30,{spd:2.5,up:4});banner('Golden Tooth!','Hardest Bargainer in the Whole World');
- await say([[SE,'I accept this honour. For a small fee.'],[SG,'...She learned that from me.']]);endTalk()}}
+ await say([[SG,'Twice what it is worth. Out of MY pocket.'],[SG,'This was my cap, from my merchant days. I kept it for somebody who could do that. I did not think it would be somebody so short.']]);
+ S.badges.tooth=1;save(true);sfx.fanfare();burst(pl.x,pl.y+1.2,pl.z+.5,[0xf2c25c,0xfff6d0],30,{spd:2.5,up:4});banner("A Merchant's Cap!",'Hardest Bargainer in the Whole World');
+ capSync();S.hat='cap';applyLook();save(true);
+ await say([[SE,'It has a FEATHER. I accept this honour. For a small fee.'],[SG,'...She learned that from me.']]);await capDress();endTalk()}}
 
 /* --- hats on Erika: copies of Gus's, sat on her head --- */
 const ERIHAT={at:[0,-.04,0],s:.86};const eriHats={};
@@ -7994,7 +7998,7 @@ const FINDS=[
  ['crumble','game','Crumble','Blackberry and apple, still warm.',()=>q4().crumbles],
  ['picnic','game','Picnic at the well','Cut three ways, and measured.',()=>S.q.picnicked],
  ['stream','game','Unblocking the stream','Sorry, beaver.',()=>q4().jamPaid],
- ['tooth','game','Golden Tooth','You out-haggled Gus.',()=>S.badges.tooth],
+ ['tooth','game',"Merchant's Cap",'Velvet and gold thread. You out-haggled Gus.',()=>S.badges.tooth],
  ...['party','beret','pith','prop','top','wizard','crown','captain','bee'].map(id=>['hat-'+id,'hat',null,'',()=>S.hats.includes(id),id]),
  ['cave','secret','Crystal cave','Deep under the island.',()=>S.seen.cave],
  ['walled','secret','Secret garden','Behind the old walls.',()=>S.q.walled],
@@ -8196,6 +8200,99 @@ let called=0;
 perFrame.push(()=>{if(!tutoring()||mode!=='play'||area!=='top'||!isNight()||(S.q.tutor&&S.q.tutor.met)||called===S.day)return;
  called=S.day;sfx.bigHoot();hint('Professor Hoot is calling for you, from his tree.',6)})}
 
+/* ===== the Merchant's Cap: New Game+'s prize for beating Gus at haggling (S.badges.tooth marks it won, as before).
+   A soft velvet cap with gold embroidery and a very large feather. The velvet and the feather can be changed, at
+   the stall or the hatstand. S.q.cap={v,f} indexes VELVETS and CAPFEATHERS: only ever ADD to the ends. ===== */
+const VELVETS=[['Burgundy',0x80152f],['Venetian red',0xb0261c],['Sapphire',0x1d3784],['Emerald',0x0f5c40],['Imperial purple',0x4e1f74],['Midnight',0x201c38]];
+/* id is a key of S.q.feathers (tutor.js); the first is the one the cap comes with */
+const CAPFEATHERS=[['','Peacock plume'],['robin','Robin feather',0xd8583a,0x6a3020,0xf0a060],['pigeon','Pigeon feather',0x8a94a8,0x3a4258,0x6aa890],['duck','Duck feather',0xf4f2ec,0xbcb4a4,0xffffff],['owl','Professor Hoot\u2019s feather',0x9a7a5a,0x4a3424,0xd8c0a0]];
+const capLook=()=>({v:0,f:0,...S.q.cap});
+const capOwned=()=>!!(S.ng&&S.badges.tooth);
+const capFeathers=()=>CAPFEATHERS.map((x,i)=>i).filter(i=>!i||(S.q.feathers&&S.q.feathers[CAPFEATHERS[i][0]]));
+const capHat={id:'cap',n:"Merchant's Cap",p:0,d:'Velvet, gold thread and a splendid feather.'};
+const capVelvetM=Ph(VELVETS[0][1],{vertexColors:true,side:T.DoubleSide,shininess:8,specular:0x2a1a22}),
+ capGoldM=Ph(0xf2c25c,{shininess:110,specular:0xffffff,emissive:0x5a3e00,emissiveIntensity:.45}),capFeatherM=L(0xffffff,{vertexColors:true,side:T.DoubleSide});
+recolours(capVelvetM,capGoldM,capFeatherM);
+
+/* the feather is one shape for all of them, so changing it only repaints it, on every copy of the cap at once */
+const capFeatherG=new T.BufferGeometry(),CF={nu:44,nv:10};
+function capPaint(i){const[id,,c,dk,tip]=CAPFEATHERS[i],C=new T.Color(),out=[];
+ for(let a=0;a<=CF.nu;a++){const u=a/CF.nu;for(let b=0;b<=CF.nv;b++){const v=b/CF.nv*2-1,barb=Math.floor(u*22-Math.abs(v)*3+20)%2;
+  if(!id){/* a peacock's eye near the tip: midnight blue, turquoise, bronze, then green barbs */
+   const e=Math.hypot((u-.74)/.15,v/.72);
+   C.setHex(e<.38?0x14185e:e<.66?0x12b4b0:e<.98?0xc8862a:e<1.18?0x2a5a2a:barb?0x2f9a58:0x1d7a62);if(Math.abs(v)<.11&&e>1.18)C.setHex(0xd8c878)}
+  else{C.setHex(u>.82?tip:c);if(u<=.82&&Math.abs(v)<.11)C.setHex(dk);else if(u<=.82&&Math.floor(u*11-Math.abs(v)*2.2+20)%3===0)C.lerp(new T.Color(dk),.42)}
+  out.push(C.r,C.g,C.b)}}
+ capFeatherG.setAttribute('color',new T.Float32BufferAttribute(out,3));capFeatherG.attributes.color.needsUpdate=true}
+/* where the quill runs: up from the brooch on his left, then arching back over the top */
+const capSpine=new T.CatmullRomCurve3([[.45,.05,.25],[.57,.33,.14],[.56,.66,-.1],[.4,.88,-.45],[.17,.86,-.8]].map(p=>new T.Vector3(...p)));
+{const pos=[],idx=[],face=new T.Vector3(1,.1,.42).normalize();
+ for(let a=0;a<=CF.nu;a++){const u=a/CF.nu,p=capSpine.getPoint(u),d=capSpine.getTangent(u),across=new T.Vector3().crossVectors(face,d).normalize(),
+  w=.21*Math.pow(Math.sin(Math.PI*(u*.9+.06)),.8)*(u<.12?.3+u*5.8:1);
+  for(let b=0;b<=CF.nv;b++){const v=b/CF.nv*2-1,nick=(a===19&&v>.5)||(a===30&&v<-.5)?.55:1,q=p.clone().addScaledVector(across,v*w*nick).addScaledVector(face,v*v*.05);
+   /* the barbs sweep towards the tip, so the edge is slightly ragged */
+   q.addScaledVector(d,Math.abs(v)*(.05+(a%3)*.012));pos.push(q.x,q.y,q.z)}}
+ for(let a=0;a<CF.nu;a++)for(let b=0;b<CF.nv;b++){const k=a*(CF.nv+1)+b,n=k+CF.nv+1;idx.push(k,k+1,n,k+1,n+1,n)}
+ capFeatherG.setAttribute('position',new T.Float32BufferAttribute(pos,3));capFeatherG.setIndex(idx);capFeatherG.computeVertexNormals();capPaint(0)}
+
+{const h=new T.Group();h.position.set(0,.4,-.01);h.rotation.z=-.1;
+ const gold=(geo,x=0,y=0,z=0)=>{const m=M(geo,capGoldM);m.position.set(x,y,z);h.add(m);return m};
+ /* the stiff band, and the soft crown that billows over it and slumps to one side */
+ h.add(M(turnedGeo([[.4,-.09,0x999999],[.455,-.085,0xcccccc],[.485,-.02,0xeeeeee],[.49,.07,0xffffff],[.455,.1,0xaaaaaa]],{seg:64}),capVelvetM));
+ const slump=(x,y,z)=>{const r=Math.hypot(x,z),s=x/(r||1),k=clamp((r-.42)/.2,0,1);return[x*(1+.09*k*Math.max(0,-s)),y+x*.1-k*.05*Math.max(0,-s),z]};
+ h.add(M(turnedGeo([[.45,.08,0x888888],[.56,.1,0xaaaaaa],[.64,.17,0xffffff],[.63,.25,0xffffff],[.52,.31,0xeeeeee],[.3,.35,0xeeeeee],[.12,.36,0xeeeeee],[.001,.36,0xeeeeee]],
+  {seg:96,warp:(x,y,z,a,i)=>slump(x*(1+(i>1&&i<6?.035*Math.sin(a*9):0)),y,z*(1+(i>1&&i<6?.035*Math.sin(a*9):0))),col:(c,a)=>shade(c,.9+.1*Math.cos(a*9))}),capVelvetM));
+ /* embroidery: two gold cords round the band with a running scroll and seed pearls between them */
+ for(const[r,y,t]of[[.478,-.055,.014],[.497,.066,.014]])gold(new T.TorusGeometry(r,t,8,72).rotateX(Math.PI/2),0,y,0);
+ for(const ph of[0,Math.PI]){const pts=[];for(let i=0;i<=192;i++){const a=i/192*Math.PI*2,r=.497,y=.008+.04*Math.sin(a*16+ph);pts.push(new T.Vector3(Math.sin(a)*r,y,Math.cos(a)*r))}
+  gold(new T.TubeGeometry(new T.CatmullRomCurve3(pts),192,.008,5))}
+ for(let i=0;i<32;i++){const a=(i+.5)/32*Math.PI*2;gold(Sph(.014,6,5),Math.sin(a)*.496,.008,Math.cos(a)*.496)}
+ /* rays stitched from the button over the crown, a cord round its widest part, and the button */
+ const on=(a,r,y)=>new T.Vector3(...slump(Math.sin(a)*r,y,Math.cos(a)*r));
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2;gold(new T.TubeGeometry(new T.CatmullRomCurve3([on(a,.08,.366),on(a+.1,.3,.358),on(a,.52,.318),on(a+.05,.625,.262)]),16,.007,5));
+  const s=on(a+.26,.45,.335);gold(starGeo(.035,.008,4,.35).rotateX(-Math.PI/2),s.x,s.y,s.z)}
+ {const pts=[];for(let i=0;i<72;i++)pts.push(on(i/72*Math.PI*2,.648,.212));gold(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),144,.012,6,true))}
+ {const b=on(0,0,.375);gold(Sph(.055,12,8),b.x,b.y,b.z).scale.y=.6}
+ /* the brooch that holds the feather: a gold rosette with a garnet */
+ {const g=new T.Group();g.position.set(.46,.04,.24);g.rotation.y=1.09;h.add(g);
+  const disc=M(starGeo(.115,.035,10,.7),capGoldM);g.add(disc);const ring=M(new T.TorusGeometry(.064,.015,8,20),capGoldM);ring.position.z=.042;g.add(ring);
+  const jewel=M(new T.OctahedronGeometry(.055,1),Ph(0xc02048,{shininess:140,specular:0xffffff,emissive:0x400818}));jewel.position.z=.045;jewel.scale.z=.6;g.add(jewel)}
+ const plume=M(capFeatherG,capFeatherM);h.add(plume);
+ gold(new T.TubeGeometry(capSpine,40,.011,6)).position.set(.012,0,.006);
+ h.visible=false;shad(h);GUS.head.add(h);weld(h,[plume]);GUS.hats.cap=h;EARS.cap=[.45]}
+
+/* repaint everything, and throw away the little pictures so they are drawn again */
+let capShown='';
+function capApply(){const{v,f}=capLook(),key=v+'|'+f;if(key===capShown)return;capShown=key;
+ capVelvetM.color.setHex(VELVETS[v]?VELVETS[v][1]:VELVETS[0][1]);capPaint(CAPFEATHERS[f]?f:0);delete iconCache['hat:cap'];delete iconCache['art:tooth']}
+/* it is never for sale, and only Erika's: it is on the list once she has won it */
+function capSync(){const has=capOwned(),i=HAT_LIST.indexOf(capHat);if(has&&i<0)HAT_LIST.push(capHat);else if(!has&&i>=0)HAT_LIST.splice(i,1);
+ if(has&&!S.hats.includes('cap')){S.hats.push('cap');return true}return false}
+perFrame.push(()=>{if(capSync()){save();if(mode==='play')hint("A Merchant's Cap of your own! It is by the house, on the hatstand.",5)}capApply()});
+
+/* dressing it: the camera comes close, and every choice shows on her head at once */
+async function capDress(){if(S.hat!=='cap'){S.hat='cap';applyLook();save();sfx.pop()}
+ const was=[camOv,talkCam,pl.ang];talkCam=false;
+ /* on a wide screen the list keeps to the left and she stands to the right of it */
+ const at=HERO.g.position,tall=innerHeight>innerWidth,side=tall?0:-1.1,c=rvA(at.x,at.z,1.3+side,3.1),to=rvA(at.x,at.z,side,0);
+ document.body.classList.add('capdress');
+ pl.ang=Math.atan2(c.x-at.x,c.z-at.z)-.3;
+ camOv={exact:1,p:new T.Vector3(c.x,at.y+(tall?2.5:2.3),c.z),l:new T.Vector3(to.x,at.y+(tall?1.05:1.3),to.z)};
+ const pick=async(q,opts,sel,dots)=>{const p=ask('',q,opts);advance();optIdx=sel;markOpt();
+  if(dots)[...$('dopts').children].forEach((b,i)=>{if(dots[i]===undefined)return;const d=document.createElement('i');d.style.cssText=`display:inline-block;width:18px;height:18px;margin-right:8px;border-radius:50%;border:2px solid #f2c25c;vertical-align:-3px;background:${hex(dots[i])}`;b.prepend(d)});
+  return p};
+ const submenu=async(key,q,ids,name,dots)=>{let sel=Math.max(0,ids.indexOf(capLook()[key]));
+  for(;;){const i=await pick(q,ids.map(k=>({t:name(k),r:capLook()[key]===k?'Wearing':''})).concat({t:'Done'}),sel,dots);if(i>=ids.length)return;
+   sel=i;S.q.cap={...capLook(),[key]:ids[i]};capApply();save();sfx.sel()}};
+ let sel=0;
+ for(;;){const l=capLook();sel=await pick(`${VELVETS[l.v][0]} velvet, with ${l.f?CAPFEATHERS[l.f][1].replace(/^(?!Prof)/,'a ').replace(/^a ([A-Z])/,(m,c)=>'a '+c.toLowerCase()):'a peacock plume'}.`,[{t:'Change the velvet'},{t:'Change the feather'},{t:'Done'}],sel);
+  if(sel===2)break;
+  if(sel===0)await submenu('v','Which velvet?',VELVETS.map((x,i)=>i),i=>VELVETS[i][0],VELVETS.map(x=>x[1]));
+  else{const ids=capFeathers();await submenu('f',ids.length<CAPFEATHERS.length?'Which feather? Any you collect will be here too.':'Which feather?',ids,i=>CAPFEATHERS[i][1])}}
+ document.body.classList.remove('capdress');[camOv,talkCam]=was}
+document.head.appendChild(document.createElement('style')).textContent=`
+@media(min-aspect-ratio:1/1){body.capdress #dlg{left:max(12px,env(safe-area-inset-left));transform:none;width:min(360px,44%)}}`;
+
 /* ===== journal pictures of things that are not flowers, hats or shells =====
    drawArt(canvas, id, have) draws the picture for id and returns true; where there is none it returns false and
    the caller draws its own. have=false gives the flat outline of something not yet found.
@@ -8285,8 +8382,7 @@ add(g,new T.TorusGeometry(.34,.045,8,32,Math.PI),L(d),-.1,.4,-.05);const a=add(g
 const bread=ball(g,.14,0xe0a85c,-.22,.42,.03,1.7,.9,1);bread.rotation.z=.35;const jug=picnicSpread().children.pop();jug.position.set(.15,.34,-.05);g.add(jug);return pose(g,.45,-.35)},.9);
 art('stream',()=>{const g=G(),b=mkBeaver();cyl(g,.8,.8,.04,0x58b0e0,0,-.04,0,32);for(const[y,z,r,x]of[[.07,.5,.09,0],[.07,.3,.1,.05],[.21,.42,.075,-.08]]){const l=cyl(g,r,r,1,0x8a5a34,x,y,z,10);l.rotation.z=Math.PI/2;for(const s of[-1,1]){const e=cyl(g,r*.7,r*.7,.02,0xe0b878,x+s*.505,y,z,10);e.rotation.z=Math.PI/2}}
 const o=copy(b.g);o.position.set(0,.02,-.15);o.scale.setScalar(1.1);o.rotation.y=-.55;g.add(o);return pose(g,.38,0)},.95);
-art('tooth',()=>{const g=G(),m=gold(),{ball:cb,limb}=clay;const geo=clay.mesh([cb([0,.22,0],[.34,.26,.24],0xf2c25c),cb([-.17,.34,0],[.17,.15,.18],0xf2c25c,{k:.08}),cb([.17,.34,0],[.17,.15,.18],0xf2c25c,{k:.08}),limb([-.17,.12,0],[-.2,-.34,0],.15,.055,0xf2c25c,{k:.07}),limb([.17,.12,0],[.2,-.34,0],.15,.055,0xf2c25c,{k:.07})],{cell:.022});
-add(g,geo,m);for(const[x,y,r]of[[.45,.45,.13],[-.44,-.05,.09],[.38,-.2,.06]])add(g,starGeo(r,.04,4,.3),B(0xfff6c0),x,y,.1);return pose(g,.1,-.35)},.85);
+art('tooth',()=>{const h=copy(GUS.hats.cap);h.rotation.z=-.1;return pose(h,.28,-.8)},.9);
 
 /* --- secrets --- */
 art('cave',()=>{const g=G(),crG=crystalGeo(.19,.66),ms=[0x8ce8ff,0xc8a0ff,0xa0f0e0].map(c=>Ph(c,{shininess:120,specular:0xffffff,emissive:shade(c,.25)}));

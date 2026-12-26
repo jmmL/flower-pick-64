@@ -105,7 +105,7 @@ async function ngHats(){for(;;){const o=[{t:'No hat',r:S.hat==='auto'?'Wearing':
    if(await ask(SG,`${PRICE} coins, and you can put your face in the sea.`,['Buy it','Not today']))continue;
    S.coins-=PRICE;S.q.snork=1;sfx.deal();updHud();save(true);await say([[SG,'Breathe through the tube. Not the other way round.']]);continue}
   if(i===0){S.hat='auto';applyLook();save();sfx.ok();continue}
-  const x=HAT_LIST[i-1];if(S.hats.includes(x.id)){S.hat=x.id;applyLook();save();await say([[SG,pickOne(['Very dashing.','It suits you. It suited me better.','No charge for looking in the mirror.'])]]);continue}
+  const x=HAT_LIST[i-1];if(x.id==='cap'){await capDress();continue}if(S.hats.includes(x.id)){S.hat=x.id;applyLook();save();await say([[SG,pickOne(['Very dashing.','It suits you. It suited me better.','No charge for looking in the mirror.'])]]);continue}
   if(S.coins<x.p){await say([[SG,`The ${x.n} is ${x.p} coins. Come back richer.`]]);continue}
   await say([[SG,`The ${x.n}. ${x.d}`]]);if(await ask(SG,`${x.p} coins. I don't haggle on my own stall.`,['Buy it','Not today']))continue;
   S.coins-=x.p;S.hats.push(x.id);S.hat=x.id;sfx.deal();applyLook();updHud();save(true);burst(pl.x,2.4,pl.z,[0xf2c25c,0xffffff],14);
@@ -131,11 +131,12 @@ function ngBluff(){const h=H;showLine(SE,"Then I'll sell it to Magnús instead!"
 async function ngSold(amt,V){const r=amt/V;await say([[SG,r<1?`${amt} coins. Pleasure doing business. All mine.`:`${amt} coins. You are robbing a poor gopher.`],
  [SE,r>=1.5?pickOne(['I got LOTS more than it is worth. I counted.','You taught me that. Sorry.']):r>=1?pickOne(['Deal. I am counting it twice.','That is fair. I checked your paws for extra coins.']):pickOne(['You got me. Next time, Gus.','I wanted more than that. I am doing a face at you.'])]])}
 
-/* the Golden Tooth, when Erika beats him at his own game */
+/* the Merchant's Cap (cap.js), when Erika beats him at his own game */
 {const before=haggle;haggle=async i=>{await before(i);if(!S.ng||S.badges.tooth||S.stats.best<2)return;
- await say([[SG,'Twice what it is worth. Out of MY pocket.'],[SG,'I have been keeping this for somebody who could do that. I did not think it would be somebody so short.']]);
- S.badges.tooth=1;save(true);sfx.fanfare();burst(pl.x,pl.y+1.2,pl.z+.5,[0xf2c25c,0xfff6d0],30,{spd:2.5,up:4});banner('Golden Tooth!','Hardest Bargainer in the Whole World');
- await say([[SE,'I accept this honour. For a small fee.'],[SG,'...She learned that from me.']]);endTalk()}}
+ await say([[SG,'Twice what it is worth. Out of MY pocket.'],[SG,'This was my cap, from my merchant days. I kept it for somebody who could do that. I did not think it would be somebody so short.']]);
+ S.badges.tooth=1;save(true);sfx.fanfare();burst(pl.x,pl.y+1.2,pl.z+.5,[0xf2c25c,0xfff6d0],30,{spd:2.5,up:4});banner("A Merchant's Cap!",'Hardest Bargainer in the Whole World');
+ capSync();S.hat='cap';applyLook();save(true);
+ await say([[SE,'It has a FEATHER. I accept this honour. For a small fee.'],[SG,'...She learned that from me.']]);await capDress();endTalk()}}
 
 /* --- hats on Erika: copies of Gus's, sat on her head --- */
 const ERIHAT={at:[0,-.04,0],s:.86};const eriHats={};
@@ -188,7 +189,7 @@ const FINDS=[
  ['crumble','game','Crumble','Blackberry and apple, still warm.',()=>q4().crumbles],
  ['picnic','game','Picnic at the well','Cut three ways, and measured.',()=>S.q.picnicked],
  ['stream','game','Unblocking the stream','Sorry, beaver.',()=>q4().jamPaid],
- ['tooth','game','Golden Tooth','You out-haggled Gus.',()=>S.badges.tooth],
+ ['tooth','game',"Merchant's Cap",'Velvet and gold thread. You out-haggled Gus.',()=>S.badges.tooth],
  ...['party','beret','pith','prop','top','wizard','crown','captain','bee'].map(id=>['hat-'+id,'hat',null,'',()=>S.hats.includes(id),id]),
  ['cave','secret','Crystal cave','Deep under the island.',()=>S.seen.cave],
  ['walled','secret','Secret garden','Behind the old walls.',()=>S.q.walled],
