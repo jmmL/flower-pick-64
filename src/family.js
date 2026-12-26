@@ -3,9 +3,11 @@
 const erikaSays=t=>HERO===ERI?[SM,'Erika says: '+t]:[SE,t];
 
 /* --- winter: two frogs sit by the freezer behind the cottage, to keep warm. Nothing in summer or autumn. --- */
-{const q=cot(-3.2,-1.05),frogs=[[q.x-.4,q.z],[q.x+.42,q.z+.2]].map(([x,z])=>{const f=frogModel(),g=f.g;g.scale.setScalar(1);g.position.set(x,groundAt(x,z,0),z);g.rotation.y=CYAW;g.visible=false;scene.add(g);return{g,f,t:rand(0,4)}});
+/* one each side of the freezer, outside the brick wall, turned in towards it. A spot each, small enough
+   that the freezer itself can still be opened from in front. */
+{const frogs=[[-4.15,.55],[-2.25,-.55]].map(([x,turn])=>{const q=cot(x,-2.35),f=frogModel(),g=f.g;g.position.set(q.x,groundAt(q.x,q.z,0),q.z);g.rotation.y=CYAW+turn;g.visible=false;scene.add(g);cols.push({x:q.x,z:q.z,r:.3,s:'winter'});return{g,f,x:q.x,z:q.z,t:rand(0,4)}});
 perFrame.push(dt=>{const on=season==='winter'&&area==='top'&&mode!=='title';frogs.forEach(o=>{o.g.visible=on;if(!on)return;o.t+=dt;const t=o.t%4.2,c=t<.5?Math.sin(t/.5*Math.PI):0;o.f.throat.scale.set(1+c*.5,.7+c*.5,.7+c*.5)})});
-spot({x:q.x,z:q.z,r:2.2,label:'Hello',on:()=>season==='winter'&&area==='top',act:async()=>{
+for(const o of frogs)spot({x:o.x,z:o.z,r:1.3,label:'Hello',on:()=>season==='winter'&&area==='top',act:async()=>{
  if(!S.q.frogWinter){S.q.frogWinter=1;save();await say(erikaSays('The frogs moved in by the freezer for the winter. They say it is to keep warm.').concat([[SM,'Frogs do not talk, Erika.']].concat(erikaSays('They do when you are quiet enough.'))));endTalk();return}
  await narrate(pickOne(['The frogs are very warm, by their standards. The freezer hums at them.','One frog opens an eye, decides you are not a fly, and shuts it again.']))}});}
 
