@@ -7820,13 +7820,13 @@ const erikaSays=t=>HERO===ERI?[SM,'Erika says: '+t]:[SE,t];
 {const frogs=[[-4.15,.55],[-2.25,-.55]].map(([x,turn])=>{const q=cot(x,-2.35),f=frogModel(),g=f.g;g.position.set(q.x,groundAt(q.x,q.z,0),q.z);g.rotation.y=CYAW+turn;g.visible=false;scene.add(g);cols.push({x:q.x,z:q.z,r:.3,s:'winter'});return{g,f,x:q.x,z:q.z,t:rand(0,4)}});
 perFrame.push(dt=>{const on=season==='winter'&&area==='top'&&mode!=='title';frogs.forEach(o=>{o.g.visible=on;if(!on)return;o.t+=dt;const t=o.t%4.2,c=t<.5?Math.sin(t/.5*Math.PI):0;o.f.throat.scale.set(1+c*.5,.7+c*.5,.7+c*.5)})});
 for(const o of frogs)spot({x:o.x,z:o.z,r:1.3,label:'Hello',on:()=>season==='winter'&&area==='top',act:async()=>{
- if(!S.q.frogWinter){S.q.frogWinter=1;save();await say(erikaSays('The frogs moved in by the freezer for the winter. They say it is to keep warm.').concat([[SM,'Frogs do not talk, Erika.']].concat(erikaSays('They do when you are quiet enough.'))));endTalk();return}
+ if(!S.q.frogWinter){S.q.frogWinter=1;save();await say([erikaSays('The frogs moved in by the freezer for the winter. They say it is to keep warm.'),[SM,'Frogs do not talk, Erika.'],erikaSays('They do when you are quiet enough.')]);endTalk();return}
  await narrate(pickOne(['The frogs are very warm, by their standards. The freezer hums at them.','One frog opens an eye, decides you are not a fly, and shuts it again.']))}});}
 
 /* --- the freezer's warm-up line, and Erika's bat: she is sure one flew into the rock with the key under it. It did not. --- */
 {const KEYROCK={x:HILL.x-1.75,z:HILL.z+.25}; /* the rock with the key under it, as rockery.js places it */
 perFrame.push(()=>{if(S.q.bat||q4().key||area!=='top'||mode!=='play')return;if(Math.hypot(pl.x-KEYROCK.x,pl.z-KEYROCK.z)>4.5)return;
- S.q.bat=1;save();if(HERO===ERI)startle();say(erikaSays('A bat flew into that rock! I saw it go straight in. Something is under there, I am sure of it.')).then(endTalk)})}
+ S.q.bat=1;save();if(HERO===ERI)startle();say([erikaSays('A bat flew into that rock! I saw it go straight in. Something is under there, I am sure of it.')]).then(endTalk)})}
 
 /* --- the pet website: Erika's one-time story, after the first hint is bought. Base game only, Gus is the player. --- */
 async function petSiteTale(){if(S.q.petSite||HERO!==GUS)return;S.q.petSite=1;save();
@@ -9303,7 +9303,7 @@ perFrame.push(()=>{if(mode!=='play'||!starNight()||area!=='top'||!S.intro||(S.q.
  told=S.day;sfx.bigHoot();hint('Not a cloud tonight. What is Professor Hoot looking at, up his tree?',6)})}
 
 /* ---------- the hive by the cottage ---------- */
-const HIVEAT=cot(5.3,2.6),hiveG=new T.Group(),hiveCol={x:HIVEAT.x,z:HIVEAT.z,r:.55,off:true};cols.push(hiveCol);
+const HIVEAT=cot(-3.6,3.6),hiveG=new T.Group(),hiveCol={x:HIVEAT.x,z:HIVEAT.z,r:.55,off:true};cols.push(hiveCol);
 {const straw=[0xd9ab55,0xc99a48].map(c=>L(c)),wood=L(0x7a5838),dark=L(0x3a241a);
  prop(hiveG,new T.BoxGeometry(1.1,.09,.9),wood,0,.45,0);for(const x of[-.42,.42])for(const z of[-.32,.32])prop(hiveG,new T.BoxGeometry(.1,.45,.1),wood,x,.22,z);
  [.43,.45,.43,.38,.3,.19].forEach((r,i)=>{prop(hiveG,new T.TorusGeometry(Math.max(.05,r-.1),.11,8,22).rotateX(Math.PI/2),straw[i%2],0,.6+i*.14,0)});
@@ -9340,22 +9340,21 @@ function mkTorch(){const g=new T.Group(),wax=L(0xf2d27a,{emissive:0x3a2800});
  for(const[y,a]of[[.36,.6],[.22,3.4]])prop(g,Sph(.026,6,5),wax,Math.cos(a)*.055,y,Math.sin(a)*.055).scale.y=1.8;
  const flame=new T.Group();flame.position.y=.6;g.add(flame);
  prop(flame,Sph(.085,10,8),B(0xff9a2a),0,0,0).scale.set(1,1.7,1);prop(flame,new T.ConeGeometry(.055,.16,8),B(0xffb040),0,.18,0);prop(flame,Sph(.045,8,6),B(0xfff2b0),0,-.02,.05).scale.y=1.5;
- const glow=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xffa040,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.55}));glow.scale.setScalar(1.7);flame.add(glow);
+ const glow=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xffa040,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.55}));glow.scale.setScalar(2.1);flame.add(glow);
  g.userData={flame,glow};return g}
 /* a soft pool of light on the grass round each of them, in place of a real lamp apiece */
-const poolM=new T.MeshBasicMaterial({map:glowT,color:0xff9a3c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.2,polygonOffset:true,polygonOffsetFactor:-3});
+const poolM=new T.MeshBasicMaterial({map:glowT,color:0xff9a3c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.25,polygonOffset:true,polygonOffsetFactor:-3});
 const walkOwl=mkOwl();walkOwl.g.visible=false;scene.add(walkOwl.g);
-const OWL_TORCH=mkTorch();OWL_TORCH.position.set(.55,.72,.22);OWL_TORCH.scale.setScalar(.8);OWL_TORCH.visible=false;walkOwl.g.add(OWL_TORCH);
+const OWL_TORCH=mkTorch();OWL_TORCH.position.set(.56,.78,.42);OWL_TORCH.scale.setScalar(.9);OWL_TORCH.visible=false;walkOwl.g.add(OWL_TORCH);
 const pools=Array.from({length:4},()=>{const m=M(new T.PlaneGeometry(5,5).rotateX(-Math.PI/2),poolM);m.visible=false;m.renderOrder=2;scene.add(m);return m});
 
 /* the way round, and what is said at each stop */
 const walkStops=()=>[
- {x:WELL.x+2.4,z:WELL.z+2.6,n:'the well',say:()=>[[SM,'The well! Everyone make a wish. Do not drop your torch in it.'],[partnerSays(),'I wished that the torches never run out.']]},
- {x:RING.x,z:RING.z+2.4,n:'the fairy ring',say:()=>[[partnerSays(),'Ssh. The fairies will think it is morning.'],[SPH,'Hoo. They have seen stranger things than us. Not many.']]},
- {x:POND.x-6,z:POND.z+2,n:'the pond',say:()=>[[SM,'Look! There are two of every torch in the water.'],[partnerSays(),'That is eight torches. We are rich.']]},
+ {x:OAK.x-3.2,z:OAK.z+1,n:'the big oak',say:()=>[[SM,'The big oak! It looks twice as big by candle.'],[partnerSays(),'Goodnight, tree. We are only passing.']]},
  {x:HILL.x-5.5,z:HILL.z+3,n:'the hill',say:()=>[[SPH,'From up there, I am told, a line of torches looks like a very slow dragon.'],[SM,'RAAAH. Slowly.']]},
- {x:BASE.x+3,z:BASE.z+1.5,n:'the picnic blanket',say:()=>[[SM,'Nearly home. My arm is made of candle now.'],[partnerSays(),'Mine smells of honey. Do not tell the bees.']]},
- {x:cot(0,7).x,z:cot(0,7).z,n:'home',say:null}];
+ {x:POND.x-6,z:POND.z+2,n:'the pond',say:()=>[[SM,'Look! There are two of every torch in the water.'],[partnerSays(),'That is eight torches. We are rich.']]},
+ {x:RING.x,z:RING.z+2.4,n:'the fairy ring',say:()=>[[partnerSays(),'Ssh. The fairies will think it is morning.'],[SPH,'Hoo. They have seen stranger things than us. Not many.']]},
+ {x:WELL.x+2.4,z:WELL.z+2.6,n:'the well, and home',home:1}];
 
 document.head.appendChild(document.createElement('style')).textContent=`
 #walk{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 108px);transform:translateX(-50%);width:min(340px,calc(100% - 16px));display:flex;align-items:center;gap:8px;padding:5px 8px;font-size:15px;line-height:18px;z-index:4;text-align:center}
@@ -9376,7 +9375,12 @@ function walkBegin(){const stops=walkStops(),start=cot(0,7),dir=Math.atan2(stops
  for(const A of[HERO,PART,MAG])TW.torches.push(give(A,mkTorch()));
  props.forEach(t=>t.traverse(m=>m.castShadow=false));
  TW.who.forEach(w=>{const q=trail[Math.round(w.d/.35)];if(w.A)bdPlace(w.A,q,dir);else if(w.o)w.o.g.position.set(q.x,0,q.z);else{w.b.st='cut';w.b.x=q.x;w.b.z=q.z;w.b.ang=dir}w.x=q.x;w.z=q.z});
- area='top';wkBox.hidden=false;walkFrame(0);return start}
+ area='top';return start}
+/* shoulder to shoulder, facing us, for the send-off */
+function walkLineUp(){const ROW=[1.7,-1.8,3.4,-3.3,4.7],put=(x,z)=>rvA(COT.x,COT.z,x,z);
+ {const q=put(0,7);standHere(q,CYAW)}
+ TW.who.forEach((w,i)=>{const q=put(ROW[i],i>2?8:7);if(w.A)bdPlace(w.A,q,CYAW);else if(w.o){w.o.g.position.set(q.x,0,q.z);w.o.g.rotation.y=CYAW}else{Object.assign(w.b,{x:q.x,z:q.z,ang:CYAW,go:0});w.b.g.position.set(q.x,groundAt(q.x,q.z,0),q.z);w.b.g.rotation.y=CYAW}w.x=q.x;w.z=q.z});
+ TW.gather=true;walkFrame(0)}
 function walkEnd(){if(!TW)return;takeBack();TW=null;wkBox.hidden=true;bdArrow.visible=false;camOv=null;nightHeld=null;
  walkOwl.g.visible=false;OWL_TORCH.visible=false;pools.forEach(p=>p.visible=false);owlMode='';
  /* it is past bedtime: the children go straight in, and the bunnies go back to the grass */
@@ -9384,7 +9388,8 @@ function walkEnd(){if(!TW)return;takeBack();TW=null;wkBox.hidden=true;bdArrow.vi
  buns.slice(0,2).forEach(b=>{if(b.st==='cut'){b.st='wander';b.t=1}});labA=labB='?'}
 /* everyone behind walks in the footsteps of whoever is leading */
 function onTrail(d){let px=pl.x,pz=pl.z;for(const p of TW.trail){const l=Math.hypot(p.x-px,p.z-pz);if(l>=d)return{x:px+(p.x-px)*d/l,z:pz+(p.z-pz)*d/l};d-=l;px=p.x;pz=p.z}return{x:px,z:pz}}
-function walkFrame(dt){const t=TW.trail;if(Math.hypot(t[0].x-pl.x,t[0].z-pl.z)>.35){t.unshift({x:pl.x,z:pl.z});if(t.length>80)t.pop()}
+function walkFrame(dt){const t=TW.trail;
+ if(TW.gather){TW.who.forEach(w=>{if(w.o)w.o.live(dt,hootSpeaking())});[[pl.x,pl.z],...TW.who.slice(0,3).map(w=>[w.x,w.z])].forEach(([x,z],i)=>{pools[i].visible=true;pools[i].position.set(x,groundAt(x,z,0)+.06+i*.004,z)});flamesOn();return}if(Math.hypot(t[0].x-pl.x,t[0].z-pl.z)>.35){t.unshift({x:pl.x,z:pl.z});if(t.length>80)t.pop()}
  TW.who.forEach((w,i)=>{const q=onTrail(w.d),mx=q.x-w.x,mz=q.z-w.z,m=Math.hypot(mx,mz),sp=dt?m/dt:0,moving=sp>.4;w.x=q.x;w.z=q.z;
   const face=moving?Math.atan2(mx,mz):Math.atan2(pl.x-q.x,pl.z-q.z),gy=groundAt(q.x,q.z,0);
   if(w.A){const A=w.A;A.st='cut';A.x=q.x;A.z=q.z;A.y=gy;A.ang=turn(A.ang,face,Math.min(1,dt*10));A.mv=moving?clamp(sp/6,.35,1):0;A.ph+=moving?dt*sp*2.1:0;A.g.visible=true}
@@ -9393,14 +9398,14 @@ function walkFrame(dt){const t=TW.trail;if(Math.hypot(t[0].x-pl.x,t[0].z-pl.z)>.
  [[pl.x,pl.z],...TW.who.slice(0,3).map(w=>[w.x,w.z])].forEach(([x,z],i)=>{pools[i].visible=true;pools[i].position.set(x,groundAt(x,z,0)+.06+i*.004,z)});
  flamesOn()}
 async function walkStart(){endTalk();mode='busy';tgt=null;pl.vx=pl.vz=0;await fadeOut();nightHeld=clamp(tday,.76,.86);
- const start=walkBegin();camOv={p:new T.Vector3(cot(1.5,16).x,6,cot(1.5,16).z),l:new T.Vector3(cot(0,4).x,1,cot(0,4).z)};snapCam();await fadeIn();banner('The Torch Walk','All round the island');
+ const start=walkBegin(),dir=pl.ang;walkLineUp();camOv={p:new T.Vector3(cot(0,17).x,5.2,cot(0,17).z),l:new T.Vector3(cot(0,6).x,1.1,cot(0,6).z)};snapCam();await fadeIn();banner('The Torch Walk','All round the island');
  await say([[SM,'Long candles of real beeswax. One each. No sword fighting.'],[SPH,'I have been asked to carry mine carefully. I shall carry it magnificently.'],[partnerSays(),HERO===ERI?'You go in front. You know all the best places.':'You go first! We will follow you.']]);
- endTalk();camOv=null;mode='play';hint('Follow the arrow round the island. Everyone will follow you.',5)}
+ endTalk();mode='busy';await fadeOut();if(!TW)return;TW.gather=false;standHere(start,dir);camOv=null;wkBox.hidden=false;walkFrame(0);snapCam();await fadeIn();mode='play';hint('Follow the arrow round the island. Everyone will follow you.',5)}
 async function walkStop(){const s=TW.stops[TW.at];TW.busy=true;mode='busy';tgt=null;pl.vx=pl.vz=0;bdArrow.visible=false;
- if(s.say){sfx.ok();await say(s.say());endTalk();if(!TW)return;TW.at++;TW.busy=false;return}
+ if(!s.home){sfx.ok();await say(s.say());endTalk();if(!TW)return;TW.at++;TW.busy=false;return}
  /* home again */
  const h=hive_(),first=!h.n;h.n=(h.n||0)+1;save(true);sfx.fanfare();confetti(pl.x,3,pl.z,70);banner('Home again!','Not one torch blown out');
- await say([[SM,'We went ALL the way round. In the dark. On purpose.'],[partnerSays(),first?'Can we do it again? Can we do it every night?':'It was even better than last time.'],[SPH,'Once each spring is plenty. Twice, possibly. Hoo.'],[SG,HERO===GUS?'No charge for leading. This once.':'I have kept the wax drips. They are very valuable.']]);
+ await say([[SM,'The well! Everyone make a wish. Do not drop your torch in it.'],[SM,'We went ALL the way round. In the dark. On purpose.'],[partnerSays(),first?'Can we do it again? Can we do it every night?':'It was even better than last time.'],[SPH,'Once each spring is plenty. Twice, possibly. Hoo.'],[SG,HERO===GUS?'No charge for leading. This once.':'I have kept the wax drips. They are very valuable.']]);
  endTalk();await fadeOut();walkEnd();standHere(cot(.5,5.5),pl.ang);mode='play';snapCam();await fadeIn()}
 perFrame.push(dt=>{if(!TW)return;
  if(mode==='title'||season!=='spring'){const m=mode;walkEnd();mode=m;return}
@@ -9408,7 +9413,7 @@ perFrame.push(dt=>{if(!TW)return;
  bee.st='off';bee.t=Math.max(bee.t,8);
  const s=TW.stops[TW.at],dx=s.x-pl.x,dz=s.z-pl.z,d=Math.hypot(dx,dz);
  bdArrow.visible=d>4;if(d>4){bdArrow.position.set(pl.x+dx/d*1.9,groundAt(pl.x,pl.z,pl.y)+.25,pl.z+dz/d*1.9);bdArrow.rotation.y=Math.atan2(dx,dz);bdArrow.scale.setScalar(1+Math.sin(now*6)*.12)}
- const say_=s.n==='home'?'Last of all, back home.':`Lead everyone to ${s.n}.`;if(wkSay.textContent!==say_)wkSay.textContent=say_;
+ const say_=s.home?'Last of all, the well by home.':`Lead everyone to ${s.n}.`;if(wkSay.textContent!==say_)wkSay.textContent=say_;
  if(d<3.6)walkStop().catch(e=>{console.error(e);endTalk();walkEnd();mode='play'})});
 /* while it is on, A has nothing to pick up or open, and the book waits */
 {const near_=updNear,a=act,c=actS;
