@@ -45,7 +45,7 @@ function sitDown(s){sit.on=s;sit.t=0;sit.out=0;tgt=null;holding=false;mode='sit'
  camOv={p:new T.Vector3(),l:new T.Vector3()};
  /* the two nearest bunnies and squirrels. One a long way off sets out from just behind the camera instead */
  const near=l=>l.map(o=>({o,d:Math.hypot(o.x-pl.x,o.z-pl.z)})).sort((a,b)=>a.d-b.d);
- sit.guests=near(buns.filter(b=>b.st==='wander')).slice(0,2).concat(near(SQUIRRELS.filter(q=>q.g.visible&&q.st!=='tree')).filter(q=>q.d<14).slice(0,1)).map(({o,d})=>{
+ sit.guests=near(buns.filter(b=>!b.lop&&b.st==='wander')).slice(0,2).concat(near(SQUIRRELS.filter(q=>q.g.visible&&q.st!=='tree')).filter(q=>q.d<14).slice(0,1)).map(({o,d})=>{
   if(d>15){o.x=s.x-s.dx*13+s.dz*3*(o===buns[0]?1:-1);o.z=s.z-s.dz*13-s.dx*3*(o===buns[0]?1:-1)}return o});
  sitFrame(0);$('hint').hidden=true;if(!S.seen.sit){S.seen.sit=1;hint('Tap anywhere to get up',3.5)}}
 function standUp(){const s=sit.on;if(!s||sit.t<.4)return;/* the tap that sat him down must not get him up */
