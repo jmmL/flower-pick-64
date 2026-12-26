@@ -69,6 +69,7 @@ body:has(#banner) #hint{opacity:0;transition:none}
 @keyframes bann{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}18%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
 #fade{position:fixed;inset:0;background:#120a06;opacity:0;pointer-events:none;transition:opacity .45s;z-index:9}
 #fade.on{opacity:1}
+canvas.shake{animation:shake .12s linear infinite}@keyframes shake{25%{transform:translate(5px,-3px) scale(1.02)}75%{transform:translate(-5px,3px) scale(1.02)}}
 .bar{position:fixed;left:0;right:0;height:0;background:#0d0805;z-index:4;transition:height .5s;pointer-events:none}
 #barT{top:0}#barB{bottom:0}
 body.cine .bar{height:8vh}
