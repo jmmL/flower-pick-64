@@ -212,7 +212,9 @@ const FINDS=[
 {const before=picnic;picnic=async()=>{const out=await before();S.q.picnicked=1;save();return out}}
 const findName=f=>f[2]||(HAT_LIST.find(h=>h.id===f[5])||{n:f[5]==='captain'?"Captain's Hat":'Hat'}).n;
 const notes=()=>S.notes||(S.notes={});
-const findsGot=()=>FINDS.filter(f=>notes()[f[0]]).length;
+/* a row in group 'retired' only holds its place in save codes: it is neither shown nor counted */
+const findList=()=>FINDS.filter(f=>f[1]!=='retired');
+const findsGot=()=>findList().filter(f=>notes()[f[0]]).length;
 
 /* noticed as they happen. What a new journal starts with (the hats) goes in without a fuss */
 const fresh_=[];let seenS=null,findT=0;

@@ -51,7 +51,7 @@ $('tFi').addEventListener('click',()=>{if(findPage){findPage=null;renderJournal(
  $('jour').classList.toggle('ng',!!S.ng);const grid=$('jgrid');if(jTab!=='fi')delete grid.dataset.view;if(!S.ng)return;
  const extra=$('jperfect'),flowers=flowerList().length,count=$('jcount');count.textContent='';
  const meter=(name,n,of)=>{const m=el('span','jm');m.append(el('span','',`${name} ${n}/${of}`),bar(n,of));return m};
- count.append(meter('Flowers',found(),flowers),meter('Finds',findsGot(),FINDS.length),el('span','jd',`Day ${S.day} · ${S.coins} coins`));/* perfect.js counts them: shown here as a third meter, in gold */
+ count.append(meter('Flowers',found(),flowers),meter('Finds',findsGot(),findList().length),el('span','jd',`Day ${S.day} · ${S.coins} coins`));/* perfect.js counts them: shown here as a third meter, in gold */
  if(extra){const m=meter('★ Perfect',perfectCount(),flowers);m.id='jperfect';count.insertBefore(m,count.querySelector('.jd'))}
  if(jTab==='cl'){const w=grid.querySelector('.club');if(!w)return;
   for(const h of[...w.querySelectorAll('h3')])if(h.textContent==='Garden visitors'||h.textContent==='Shell collection'){h.nextElementSibling.remove();h.remove()}}}}
