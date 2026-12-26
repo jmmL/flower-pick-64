@@ -10170,8 +10170,10 @@ function mkTorch(){const g=new T.Group(),wax=L(0xf2d27a,{emissive:0x3a2800});
 /* a soft pool of light on the grass round each of them, in place of a real lamp apiece */
 const poolM=new T.MeshBasicMaterial({map:glowT,color:0xff9a3c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.25,polygonOffset:true,polygonOffsetFactor:-3});
 /* the Professor comes down from his tree for it; this is the torch he carries */
-const OWL_TORCH=mkTorch();OWL_TORCH.position.set(.56,.78,.42);OWL_TORCH.scale.setScalar(.9);OWL_TORCH.visible=false;OWL.add(OWL_TORCH);
-const poolG=new T.PlaneGeometry(5,5).rotateX(-Math.PI/2),pools=Array.from({length:4},()=>{const m=M(poolG,poolM);m.visible=false;m.renderOrder=2;scene.add(m);return m});
+/* made on the first walk, so that nothing is held for it until then */
+let OWL_TORCH=null;
+const owlTorch=()=>{if(!OWL_TORCH){OWL_TORCH=mkTorch();OWL_TORCH.position.set(.56,.78,.42);OWL_TORCH.scale.setScalar(.9);OWL.add(OWL_TORCH)}OWL_TORCH.visible=true;return OWL_TORCH};
+const pools=Array.from({length:4},()=>{const m=M(aoG,poolM);m.scale.set(5,1,5);m.visible=false;m.renderOrder=2;scene.add(m);return m});
 
 /* the way round, and what is said at each stop */
 const walkStops=()=>[
@@ -10193,8 +10195,8 @@ const flamesOn=()=>TW.torches.forEach(t=>{const{flame,glow}=t.userData,k=Math.si
 function walkBegin(){const stops=walkStops(),start=cot(0,7),dir=Math.atan2(stops[0].x-start.x,stops[0].z-start.z),dx=Math.sin(dir),dz=Math.cos(dir);
  const trail=Array.from({length:40},(_,i)=>({x:start.x-dx*i*.35,z:start.z-dz*i*.35}));
  flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-start.x,f.z-start.z)<6){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
- owlMode='fair';OWL.visible=true;OWL_TORCH.visible=true;bee.st='off';bee.t=20;
- TW={at:0,stops,trail,torches:[OWL_TORCH],busy:false,
+ owlMode='fair';OWL.visible=true;bee.st='off';bee.t=20;
+ TW={at:0,stops,trail,torches:[owlTorch()],busy:false,
   who:[{A:PART,d:2.2},{A:MAG,d:4.1},{o:HOOT,d:6},{b:buns[0],d:7.8},{b:buns[1],d:9.2}]};
  standHere(start,dir);
  for(const A of[HERO,PART,MAG])TW.torches.push(give(A,mkTorch()));
