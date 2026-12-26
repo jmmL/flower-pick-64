@@ -96,3 +96,12 @@ part(jug,new T.LatheGeometry([[.001,0],[.1,0],[.145,.08],[.135,.17],[.085,.24],[
 part(jug,new T.TorusGeometry(.1,.018,7,14,Math.PI),blue,-.115,.17,0).rotation.z=Math.PI/2;
 part(jug,new T.TorusGeometry(.14,.009,5,24).rotateX(Math.PI/2),china,0,.115,0);
 return g}
+/* an apple about .84 across, round its middle */
+const appleGeo=(green)=>turnedGeo((green?[0x6f9430,0x7aa838,0x8cbc3c,0x9ccc44,0xb4d850,0xc6dc62,0xa8c844,0x7c9a34]:[0xc22c2c,0xc22c2c,0xd83a30,0xe04a38,0xee6a48,0xf08a50,0xe0583c,0xc23830]).map((c,i)=>[...[[.001,-.3],[.16,-.36],[.34,-.24],[.42,0],[.39,.2],[.27,.32],[.1,.31],[.001,.25]][i],c]),
+{seg:30,warp:(x,y,z,a)=>{const k=1+.035*Math.cos(a*5);return[x*k,y,z*k]}});
+
+/* a ribbed pumpkin about 1.1 across, round its middle, with a twisted stalk */
+const pumpkinGeo=(()=>{let geo;return()=>{if(geo)return geo;const o=0xf28a1c,body=turnedGeo([[.001,-.34,o],[.3,-.38,o],[.52,-.2,o],[.55,.06,o],[.46,.3,o],[.22,.38,o],[.001,.32,o]],{seg:72,
+warp:(x,y,z,a)=>{const k=1+.1*(Math.pow(Math.abs(Math.sin(a*4.5)),.6)-.7);return[x*k,y,z*k]},col:(c,a)=>shade(c,.82+.18*Math.pow(Math.abs(Math.sin(a*4.5)),.5))});
+const stalk=tint(tubeGeo([[0,.3,0],[.01,.47,0],[.1,.56,.01]],.055,8),0x6c7a34),curl=tint(tubeGeo([[0,.36,.02],[.14,.43,.08],[.24,.38,.1],[.19,.33,.11],[.16,.38,.11]],.012,20),0x7a9a3c);
+return geo=merge([body,stalk,curl])}})();
