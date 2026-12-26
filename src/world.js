@@ -292,22 +292,25 @@ stallHats.position.set(0,1.08,0);g.add(stallHats);
 g.position.set(STALL.x,0,STALL.z);g.rotation.y=CYAW+.35;shad(g,true);ao(g,0,0,1.8,.9,.4);scene.add(g);cols.push({x:STALL.x,z:STALL.z,r:1.4});weld(g,[stallHats])}
 /* maypole */
 const maypole=new T.Group(),mpWrap=new T.Group();let mpWrapMesh;
-{const pole=M(new T.CylinderGeometry(.12,.16,5,12),L(0xfff6e6));pole.position.y=2.5;maypole.add(pole);
-const fin=M(Sph(.22,14,10),Ph(0xf2c25c,{shininess:90,specular:0xffffff}));fin.position.y=5.15;maypole.add(fin);
-const wr=M(new T.TorusGeometry(.42,.09,8,32),L(0x5c8a3c));wr.rotation.x=Math.PI/2;wr.position.y=4.8;maypole.add(wr);
-const on=(geo,m,x,y,z)=>{const o=M(geo,m);o.position.set(x,y,z);maypole.add(o);return o},leafM=L(0x74ac4c),eyeY=L(0xf6cc3c),petals=[0xe0604c,0xfbf8f2,0x6f94d6,0xeea0b8].map(c=>L(c)),petal=Sph(.062,8,6);
-for(let i=0;i<22;i++){const a=i/22*Math.PI*2,l=on(Sph(.09,8,6),leafM,Math.cos(a)*.47,4.8+Math.sin(i*2.6)*.09,Math.sin(a)*.47);l.scale.set(1.3,.3,.7);l.rotation.set(Math.sin(i)*.8,-a+i,Math.cos(i*1.7)*.7)}
-for(let i=0;i<10;i++){const a=i/10*Math.PI*2,b=new T.Group();b.position.set(Math.cos(a)*.52,4.82+(i%2?.07:-.04),Math.sin(a)*.52);b.rotation.set(Math.PI/2,0,a-Math.PI/2,'YXZ');b.rotation.set(0,Math.PI/2-a,0);maypole.add(b);
-for(let k=0;k<5;k++){const t=k/5*Math.PI*2,p=M(petal,petals[i%4]);p.position.set(Math.cos(t)*.07,Math.sin(t)*.07,0);p.scale.z=.5;b.add(p)}const e=M(petal,eyeY);e.position.z=.035;e.scale.setScalar(.8);b.add(e)}
-for(let i=0;i<8;i++){const a=(i+.5)/8*Math.PI*2,x=Math.cos(a),z=Math.sin(a),c=[0xe8845f,0xf2c25c,0x6f94d6,0xeea0b8][i%4];
-on(tubeGeo([[x*.45,4.75,z*.45],[x*.66,4.3,z*.66],[x*.6,3.85,z*.6],[x*.74,3.4,z*.74]],.026,12),L(c),0,0,0)}
-/* a painted spiral winding up the pole */
-on(tubeGeo(Array.from({length:41},(_,i)=>{const t=i/40,a=t*Math.PI*10,r=.16-.035*t;return[Math.cos(a)*r,.2+t*4.5,Math.sin(a)*r]}),.022,160),L(0xe8667a),0,0,0);
-const wT=stripeT(['#e8845f','#f2c25c','#6f94d6','#eea0b8'],64);wT.repeat.set(2,3);
-mpWrapMesh=M(new T.CylinderGeometry(.17,.19,4.2,14,1,true).translate(0,-2.1,0),L(0xffffff,{map:wT}));mpWrap.add(mpWrapMesh);mpWrap.position.y=4.7;mpWrap.scale.y=.001;maypole.add(mpWrap);
-const base=M(new T.CylinderGeometry(.5,.6,.2,14),L(0xcbbfa8));base.position.y=.1;maypole.add(base);
+{const on=(geo,m,x=0,y=0,z=0)=>{const o=M(geo,m);o.position.set(x,y,z);maypole.add(o);return o};
+/* after the one in Welford-on-Avon: tall and slim (proportions fudged), striped red, white and blue, a dark green iron foot on a
+   round stone green, and a running fox for a weathervane. The ribbons tie on part of the way up. */
+const poleT=stripeT(['#c8342c','#fbf6ec','#27397a','#fbf6ec'],64);poleT.repeat.set(1,5.5);
+on(new T.CylinderGeometry(.12,.16,4.7,14),L(0xffffff,{map:poleT}),0,3.35);
+const iron=L(0x2c7048),gold=Ph(0xf2c25c,{shininess:90,specular:0xffffff});
+on(new T.CylinderGeometry(.16,.34,1.2,8),iron,0,.8);on(new T.TorusGeometry(.17,.035,8,20),iron,0,1.4).rotation.x=Math.PI/2;
+on(new T.TorusGeometry(.16,.045,8,24),gold,0,4.98).rotation.x=Math.PI/2;
+on(Sph(.2,14,10),gold,0,5.82);on(new T.CylinderGeometry(.03,.03,.6,6),iron,0,6.12);
+for(const r of[0,Math.PI/2]){const o=on(new T.CylinderGeometry(.018,.018,.8,6),iron,0,6.05);o.rotation.set(0,r,Math.PI/2,'YXZ')}
+for(const[x,z]of[[.4,0],[-.4,0],[0,.4],[0,-.4]])on(Sph(.045,8,6),gold,x,6.05,z);
+/* the fox, nose to +x, brush streaming out behind */
+const fox=new T.Shape();[[.62,.12],[.44,.17],[.42,.3],[.33,.2],[.12,.19],[-.1,.17],[-.26,.2],[-.46,.34],[-.66,.33],[-.72,.24],[-.56,.14],[-.32,.06],[-.3,-.02],[-.5,-.14],[-.46,-.18],[-.2,-.05],[0,.0],[.2,-.01],[.42,-.17],[.48,-.14],[.34,.03],[.46,.07]].forEach(([x,y],i)=>i?fox.lineTo(x,y):fox.moveTo(x,y));
+on(new T.ExtrudeGeometry(fox,{depth:.05,bevelEnabled:false}).translate(0,0,-.025).scale(.8,.8,1),Ph(0xe0903c,{shininess:60,specular:0xffe0a0}),0,6.4);
+const wT=stripeT(['#e8845f','#f2c25c','#6f94d6','#eea0b8'],64);wT.repeat.set(2,1.4);
+mpWrapMesh=M(new T.CylinderGeometry(.155,.175,1.9,14,1,true).translate(0,-.95,0),L(0xffffff,{map:wT}));mpWrap.add(mpWrapMesh);mpWrap.position.y=4.95;mpWrap.scale.y=.001;maypole.add(mpWrap);
+on(new T.CylinderGeometry(1,1.08,.22,22),L(0xcbbfa8),0,.11);on(new T.CylinderGeometry(.82,.82,.05,22),L(0x86b04e),0,.23);
 maypole.position.set(MP.x,0,MP.z);maypole.visible=false;shad(maypole);scene.add(maypole);weld(maypole,[mpWrap])}
-const mpCol={x:MP.x,z:MP.z,r:.45,off:1};cols.push(mpCol);
+const mpCol={x:MP.x,z:MP.z,r:1.1,off:1};cols.push(mpCol);
 /* science fair props */
 const fair=new T.Group();
 {const tbl=M(new T.BoxGeometry(3.4,.08,1),L(0xb88a5a));tbl.position.y=.9;fair.add(tbl);
