@@ -103,7 +103,7 @@ harebell:"Somebody small and hoppy knows where something blue hides. But they on
 async function buyHint(){const pool=flowerList().filter(s=>inSeason(s)&&!S.journal[s.id]&&(!s.sea||hasMask()));if(!pool.length){await say([[SM,"You've found every flower there is this season! You're a real naturalist, Gus."],[SE,'Try the other season! Ask the snow!']]);return}
 if(S.coins<10){await say([[SM,'Hints cost ten coins. Club rules.'],[SG,'Five.'],[SM,"Ten. Don't start."]]);return}
 const s=pool.sort((a,b)=>a.r-b.r)[S.hintN%pool.length];S.hintN++;S.coins-=10;sfx.coin();updHud();save();
-await say([[SM,'Ten coins, thank you. Okay, lean in...'],[SM,HINTS[s.id]],[SE,"Shh! It's a secret!"]])}
+await say([[SM,'Ten coins, thank you. Okay, lean in...'],[SM,HINTS[s.id]],[SE,"Shh! It's a secret!"]]);await petSiteTale()}
 async function sellFlow(){if(!S.satchel.length){await say([[SM,"Your satchel's empty, Gus! Go and find some flowers."]]);return}
 /* stay at the page until there is nothing left, or Done */
 while(S.satchel.length){const i=await pickSale();if(i<0)return;await haggle(i)}}

@@ -219,6 +219,8 @@ const FISH=[
 {n:'Two-banded seabream',c:3,len:1,deep:.46,tail:0xe0c850,fin:0x6a6a60,how:'roam',y:-2.4,sp:.7,coat:(u,v)=>between(u,.25,.36)||between(u,.78,.9)?0x1c1a22:v>.55?0x9a9a88:0xdcdcd0},
 /* bogue: slim silver-green, in a big quick school near the top */
 {n:'Bogue',c:18,len:.55,deep:.24,tail:0x9ab880,fin:0xc0d0a8,how:'school',y:-.95,sp:1.9,at:[-3,-6],coat:(u,v)=>v>.55?0x5a9068:v>.15&&v<.4?0xf0d858:v<-.3?0xffffff:0xbcdce8},
+/* black shubunkin: a fancy goldfish, black with orange and white patches. One, roaming, by the rocks */
+{n:'Black shubunkin',c:1,len:1.1,deep:.42,tail:0x1c1c20,fin:0xf0a050,how:'roam',y:-1.6,sp:.8,coat:(u,v)=>Math.sin(u*9+v*5)>.5?0xf08a30:Math.sin(u*6-v*7)>.62?0xf4f0e8:v>.4?0x2a2a30:0x161618},
 /* red mullet, nosing along the sand */
 {n:'Red mullet',c:2,len:.85,deep:.28,tail:0xf0a090,fin:0xe8c060,how:'floor',y:-2.95,sp:.5,coat:(u,v)=>v<-.4?0xfff0e0:Math.abs(v)<.14?0xf0d040:0xe06458}];
 const dummy=new T.Object3D(),all_=[];
