@@ -31,11 +31,21 @@ const geo=clay.mesh(P,{cell:.022});duckB.add(M(geo,clay.skin));
 duckBend=clay.rig(geo,{head:{at:PIV,w:(x,y,z)=>clay.ss(0,.32,(y-.38)+(z-.3)*.5)}});
 duckNeck.position.set(...PIV);duckB.add(duckNeck);const head=new T.Group();head.position.set(-PIV[0],-PIV[1],-PIV[2]);duckNeck.add(head);
 const bill=Ph(0xf29a28,{shininess:50}),dark=Ph(0x1a0f0a,{shininess:120,specular:0x999999});
-prop(head,Sph(1,16,10),bill,0,.745,.63).scale.set(.095,.042,.13);
+prop(head,Sph(1,16,10),bill,0,.748,.62).scale.set(.084,.044,.12);
+/* a broad flat end to the bill, a dark nail at its tip and two nostrils */
+prop(head,Sph(1,16,10),bill,0,.74,.695).scale.set(.093,.027,.07);prop(head,Sph(1,8,6),Ph(0xc86a18),0,.752,.755).scale.set(.028,.012,.02);
+for(const s of[-1,1])prop(head,Sph(.009,6,5),dark,s*.028,.784,.66);
 duckJaw.position.set(0,.715,.54);head.add(duckJaw);prop(duckJaw,Sph(1,12,8),Ph(0xd87a18),0,-.008,.08).scale.set(.072,.022,.095);
 for(const s of[-1,1]){prop(head,Sph(.034,12,10),dark,s*.14,.815,.545);prop(head,Sph(.01,6,5),B(0xffffff),s*.148,.828,.574)}
-/* feet only show when the pond is frozen and it has to stand about */
-for(const s of[-1,1]){prop(duckFeet,new T.CylinderGeometry(.03,.03,.2,6),bill,s*.13,-.05,0);prop(duckFeet,Sph(1,10,6),bill,s*.13,-.14,.07).scale.set(.09,.025,.14)}
+/* folded wings, three rows of long feathers each, and the curl over the tail */
+const quill=[0xfdf8ea,0xf0e4c8,0xdccba6].map(c=>L(c));
+for(const s of[-1,1])[[.388,.355,-.17,.16],[.383,.3,-.23,.19],[.362,.25,-.27,.17]].forEach(([x,y,z,len],i)=>{const f=prop(duckB,Sph(1,12,8),quill[i],s*x,y,z);f.scale.set(.022,.036,len);f.rotation.set(.2,s*.27,0,'YXZ')});
+prop(duckB,new T.TubeGeometry(new T.CatmullRomCurve3([[0,.47,-.6],[0,.57,-.68],[0,.64,-.655],[0,.635,-.585],[0,.59,-.575]].map(p=>new T.Vector3(...p))),16,.019,6,false),quill[0],0,0,0);
+/* webbed feet, which only show when the pond is frozen and it has to stand about */
+{const w=new T.Shape();w.moveTo(-.025,-.04);[[-.12,.17],[-.055,.14],[0,.21],[.055,.14],[.12,.17],[.025,-.04]].forEach(p=>w.lineTo(...p));
+const web=new T.ExtrudeGeometry(w,{depth:.022,bevelEnabled:false}).rotateX(Math.PI/2),toe=new T.CylinderGeometry(.011,.011,1,6).rotateX(Math.PI/2);
+for(const s of[-1,1]){prop(duckFeet,new T.CylinderGeometry(.03,.03,.2,6),bill,s*.13,-.05,0);prop(duckFeet,web,bill,s*.13,-.125,.02);
+for(const[x,z]of[[-.12,.17],[0,.21],[.12,.17]]){const t=prop(duckFeet,toe,Ph(0xd87a18),s*.13+x/2,-.125,.02+z/2);t.scale.z=Math.hypot(x,z);t.rotation.y=Math.atan2(x,z)}}}
 duckB.add(duckFeet);duckG.add(duckB);duckG.scale.setScalar(1.5);shad(duckG);scene.add(duckG)}
 
 /* --- duckweed: a few flat, quiet patches. It gets eaten and grows back --- */
