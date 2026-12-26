@@ -200,15 +200,6 @@ function findIcon(c,f,have){const g=c.getContext('2d'),W=c.width;g.clearRect(0,0
  else{g.beginPath();g.arc(48,48,32,0,7);fill('#8fb3c4');g.beginPath();g.arc(48,39,9,0,7);g.moveTo(43,45);g.lineTo(39,66);g.lineTo(57,66);g.lineTo(53,45);g.closePath();g.fillStyle='#3a241a';g.fill()}
  g.restore()}
 
-let findSel=null;
-function renderFinds(grid,det){const at=grid.dataset.tab==='fi'?grid.scrollTop:0;grid.dataset.tab='fi';grid.innerHTML='';det.innerHTML='';det.hidden=false;
- let group='';for(const f of FINDS){const have=!!notes()[f[0]];if(f[1]!==group){group=f[1];const h=document.createElement('h3');h.className='fgroup';const list=FINDS.filter(x=>x[1]===group);h.textContent=`${GROUPS[group][0]} · ${list.filter(x=>notes()[x[0]]).length} of ${list.length}`;grid.appendChild(h)}
-  const d=document.createElement('button');d.className='jc'+(findSel===f[0]?' sel':'');d.dataset.find=f[0];const c=document.createElement('canvas');c.width=c.height=104;findIcon(c,f,have);const n=document.createElement('div');n.textContent=have?findName(f):'???';d.append(c,n);
-  d.addEventListener('click',()=>{findSel=f[0];renderFinds(grid,det)});grid.appendChild(d)}
- grid.scrollTop=at;
- const f=FINDS.find(x=>x[0]===findSel)||FINDS.find(x=>notes()[x[0]])||FINDS[0],have=!!notes()[f[0]],pic=document.createElement('canvas');pic.className='art';pic.width=pic.height=192;findIcon(pic,f,have);
- const b=document.createElement('b');b.textContent=have?findName(f):'???';det.append(pic,b,document.createElement('br'));det.scrollTop=0;
- det.append(have?`${f[1]==='hat'?'A hat of your own.':f[3]} Noted on day ${notes()[f[0]]}.`:`Not yet. ${GROUPS[f[1]][1]}`)}
 const tFi=document.createElement('button');tFi.id='tFi';tFi.textContent='Finds';$('tCl').before(tFi);
 tFi.addEventListener('click',()=>{jTab='fi';jSel=0;renderJournal()});
 {const before=renderJournal;renderJournal=()=>{tFi.hidden=!S.ng;if(jTab==='fi'&&!S.ng)jTab='fl';tFi.setAttribute('aria-pressed',jTab==='fi');
@@ -216,8 +207,7 @@ tFi.addEventListener('click',()=>{jTab='fi';jSel=0;renderJournal()});
   if(jTab==='fi')renderFinds($('jgrid'),$('jdet'))}}}
 /* a badge for the game that came before */
 {const before=renderClub;renderClub=(grid,det)=>{before(grid,det);const list=grid.querySelector('.badges');if(!S.ng||!list)return;const d=document.createElement('div');d.className='bd';const i=document.createElement('i');i.style.background='#e8845f';d.append(i,'First journal finished');list.appendChild(d)}}
-document.head.appendChild(document.createElement('style')).textContent=`.fgroup{grid-column:1/-1;margin:6px 0 0;font-weight:800;font-size:16px;color:var(--l-heading)}
-/* a sixth tab and a longer menu on the narrowest phones */
+document.head.appendChild(document.createElement('style')).textContent=`/* a sixth tab and a longer menu on the narrowest phones */
 @media(max-width:359px){.jtabs{gap:3px}.jtabs button{font-size:13px;padding-left:1px;padding-right:1px}}
 @media(max-width:700px) and (max-height:600px){#tmenu button{font-size:15px;padding-left:22px;padding-right:4px}}`;
 
