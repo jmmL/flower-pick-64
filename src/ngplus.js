@@ -62,6 +62,7 @@ async function ngTalkKids(){if(storyDue())return storyMoment();
  while(rankDue()>S.rank){if(await ngRank(S.rank+1)==='exit')return}
  if(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1){S.q.fairAsk=1;save();await say([[SM,"Erika, it's the Junior Science Fair soon. Professor Hoot is judging."],[SM,"Last year I brought a rock. This year I want a PERFECT specimen. Three stars or rarer."],[SE,"I'll find it. You can hold the jar."]])}
  else if(!S.q.crownAsk&&found()>=5){S.q.crownAsk=1;save();const need=CROWN[season].map(id=>SPI[id].name);await say([[SE,'Magnús, I want to make a flower crown.'],[SM,`You'd need a ${need.slice(0,-1).join(', ')} and a ${need[need.length-1]}. Then I suppose there has to be a maypole.`],[SE,'And EVERYONE has to dance.']])}
+ else if(!S.seen.perf){S.seen.perf=1;save();await say([[SM,"You're a Grand Naturalist already, so here is the grown-up part. Every flower has a PERFECT one."],[SM,"A bud that glints gold is going to be Perfect. Wait till it's wide open."],[SM,"Or plant one and water it on three different days. Perfect things like being looked after."],[SE,'Like me.'],[SM,'You get a gold star in your journal for each one.']])}
  else await say([[SM,pickOne(['How is the journal going?','Found anything good? Show me.','Has Gus got all your pocket money yet?','I am guarding the blanket. It is important work.'])]]);
  for(;;){const o=[];
   if(S.q.crownAsk&&!S.q.crownDone)o.push(['Make the flower crown',ngCrown]);
@@ -221,7 +222,7 @@ function renderFinds(grid,det){const at=grid.dataset.tab==='fi'?grid.scrollTop:0
 const tFi=document.createElement('button');tFi.id='tFi';tFi.textContent='Finds';$('tCl').before(tFi);
 tFi.addEventListener('click',()=>{jTab='fi';jSel=0;renderJournal()});
 {const before=renderJournal;renderJournal=()=>{tFi.hidden=!S.ng;if(jTab==='fi'&&!S.ng)jTab='fl';tFi.setAttribute('aria-pressed',jTab==='fi');
- before();if(S.ng){$('jcount').textContent=`New Game+ · ${found()} of ${SP.length} species · ${findsGot()} of ${FINDS.length} finds · ${S.coins} coins · Day ${S.day}`;
+ before();if(S.ng){$('jcount').textContent=`New Game+ · ${found()} of ${flowerList().length} species · ${findsGot()} of ${FINDS.length} finds · ${S.coins} coins · Day ${S.day}`;
   if(jTab==='fi')renderFinds($('jgrid'),$('jdet'))}}}
 /* a badge for the game that came before */
 {const before=renderClub;renderClub=(grid,det)=>{before(grid,det);const list=grid.querySelector('.badges');if(!S.ng||!list)return;const d=document.createElement('div');d.className='bd';const i=document.createElement('i');i.style.background='#e8845f';d.append(i,'First journal finished');list.appendChild(d)}}
