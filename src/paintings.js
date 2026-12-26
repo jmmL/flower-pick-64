@@ -1,4 +1,4 @@
-/* ===== Gus's three ways of painting =====
+/* ===== Gus's three ways of painting, and Erika's fourth =====
    Each style turns the same captured view into a picture, on the CPU with a 2D canvas (no shaders, so every
    phone paints alike). A view is {W,H,col,ink}: the pixels without the game's outlines, and with them.
    To change one, edit its paint(); to add or swap one, edit the PAINTINGS list at the bottom. */
@@ -93,4 +93,40 @@ const relief=blur(H_,W,H,1);
 return put(W,H,(i,x,y,p)=>{const a=Math.max(0,y-1)*W+Math.max(0,x-1),b=Math.min(H-1,y+1)*W+Math.min(W-1,x+1),lit=1+clamp((relief[a]-relief[b])/210,-.2,.22)+(weave[i]-.5)*.05;
  for(let k=0;k<3;k++)p[k]=c[i*4+k]*lit+(lit>1.06?(lit-1.06)*150:0)})}
 
-return[{id:'charcoal',name:'Charcoal',clearAir:true,paint:charcoal},{id:'water',name:'Watercolour',paint:watercolour},{id:'oil',name:'Oils',paint:oil}]})();
+/* --- wax crayon, New Game+ only: a box of sixteen colours scribbled back and forth on white paper,
+   waxy where the paper stands up and bare where it dips, fat wobbly outlines and a sun drawn in the corner --- */
+const BOX=[[252,250,242],[255,214,40],[250,140,35],[226,58,52],[240,130,170],[142,86,184],[52,92,196],[92,176,236],[34,128,72],[126,190,58],[158,210,52],[48,98,56],[138,86,50],[222,172,112],[150,150,160],[52,44,60]];
+function crayon(v){const{W,H}=v,n=W*H,flat=kuwahara(v.col,W,H,4),lines=lineMask(v),night=step(125,65,blur(lumOf(v.col),W,H,8).sort()[n>>1]);
+const wx=noise(W,H,24),wy=noise(W,H,24),jx=noise(W,H,5),jy=noise(W,H,5),tooth=noise(W,H,2.4),fine=noise(W,H,1.2),press=noise(W,H,40);
+/* a child presses harder and picks brighter than the world really is */
+const pick=new Uint8Array(n);for(let i=0;i<n;i++){const r=flat[0][i],g=flat[1][i],b=flat[2][i],m=(r+g+b)/3,lift=1+.3*night,R=clamp((m+(r-m)*1.3)*lift,0,255),G=clamp((m+(g-m)*1.3)*lift,0,255),B=clamp((m+(b-m)*1.3)*lift,0,255);
+ let best=1e9;for(let k=0;k<BOX.length-1;k++){const c=BOX[k],dr=R-c[0],dg=G-c[1],db=B-c[2],rm=(R+c[0])/2,d=(2+rm/256)*dr*dr+4*dg*dg+(2+(255-rm)/256)*db*db;if(d<best){best=d;pick[i]=k}}}
+/* long streaks, one sheet of them for each direction of the hand */
+const long=Math.ceil(Math.hypot(W,H))+4,along=noise(long,long,3),gaps=noise(long,long,13);
+const angles=BOX.map((c,k)=>-.9+(k*.61%1.5));
+const at=(x,y)=>clamp(y|0,0,H-1)*W+clamp(x|0,0,W-1);
+const pic=put(W,H,(i,x,y,p)=>{
+ /* the colouring wanders over its lines */
+ const j=at(x+(wx[i]-.5)*9+(jx[i]-.5)*4,y+(wy[i]-.5)*9+(jy[i]-.5)*4),k=pick[j],c=BOX[k];
+ const a=angles[k],ca=Math.cos(a),sa=Math.sin(a),u=x*ca+y*sa+long/2-(W*ca+H*sa)/2,w=y*ca-x*sa+long/2-(H*ca-W*sa)/2;
+ /* squeeze along the stroke, so the noise draws out into streaks */
+ const q=clamp(w*.8|0,0,long-1)*long+clamp(u/9|0,0,long-1),s=along[q]*.7+gaps[clamp(w|0,0,long-1)*long+clamp(u/3|0,0,long-1)]*.3;
+ const wax=clamp((s-.5)*2.6+(tooth[i]-.5)*.9+(fine[i]-.5)*.5+(press[i]-.5)*.5+.9,0,1),cover=k?step(.12,.62,wax):0;
+ const paper=250+(fine[i]-.5)*10+(tooth[i]-.5)*6,shade=1+(s-.5)*.34;
+ for(let m=0;m<3;m++)p[m]=lerp(paper-(m===2?9:m),c[m]*shade,cover*.96);
+ /* one fat dark line round everything, gone over a little crookedly */
+ const lx=x+(jx[i]-.5)*5,ly=y+(jy[i]-.5)*5,line=Math.max(lines[at(lx,ly)],lines[at(lx+1.6,ly)],lines[at(lx,ly+1.6)]);
+ const d=clamp(step(.15,.9,line)*(.45+1.1*tooth[i])*(.8+.4*press[i]),0,.88);
+ for(let m=0;m<3;m++)p[m]=lerp(p[m],BOX[BOX.length-1][m],d)});
+/* the sun (or the moon and stars) that every good drawing has in its corner */
+const g=pic.getContext('2d'),R=W*.085,cx=W-R*1.7,cy=R*1.7;g.lineCap=g.lineJoin='round';
+const wobble=(pts,col,wid)=>{g.strokeStyle=col;g.lineWidth=wid;g.globalAlpha=.9;for(let pass=0;pass<2;pass++){g.beginPath();pts.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x+rand(-1.8,1.8),y+rand(-1.8,1.8)));g.stroke()}g.globalAlpha=1};
+const scribble=(x,y,r,col)=>{const pts=[];for(let t=-r;t<=r;t+=3.4){const h=Math.sqrt(Math.max(0,r*r-t*t)),up=pts.length%2?h:-h;pts.push([x+t+up*.35,y+up])}wobble(pts,col,3.6)};
+const ring=(x,y,r,col,wid)=>wobble(Array.from({length:22},(_,i)=>[x+Math.cos(i/20*6.283)*r,y+Math.sin(i/20*6.283)*r]),col,wid);
+if(night){scribble(cx,cy,R*.8,'#fff0a0');ring(cx,cy,R*.8,'#fad028',3.5);
+ for(const[sx,sy]of[[W*.16,R],[W*.38,R*2.1],[W*.6,R*.9]])for(let k=0;k<3;k++){const a=k*1.047+.3,r=R*.42;wobble([[sx-Math.cos(a)*r,sy-Math.sin(a)*r],[sx+Math.cos(a)*r,sy+Math.sin(a)*r]],'#ffd628',2.6)}}
+else{scribble(cx,cy,R*.82,'#ffd628');ring(cx,cy,R*.82,'#fa8c23',3.5);
+ for(let k=0;k<10;k++){const a=k*.628+.2,far=R*(k%2?1.55:1.9);wobble([[cx+Math.cos(a)*R*1.15,cy+Math.sin(a)*R*1.15],[cx+Math.cos(a)*far,cy+Math.sin(a)*far]],'#fa8c23',4.5)}}
+return pic}
+
+return[{id:'charcoal',name:'Charcoal',clearAir:true,paint:charcoal},{id:'water',name:'Watercolour',paint:watercolour},{id:'oil',name:'Oils',paint:oil},{id:'crayon',name:'Crayon',plus:true,paint:crayon}]})();
