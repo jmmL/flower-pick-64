@@ -2668,7 +2668,7 @@ harebell:"Somebody small and hoppy knows where something blue hides. But they on
 async function buyHint(){const pool=flowerList().filter(s=>inSeason(s)&&!S.journal[s.id]&&(!s.sea||hasMask()));if(!pool.length){await say([[SM,"You've found every flower there is this season! You're a real naturalist, Gus."],[SE,'Try the other season! Ask the snow!']]);return}
 if(S.coins<10){await say([[SM,'Hints cost ten coins. Club rules.'],[SG,'Five.'],[SM,"Ten. Don't start."]]);return}
 const s=pool.sort((a,b)=>a.r-b.r)[S.hintN%pool.length];S.hintN++;S.coins-=10;sfx.coin();updHud();save();
-await say([[SM,'Ten coins, thank you. Okay, lean in...'],[SM,HINTS[s.id]],[SE,"Shh! It's a secret!"]])}
+await say([[SM,'Ten coins, thank you. Okay, lean in...'],[SM,HINTS[s.id]],[SE,"Shh! It's a secret!"]]);await petSiteTale()}
 async function sellFlow(){if(!S.satchel.length){await say([[SM,"Your satchel's empty, Gus! Go and find some flowers."]]);return}
 /* stay at the page until there is nothing left, or Done */
 while(S.satchel.length){const i=await pickSale();if(i<0)return;await haggle(i)}}
@@ -5180,6 +5180,8 @@ const FISH=[
 {n:'Two-banded seabream',c:3,len:1,deep:.46,tail:0xe0c850,fin:0x6a6a60,how:'roam',y:-2.4,sp:.7,coat:(u,v)=>between(u,.25,.36)||between(u,.78,.9)?0x1c1a22:v>.55?0x9a9a88:0xdcdcd0},
 /* bogue: slim silver-green, in a big quick school near the top */
 {n:'Bogue',c:18,len:.55,deep:.24,tail:0x9ab880,fin:0xc0d0a8,how:'school',y:-.95,sp:1.9,at:[-3,-6],coat:(u,v)=>v>.55?0x5a9068:v>.15&&v<.4?0xf0d858:v<-.3?0xffffff:0xbcdce8},
+/* black shubunkin: a fancy goldfish, black with orange and white patches. One, roaming, by the rocks */
+{n:'Black shubunkin',c:1,len:1.1,deep:.42,tail:0x1c1c20,fin:0xf0a050,how:'roam',y:-1.6,sp:.8,coat:(u,v)=>Math.sin(u*9+v*5)>.5?0xf08a30:Math.sin(u*6-v*7)>.62?0xf4f0e8:v>.4?0x2a2a30:0x161618},
 /* red mullet, nosing along the sand */
 {n:'Red mullet',c:2,len:.85,deep:.28,tail:0xf0a090,fin:0xe8c060,how:'floor',y:-2.95,sp:.5,coat:(u,v)=>v<-.4?0xfff0e0:Math.abs(v)<.14?0xf0d040:0xe06458}];
 const dummy=new T.Object3D(),all_=[];
@@ -7662,6 +7664,26 @@ body.sitting.settled #hud .tl,body.sitting.settled #hud .pad,body.sitting.settle
 body.sitting.settled #hud button{pointer-events:none}
 body.sitting.settled #hud .tr{opacity:.7}
 body.sitting:not(.settled) #hint{opacity:1}`;
+
+/* ===== small family touches (2026-12-26): the frogs that move in by the freezer for the winter, and Erika's bat ===== */
+/* Erika's lines are said by Magnús when she is the one playing, so New Game+ works too. */
+const erikaSays=t=>HERO===ERI?[SM,'Erika says: '+t]:[SE,t];
+
+/* --- winter: two frogs sit by the freezer behind the cottage, to keep warm. Nothing in summer or autumn. --- */
+{const q=cot(-3.2,-1.05),frogs=[[q.x-.4,q.z],[q.x+.42,q.z+.2]].map(([x,z])=>{const f=frogModel(),g=f.g;g.scale.setScalar(1);g.position.set(x,groundAt(x,z,0),z);g.rotation.y=CYAW;g.visible=false;scene.add(g);return{g,f,t:rand(0,4)}});
+perFrame.push(dt=>{const on=season==='winter'&&area==='top'&&mode!=='title';frogs.forEach(o=>{o.g.visible=on;if(!on)return;o.t+=dt;const t=o.t%4.2,c=t<.5?Math.sin(t/.5*Math.PI):0;o.f.throat.scale.set(1+c*.5,.7+c*.5,.7+c*.5)})});
+spot({x:q.x,z:q.z,r:2.2,label:'Hello',on:()=>season==='winter'&&area==='top',act:async()=>{
+ if(!S.q.frogWinter){S.q.frogWinter=1;save();await say(erikaSays('The frogs moved in by the freezer for the winter. They say it is to keep warm.').concat([[SM,'Frogs do not talk, Erika.']].concat(erikaSays('They do when you are quiet enough.'))));endTalk();return}
+ await narrate(pickOne(['The frogs are very warm, by their standards. The freezer hums at them.','One frog opens an eye, decides you are not a fly, and shuts it again.']))}});}
+
+/* --- the freezer's warm-up line, and Erika's bat: she is sure one flew into the rock with the key under it. It did not. --- */
+{const KEYROCK={x:HILL.x-1.75,z:HILL.z+.25}; /* the rock with the key under it, as rockery.js places it */
+perFrame.push(()=>{if(S.q.bat||q4().key||area!=='top'||mode!=='play')return;if(Math.hypot(pl.x-KEYROCK.x,pl.z-KEYROCK.z)>4.5)return;
+ S.q.bat=1;save();say(erikaSays('A bat flew into that rock! I saw it go straight in. Something is under there, I am sure of it.')).then(endTalk)})}
+
+/* --- the pet website: Erika's one-time story, after the first hint is bought. Base game only, Gus is the player. --- */
+async function petSiteTale(){if(S.q.petSite||HERO!==GUS)return;S.q.petSite=1;save();
+ await say([[SE,'Ten coins is a lot! My friend gave away ALL of hers on a website about raising digital pets.'],[SM,'How did she do that?'],[SE,'She shared her password with somebody. Then they were gone, gone, GONE. Keep yours secret, Gus.']])}
 
 /* ===== wardrobe: what Erika and Magnús have to wear, and when. Outfit C is each one's favourite ===== */
 const WARDROBE={
