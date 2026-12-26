@@ -205,7 +205,7 @@ for(const d of digs)if(d.on)add('dig',Math.hypot(d.x-pl.x,d.z-pl.z),1.3,{d});
 for(const t of TUN)add('tunnel',Math.hypot(t.x-pl.x,t.z-pl.z),1.1,{t});
 gardenSpots.forEach((s,i)=>add(S.garden.some(g=>g.i===i)?'tend':'plant',Math.hypot(s.x-pl.x,s.z-pl.z),.55,{i}));
 for(const cl of clovers)if(cl.on)add('clover',Math.hypot(cl.x-pl.x,cl.z-pl.z),1.1,{cl});
-if(clover>0)for(const b of buns)if(b.st!=='lead'&&b.st!=='wait'&&b.st!=='munch'&&b.st!=='cut')add('feed',Math.hypot(b.x-pl.x,b.z-pl.z),1.8,{b});
+if(clover>0)for(const b of buns)if(!b.lop&&b.st!=='lead'&&b.st!=='wait'&&b.st!=='munch'&&b.st!=='cut')add('feed',Math.hypot(b.x-pl.x,b.z-pl.z),1.8,{b});
 for(const sp of SPOTS)if(sp.on())add('spot',Math.hypot(sp.x-pl.x,sp.z-pl.z),sp.r,{sp});
 if(kidsHere())add('talk',Math.min(Math.hypot(MAG.x-pl.x,MAG.z-pl.z),S.ng?99:Math.hypot(PART.x-pl.x,PART.z-pl.z)),2.4,{});
 c.sort((a,b)=>a.s-b.s);near=c[0]||hatAct();setLabels()}

@@ -34,6 +34,7 @@ bluebell:'In spring, go to Oak Wood and look beside the big trees at its four co
 blossom:'In spring, stand right beside a tree and jump. If nothing falls, wait a moment and hop again.',
 dandelion:'In spring, search the meadow between the Cottage and the Great Oak. It is not always up.',
 magnolia:'In spring, climb The Hill at daybreak. It closes again soon after sunrise.',
+bluepoppy:'In spring, climb The Hill after dark and look among the rocks. It does not come every night, so try again the next one.',
 michaelmas:'In autumn, shaggy purple daisies grow all over the open meadow.',
 saffron:'In autumn, pink goblets with no leaves grow all over the open meadow.',
 heather:'In autumn, walk out to Heather Moor, beside Far Rock.',
