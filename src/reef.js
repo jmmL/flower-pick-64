@@ -4,7 +4,7 @@
    floor. Positions below are written as (x across the screen, z towards you). */
 const RF={x:0,z:640,r:13,floor:-3.2},rAt=(x,z)=>rvA(RF.x,RF.z,x,z);
 const BAY={x:23,z:44},SHORE=shoreAt(62.4,4),PRICE=60;
-const hasMask=()=>!!S.q.snork||playAs==='erika';
+const hasMask=()=>!!S.q.snork||(playAs==='erika'&&!S.ng);
 
 /* --- three seaweeds to pick --- */
 [{id:'padina',name:"Peacock's Tail",lat:'Padina pavonica',r:1,s:'b',col:0xf0e2b4,cen:0x9a8a4a,cm:8,where:'On the floor of the coral reef',desc:'A seaweed rolled into little fans, striped like a peacock feather.'},
