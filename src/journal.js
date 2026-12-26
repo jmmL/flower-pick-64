@@ -80,7 +80,8 @@ document.head.appendChild(document.createElement('style')).textContent=`
 .stamp{position:absolute;right:-3px;top:4px;padding:0 6px;border:2px solid var(--l-accent);border-radius:6px;background:var(--l-paper);color:var(--l-heading);font-size:14px;transform:rotate(9deg)}
 /* two chapters across on a phone, and finds three across */
 @media(max-width:600px){#jgrid[data-view=index]{grid-template-columns:repeat(2,minmax(0,1fr));min-height:272px}}
-@media(max-width:360px){#jgrid .chap canvas{width:48px;height:48px}#jgrid .chap .nm{font-size:18px}.jm{min-width:0}#jour.ng #jcount{gap:2px 9px}}
+@media(max-width:420px){.jm{min-width:0}#jour.ng #jcount{gap:2px 9px}}
+@media(max-width:360px){#jgrid .chap canvas{width:48px;height:48px}#jgrid .chap .nm{font-size:18px}}
 @media(max-height:600px) and (orientation:portrait){#jgrid[data-view=index]{min-height:232px}#jgrid .chap canvas{width:40px;height:40px}}
 @media(orientation:landscape) and (max-height:500px){#jgrid[data-view=index]{grid-area:3/1/4/3;grid-template-columns:repeat(4,minmax(0,1fr))}.jp:has(#jgrid[data-view=index]) .jf{grid-column:1/-1}
 #jgrid .chap canvas{width:40px;height:40px}#jgrid .chap{padding:6px}#jgrid .chap .nm{font-size:18px}
