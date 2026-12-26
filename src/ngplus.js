@@ -133,6 +133,7 @@ perFrame.push(()=>{if(!S.ng){for(const id in eriHats)eriHats[id].visible=false;r
    shows only ???, so nothing is given away. The order is part of the save code: only ever ADD to the end --- */
 const GROUPS={sight:['Rare sights','Something you only see if you are lucky.'],guest:['Garden visitors','Somebody might come, if the garden suits them.'],
  game:['Games and wins','There is something to win, or finish, somewhere.'],hat:['Hats','There is a hat you do not have.'],secret:['Secrets','Something is tucked away.'],shell:['Shells','Look on the sea floor.'],console:["Magnús's games",'He is saving up. It helps if money is going round.'],
+ feather:['Feathers','Birds leave things behind.'],study:['Studies','Somebody teaches after dark.'],
  fish:['Sea creatures','Dive close, and you will know its name.']};
 const sawVis=k=>()=>S.stats.vis[k],hadGuest=id=>()=>S.q.guests&&S.q.guests[id],onTop=f=>()=>area==='top'&&f();
 const FINDS=[
@@ -174,6 +175,8 @@ const FINDS=[
  ['germ','console','Germ Warfare','You are a white blood cell. Zap.',()=>S.q.handheld],
  ['feast','console','Hundred-Year Feast','A very long dinner.',()=>S.q.feast],
  ['fp64','console','Flower Pick 64','A gopher, looking for flowers. It seems familiar.',()=>S.q.fp64],
+ ...[['robin','Robin feather','From a red waistcoat.'],['pigeon','Pigeon feather','Grey, with a little green shine.'],['duck','Duck feather','Perfectly waterproof.'],['owl','Professor Hoot\u2019s feather','He has been saving it since his own graduation.']].map(([k,n,d])=>['feather-'+k,'feather',n,d,()=>S.q.feathers&&S.q.feathers[k],k]),
+ ['grad','study','Scholar of the Night','Three papers, three carnations.',()=>S.q.tutor&&S.q.tutor.grad],
  ...[['Ornate wrasse','Green, with a red head scribbled in blue.'],['Damselfish','Dark little fish that hang about in a cloud.'],['Young damselfish','Electric blue, until they grow up.'],
   ['Salema','A silver shoal with golden stripes.'],['Saddled seabream','It wears a black spot by its tail.'],['Two-banded seabream','A black collar and a black band.'],
   ['Red mullet','It noses along the sand for its supper.'],['Bogue','A slim silver fish with big eyes, always in company.'],['Crab','Sideways, and in no mood to chat.']].map(([n,d])=>['fish:'+seaId(n),'fish',n,d,()=>S.q.sea&&S.q.sea[seaId(n)]])];
@@ -199,6 +202,7 @@ function findIcon(c,f,have){const g=c.getContext('2d'),W=c.width;g.clearRect(0,0
  const fill=col=>{g.fillStyle=have?col:'#b7a893';g.fill();g.stroke()},circ=(x,y,r,col)=>{g.beginPath();g.arc(x,y,r,0,7);fill(col)};
  if(!have){circ(48,48,30,'');g.fillStyle='#fbefd6';g.font='800 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',48,51)}
  else if(f[1]==='sight'){g.beginPath();for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,r=i%2?17:38;g[i?'lineTo':'moveTo'](48+Math.cos(a)*r,50+Math.sin(a)*r)}g.closePath();fill('#f2c25c')}
+ else if(f[1]==='feather'){g.translate(48,48);g.rotate(.7);g.beginPath();g.moveTo(0,-38);g.bezierCurveTo(24,-18,18,16,0,26);g.bezierCurveTo(-18,16,-24,-18,0,-38);fill({robin:'#d8583a',pigeon:'#8a94a8',duck:'#f4f2ec',owl:'#9a7a5a'}[f[5]]);g.beginPath();g.moveTo(0,-26);g.lineTo(0,40);g.stroke()}
  else if(f[1]==='fish'){g.beginPath();g.ellipse(42,48,27,18,0,0,7);fill('#4aa8b8');g.beginPath();g.moveTo(66,48);g.lineTo(86,31);g.lineTo(86,65);g.closePath();fill('#4aa8b8');g.fillStyle='#3a241a';g.beginPath();g.arc(29,43,4,0,7);g.fill()}
  else if(f[1]==='console'){g.beginPath();g.rect(22,14,52,32);fill('#3f6fb5');g.beginPath();g.rect(18,50,60,34);fill('#4a7cc4');g.fillStyle='#22242c';g.fillRect(31,20,34,20);g.fillRect(34,56,28,20);g.fillRect(22,64,9,3);g.fillRect(25,61,3,9);circ(70,66,3,'#e0564a')}
  else if(f[1]==='guest'){g.beginPath();g.ellipse(48,62,20,17,0,0,7);fill('#c98a5a');for(const[x,y]of[[22,42],[38,26],[58,26],[74,42]])circ(x,y,9,'#c98a5a')}
