@@ -12,12 +12,13 @@ const TYPES = { '.webmanifest': 'application/manifest+json', '.png': 'image/png'
   fs.mkdirSync(shots, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const context = await browser.newContext({ ...devices['Pixel 7'], reducedMotion: 'reduce' }); // Press Start otherwise pulses, and never counts as still enough to tap
-  await context.route('**/three.min.js', r => r.fulfill({ path: three, contentType: 'application/javascript' }));
   // https, so Chrome judges the page as it would the published one.
   await context.route('https://game.test/**', r => {
     const file = new URL(r.request().url()).pathname.slice(1);
     return file ? r.fulfill({ path: path.join(root, file), contentType: TYPES[path.extname(file)] }) : r.fulfill({ body: html, contentType: 'text/html' });
   });
+  // registered last so it wins over the page route above, which also matches this address
+  await context.route('**/three.min.js', r => r.fulfill({ path: three, contentType: 'application/javascript' }));
   const page = await context.newPage(), errors = [];
   page.setDefaultTimeout(120000);
   page.on('pageerror', e => errors.push(e.message));

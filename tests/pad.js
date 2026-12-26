@@ -15,8 +15,9 @@ const A = 0, B = 1, Y = 3, LB = 4, RB = 5, MENU = 9, UP = 12, DOWN = 13, LEFT = 
     window.__pad = { b: new Set(), axes: [0, 0, 0, 0] };
     navigator.getGamepads = () => [{ connected: true, axes: window.__pad.axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: window.__pad.b.has(i) })) }];
   });
-  await context.route('**/three.min.js', r => r.fulfill({ path: three, contentType: 'application/javascript' }));
   await context.route('https://game.test/**', r => r.fulfill({ body: html, contentType: 'text/html' }));
+  // registered last so it wins over the page route above, which also matches this address
+  await context.route('**/three.min.js', r => r.fulfill({ path: three, contentType: 'application/javascript' }));
   const page = await context.newPage(), errors = [];
   page.setDefaultTimeout(120000);
   page.on('pageerror', e => errors.push(e.message));
