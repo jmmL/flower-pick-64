@@ -319,10 +319,7 @@ const stump=M(new T.CylinderGeometry(.35,.42,.6,12),trunkM);stump.position.set(2
 /* tunnels */
 const BEACH=shoreAt(132,2.5);
 const TUN=[{id:'meadow',n:'The meadow',x:13,z:18},{id:'hill',n:'By the hill',x:10,z:-10},{id:'pond',n:'By the pond',x:24,z:-12},{id:'wood',n:'Oak Wood',x:10,z:-20},{id:'orchard',n:'The orchard',x:-28,z:9},{id:'far',n:'Far Rock',x:33,z:22},{id:'beach',n:'The cove',x:BEACH.x,z:BEACH.z},{id:'home',n:'The cottage',x:-22.8,z:-2.8},{id:'cave',n:'Crystal cave',x:CAVE.x,z:CAVE.z+6.8}];
-{const hg=new T.CircleGeometry(.62,24),hm=B(0x1a100a),rg=new T.TorusGeometry(.66,.17,8,24),rm=L(0x8a6040);
-TUN.forEach(t=>{const g=new T.Group(),h=M(hg,hm);h.rotation.x=-Math.PI/2;h.position.y=.06;g.add(h);const r=M(rg,rm);r.rotation.x=-Math.PI/2;r.scale.z=.6;r.position.y=.07;g.add(r);t.rim=r;
-for(let i=0;i<5;i++){const c=M(Sph(.14,8,6),rm);const a=i*1.3;c.position.set(Math.cos(a)*.85,.06,Math.sin(a)*.85);c.scale.y=.6;g.add(c)}
-g.position.set(t.x,t.id==='beach'?-.9:0,t.z);shad(g,true);scene.add(g);weld(g,[r])})}
+TUN.forEach(t=>{const{g,rim}=moundModel();t.rim=rim;g.position.set(t.x,t.id==='beach'?-.9:0,t.z);shad(g,true);scene.add(g);weld(g,[rim])});
 /* crystal cave */
 const caveGrp=new T.Group(),caveCrys=[],caveShrooms=[];
 {const fT=ctex(128,128,g=>{g.fillStyle='#3a3048';g.fillRect(0,0,128,128);blots(g,50,['rgba(80,66,100,.6)','rgba(44,36,58,.6)','rgba(70,90,110,.35)'],4,14,128)},4,4);
@@ -335,7 +332,9 @@ for(let i=0;i<9;i++){const a=rnd()*Math.PI*2,r=CAVE.r-.8-rnd()*1.2,h=.6+rnd()*1.
 const pool=M(new T.CircleGeometry(2.4,32),Ph(0x203a5a,{emissive:0x050f1e,shininess:120,specular:0x88aaff}));pool.rotation.x=-Math.PI/2;pool.position.set(-4,.03,-4);caveGrp.add(pool);cols.push({x:CAVE.x-4,z:CAVE.z-4,r:2.1});
 const ld=M(new T.CylinderGeometry(LEDGE.r,LEDGE.r+.4,LEDGE.top,10),L(0x5a4a6a));ld.position.set(LEDGE.x-CAVE.x,LEDGE.top/2,LEDGE.z-CAVE.z);shad(ld,true);caveGrp.add(ld);
 const crM=[0x9ad8ff,0xc8a0ff,0x80f0d0].map(c=>Ph(c,{emissive:c,emissiveIntensity:.14,shininess:120,specular:0xffffff,transparent:true,opacity:.9}));
-[[6.5,3],[-7,2],[3,-7.6],[-2,7.2],[7.6,-2],[-6.6,-6.2],[0,-8.6]].forEach(([x,z],i)=>{const g=new T.Group();for(let k=0;k<4;k++){const c=M(new T.OctahedronGeometry(.3,0),crM[(i+k)%3]);c.scale.set(.6,1.8+rnd(),.6);c.position.set(rand(-.3,.3),.4,rand(-.3,.3));c.rotation.set(rand(-.4,.4),rnd()*6,rand(-.4,.4));g.add(c)}g.position.set(x,0,z);caveGrp.add(g);caveCrys.push(g)});
+const crG=crystalGeo(.19,.66);
+[[6.5,3],[-7,2],[3,-7.6],[-2,7.2],[7.6,-2],[-6.6,-6.2],[0,-8.6]].forEach(([x,z],i)=>{const g=new T.Group();for(let k=0;k<4;k++){const c=M(crG,crM[(i+k)%3]);c.scale.set(.9,1.8+rnd(),.9);c.position.set(rand(-.3,.3),0,rand(-.3,.3));c.rotation.set(rand(-.4,.4),rnd()*6,rand(-.4,.4));g.add(c)}
+for(let k=0;k<5;k++){const a=i+k*1.256,c=M(crG,crM[(i+k)%3]);c.scale.set(.5,.55+(k%3)*.16,.5);c.position.set(Math.cos(a)*.34,0,Math.sin(a)*.34);c.rotation.set(Math.sin(a)*.6,0,-Math.cos(a)*.6);g.add(c)}g.position.set(x,0,z);caveGrp.add(g);caveCrys.push(g)});
 const shM=[0x60e0c0,0xb080ff,0x70c0ff].map(c=>L(c,{emissive:c,emissiveIntensity:.2}));
 for(let i=0;i<14;i++){const a=rnd()*Math.PI*2,r=4+rnd()*5,g=new T.Group(),s=.5+rnd()*.8;g.add(M(new T.CylinderGeometry(.06,.08,.35,6).translate(0,.17,0),L(0xd8d0e0)));const c=M(new T.SphereGeometry(.22,10,6,0,Math.PI*2,0,Math.PI/2),shM[i%3]);c.position.y=.32;g.add(c);g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.scale.setScalar(s);shad(g,true);caveGrp.add(g);caveShrooms.push(g)}
 /* everything in the cave can take and throw the shadows of Gus' lamp */
