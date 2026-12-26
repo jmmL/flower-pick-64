@@ -7983,7 +7983,7 @@ const FINDS=[
  ['star','sight','Fallen star','A shooting star came all the way down.',onTop(()=>WX.landed)],
  ['moon','sight','Full moon','Round, white and looking in at every window.',onTop(()=>WX.type==='fullmoon'&&isNight())],
  ['snow','sight','Snowfall','The whole island went quiet.',onTop(()=>season==='winter'&&WX.type==='snow')],
- ['turtle','sight','Sea turtle','Hardly anyone sees one.',()=>S.q.turtle],
+ ['turtle','fish','Sea turtle','Hardly anyone sees one.',()=>S.q.turtle],
  ['opal','sight','Opal Butterfly','It only rests on cornflowers.',sawVis('Opal Butterfly')],
  ['robin','sight','Robin','A red breast on a white day.',sawVis('Robin')],
  ['ring','sight','Fairy ring','Somebody danced, and something came up.',onTop(()=>flowers.some(f=>f.sp.id==='pansy'))],
@@ -8024,7 +8024,9 @@ const FINDS=[
   ['Red mullet','It noses along the sand for its supper.'],['Bogue','A slim silver fish with big eyes, always in company.'],['Crab','Sideways, and in no mood to chat.']].map(([n,d])=>['fish:'+seaId(n),'fish',n,d,()=>S.q.sea&&S.q.sea[seaId(n)]])];
 const findName=f=>f[2]||(HAT_LIST.find(h=>h.id===f[5])||{n:f[5]==='captain'?"Captain's Hat":'Hat'}).n;
 const notes=()=>S.notes||(S.notes={});
-const findsGot=()=>FINDS.filter(f=>notes()[f[0]]).length;
+/* a row in group 'retired' only holds its place in save codes: it is neither shown nor counted */
+const findList=()=>FINDS.filter(f=>f[1]!=='retired');
+const findsGot=()=>findList().filter(f=>notes()[f[0]]).length;
 
 /* noticed as they happen. What a new journal starts with (the hats) goes in without a fuss */
 const fresh_=[];let seenS=null,findT=0;
@@ -8050,15 +8052,6 @@ function findIcon(c,f,have){const g=c.getContext('2d'),W=c.width;g.clearRect(0,0
  else{g.beginPath();g.arc(48,48,32,0,7);fill('#8fb3c4');g.beginPath();g.arc(48,39,9,0,7);g.moveTo(43,45);g.lineTo(39,66);g.lineTo(57,66);g.lineTo(53,45);g.closePath();g.fillStyle='#3a241a';g.fill()}
  g.restore()}
 
-let findSel=null;
-function renderFinds(grid,det){const at=grid.dataset.tab==='fi'?grid.scrollTop:0;grid.dataset.tab='fi';grid.innerHTML='';det.innerHTML='';det.hidden=false;
- let group='';for(const f of FINDS){const have=!!notes()[f[0]];if(f[1]!==group){group=f[1];const h=document.createElement('h3');h.className='fgroup';const list=FINDS.filter(x=>x[1]===group);h.textContent=`${GROUPS[group][0]} · ${list.filter(x=>notes()[x[0]]).length} of ${list.length}`;grid.appendChild(h)}
-  const d=document.createElement('button');d.className='jc'+(findSel===f[0]?' sel':'');d.dataset.find=f[0];const c=document.createElement('canvas');c.width=c.height=104;findIcon(c,f,have);const n=document.createElement('div');n.textContent=have?findName(f):'???';d.append(c,n);
-  d.addEventListener('click',()=>{findSel=f[0];renderFinds(grid,det)});grid.appendChild(d)}
- grid.scrollTop=at;
- const f=FINDS.find(x=>x[0]===findSel)||FINDS.find(x=>notes()[x[0]])||FINDS[0],have=!!notes()[f[0]],pic=document.createElement('canvas');pic.className='art';pic.width=pic.height=192;findIcon(pic,f,have);
- const b=document.createElement('b');b.textContent=have?findName(f):'???';det.append(pic,b,document.createElement('br'));det.scrollTop=0;
- det.append(have?`${f[1]==='hat'?'A hat of your own.':f[3]} Noted on day ${notes()[f[0]]}.`:`Not yet. ${GROUPS[f[1]][1]}`)}
 const tFi=document.createElement('button');tFi.id='tFi';tFi.textContent='Finds';$('tCl').before(tFi);
 tFi.addEventListener('click',()=>{jTab='fi';jSel=0;renderJournal()});
 {const before=renderJournal;renderJournal=()=>{tFi.hidden=!S.ng;if(jTab==='fi'&&!S.ng)jTab='fl';tFi.setAttribute('aria-pressed',jTab==='fi');
@@ -8066,8 +8059,7 @@ tFi.addEventListener('click',()=>{jTab='fi';jSel=0;renderJournal()});
   if(jTab==='fi')renderFinds($('jgrid'),$('jdet'))}}}
 /* a badge for the game that came before */
 {const before=renderClub;renderClub=(grid,det)=>{before(grid,det);const list=grid.querySelector('.badges');if(!S.ng||!list)return;const d=document.createElement('div');d.className='bd';const i=document.createElement('i');i.style.background='#e8845f';d.append(i,'First journal finished');list.appendChild(d)}}
-document.head.appendChild(document.createElement('style')).textContent=`.fgroup{grid-column:1/-1;margin:6px 0 0;font-weight:800;font-size:16px;color:var(--l-heading)}
-/* a sixth tab and a longer menu on the narrowest phones */
+document.head.appendChild(document.createElement('style')).textContent=`/* a sixth tab and a longer menu on the narrowest phones */
 @media(max-width:359px){.jtabs{gap:3px}.jtabs button{font-size:13px;padding-left:1px;padding-right:1px}}
 @media(max-width:700px) and (max-height:600px){#tmenu button{font-size:15px;padding-left:22px;padding-right:4px}}`;
 
@@ -8484,6 +8476,95 @@ const howPerfect=s=>s.sea?'Watch for a bud that glints gold, and pick it once it
  const line=document.createElement('div');line.className='pfline';line.textContent=j.best==='S'?'★ You have a Perfect one.':'No Perfect one yet. '+howPerfect(s);const br=$('jdet').querySelector('br');$('jdet').insertBefore(line,br&&br.nextSibling)}}
 document.head.appendChild(document.createElement('style')).textContent=`.jc{position:relative}.pf{position:absolute;top:1px;right:5px;font:normal 900 20px sans-serif;color:#f2b51c;-webkit-text-stroke:1.5px #3a241a;pointer-events:none}
 .pfline{margin-top:5px;font-weight:800}`;
+
+/* ===== the New Game+ journal pages =====
+   Finds opens on a contents page, one card a chapter with its own progress. A chapter is a spread: what has been
+   found, taped in with its day, then quiet outlines for what has not. Every group in FINDS (ngplus.js) gets a
+   chapter by itself, so a new collection needs no layout of its own. The first game's journal is left as it was. */
+let findPage=null,findSel=null;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const bar=(n,of)=>{const i=el('i','jbar'),b=el('b');b.style.width=(of?n/of*100:0)+'%';i.appendChild(b);return i};
+const findArt=(f,have,size,cls)=>{const c=el('canvas',cls);c.width=c.height=size;findIcon(c,f,have);return c};
+/* something noted today, on a journal that has been going for more than a day */
+const newToday=f=>S.day>1&&notes()[f[0]]===S.day;
+
+/* the duck's verdicts, one for every flower, are too many for FINDS: they come from duckVerdicts() when it exists */
+const verdicts=()=>typeof duckVerdicts==='function'?duckVerdicts():null;
+const chapter=(grid,g,name,n,of,art,fresh)=>{const d=el('button','jc chap'+(n===of?' done':''));d.dataset.group=g;
+ d.append(art,el('div','nm',name),el('div','ss',n===of?'All found!':`${n} of ${of}`),bar(n,of));if(fresh)d.appendChild(el('span','stamp','New'));
+ d.addEventListener('click',()=>{findPage=g;findSel=null;sfx.pop();renderJournal()});grid.appendChild(d)};
+const flowerArt=(id,have,size,cls)=>{const c=el('canvas',cls);c.width=c.height=size;drawIcon(c,SPI[id],!have);return c};
+const spreadHead=(grid,name,n,of)=>{const head=el('div','chead'),back=el('button','cback','‹ Back');back.setAttribute('aria-label','Back to all chapters');back.addEventListener('click',()=>{findPage=null;sfx.close();renderJournal()});
+ const title=el('div');title.append(el('h3','',name),bar(n,of));head.append(back,title,el('span','n',`${n}/${of}`));grid.appendChild(head)};
+
+function renderChapters(grid){const groups=Object.keys(GROUPS).filter(g=>FINDS.some(f=>f[1]===g));
+ for(const g of groups){const list=FINDS.filter(f=>f[1]===g),got=list.filter(f=>notes()[f[0]]),latest=got.reduce((a,f)=>!a||notes()[f[0]]>=notes()[a[0]]?f:a,null);
+  chapter(grid,g,GROUPS[g][0],got.length,list.length,findArt(latest||list[0],!!latest,128),got.some(newToday))}
+ const v=verdicts();if(v){const got=v.filter(x=>x.n),top=got[got.length-1]||v[0];chapter(grid,'verdicts',"Duck's verdicts",got.length,v.length,flowerArt(top.id,!!top.n,128))}}
+
+function renderVerdicts(grid,det){const v=verdicts(),got=v.filter(x=>x.n),sel=v.find(x=>x.id===findSel)||got[0]||v[0];
+ spreadHead(grid,"Duck's verdicts",got.length,v.length);
+ for(const x of[...got,...v.filter(x=>!x.n)]){const d=el('button','jc'+(x.n?'':' unk')+(x===sel?' sel':''));d.appendChild(flowerArt(x.id,!!x.n,104));
+  if(x.n)d.append(el('div','nm',x.name),el('div','ss',`Quacks: ${x.n}`));else d.setAttribute('aria-label','Not tasted yet');
+  d.addEventListener('click',()=>{findSel=x.id;renderJournal()});grid.appendChild(d)}
+ det.append(flowerArt(sel.id,!!sel.n,192,'art'),el('b','',sel.n?sel.name:'???'),el('br'),sel.n?sel.line:'The duck has not tried this one.');det.scrollTop=0}
+
+function renderSpread(grid,det){const list=FINDS.filter(f=>f[1]===findPage),got=list.filter(f=>notes()[f[0]]),rest=list.filter(f=>!notes()[f[0]]);
+ spreadHead(grid,GROUPS[findPage][0],got.length,list.length);
+ const sel=list.find(f=>f[0]===findSel)||got[0]||list[0];
+ for(const f of[...got,...rest]){const have=!!notes()[f[0]],d=el('button','jc'+(have?'':' unk')+(f===sel?' sel':''));d.dataset.find=f[0];
+  d.appendChild(findArt(f,have,128));
+  if(have){d.append(el('div','nm',findName(f)),el('div','ss',`Day ${notes()[f[0]]}`));if(newToday(f))d.appendChild(el('span','stamp','New'))}
+  else d.setAttribute('aria-label','Not found yet');
+  d.addEventListener('click',()=>{findSel=f[0];renderJournal()});grid.appendChild(d)}
+ const have=!!notes()[sel[0]];det.append(findArt(sel,have,192,'art'),el('b','',have?findName(sel):'???'),el('br'));det.scrollTop=0;
+ det.append(have?`${sel[1]==='hat'?'A hat of your own.':sel[3]}${sel[1]==='shell'?` You have ${S.q.shells[sel[5]]}.`:''} Noted on day ${notes()[sel[0]]}.`:`Not yet. ${GROUPS[sel[1]][1]}`)}
+
+function renderFinds(grid,det){const view=findPage||'index',at=grid.dataset.view===view?grid.scrollTop:0;grid.dataset.tab='fi';grid.dataset.view=view;grid.innerHTML='';det.innerHTML='';det.hidden=!findPage;
+ findPage==='verdicts'&&verdicts()?renderVerdicts(grid,det):findPage&&GROUPS[findPage]?renderSpread(grid,det):renderChapters(grid);grid.scrollTop=at}
+/* the Finds tab always opens on the contents */
+$('tFi').addEventListener('click',()=>{if(findPage){findPage=null;renderJournal()}});
+
+/* the heading: whose journal it is, and how far along. Club keeps only what no chapter shows */
+{const before=renderJournal;renderJournal=()=>{before();document.querySelector('.jh h2').textContent=S.ng?"Erika's Journal":'Flora Journal';
+ $('jour').classList.toggle('ng',!!S.ng);const grid=$('jgrid');if(jTab!=='fi')delete grid.dataset.view;if(!S.ng)return;
+ const extra=$('jperfect'),flowers=flowerList().length,count=$('jcount');count.textContent='';
+ const meter=(name,n,of)=>{const m=el('span','jm');m.append(el('span','',`${name} ${n}/${of}`),bar(n,of));return m};
+ count.append(meter('Flowers',found(),flowers),meter('Finds',findsGot(),findList().length),el('span','jd',`Day ${S.day} · ${S.coins} coins`));/* perfect.js counts them: shown here as a third meter, in gold */
+ if(extra){const m=meter('★ Perfect',perfectCount(),flowers);m.id='jperfect';count.insertBefore(m,count.querySelector('.jd'))}
+ if(jTab==='cl'){const w=grid.querySelector('.club');if(!w)return;
+  for(const h of[...w.querySelectorAll('h3')])if(h.textContent==='Garden visitors'||h.textContent==='Shell collection'){h.nextElementSibling.remove();h.remove()}}}}
+
+document.head.appendChild(document.createElement('style')).textContent=`
+.jbar{display:block;height:7px;border-radius:9px;background:rgba(58,36,26,.14);overflow:hidden}.jbar b{display:block;height:100%;border-radius:9px;background:var(--l-accent)}
+#jour.ng #jcount{display:flex;flex:1 1 100%;flex-wrap:wrap;align-items:flex-end;gap:2px 14px;line-height:1.05}
+.jm{display:flex;flex-direction:column;gap:2px;min-width:86px}#jperfect .jbar b{background:#e8b030}
+#jdet .pfline{margin:2px 0;font-weight:700;color:var(--l-small)}.jd{margin-left:auto}
+#jgrid[data-tab=fi]{gap:14px 10px;align-content:start}
+#jgrid .chap{gap:3px;padding:8px 8px 9px;min-height:0}
+#jgrid .chap canvas{width:60px;height:60px}
+#jgrid .chap .nm{font-size:21px}
+.chap .jbar{align-self:stretch;margin:2px 6px 0}
+#jgrid .chap.done .jbar b{background:#86a85a}
+#jgrid[data-view=index]{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.chead{grid-column:1/-1;display:flex;align-items:center;gap:10px}.chead>div{flex:1;min-width:0}
+.chead h3{margin:0 0 3px;font:800 16px var(--l-font);color:var(--l-heading)}
+.chead .n{font-size:19px}
+.cback{flex:none;min-height:40px;padding:4px 12px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font-size:15px}
+#jgrid[data-tab=fi] .jc .nm{overflow-wrap:anywhere}
+#jgrid .jc.unk{background:transparent;border:2px dashed rgba(58,36,26,.28);box-shadow:none;transform:none;justify-content:center}
+#jgrid .jc.unk::before{display:none}
+#jgrid .jc.unk canvas{opacity:.5}
+#jgrid .jc.unk.sel{border-color:var(--l-accent);background:rgba(232,132,95,.12)}
+.stamp{position:absolute;right:-3px;top:4px;padding:0 6px;border:2px solid var(--l-accent);border-radius:6px;background:var(--l-paper);color:var(--l-heading);font-size:14px;transform:rotate(9deg)}
+/* two chapters across on a phone, and finds three across */
+@media(max-width:600px){#jgrid[data-view=index]{grid-template-columns:repeat(2,minmax(0,1fr));min-height:272px}}
+@media(max-width:420px){.jm{min-width:0}#jour.ng #jcount{gap:2px 9px}}
+@media(max-width:360px){#jgrid .chap canvas{width:48px;height:48px}#jgrid .chap .nm{font-size:18px}}
+@media(max-height:600px) and (orientation:portrait){#jgrid[data-view=index]{min-height:232px}#jgrid .chap canvas{width:40px;height:40px}}
+@media(orientation:landscape) and (max-height:500px){#jgrid[data-view=index]{grid-area:3/1/4/3;grid-template-columns:repeat(4,minmax(0,1fr))}.jp:has(#jgrid[data-view=index]) .jf{grid-column:1/-1}
+#jgrid .chap canvas{width:40px;height:40px}#jgrid .chap{padding:6px}#jgrid .chap .nm{font-size:18px}
+#jour.ng #jcount{flex:1 1 0;justify-content:flex-end;font-size:16px}.jd{margin-left:6px}}`;
 
 /* ===== game controller (Xbox, or any pad the browser knows) ===== */
 /* Left stick or d-pad walks, A acts, B jumps (hold it with the Propeller Cap), Menu or Y opens the journal.
