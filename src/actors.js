@@ -230,7 +230,7 @@ robin.visible=false;scene.add(robin)}
 const owlSkin=(()=>{const{ball,limb}=clay,brown=0x9a7a5a,P=[ball([0,.5,0],[.44,.5,.4],brown),ball([0,.9,.02],[.37,.33,.33],brown,{k:.14})];
 for(const s of[-1,1])P.push(limb([s*.23,1.1,0],[s*.34,1.34,-.02],.1,.015,0x7a5e44,{k:.06}),ball([s*.41,.5,-.02],[.09,.28,.22],0x86684a,{k:.025}),limb([s*.15,.06,.12],[s*.16,.045,.36],.065,.04,0xe8b040,{k:.02}));
 const belly=new T.Color(0xe8d8b8);return clay.mesh(P,{cell:.026,paint:(c,x,y,z)=>{if(z>.1)c.lerp(belly,clay.ss(1.08,.94,Math.hypot(x/.3,(y-.47)/.32)))}})})();
-const mkOwl=()=>{const g=new T.Group(),geo=owlSkin.clone(),skin=M(geo,clay.skin);g.add(skin);
+const mkOwl=bare=>{/* bare: no mortarboard, for owls who are not professors */const g=new T.Group(),geo=owlSkin.clone(),skin=M(geo,clay.skin);g.add(skin);
 const wing=s=>({at:[s*.34,.72,0],w:(x,y)=>clay.ss(.34,.44,x*s)*clay.ss(.82,.68,y)});
 const bend=clay.rig(geo,{head:{at:[0,.8,0],w:(x,y)=>clay.ss(.6,.82,y)*(y<.8?1-clay.ss(.3,.36,Math.abs(x)):1)},wl:wing(-1),wr:wing(1)});
 const head=new T.Group();head.position.y=.8;g.add(head);const on=(m,x,y,z,to=head)=>{m.position.set(x,y-(to===head?.8:.9),z);to.add(m);return m};
@@ -242,8 +242,8 @@ on(M(new T.ConeGeometry(.05,.13,8),L(0xe8b040)),0,.775,.38).rotation.x=Math.PI/2
 /* the lower half of his beak, hinged where it meets his face */
 const jaw=new T.Group();jaw.position.set(0,-.04,.34);head.add(jaw);{const m=M(new T.ConeGeometry(.034,.09,8),L(0xc89030));m.rotation.x=Math.PI/2+.75;m.position.set(0,-.012,.028);jaw.add(m)}
 /* the mortarboard sits down on his head */
-on(M(new T.CylinderGeometry(.17,.21,.11,18),L(0x2a2430)),0,1.2,0);
-on(M(new T.BoxGeometry(.46,.045,.46),L(0x2a2430)),0,1.27,0).rotation.y=.785;on(M(new T.CylinderGeometry(.012,.012,.2,5),L(0xf2c25c)),.24,1.17,.07);on(M(Sph(.03,8,6),L(0xf2c25c)),.24,1.06,.07);
+if(!bare){on(M(new T.CylinderGeometry(.17,.21,.11,18),L(0x2a2430)),0,1.2,0);
+on(M(new T.BoxGeometry(.46,.045,.46),L(0x2a2430)),0,1.27,0).rotation.y=.785;on(M(new T.CylinderGeometry(.012,.012,.2,5),L(0xf2c25c)),.24,1.17,.07);on(M(Sph(.03,8,6),L(0xf2c25c)),.24,1.06,.07);}
 shad(g);weld(eyes);weld(head,[eyes,jaw]);
 let yaw=0,talk=0,look=0,hold=1;
 /* He swivels his head to look about, blinks and ruffles. Talking, he nods, opens his beak and waves a wing. */
