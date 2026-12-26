@@ -6073,6 +6073,8 @@ const specs=(g,col)=>{const m=Ph(col,{shininess:90});for(const s of[-1,1])prop(g
 /* Alf: a tweed cap, gold specs and a mustard waistcoat with buttons */
 const alf=elder(1,0xd8a23c,g=>{const tweed=L(0x6a7a4a);prop(g,Sph(.17,16,10),tweed,0,1.07,.01).scale.set(1.05,.42,1.05);prop(g,Sph(.09,12,8),tweed,0,1.055,.17).scale.set(1.3,.2,.9);specs(g,0xe0b040);
  for(const y of[.58,.48,.38])prop(g,Sph(.022,8,6),L(0x6a4428),0,y,.245);for(const s of[-1,1])prop(g,Sph(.06,10,8),L(0xf2eee6),s*.06,.775,.3).scale.set(1.3,.45,.6)});
+/* Grandpa Alf is long and lanky: he stands a good head and shoulders over her */
+alf.g.scale.set(1.28,1.6,1.28);
 /* Mabel: a spotted headscarf, a white apron and a plum cardigan */
 const mabel=elder(0,0x9a5a8a,g=>{const scarf=L(0xd2504a),white=L(0xfbf5e6);prop(g,new T.SphereGeometry(.235,20,10,0,Math.PI*2,0,1.15),scarf,0,.87,-.015).rotation.x=-.35;
  for(let i=0;i<9;i++){const a=i*2.4,r=.25+(i%3)*.25,d=new T.Vector3(Math.sin(r)*Math.cos(a),Math.cos(r),Math.sin(r)*Math.sin(a)).applyAxisAngle(new T.Vector3(1,0,0),-.35);prop(g,Sph(.016,6,5),white,d.x*.236,.87+d.y*.236,-.015+d.z*.236)}
@@ -9625,12 +9627,13 @@ function mkChoir(){const root=new T.Group(),stage=new T.Group();
   g.scale.setScalar(v.size);g.position.set(v.x,.6,0);root.add(g);return{...o,x:v.x,size:v.size,open:0,y:.6}});
  glowAt(root,moonM,0,1,-.8,7,3.4);root.position.set(OWLSTAGE.x,0,OWLSTAGE.z);root.rotation.y=CYAW;scene.add(root);return{g:root,singers}}
 
-/* one owl, one note: a breathy "hoo" with a little scoop into it. Enough overtones for a phone to carry the bass */
-function owlNote(midi,d,len,v,pan){if(!AC)return;const t=at(d),f=mtof(midi),lp=AC.createBiquadFilter(),g=gn(.0001,t),lfo=osc('sine',5.1+pan,t),lg=gn(f*.008,t);
- lp.type='lowpass';lp.frequency.value=Math.min(1500,Math.max(700,f*3));lp.Q.value=2.5;lfo.connect(lg);
- const os=[['triangle',1],['sawtooth',.28]].map(([type,k])=>{const o=osc(type,f*.96,t),og=gn(k,t);o.frequency.exponentialRampToValueAtTime(f,t+.09);lg.connect(o.frequency);o.connect(og);og.connect(lp);return o});
+/* one owl, one note: a breathy "hoo" with a little scoop into it. A phone speaker loses most of what is under
+   450Hz, so the deeper the note the buzzier it is made, with a throaty boost where the speaker can carry it */
+function owlNote(midi,d,len,v,pan){if(!AC)return;const t=at(d),f=mtof(midi),lp=AC.createBiquadFilter(),throat=AC.createBiquadFilter(),g=gn(.0001,t),lfo=osc('sine',5.1+pan,t),lg=gn(f*.006,t);
+ lp.type='lowpass';lp.frequency.value=clamp(f*5,1500,2000);lp.Q.value=.7;throat.type='peaking';throat.frequency.value=760;throat.Q.value=1.1;throat.gain.value=f<400?11:3;lfo.connect(lg);
+ const os=[['triangle',1],['sawtooth',f<200?.8:f<400?.6:.28]].map(([type,k])=>{const o=osc(type,f*.96,t),og=gn(k,t);o.frequency.exponentialRampToValueAtTime(f,t+.09);lg.connect(o.frequency);o.connect(og);og.connect(lp);return o});
  g.gain.linearRampToValueAtTime(v,t+.07);g.gain.setValueAtTime(v,t+Math.max(.08,len-.12));g.gain.exponentialRampToValueAtTime(.0001,t+len+.08);
- lp.connect(g);panTo(g,pan,sfxBus);[lfo,...os].forEach(o=>{o.start(t);o.stop(t+len+.12)})}
+ lp.connect(throat);throat.connect(g);panTo(g,pan,sfxBus);[lfo,...os].forEach(o=>{o.start(t);o.stop(t+len+.12)})}
 /* the song, two bars to a line. The high owl has the tune as [note, beats]; the others hold the chords */
 const OWLBEAT=.62;
 const OWLTUNE=[[72,1],[74,1],[72,2],[69,1],[70,1],[69,2],[70,1],[72,1],[74,2],[72,3],[69,1],[70,1],[70,1],[74,2],[72,1],[70,1],[67,2],[74,2],[76,2],[77,4]];
@@ -9638,9 +9641,12 @@ const OWLBARS=[[65,60,53],[65,57,50],[65,58,46],[65,60,53],[67,62,55],[67,64,48]
 const OWLWORDS=['Hoo, the sun has gone to bed,','the stars are out above your head,','so leave the kettle, leave the bread,','and sing the summer night.'];
 function owlSong(){let d=0;OWLTUNE.forEach(([n,b])=>{owlNote(n,d,b*OWLBEAT*.92,.085,-.4);d+=b*OWLBEAT});
  OWLBARS.forEach((c,i)=>{const t=i*4*OWLBEAT,parts=c.length>3?[[c.slice(0,3),t,2],[c.slice(3),t+2*OWLBEAT,2]]:[[c,t,4]];
-  parts.forEach(([[alto,tenor,bass],s,b])=>{owlNote(alto,s,b*OWLBEAT*.95,.038,-.13);owlNote(tenor,s,b*OWLBEAT*.95,.038,.13);
-   for(let k=0;k<b;k+=2)owlNote(bass,s+k*OWLBEAT,i===7?4*OWLBEAT:OWLBEAT*1.2,.085,.4)})});
+  parts.forEach(([[alto,tenor,bass],s,b])=>{owlNote(alto,s,b*OWLBEAT*.95,.057,-.13);owlNote(tenor,s,b*OWLBEAT*.95,.072,.13);
+   /* the deep one goes "bom" twice a bar, and holds the very last */
+   if(i===7)owlNote(bass,s,4*OWLBEAT*.95,.085,.4);else for(let k=0;k<b;k+=2)owlNote(bass,s+k*OWLBEAT,OWLBEAT*1.2,.085,.4)})});
  return 32*OWLBEAT}
+/* the smallest one always has to have the last word */
+const lastHoo=()=>{owlNote(77,0,.22,.085,-.4);owlNote(77,.32,.5,.085,-.4)};
 let singing=0;/* seconds into the song */
 async function concert(){await cutStart();CHOIR=CHOIR||mkChoir();nightHold=tday;want='night';area='top';
  flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-OWLSTAGE.x,f.z-OWLSTAGE.z)<7){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
@@ -9652,7 +9658,7 @@ async function concert(){await cutStart();CHOIR=CHOIR||mkChoir();nightHold=tday;
  if(!S.q.owlsHeard){await say([['','Four owls, in bow ties. The smallest one coughs politely.']]);endTalk()}
  if(AC)duckMusic(0,32*OWLBEAT+1.5);
  singing=.001;const secs=owlSong();await wait(secs+.6);singing=0;caption('');
- CHOIR.singers[0].open=1;sfx.hoot();await wait(1);CHOIR.singers[0].open=0;
+ CHOIR.singers[0].open=1;lastHoo();await wait(1);CHOIR.singers[0].open=0;
  const P=PART===ERI?SE:SG;
  await say(S.q.owlsHeard?[[SM,pickOne(['I was not crying. An owl got in my eye.','Again! No. It is better if they choose.','I did the low part. Quietly. In my head.'])]]
   :[[SM,'They had no instruments. Not even one!'],[P,'The little one did an extra hoo at the end.'],[SM,'Every choir has one.']]);endTalk();
@@ -9842,26 +9848,28 @@ function drawArt(cv,id,have=true){const a=ART[id];if(!a)return false;drawModel(c
 perFrame.push(dt=>{wait-=dt;if(wait>0||!S.ng||mode!=='play'||Math.hypot(pl.vx,pl.vz)>.05)return;wait=.4;
 const f=FINDS.find(f=>notes()[f[0]]&&ART[f[0]]&&!tried.has(f[0]));if(f){tried.add(f[0]);try{drawArt(spare,f[0])}catch(e){console.error(e)}}})}
 
-/* ===== Magnús's bug study: one spring he sinks a pitfall trap (a jam jar in the ground, under a slate roof) in
-   the rockery on The Hill. Whoever is playing checks it on three different mornings, names what fell in and lets
+/* ===== Magnús's bug study: one spring he sinks a pitfall trap (a plastic cup in the ground, with no lid, so bugs
+   just wander in) among the rocks on The Hill. Whoever is playing checks it on three different mornings, names what fell in and lets
    it all go, then Magnús reads out his findings.
    S.q.bugs={s:1 trap set, 2 and 3 one and two hauls in, 4 all three in, 5 written up; d: day of the last visit;
    g:1 if the glow-worm has been seen} ===== */
-{const study=()=>S.q.bugs||{},T_={x:HILL.x-3.7,z:HILL.z+1.9};
-const Y=groundAt(T_.x,T_.z,0),TOP=Y+.16;
+{const study=()=>S.q.bugs||{},T_={x:HILL.x+1.05,z:HILL.z+.8};/* a gap between the rockery stones */
+/* flush with the soil: just above the highest ground it covers, so the hill never shows through the bottom */
+const TOP=Math.max(...[0,1,2,3,4,5,6,7].map(i=>groundAt(T_.x+Math.cos(i*.785)*.4,T_.z+Math.sin(i*.785)*.4,0)))+.004;
 {const before=clearOf;clearOf=(x,z,pad)=>Math.hypot(x-T_.x,z-T_.z)>pad+1&&before(x,z,pad)}
 
 /* --- the trap --- */
-const trap=new T.Group(),lid=new T.Group(),jar=new T.Group();trap.position.set(T_.x,TOP,T_.z);trap.visible=false;scene.add(trap);trap.add(jar);
-{const soil=L(0x7a5a3c,{map:sandT}),stone=L(0xc8c0b0,{map:rockT});
-prop(jar,new T.CylinderGeometry(.56,.74,.5,24),soil,0,-.255,0);
-prop(jar,new T.CircleGeometry(.36,28).rotateX(-Math.PI/2),L(0x4a3626),0,.006,0);
-prop(jar,new T.TorusGeometry(.37,.028,8,36).rotateX(Math.PI/2),Ph(0xd8f0f8,{shininess:140,specular:0xffffff}),0,.03,0);
+const trap=new T.Group(),cupG=new T.Group();trap.position.set(T_.x,TOP,T_.z);trap.visible=false;scene.add(trap);trap.add(cupG);
+{/* a ring of dug earth, no wider than the gap */
+prop(cupG,new T.CylinderGeometry(.46,.52,.3,24),L(0x7a5a3c,{map:sandT}),0,-.155,0);
+/* a red party cup, white inside, with its lip just clear of the soil */
+const red=Ph(0xe0402c,{shininess:90,specular:0xaaaaaa,side:T.DoubleSide});
+prop(cupG,new T.CircleGeometry(.36,28).rotateX(-Math.PI/2),L(0xf2ece0),0,.006,0);
+prop(cupG,new T.CylinderGeometry(.385,.37,.05,32,1,true),red,0,.022,0);
+prop(cupG,new T.TorusGeometry(.39,.022,8,36).rotateX(Math.PI/2),red,0,.047,0);
 /* a dead leaf to hide under */
-const leaf=prop(jar,Sph(.11,10,6),L(0xa87838),-.15,.02,-.14);leaf.scale.set(1.3,.12,.75);leaf.rotation.y=.7;
-for(const[x,z,r]of[[.02,.49,.085],[.46,-.18,.075],[-.3,-.4,.095]]){prop(lid,new T.DodecahedronGeometry(r,0),stone,x,.08,z).scale.y=1.1}
-const slate=prop(lid,new T.CylinderGeometry(.5,.53,.06,7),L(0x7d8494,{map:rockT}),.02,.19,0);slate.rotation.z=.05;
-trap.add(lid);shad(trap,true);weld(lid)}
+const leaf=prop(cupG,Sph(.11,10,6),L(0xa87838),-.15,.02,-.14);leaf.scale.set(1.3,.12,.75);leaf.rotation.y=.7;
+shad(cupG,true)}
 
 /* --- what falls in. Every creature is built facing +z and about .2 long, so it shows on a phone --- */
 const shine=c=>Ph(c,{shininess:110,specular:0xaaaaaa});
@@ -9886,7 +9894,7 @@ else{/* glow-worm */const m=L(0x6a4c38);for(let i=0;i<6;i++)blob(m,.032,0,.035,.
  const lamp=B(0xd8ff70);blob(lamp,.04,0,.037,-.11,1.1,.75,1.1);const halo=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xc8ff60,transparent:true,opacity:.85,depthWrite:false,blending:T.AdditiveBlending}));halo.position.set(0,.06,-.11);halo.scale.setScalar(.34);g.add(halo)}
 g.scale.setScalar(1.15);return g}
 
-/* one haul a visit: who is in the jar, the one to be named, the clue, three guesses (the first is right) and
+/* one haul a visit: who is in the cup, the one to be named, the clue, three guesses (the first is right) and
    what the notebook says */
 const HAULS=[
  {in:['beetle','louse','millipede','louse'],clue:'A long black walker with a purple shine all round the edges. It is in a great hurry.',names:['Violet ground beetle','Plum beetle','Very small car'],
@@ -9898,22 +9906,22 @@ const HAULS=[
 
 /* the creatures in the jar: each wanders in its own patch, and runs for it when let out */
 let crowd=[],fleeing=-1,peeking=false;
-const clear=()=>{crowd.forEach(c=>jar.remove(c.g));crowd=[];fleeing=-1};
-function fill(kinds){clear();crowd=kinds.map((k,i)=>{const g=mkBug(k),a=i/kinds.length*Math.PI*2+.6,r=kinds.length>1?.19:0;jar.add(g);return{g,x:Math.sin(a)*r,z:Math.cos(a)*r,a,i,glow:k==='glow'}})}
+const clear=()=>{crowd.forEach(c=>cupG.remove(c.g));crowd=[];fleeing=-1};
+function fill(kinds){clear();crowd=kinds.map((k,i)=>{const g=mkBug(k),a=i/kinds.length*Math.PI*2+.6,r=kinds.length>1?.19:0;cupG.add(g);return{g,x:Math.sin(a)*r,z:Math.cos(a)*r,a,i,glow:k==='glow'}})}
 function moveBugs(dt){if(fleeing>=0)fleeing+=dt;for(const c of crowd){const t=now*(.7+c.i*.13)+c.i*2;
  if(fleeing>=0){const d=Math.max(0,fleeing-c.i*.18)*.75;c.g.position.set(c.x+Math.sin(c.a)*d,.012-Math.max(0,d-.45)*.5,c.z+Math.cos(c.a)*d);c.g.rotation.y=c.a;c.g.visible=d<1}
  else{c.g.position.set(c.x+Math.sin(t)*.035,.012,c.z+Math.cos(t*1.3)*.035);c.g.rotation.y=c.a+2.2+Math.sin(t*.8)*.9}}}
 
 /* --- looking in --- */
-const V=(x,y,z)=>new T.Vector3(x,y,z),STAND={x:T_.x+.1,z:T_.z-1.3};
+const V=(x,y,z)=>new T.Vector3(x,y,z),STAND={x:T_.x-.05,z:T_.z-.95};
 const view={p:V(T_.x-2.1,TOP+2.5,T_.z+.1),l:V(T_.x-.8,TOP-.1,T_.z)};
-function shut(){peeking=false;camOv=null;cat.scene=null;clear();lid.position.set(0,0,0)}
+function shut(){peeking=false;camOv=null;cat.scene=null;clear()}
 async function look(){const b=S.q.bugs;tgt=null;pl.vx=pl.vz=0;
- if(b.d>=S.day){sfx.pop();return narrate(pickOne(['Nothing new under the slate yet. A good trap needs a night.','Just the leaf. Bugs do their walking after bedtime. Try again tomorrow.','Empty for now. Magnús says science is mostly waiting.']))}
+ if(b.d>=S.day){sfx.pop();return narrate(pickOne(['Nothing new in the cup yet. A good trap needs a night.','Just the leaf. Bugs do their walking after bedtime. Try again tomorrow.','Empty for now. Magnús says science is mostly waiting.']))}
  const h=HAULS[b.s-1],glow=isNight()&&!b.g;mode='busy';peeking=true;pl.x=STAND.x;pl.z=STAND.z;pl.y=groundAt(STAND.x,STAND.z,0);pl.ang=Math.atan2(T_.x-pl.x,T_.z-pl.z);
  fill(glow?[...h.in,'glow']:h.in);camOv=view;
- /* Erika's cat would sit in the jar, given half a chance */
- if(S.q.cat)cat.scene={x:T_.x+1.2,z:T_.z-2,ang:-.6};sfx.dig();await wait(.9);sfx.magic();burst(T_.x,TOP+.2,T_.z,[0xfff6d0,0xc8f080],10,{spd:1,up:1.6,life:.7,sz:.7});await wait(.5);
+ /* Erika's cat would sit in the cup, given half a chance */
+ if(S.q.cat){const q=rvA(T_.x,T_.z,1.42,-1.68);cat.scene={x:q.x,z:q.z,ang:-.6}}sfx.dig();await wait(.9);sfx.magic();burst(T_.x,TOP+.2,T_.z,[0xfff6d0,0xc8f080],10,{spd:1,up:1.6,life:.7,sz:.7});await wait(.5);
  if(!peeking)return;
  const order=[0,1,2].sort(()=>Math.random()-.5),i=await ask('Field notebook',h.clue+' What will you write down?',order.map(k=>h.names[k]));
  sfx[order[i]?'hmph':'ok']();
@@ -9923,11 +9931,10 @@ async function look(){const b=S.q.bugs;tgt=null;pl.vx=pl.vz=0;
  b.s++;b.d=S.day;save(true);shut();mode='play';
  if(b.s>=4){sfx.fanfare();banner('Study finished!','Take the notebook to Magnús')}else hint(`Everybody out and home safe. That is ${b.s-1} of 3 for the study.`,4)}
 
-spot({x:T_.x,z:T_.z,r:1.4,label:'Look',on:()=>area==='top'&&trap.visible&&!peeking,act:look});
+spot({x:T_.x,z:T_.z,r:1.1,label:'Look',on:()=>area==='top'&&trap.visible&&!peeking,act:look});
 onSeason.push(()=>{if(peeking)shut()});
 let glint=2;
 perFrame.push(dt=>{const s=study().s;trap.visible=area==='top'&&(peeking||season==='spring'&&s>=1&&s<=3||trapShow);
- lid.position.x=peeking?Math.min(1.2,lid.position.x+dt*2):0;lid.visible=!peeking||lid.position.x<.9;
  if(!trap.visible)return;if(crowd.length)moveBugs(dt);
  /* a glint when there is something new to see */
  if(!peeking&&mode==='play'&&s>=1&&s<=3&&study().d<S.day){glint-=dt;if(glint<=0){glint=rand(1.8,3);if(Math.hypot(pl.x-T_.x,pl.z-T_.z)<9)burst(T_.x,TOP+.45,T_.z,0xfff0a0,3,{spd:.4,up:1,life:.8,g:0,sz:.8})}}});
@@ -9937,12 +9944,12 @@ let trapShow=false,lifted=[];
 /* people in a story stand at sea level, and this one is half way up a hill: lift them on to the grass */
 {const before=animActors;animActors=dt=>{if(inCut)lifted.forEach(A=>A.y=groundAt(A.x,A.z,0));before(dt)}}
 async function bugStart(){const who=S.ng?'Erika':'Gus',back={x:pl.x,z:pl.z,y:pl.y,ang:pl.ang};
- const cast=[[MAG,1.15,-.2,-1.15],[ERI,-1.2,.6,1.3],[GUS,-1.55,-.8,1]];
+ const cast=[[MAG,1.3,-1.68,-.7],[ERI,-.57,.9,2.3],[GUS,-.95,.19,1.6]];
  lifted=cast.map(c=>c[0]).filter(A=>A!==HERO);
- await storyStart(T_.x,T_.z,[.2,TOP+3.4,5.4],[0,TOP+.3,0],cast,CYAW,[-2.1,.6]);
+ await storyStart(T_.x,T_.z,[.2,TOP+3.4,5.4],[0,TOP+.3,0],cast,CYAW,[-1.23,1.25]);
  trapShow=true;sfx.dig();burst(T_.x,TOP+.2,T_.z,[0x8a6a48,0x6a5038],20,{spd:1.5,up:2.5,life:.7});
- await say([[SM,'I am doing a STUDY. On bugs. This is a pitfall trap.'],[SE,'It is one of Mum’s jam jars.'],[SM,'It WAS. Now it is sunk up to its neck. Bugs walk along, and plop.'],
-  [SE,'Does it hurt them?'],[SM,'No. There is a leaf to hide under, and a slate on top so the rain cannot get in. We look every day, and we let them go.'],
+ await say([[SM,'I am doing a STUDY. On bugs. This is a pitfall trap.'],[SE,'That is a cup from a party.'],[SM,'It WAS. Now it is sunk up to its neck. No lid. Bugs wander along, and plop.'],
+  [SE,'Does it hurt them?'],[SM,'No. There is a leaf to hide under. We look every day, and we let them go.'],
   [SM,`I need three good mornings of bugs. ${who}, you are my field assistant. You have the knees for it.`]]);
  S.q.bugs={s:1,d:S.day};save(true);banner('A Bug Study!',"Magnús's field assistant");await wait(1);
  endTalk();heroCut=false;await fadeOut();Object.assign(pl,back);HERO.x=back.x;HERO.z=back.z;HERO.y=back.y;HERO.ang=back.ang;trapShow=false;await cutEnd();lifted=[];
