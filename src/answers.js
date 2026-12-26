@@ -28,7 +28,7 @@ const quiet=()=>now>=answerAt;
 /* --- the owl, at night --- */
 let owlTurn=0,owlSpin=0;
 {const tree=TREES[TREES.length-4];
-spot({x:tree.x,z:tree.z,r:4.2,label:'Hoot',on:()=>area==='top'&&OWL.visible&&!owlMode&&quiet(),act:()=>{const n=again('owl'),o=OWL.position;answerAt=now+1.6;callOut(o.x,o.z);hootT=Math.max(hootT,9);
+spot({x:tree.x,z:tree.z,r:4.2,label:'Hoot',on:()=>area==='top'&&!S.ng&&OWL.visible&&!owlMode&&quiet(),act:()=>{const n=again('owl'),o=OWL.position;answerAt=now+1.6;callOut(o.x,o.z);hootT=Math.max(hootT,9);
 tweet(0,540,480,.22,.09,'triangle');tweet(.3,600,470,.32,.09,'triangle');sayAt('Hoo-hoo?',pl.x,pl.y+2.9,pl.z);
 owlTurn=3;after(1,()=>{if(!OWL.visible)return;sfx.hoot();sayAt(n>=3?'HOO-HOO-HOOOO!':'Hoo! Hoo!',o.x,o.y+1.9,o.z,'#e8c8ff');for(let i=0;i<3;i++)puffNote(o.x,o.y+1.4+i*.25,o.z);
 if(n>=3){owlSpin=1;after(.75,sfx.hoot);burst(o.x,o.y+1,o.z,[0xb89870,0xf0e4c8],14,{k:'petal',spd:1.2,up:1,life:2});asked.owl.n=0}})}})}

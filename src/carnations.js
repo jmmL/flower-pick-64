@@ -2,7 +2,7 @@
    An Oxford custom: a white carnation for your first exam, pink for the ones between, red for the last.
    White grows in the secret garden under a full moon, pink in the cave, red on the sea floor. */
 [{id:'carnwhite',name:'White Carnation',lat:'Dianthus primus',r:4,s:'b',col:0xfffaf2,cen:0xe8f0d0,cm:8,ng:1,glow:.3,where:'In the secret garden, under a full moon',desc:'Ruffled and snowy. Worn for a first exam.'},
-{id:'carnpink',name:'Pink Carnation',lat:'Dianthus medius',r:4,s:'b',col:0xff86b4,cen:0xffd0e0,cm:8,ng:1,glow:.3,where:'In the crystal cave',desc:'Frilly and cheerful. Worn for every exam in the middle.'},
+{id:'carnpink',name:'Pink Carnation',lat:'Dianthus medius',r:4,s:'b',col:0xf0357f,cen:0xc01858,cm:8,ng:1,where:'In the crystal cave',desc:'Frilly and cheerful. Worn for every exam in the middle.'},
 {id:'carnred',name:'Red Carnation',lat:'Dianthus ultimus',r:4,s:'b',col:0xe01830,cen:0x90101c,cm:8,ng:1,sea:1,where:'On the floor of the coral reef',desc:'Deep red, and quite happy under water. Worn for the very last exam.'}
 ].forEach(s=>{
  /* placeholder shape: rings of toothed, frilled petals over a long green cup */

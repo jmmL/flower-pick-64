@@ -20,12 +20,12 @@ function waterPerfect(e,spot){if(!S.ng||e.g==='S'||e.wet===S.day)return;
 const waterNote=e=>!S.ng||e.g==='S'?'':` Watered on ${e.n||0} of ${WATER_DAYS} days.`;
 
 /* gold stars in the journal */
-const howPerfect=s=>s.sea||s.id==='carnred'?'Watch for a bud that glints gold, and pick it once it is wide open.':'Watch for a bud that glints gold, or plant one and water it on three different days.';
+const howPerfect=s=>s.sea?'Watch for a bud that glints gold, and pick it once it is wide open.':'Watch for a bud that glints gold, or plant one and water it on three different days.';
 {const before=renderJournal;renderJournal=()=>{before();if(!S.ng)return;
  const n=document.createElement('span');n.id='jperfect';n.textContent=` · ${perfectCount()} Perfect`;$('jcount').appendChild(n);
  if(jTab!=='fl')return;const list=flowerList();
  [...$('jgrid').children].forEach((d,i)=>{const s=list[i],j=s&&S.journal[s.id];if(!j||j.best!=='S')return;const b=document.createElement('i');b.className='pf';b.textContent='★';b.title='Perfect';d.appendChild(b)});
  const s=list[jSel],j=s&&S.journal[s.id];if(!j)return;
- const line=document.createElement('div');line.className='pfline';line.textContent=j.best==='S'?'★ You have a Perfect one.':'No Perfect one yet. '+howPerfect(s);$('jdet').appendChild(line)}}
+ const line=document.createElement('div');line.className='pfline';line.textContent=j.best==='S'?'★ You have a Perfect one.':'No Perfect one yet. '+howPerfect(s);const br=$('jdet').querySelector('br');$('jdet').insertBefore(line,br&&br.nextSibling)}}
 document.head.appendChild(document.createElement('style')).textContent=`.jc{position:relative}.pf{position:absolute;top:1px;right:5px;font:normal 900 20px sans-serif;color:#f2b51c;-webkit-text-stroke:1.5px #3a241a;pointer-events:none}
 .pfline{margin-top:5px;font-weight:800}`;
