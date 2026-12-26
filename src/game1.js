@@ -140,9 +140,9 @@ const GBUYL=["I'll give you three coins and a compliment.",'Hmm. You\'ve been pr
 /* what a sample is worth to whoever is buying */
 const worth=x=>Math.round(VAL[SPI[x.id].r]*GR[x.g][1]*(x.id===S.wish&&playAs!=='erika'?1.6:1)*(x.vis?2:1));
 function haggle(i){return new Promise(r=>{hagRes=r;const x=S.satchel[i],s=SPI[x.id],isW=x.id===S.wish&&playAs!=='erika',gb=playAs==='erika';const V=worth(x);
-H={i,V,offer:Math.max(1,Math.round(V*(gb?.55:.75))),max:Math.round(V*(gb&&!S.ng?1.5:2.3)),hearts:3,zw:gb?.28:.4,zc:.5,pos:0,dir:1,sp:gb?.9:.7,lock:0,end:0,streak:0,walk:false,isW,gb};newZone();
+H={i,V,offer:Math.max(1,Math.round(V*(gb?(S.ng?.5:.55):.75))),max:Math.round(V*(gb&&!S.ng?1.5:2.3)),hearts:3,zw:gb?.28:.4,zc:.5,pos:0,dir:1,sp:gb?.9:.7,lock:0,end:0,streak:0,walk:false,isW,gb};newZone();
 mode='haggle';want='haggle';$('dlg').hidden=false;$('dopts').hidden=true;$('hag').hidden=false;renderHag();liftPad();
-if(gb)showLine(SG,`A ${s.name}. Hmm. I'll give you ${H.offer} coins. Generous, frankly.`);
+if(gb&&S.ng)ngOpen(s);else if(gb)showLine(SG,`A ${s.name}. Hmm. I'll give you ${H.offer} coins. Generous, frankly.`);
 else showLine(SM,isW?`A ${s.name}?! Erika, look! Okay, okay... ${H.offer} coins.`:`A ${s.name}, ${GR[x.g][0].toLowerCase()} one. I'll give you ${H.offer} coins.`);
 if(isW)ERI.hop=1.2})}
 function newZone(){H.zc=rand(H.zw/2+.04,1-H.zw/2-.04)}
@@ -150,17 +150,18 @@ function renderHag(){$('ofv').textContent=H.offer;$('wv').textContent=H.V;$('hea
 const kidSay=(p,off)=>showLine(p[0]===SE?PART.name:p[0],p[1].replace('OFFER',off));
 function hagTap(){if(!H||H.lock>0||H.end)return;const d=Math.abs(H.pos-H.zc);
 if(d<=H.zw/2){const perf=d<=H.zw*.2,inc=Math.max(1,Math.round(H.V*(perf?.28:.15)));H.streak=perf?H.streak+1:0;H.lock=1.1;H.zw=Math.max(.12,H.zw*.85);H.sp*=1.15;newZone();
-if(H.gb){H.offer=Math.min(H.max,H.offer+inc);showLine(SG,pickOne(GBUYL)+` ${H.offer}.`);sfx.coin();if(H.offer>=H.max){H.end=1;after(1.4,deal)}renderHag();return}
+if(H.gb){H.offer=Math.min(H.max,H.offer+inc);showLine(SG,pickOne(GBUYL)+` ${H.offer}.`);sfx.coin();if(H.offer>=H.max){H.end=1;after(1.4,deal)}else if(S.ng&&!perf)ngClaw(inc);renderHag();return}
 showLine(SG,pickOne(GUSL));GUS.talk=1;
 after(.85,()=>{if(!H||H.end)return;H.offer=Math.min(H.max,H.offer+inc);sfx.coin();NPCS().forEach(k=>k.hop=.4);
 if(H.streak>=2){H.streak=0;H.offer=Math.min(H.max,H.offer+Math.round(H.V*.35));banner('Gus Special!','The kids are sweating');sfx.magic();showLine(SM,pickOne([`WHAT?! ${H.offer}?! How did that happen?!`,`I... I don't know what just happened. ${H.offer}.`,`Erika, he did the eyebrow thing. ${H.offer}.`]))}
 else kidSay(pickOne(KIDHIT),H.offer);
 if(H.offer>=H.max){H.end=1;showLine(SM,`That's ALL our coins! ${H.offer}! Final offer!`);after(1.6,deal)}renderHag()})}
-else{H.hearts--;H.streak=0;H.lock=.6;sfx.hmph();(H.gb?MAG:ERI).pout=1.2;
-if(H.hearts<=0){H.offer=Math.max(1,Math.round(H.offer*.95));H.end=1;if(H.gb)showLine(SG,`Ha! Nice try, kid. ${H.offer}, take it or leave it.`);else showLine(SE,`Hmph! We only have ${H.offer} now. Take it or leave it!`);after(1.7,deal)}
-else if(H.gb)showLine(SG,pickOne(['Ha! Nice try, kid.','No.','Absolutely not.','Gus raises one eyebrow.']));else kidSay(pickOne(KIDMISS),H.offer)}
+else{H.hearts--;H.streak=0;H.lock=.6;sfx.hmph();(H.gb&&!S.ng?MAG:ERI).pout=1.2;if(S.ng)H.offer=Math.max(1,H.offer-Math.round(H.V*.1));
+if(H.hearts<=0){H.offer=Math.max(1,Math.round(H.offer*(S.ng?.8:.95)));H.end=1;if(H.gb)showLine(SG,`Ha! Nice try, kid. ${H.offer}, take it or leave it.`);else showLine(SE,`Hmph! We only have ${H.offer} now. Take it or leave it!`);after(1.7,deal)}
+else if(S.ng)ngMiss();else if(H.gb)showLine(SG,pickOne(['Ha! Nice try, kid.','No.','Absolutely not.','Gus raises one eyebrow.']));else kidSay(pickOne(KIDMISS),H.offer)}
 renderHag()}
 function walkAway(){if(!H||H.walk||H.lock>0||H.end)return;H.walk=true;H.lock=1.8;
+if(S.ng&&H.offer>=H.V){ngBluff();return}
 if(H.gb){showLine(SE,"Then I'll sell it to Magnús instead!");after(1,()=>{if(!H)return;H.offer=Math.min(H.max,H.offer+Math.round(H.V*.15));showLine(SG,`...Fine. ${H.offer}. Don't tell anyone I did that.`);sfx.coin();renderHag()});renderHag();return}
 showLine(SG,pickOne(["Well. I suppose I'll take it elsewhere.","Gus sighs, and slowly turns to leave..."]));GUS.walkAway=1.5;
 after(1.15,()=>{if(!H)return;H.offer=Math.min(H.max,H.offer+Math.round(H.V*.25));sfx.coin();NPCS().forEach(k=>k.hop=.5);showLine(SM,pickOne([`WAIT! Come back! ${H.offer} coins!`,`Okay okay okay! ${H.offer}! Don't go!`]));renderHag()})}
@@ -168,7 +169,7 @@ async function deal(){if(!H||H.done)return;H.done=1;H.end=1;const x=S.satchel.sp
 const ratio=H.offer/H.V;if(ratio>S.stats.best)S.stats.best=+ratio.toFixed(2);const wasW=H.isW,gb=H.gb,amt=H.offer,V=H.V;if(wasW){keepWish(x.id);S.wish=wishFor()}save(true);
 NPCS().forEach(k=>k.hop=1.2);const f=mkFlowerModel(s);const holder=S.ng?GUS.held:gb?MAG.hold:ERI.hold;holder.add(f);after(4,()=>holder.remove(f));
 H=null;$('hag').hidden=true;mode='dialog';want=autoSong();
-if(gb)await say([[SG,`${amt} coins. Pleasure doing business. Mostly mine.`],[SM,'Erika, you did really well!']]);
+if(S.ng)await ngSold(amt,V);else if(gb)await say([[SG,`${amt} coins. Pleasure doing business. Mostly mine.`],[SM,'Erika, you did really well!']]);
 else{await say([[SM,amt>=V*2?`${amt} coins. That's... more than double what it's worth.`:amt>V*1.3?`${amt} coins. You drive a hard bargain, Gus!`:pickOne([`Deal! ${amt} coins.`,`Pleasure doing business! ${amt} coins.`])],[SE,wasW?`My ${s.name}! I'm going to keep it forever, in a jam jar by the cottage!`:pickOne(['Yaaay! Flowers!','Thank you, Mr Gopher!','I love it!'])]]);
 if(amt>=V*2&&!S.badges.tooth)await toothCeremony()}
 const r=hagRes;hagRes=null;if(r)r()}

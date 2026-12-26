@@ -60,6 +60,8 @@ camT.set(tSpot.x+tOut.x*d+tRight.x*side,TEYE,tSpot.z+tOut.z*d+tRight.z*side);loo
 /* stand the friends on their marks; leaving the title, starting the game puts everyone back */
 perFrame.push(()=>{if(mode!=='title'){undressTitle();return}
 if(tScene)clearTitle();
-Object.assign(pl,{x:tSpot.x,z:tSpot.z,y:0,vx:0,vz:0,vy:0,ang:CYAW+.1,pose:''});HERO.x=pl.x;HERO.z=pl.z;HERO.y=0;HERO.ang=pl.ang;HERO.g.visible=true;
-for(const [k,a,turn] of [[PART,1.75,-.2],[MAG,-1.8,.25]]){const p=tAt(a,-TFITB);Object.assign(k,{x:p.x,z:p.z,y:0,ang:CYAW+turn,st:'cut',mv:0});k.g.visible=true}});
+/* whose journal is open stands in the middle: Erika's, in New Game+ */
+const mid=slot==='plus'?ERI:HERO,side=mid===ERI?GUS:ERI,stand=(k,x,z,ang)=>{Object.assign(k,{x,z,y:0,ang,mv:0});if(k===HERO)Object.assign(pl,{x,z,y:0,vx:0,vz:0,vy:0,ang,pose:''});else k.st='cut';k.g.visible=true};
+stand(mid,tSpot.x,tSpot.z,CYAW+.1);
+for(const [k,a,turn] of [[side,1.75,-.2],[MAG,-1.8,.25]]){const p=tAt(a,-TFITB);stand(k,p.x,p.z,CYAW+turn)}});
 drawLogo();
