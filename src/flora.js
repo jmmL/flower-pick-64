@@ -75,6 +75,12 @@ saxi(){const head=[],spots=[[0,.2,0],[-.2,.13,.06],[.19,.14,.05],[-.09,.16,-.16]
 spots.forEach(([x,y,z],i)=>{head.push(...stalk([[x*.5,-.06,z*.5],[x,y,z]],.012,0x9a3040),...place([...ring(5,()=>petal(.1,.08,(u)=>u<.35?0xa00838:mix(0xf04080,0xff98b8,u),{shape:'round',lift:.015,nu:4})),ball(.026,0xffd030,0,.02,0)],x,y,z,.5,i?1:1.25))});
 const mat=[ball(.19,[1.1,1.35,1.3],0,0,0,.55,1)];for(let i=0;i<34;i++){const a=i*2.4,r=.06+.19*Math.sqrt(i/34);mat.push(leaf(.09,.055,i%3?BLUEG:SILVER,Math.cos(a)*r,.1-r*.28,-Math.sin(a)*r,a,.5,{nu:3}))}
 return{hy:.12,face:1,head,stem:mat}},
+/* spring: four wide satin petals of mountain-sky blue round a ruff of gold, nodding on a bristly stalk */
+bluepoppy(){const P=(i)=>petal(.36,.44,(u,v)=>u<.2?0x5a2c9c:mix(0x1470e8,0x6fd0ff,(u-.2)*1.1+Math.abs(v)*.15),{shape:'broad',cup:.42,lift:i%2?.1:.17,frill:.022,nu:8}).translate(.02,i%2*.014,0);
+const head=[...ring(4,P),ball(.055,0x8a9a50,0,.09,0,1.3,1)];for(let i=0;i<22;i++){const a=i*2.4,r=.09+(i%3)*.022;head.push(ball(.024,i%4?0xffc818:0xffe870,Math.cos(a)*r,.1+(i%2)*.02,Math.sin(a)*r))}
+return{hy:.98,tilt:.75,face:1,shiny:1,head,stem:[...stem(.98,.027,PALE),...stalk([[0,.4,0],[.17,.62,.02],[.24,.66,.02]],.015,PALE),ball(.062,[1.2,1.3,1.5],.26,.63,.02,1.5),
+...[...Array(12)].map((_,i)=>ball(.009,SILVER,(i%2?.03:-.03),.12+i*.065,0)),
+...[0,1.7,3.4,4.9].map((a,i)=>leaf(.4-i*.02,.11,BLUEG,0,.03+i*.07,0,a,.6,{tooth:.035,nu:8}))]}},
 /* a shepherd's crook hung with three broad luminous lanterns */
 moon(){const bell=(x,y,z,s)=>{const g=[paint(new T.SphereGeometry(.13,10,5,0,7,0,Math.PI/2),0x9ad8ff),paint(new T.CylinderGeometry(.13,.17,.11,10,1,true),0xd8f4ff).translate(0,-.055,0),ball(.04,0xfff2a0,0,-.13,0)];
 for(let i=0;i<5;i++)g.push(petal(.09,.12,0xf4fcff,{shape:'point',curl:.02,nu:3}).rotateZ(-.9).translate(.15,-.1,0).rotateY(i*1.256));return place(g,x,y,z,0,s)};

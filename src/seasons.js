@@ -19,6 +19,7 @@ const seasonNote=s=>s.s==='r'?'Rare: it needs a special sky.':s.s.length===1&&s.
 {id:'blossom',name:'Cherry Blossom',lat:'Prunus jucunda',r:3,s:'p',col:0xffcce0,cen:0xc82860,cm:5,where:'Shaken loose by jumping beside a tree in spring',desc:'A sprig that floated down when somebody hopped.'},
 {id:'dandelion',name:'Dandelion Clock',lat:'Taraxacum horologium',r:3,s:'p',col:0xf8f8f0,cen:0x9a7a48,cm:8,where:'Here and there in the spring meadow',desc:'Tells the time, if you blow hard enough.'},
 {id:'magnolia',name:'Dawn Magnolia',lat:'Magnolia aurorae',r:4,s:'p',col:0xf890c0,cen:0xd8c050,cm:15,glow:.3,where:'On the hill at first light in spring',desc:'Opens with the sunrise and closes before breakfast.'},
+{id:'bluepoppy',name:'Himalayan Blue Poppy',lat:'Meconopsis montana',r:4,s:'p',col:0x2c98f8,cen:0xffc818,cm:20,glow:.35,where:'Among the rocks on The Hill, on the odd spring night',desc:'Bluer than any sky. It came a very long way from the high mountains, and does not show itself often.'},
 {id:'michaelmas',name:'Michaelmas Daisy',lat:'Aster autumnalis',r:1,s:'a',col:0x9038d8,cen:0xffc020,cm:8,common:1,where:'Open meadow in autumn',desc:'A shaggy purple star for the end of September.'},
 {id:'saffron',name:'Meadow Saffron',lat:'Colchicum pratense',r:1,s:'a',col:0xf090d0,cen:0xf89010,cm:9,common:1,where:'Open meadow in autumn',desc:'Comes up bare, without any leaves to hide behind.'},
 {id:'heather',name:'Heather',lat:'Calluna collina',r:2,s:'a',col:0xb83498,cen:0xe890d0,cm:25,where:'On Heather Moor in autumn',desc:'Springy purple sprigs. The whole moor smells of honey.'},
@@ -29,7 +30,7 @@ const seasonNote=s=>s.s==='r'?'Rare: it needs a special sky.':s.s.length===1&&s.
 {id:'lavender',name:'Lavender',lat:'Lavandula aestiva',r:1,s:'s',col:0x7a64e4,cen:0xb8a8ff,cm:30,common:1,where:'Open meadow in summer',desc:'Rub a leaf and your paws smell lovely all day.'},
 {id:'sunflower',name:'Sunflower',lat:'Helianthus gopheri',r:3,s:'s',col:0xffc810,cen:0x4a2408,cm:35,where:'Beside the garden in summer',desc:'Taller than a gopher, and very pleased about it.'}
 ].forEach(s=>{SP.push(s);SPI[s.id]=s;buildFlora(s)});
-Object.assign(HINTS,{primrose:'Primroses are all over the spring meadow. Pale yellow!',tulip:'Red tulips, standing up straight. You cannot miss them.',bluebell:'Look under the trees for blue bells.',blossom:"Spring trees are shy. A good hop might shake something loose.",dandelion:"What time is it? The meadow in spring might know.",magnolia:"Some flowers are early risers. So must you be, and up high.",michaelmas:'Purple shaggy daisies, everywhere in autumn.',saffron:'Pink goblets with no leaves. All over the meadow.',heather:'The moor out by Far Rock goes purple in autumn. Go and see!',lantern:"One of the pumpkins has a little lamp for company.",toadlily:"Somewhere damp, something is as freckly as a toad.",ghost:"Grown-ups say there is no such thing as ghosts. Try looking when it is hard to see.",mallow:"Down by the running water, something soft and pink is very kind to throats.",lavender:'Purple spikes in the summer meadow. Follow your nose.',sunflower:"Something near the garden likes the sun even more than you do."});
+Object.assign(HINTS,{primrose:'Primroses are all over the spring meadow. Pale yellow!',tulip:'Red tulips, standing up straight. You cannot miss them.',bluebell:'Look under the trees for blue bells.',blossom:"Spring trees are shy. A good hop might shake something loose.",dandelion:"What time is it? The meadow in spring might know.",magnolia:"Some flowers are early risers. So must you be, and up high.",michaelmas:'Purple shaggy daisies, everywhere in autumn.',saffron:'Pink goblets with no leaves. All over the meadow.',heather:'The moor out by Far Rock goes purple in autumn. Go and see!',lantern:"One of the pumpkins has a little lamp for company.",toadlily:"Somewhere damp, something is as freckly as a toad.",ghost:"Grown-ups say there is no such thing as ghosts. Try looking when it is hard to see.",bluepoppy:"A piece of mountain sky visits the rocks up high. Are you ever up there after bedtime in spring?",mallow:"Down by the running water, something soft and pink is very kind to throats.",lavender:'Purple spikes in the summer meadow. Follow your nose.',sunflower:"Something near the garden likes the sun even more than you do."});
 
 /* --- where the special ones grow --- */
 const spring=()=>season==='spring',autumn=()=>season==='autumn';
@@ -37,6 +38,9 @@ const spring=()=>season==='spring',autumn=()=>season==='autumn';
 for(let i=0;i<4;i++){const a=i*1.45+.4;hab('heather',MOOR.x+Math.cos(a)*4,MOOR.z+Math.sin(a)*4,null,.8)}
 for(let i=0;i<3;i++){const a=i*2.1+3;hab('dandelion',Math.cos(a)*11-6,Math.sin(a)*9+8,null,.7)}
 hab('magnolia',HILL.x-.8,HILL.z+.6,()=>tday>=.93||tday<.14);
+/* the blue poppy: in the rockery after dark, but only on some spring nights, and one a night */
+{const luck=d=>{const x=Math.sin(d*12.9898+4.1)*43758.5453;return x-Math.floor(x)},h=hab('bluepoppy',HILL.x+2.2,HILL.z+.75,()=>isNight()&&luck(S.day)<.34&&q4().bluePicked!==S.day);
+perFrame.push(()=>{if(h.f&&h.f.st==='held')q4().bluePicked=S.day})}
 hab('lantern',-30.5,21,null,.6);hab('toadlily',POND.x+3.6,POND.z-1.4,null,.6);
 {const q=cot(2.6,-3.4);hab('ghost',q.x,q.z,()=>isNight()||WX.fog>.3,.7)}
 hab('sunflower',GARDEN.x+3,GARDEN.z-.5,null,.8);
