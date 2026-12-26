@@ -166,7 +166,7 @@ const HIVEAT=cot(-3.6,3.6),hiveG=new T.Group(),hiveCol={x:HIVEAT.x,z:HIVEAT.z,r:
  [.43,.45,.43,.38,.3,.19].forEach((r,i)=>{prop(hiveG,new T.TorusGeometry(Math.max(.05,r-.1),.11,8,22).rotateX(Math.PI/2),straw[i%2],0,.6+i*.14,0)});
  prop(hiveG,new T.CylinderGeometry(.3,.34,.7,14),straw[0],0,.86,0);prop(hiveG,Sph(.13,10,8),straw[1],0,1.39,0).scale.y=.7;
  const door=prop(hiveG,new T.CircleGeometry(.1,12,0,Math.PI),dark,0,.58,.47);door.renderOrder=1;
- hiveG.position.set(HIVEAT.x,0,HIVEAT.z);hiveG.rotation.y=CYAW;shad(hiveG,true);ao(hiveG,0,0,.8,.7,.4);hiveG.visible=false;scene.add(hiveG)}
+ hiveG.position.set(HIVEAT.x,0,HIVEAT.z);hiveG.rotation.y=CYAW;shad(hiveG,true);ao(hiveG,0,0,.8,.7,.4);scene.add(hiveG);weld(hiveG);hiveG.visible=false}
 const hiveBees=Array.from({length:BEES_WANTED},()=>{const g=bee.g.clone();g.scale.setScalar(.6);g.visible=false;scene.add(g);return{g,wing:g.children.slice(-2)}});
 {const before=clearOf;clearOf=(x,z,pad)=>(hiveCol.off||Math.hypot(x-HIVEAT.x,z-HIVEAT.z)>pad+1.8)&&before(x,z,pad)}
 const hiveOwned=()=>S.hats.includes('bee');
@@ -192,18 +192,20 @@ let TW=null;/* the walk in progress */
 const WALKING=()=>!!TW;
 const waxReady=()=>!!(S.q.torch&&S.q.torch.w);
 const walkNight=()=>season==='spring'&&isNight()&&waxReady()&&area==='top';
+/* every torch is made of the same six shapes, to stay within the phone's graphics memory */
+const TG={wax:new T.CylinderGeometry(.05,.065,.95,10),grip:new T.CylinderGeometry(.085,.085,.07,10),blob:Sph(.085,10,8),tip:new T.ConeGeometry(.055,.16,8)};
 function mkTorch(){const g=new T.Group(),wax=L(0xf2d27a,{emissive:0x3a2800});
- prop(g,new T.CylinderGeometry(.05,.065,.95,10),wax,0,0,0);prop(g,new T.CylinderGeometry(.085,.085,.07,10),L(0x7a5838),0,-.2,0);
- for(const[y,a]of[[.36,.6],[.22,3.4]])prop(g,Sph(.026,6,5),wax,Math.cos(a)*.055,y,Math.sin(a)*.055).scale.y=1.8;
+ prop(g,TG.wax,wax,0,0,0);prop(g,TG.grip,L(0x7a5838),0,-.2,0);
+ for(const[y,a]of[[.36,.6],[.22,3.4]])prop(g,TG.blob,wax,Math.cos(a)*.055,y,Math.sin(a)*.055).scale.set(.3,.55,.3);
  const flame=new T.Group();flame.position.y=.6;g.add(flame);
- prop(flame,Sph(.085,10,8),B(0xff9a2a),0,0,0).scale.set(1,1.7,1);prop(flame,new T.ConeGeometry(.055,.16,8),B(0xffb040),0,.18,0);prop(flame,Sph(.045,8,6),B(0xfff2b0),0,-.02,.05).scale.y=1.5;
+ prop(flame,TG.blob,B(0xff9a2a),0,0,0).scale.set(1,1.7,1);prop(flame,TG.tip,B(0xffb040),0,.18,0);prop(flame,TG.blob,B(0xfff2b0),0,-.02,.05).scale.set(.53,.8,.53);
  const glow=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xffa040,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.55}));glow.scale.setScalar(2.1);flame.add(glow);
  g.userData={flame,glow};return g}
 /* a soft pool of light on the grass round each of them, in place of a real lamp apiece */
 const poolM=new T.MeshBasicMaterial({map:glowT,color:0xff9a3c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.25,polygonOffset:true,polygonOffsetFactor:-3});
-const walkOwl=mkOwl();walkOwl.g.visible=false;scene.add(walkOwl.g);
-const OWL_TORCH=mkTorch();OWL_TORCH.position.set(.56,.78,.42);OWL_TORCH.scale.setScalar(.9);OWL_TORCH.visible=false;walkOwl.g.add(OWL_TORCH);
-const pools=Array.from({length:4},()=>{const m=M(new T.PlaneGeometry(5,5).rotateX(-Math.PI/2),poolM);m.visible=false;m.renderOrder=2;scene.add(m);return m});
+/* the Professor comes down from his tree for it; this is the torch he carries */
+const OWL_TORCH=mkTorch();OWL_TORCH.position.set(.56,.78,.42);OWL_TORCH.scale.setScalar(.9);OWL_TORCH.visible=false;OWL.add(OWL_TORCH);
+const poolG=new T.PlaneGeometry(5,5).rotateX(-Math.PI/2),pools=Array.from({length:4},()=>{const m=M(poolG,poolM);m.visible=false;m.renderOrder=2;scene.add(m);return m});
 
 /* the way round, and what is said at each stop */
 const walkStops=()=>[
@@ -225,9 +227,9 @@ const flamesOn=()=>TW.torches.forEach(t=>{const{flame,glow}=t.userData,k=Math.si
 function walkBegin(){const stops=walkStops(),start=cot(0,7),dir=Math.atan2(stops[0].x-start.x,stops[0].z-start.z),dx=Math.sin(dir),dz=Math.cos(dir);
  const trail=Array.from({length:40},(_,i)=>({x:start.x-dx*i*.35,z:start.z-dz*i*.35}));
  flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-start.x,f.z-start.z)<6){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
- owlMode='fair';OWL.visible=false;walkOwl.g.visible=true;OWL_TORCH.visible=true;bee.st='off';bee.t=20;
+ owlMode='fair';OWL.visible=true;OWL_TORCH.visible=true;bee.st='off';bee.t=20;
  TW={at:0,stops,trail,torches:[OWL_TORCH],busy:false,
-  who:[{A:PART,d:2.2},{A:MAG,d:4.1},{o:walkOwl,d:6},{b:buns[0],d:7.8},{b:buns[1],d:9.2}]};
+  who:[{A:PART,d:2.2},{A:MAG,d:4.1},{o:HOOT,d:6},{b:buns[0],d:7.8},{b:buns[1],d:9.2}]};
  standHere(start,dir);
  for(const A of[HERO,PART,MAG])TW.torches.push(give(A,mkTorch()));
  props.forEach(t=>t.traverse(m=>m.castShadow=false));
@@ -239,18 +241,18 @@ function walkLineUp(){const ROW=[1.7,-1.8,3.4,-3.3,4.7],put=(x,z)=>rvA(COT.x,COT
  TW.who.forEach((w,i)=>{const q=put(ROW[i],i>2?8:7);if(w.A)bdPlace(w.A,q,CYAW);else if(w.o){w.o.g.position.set(q.x,0,q.z);w.o.g.rotation.y=CYAW}else{Object.assign(w.b,{x:q.x,z:q.z,ang:CYAW,go:0});w.b.g.position.set(q.x,groundAt(q.x,q.z,0),q.z);w.b.g.rotation.y=CYAW}w.x=q.x;w.z=q.z});
  TW.gather=true;walkFrame(0)}
 function walkEnd(){if(!TW)return;takeBack();TW=null;wkBox.hidden=true;bdArrow.visible=false;camOv=null;nightHeld=null;
- walkOwl.g.visible=false;OWL_TORCH.visible=false;pools.forEach(p=>p.visible=false);owlMode='';
+ OWL.visible=false;OWL_TORCH.visible=false;pools.forEach(p=>p.visible=false);owlMode='';
  /* it is past bedtime: the children go straight in, and the bunnies go back to the grass */
  NPCS().forEach(k=>{k.st=isNight()?'inside':'base';k.x=k.bx;k.z=k.bz;k.mv=0;k.pose='';k.hop=0;k.g.visible=!isNight()});
  buns.slice(0,2).forEach(b=>{if(b.st==='cut'){b.st='wander';b.t=1}});labA=labB='?'}
 /* everyone behind walks in the footsteps of whoever is leading */
 function onTrail(d){let px=pl.x,pz=pl.z;for(const p of TW.trail){const l=Math.hypot(p.x-px,p.z-pz);if(l>=d)return{x:px+(p.x-px)*d/l,z:pz+(p.z-pz)*d/l};d-=l;px=p.x;pz=p.z}return{x:px,z:pz}}
 function walkFrame(dt){const t=TW.trail;
- if(TW.gather){TW.who.forEach(w=>{if(w.o)w.o.live(dt,hootSpeaking())});[[pl.x,pl.z],...TW.who.slice(0,3).map(w=>[w.x,w.z])].forEach(([x,z],i)=>{pools[i].visible=true;pools[i].position.set(x,groundAt(x,z,0)+.06+i*.004,z)});flamesOn();return}if(Math.hypot(t[0].x-pl.x,t[0].z-pl.z)>.35){t.unshift({x:pl.x,z:pl.z});if(t.length>80)t.pop()}
+ if(TW.gather){[[pl.x,pl.z],...TW.who.slice(0,3).map(w=>[w.x,w.z])].forEach(([x,z],i)=>{pools[i].visible=true;pools[i].position.set(x,groundAt(x,z,0)+.06+i*.004,z)});flamesOn();return}if(Math.hypot(t[0].x-pl.x,t[0].z-pl.z)>.35){t.unshift({x:pl.x,z:pl.z});if(t.length>80)t.pop()}
  TW.who.forEach((w,i)=>{const q=onTrail(w.d),mx=q.x-w.x,mz=q.z-w.z,m=Math.hypot(mx,mz),sp=dt?m/dt:0,moving=sp>.4;w.x=q.x;w.z=q.z;
   const face=moving?Math.atan2(mx,mz):Math.atan2(pl.x-q.x,pl.z-q.z),gy=groundAt(q.x,q.z,0);
   if(w.A){const A=w.A;A.st='cut';A.x=q.x;A.z=q.z;A.y=gy;A.ang=turn(A.ang,face,Math.min(1,dt*10));A.mv=moving?clamp(sp/6,.35,1):0;A.ph+=moving?dt*sp*2.1:0;A.g.visible=true}
-  else if(w.o){const g=w.o.g;g.position.set(q.x,gy+(moving?Math.abs(Math.sin(now*8))*.22:0),q.z);g.rotation.y=turn(g.rotation.y,face,Math.min(1,dt*8));w.o.live(dt,hootSpeaking())}
+  else if(w.o){const g=w.o.g;g.position.set(q.x,gy+(moving?Math.abs(Math.sin(now*8))*.22:0),q.z);g.rotation.y=turn(g.rotation.y,face,Math.min(1,dt*8))}
   else{const b=w.b;b.st='cut';b.x=q.x;b.z=q.z;b.ang=face;b.go=moving?1:0;if(moving)b.ph+=dt*12;b.g.position.set(q.x,gy,q.z);b.g.rotation.y=turn(b.g.rotation.y,face,Math.min(1,dt*10))}});
  [[pl.x,pl.z],...TW.who.slice(0,3).map(w=>[w.x,w.z])].forEach(([x,z],i)=>{pools[i].visible=true;pools[i].position.set(x,groundAt(x,z,0)+.06+i*.004,z)});
  flamesOn()}
