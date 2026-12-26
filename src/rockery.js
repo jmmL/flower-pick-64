@@ -45,11 +45,25 @@ show();
 /* --- the old chest: a spring flood digs it out of the beach, and the rusty key opens it.
    q4().chest: nothing = still buried, 1 = uncovered and locked, 2 = opened. Either of key or chest can come first. --- */
 {const HAT={id:'captain',n:"Captain's Hat",p:0,d:'Found in a chest from the sea.'};
-{const h=new T.Group(),felt=L(0x243258,{side:T.DoubleSide}),gold=Ph(0xf2c25c,{shininess:110,specular:0xffffff,emissive:0x553300,emissiveIntensity:.4});h.position.y=.34;
-prop(h,new T.CylinderGeometry(.74,.74,.07,3),felt,0,.02,0);for(let i=0;i<3;i++){const a=i/3*Math.PI*2+Math.PI/3,f=prop(h,new T.BoxGeometry(.9,.3,.06),felt,Math.sin(a)*.38,.15,Math.cos(a)*.38);f.rotation.set(-.3,a,0,'YXZ');const t=prop(h,new T.BoxGeometry(.9,.05,.08),gold,Math.sin(a)*.43,.3,Math.cos(a)*.43);t.rotation.y=a}
-prop(h,new T.SphereGeometry(.4,18,10,0,Math.PI*2,0,Math.PI*.5),felt,0,.03,0);prop(h,Sph(.08,10,8),gold,0,.3,.38);
-const plume=prop(h,Sph(.12,10,8),L(0xd8483a),-.28,.46,.05);plume.scale.set(.6,2,.6);plume.rotation.z=.5;h.visible=false;shad(h);GUS.head.add(h);weld(h);GUS.hats.captain=h}
-{const before=drawHat;drawHat=(cv,id)=>{if(id!=='captain')return before(cv,id);const g=cv.getContext('2d'),W=cv.width;g.clearRect(0,0,W,W);g.save();g.scale(W/96,W/96);g.fillStyle='#243258';g.strokeStyle='#3a241a';g.lineWidth=3;g.beginPath();g.moveTo(8,66);g.quadraticCurveTo(24,18,48,26);g.quadraticCurveTo(72,18,88,66);g.quadraticCurveTo(48,52,8,66);g.fill();g.stroke();g.fillStyle='#f2c25c';g.beginPath();g.arc(48,42,8,0,7);g.fill();g.stroke();g.restore()}}
+{const h=new T.Group(),blue=0x2c3c6a,deep=0x1c2646,gold=Ph(0xf2c25c,{shininess:110,specular:0xffffff,emissive:0x553300,emissiveIntensity:.4});h.position.y=.34;
+/* a tricorn: the brim stands up in three places and runs out to a point between them */
+const up=a=>Math.pow((1-Math.cos(a*3))/2,.8),edge=a=>{const k=up(a),r=lerp(.78,.55,k);return[Math.sin(a)*r,lerp(.0,.3,k),Math.cos(a)*r]};
+const brim=(x,y,z,a,i)=>{const k=[0,.55,1,1,.55,0][i],e=edge(a),r=lerp(.41,Math.hypot(e[0],e[2]),k);return[Math.sin(a)*r,y+e[1]*k*k,Math.cos(a)*r]};
+h.add(M(turnedGeo([[.41,-.02,deep],[.41,-.02,deep],[.41,-.02,blue],[.41,.025,blue],[.41,.025,blue],[.41,.02,blue]],{seg:96,warp:brim}),VC()));
+h.add(M(turnedGeo([[.43,0,blue],[.425,.1,blue],[.39,.2,blue],[.3,.27,blue],[.15,.305,blue],[.001,.31,blue]],{seg:48}),VC()));
+const rim=[];for(let i=0;i<72;i++){const e=edge(i/72*Math.PI*2);rim.push(new T.Vector3(e[0],e[1]+.012,e[2]))}
+h.add(M(new T.TubeGeometry(new T.CatmullRomCurve3(rim,true),144,.026,7,true),gold));
+h.add(M(hoop(.428,.022,.085,0xf2c25c),VC()));
+/* a cockade on the front flap, a gold star in it, and a red plume curling back */
+const fx=Math.sin(Math.PI/3),fz=Math.cos(Math.PI/3);
+for(const[r,c,o]of[[.105,0xd8483a,0],[.072,0xfbf4e4,.012]])pin(h,new T.CylinderGeometry(r,r,.025,20).rotateX(Math.PI/2),L(c),Math.PI/3,.585+o,.205,-.22);
+pin(h,starGeo(.062),gold,Math.PI/3,.607,.205,-.22);
+const spine=new T.CatmullRomCurve3([[.42,.24,.36],[.36,.48,.2],[.14,.62,.02],[-.14,.6,-.18],[-.36,.46,-.3]].map(p=>new T.Vector3(...p)));
+h.add(M(new T.TubeGeometry(spine,24,.012,6),L(0xfbf4e4)));
+const barb=petal(1,.34,(u,v)=>u>.72?0xf4806a:Math.abs(v)<.2?0xb8382c:0xde4e3c,{shape:'point',curl:-.12,nu:5}),featherM=L(0xffffff,{vertexColors:true,side:T.DoubleSide});
+for(let i=0;i<17;i++){const t=i/17,p=spine.getPoint(t),d=spine.getTangent(t),len=.11+.11*Math.sin(Math.PI*(t*.8+.12)),across=new T.Vector3().crossVectors(d,new T.Vector3(0,1,0)).normalize();
+for(const side of[-1,0,1]){if(!side&&i%2)continue;const to=d.clone().multiplyScalar(.85).addScaledVector(across,side*.55);to.y+=side?-.12:.2;const q=M(barb,featherM);q.position.copy(p);q.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),to.normalize());q.scale.set(len,len,len);h.add(q)}}
+h.visible=false;shad(h);GUS.head.add(h);weld(h);GUS.hats.captain=h}
 /* it is never for sale: it only joins Erika's list once it has been found */
 const list=()=>{const i=HAT_LIST.indexOf(HAT),has=q4().chest===2||S.hats.includes('captain');if(has&&i<0)HAT_LIST.push(HAT);else if(!has&&i>=0)HAT_LIST.splice(i,1)};
 
