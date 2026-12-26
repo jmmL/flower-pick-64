@@ -4,17 +4,21 @@ const hatOn=id=>HERO===GUS&&S.hat===id;
 
 /* --- the beekeeper's hat: a wide straw brim with a veil of fine net hanging from it --- */
 const beeHat=new T.Group();
-{const straw=L(0xf0dca6),band=L(0x3a241a),gold=L(0xf4c438);
-const part=(geo,m,y)=>{const o=M(geo,m);o.position.y=y;beeHat.add(o);return o};
-part(new T.CylinderGeometry(.8,.8,.06,28),straw,.43);part(new T.SphereGeometry(.47,22,12,0,Math.PI*2,0,Math.PI*.5),straw,.44).scale.y=.8;
-part(new T.CylinderGeometry(.475,.475,.09,22),gold,.5);for(const y of[.475,.525])part(new T.CylinderGeometry(.48,.48,.018,22),band,y);
-const net=ctex(32,32,g=>{g.clearRect(0,0,32,32);g.fillStyle='rgba(255,250,235,.08)';g.fillRect(0,0,32,32);g.strokeStyle='rgba(74,58,48,.6)';g.lineWidth=1.5;g.strokeRect(0,0,32,32)},30,7);
-const veil=part(new T.CylinderGeometry(.73,.75,.78,32,1,true),new T.MeshBasicMaterial({map:net,transparent:true,depthWrite:false,side:T.DoubleSide}),.03);veil.userData.veil=1;
+{const s=0xf2dea4,d=0xcfae68;
+const add=(geo,m)=>{const o=M(geo,m);beeHat.add(o);return o};
+add(turnedGeo([...plait([.42,.4],[.79,.395],5,s,d),[.815,.43,d],[.79,.462,s],...plait([.76,.466],[.475,.47],4,s,d),...plait([.47,.475],[.44,.66],3,s,d),
+ [.38,.75,s],[.26,.805,d],[.25,.805,s],[.12,.815,s],[.001,.815,d]],{seg:72,col:weaveCol}),VC());
+add(turnedGeo([[.472,.475,0x3a241a],[.488,.487,0x3a241a],[.488,.5,0xf4c438],[.478,.565,0xf4c438],[.466,.575,0x3a241a],[.462,.59,0x3a241a]],{seg:48}),VC());
+/* a little enamel bee pinned to the band */
+{const b=new T.Group();b.position.set(.2,.535,.455);b.rotation.y=.42;beeHat.add(b);
+for(const[x,c]of[[-.045,0xf4c438],[0,0x3a241a],[.045,0xf4c438]]){const q=M(Sph(.052,10,8),L(c));q.position.x=x;q.scale.set(.6,1,.7);b.add(q)}
+for(const x of[-.025,.04]){const w=M(Sph(.045,8,6),L(0xeaf6ff));w.position.set(x,.06,0);w.scale.set(.7,1.2,.3);w.rotation.z=x<0?.5:-.5;b.add(w)}}
+const net=ctex(32,32,g=>{g.clearRect(0,0,32,32);g.fillStyle='rgba(255,250,235,.1)';g.fillRect(0,0,32,32);g.strokeStyle='rgba(120,100,82,.5)';g.lineWidth=1.3;g.strokeRect(0,0,32,32)},30,7);
+/* the veil falls in soft folds to a weighted hem */
+const folds=(x,y,z,a)=>{const q=1+Math.sin(a*11)*.035*clamp((.4-y)/.5,0,1);return[x*q,y,z*q]};
+const veilG=new T.CylinderGeometry(.73,.75,.78,88,6,true),vp=veilG.attributes.position;for(let i=0;i<vp.count;i++){const x=vp.getX(i),z=vp.getZ(i),a=Math.atan2(x,z),q=folds(x,vp.getY(i)+.03,z,a);vp.setXYZ(i,q[0],q[1]-.03,q[2])}veilG.computeVertexNormals();
+const veil=add(veilG,new T.MeshBasicMaterial({map:net,transparent:true,depthWrite:false,side:T.DoubleSide}));veil.position.y=.03;veil.userData.veil=1;
 beeHat.visible=false;GUS.head.add(beeHat);shad(beeHat);veil.castShadow=false;weld(beeHat,[veil]);GUS.hats.bee=beeHat}
-{const before=drawHat;drawHat=(cv,id)=>{if(id!=='bee')return before(cv,id);const g=cv.getContext('2d'),W=cv.width;g.clearRect(0,0,W,W);g.save();g.scale(W/96,W/96);g.strokeStyle='#3a241a';g.lineWidth=3;g.lineJoin='round';
-g.fillStyle='rgba(120,100,90,.28)';g.beginPath();g.rect(20,50,56,30);g.fill();g.stroke();g.lineWidth=1;for(let x=28;x<76;x+=8){g.beginPath();g.moveTo(x,50);g.lineTo(x,80);g.stroke()}for(let y=58;y<80;y+=8){g.beginPath();g.moveTo(20,y);g.lineTo(76,y);g.stroke()}
-g.lineWidth=3;g.fillStyle='#f0dca6';g.beginPath();g.arc(48,46,23,Math.PI,0);g.closePath();g.fill();g.stroke();g.beginPath();g.ellipse(48,50,38,8,0,0,7);g.fill();g.stroke();g.fillStyle='#f4c438';g.fillRect(27,36,42,7);g.restore()}}
-
 /* two little bees that keep the wearer company, out in the daytime */
 const palBees=[0,1].map(()=>{const g=bee.g.clone();g.visible=false;g.scale.setScalar(.7);scene.add(g);return{g,wing:g.children.slice(-2),x:0,y:2,z:0}});
 perFrame.push(dt=>{const on=hatOn('bee')&&season!=='winter'&&!isNight()&&area==='top'&&mode!=='title'&&WX.rain<.3;
