@@ -29,18 +29,33 @@ const NGL={
  "Write that down, Erika. Gus gave something away.":[SM,'Write that down. Erika shared.'],
  "Mum is never going to believe this.":[SM,'Mum is never going to believe this.'],
  "Blackberries! One, two, three... Gus, you can have the squashed one.":[SM,'Blackberries! One, two, three... Gus, you can have the squashed one.']};
+/* and the words on the screen, which all speak to Erika */
 const NGS={
  'Gus! You have got an APPLE. Picnic at the well? Please please please?':'Erika! You have got an APPLE. Picnic at the well? Please?',
  'Gus! Your paws are all purple. Blackberries! Picnic at the well?':'Erika! Your fingers are all purple. Blackberries! Picnic at the well?',
  'Erika: "Is that something to eat? Gus! Come and talk to us!"':'Magnús: "Is that something to eat? Erika! Come here!"',
- 'Erika: "AGAIN! Again, Gus!"':'Magnús: "AGAIN? Have you got springs in your wellies?"'};
+ 'Erika: "AGAIN! Again, Gus!"':'Magnús: "AGAIN? Have you got springs in your wellies?"',
+ 'Was that a tail? Gophers can hold their breath, but not with their eyes open.':'Was that a tail? You are very good at holding your breath, but not with your eyes open.',
+ "Erika isn't a gopher... but she's very small. Where to?":'You are not a gopher... but you are very small. Where to?',
+ 'Your paws are full of clover!':'Your hands are full of clover!',
+ 'The duck peers hopefully at your empty paws. Quack?':'The duck peers hopefully at your empty hands. Quack?',
+ 'These berries have been in the cold for weeks. One sniff and your whiskers go fizzy.':'These berries have been in the cold for weeks. One sniff and your nose goes fizzy.',
+ '"Hoo HOOO hoo," says a pigeon, to a snowball. It thinks you are two gophers.':'"Hoo HOOO hoo," says a pigeon, to a snowball. It thinks you are two little girls.'};
+/* the few things elsewhere that are worded for a gopher */
+{const lav=SPI.lavender,paws=lav.desc,truffle=TASTE.truffle[1];
+Object.defineProperty(lav,'desc',{get:()=>S.ng?paws.replace('your paws','your fingers'):paws});
+Object.defineProperty(TASTE.truffle,1,{get:()=>S.ng?'Muddy, nutty, lovely. Somebody has been digging.':truffle})}
 const ngLine=(w,t)=>{if(!S.ng)return[w,t];if(NGL[t])return NGL[t];if(NGS[t])return[w,NGS[t]];
  return[w,t.replace('Collected by Magnús, and his assistant, Gus.','Collected by Magnús, and his sister, Erika.')]};
 {const before=showLine;showLine=(w,t,o)=>{const[a,b]=ngLine(w,t);before(a,b,o)}}
 {const before=hint;hint=(t,d)=>before(S.ng&&NGS[t]||t,d)}
 
 /* --- Magnús at the blanket: the Club, the crown, the fair --- */
-const ngBye=async()=>{await say([[SM,pickOne(['See you, Erika. Stay where Mum can see you.','Bye! Bring me something rare.','Off you go, then. Watch the stream.'])]]);endTalk()};
+const ngBye=async()=>{await say(pickOne([[[SE,'I am off to find things.'],[SM,'Stay where Mum can see you.']],[[SE,'Bye! Do not look in my journal.'],[SM,'I made your journal.']],[[SE,'Back later. Guard the biscuits.'],[SM,'Guard them from who? You are leaving.']]]));endTalk()};
+/* what the two of them say over the blanket */
+const CHAT=[[[SM,'How is the journal going?'],[SE,'Better than yours.']],[[SM,'Found anything good? Show me.'],[SE,'You can look. No touching. You have jam on you.']],
+ [[SM,'Has Gus got all your pocket money yet?'],[SE,'Some of it. I am getting it back.']],[[SM,'I am guarding the blanket. It is important work.'],[SE,'When I was little I thought that was a real job.'],[SM,'When you were little. Last week.']],
+ [[SM,'You walk a long way for someone with short legs.'],[SE,'I do it in lots of goes.']]];
 async function ngIntro(){S.intro=true;save();await say([[SM,"Erika! You're up. I've made you a new journal. It's completely empty. I checked."],[SE,"I'm going to fill ALL of it."],
  [SM,"Not just flowers this time. Anything good that happens goes in the back. Rainbows, games, hats. Secrets."],
  [SM,"Gus has the stall by the cottage now. He buys flowers, and he sells hats and hints. Count your change."],
@@ -63,7 +78,7 @@ async function ngTalkKids(){if(storyDue())return storyMoment();
  if(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1){S.q.fairAsk=1;save();await say([[SM,"Erika, it's the Junior Science Fair soon. Professor Hoot is judging."],[SM,"Last year I brought a rock. This year I want a PERFECT specimen. Three stars or rarer."],[SE,"I'll find it. You can hold the jar."]])}
  else if(!S.q.crownAsk&&found()>=5){S.q.crownAsk=1;save();const need=CROWN[season].map(id=>SPI[id].name);await say([[SE,'Magnús, I want to make a flower crown.'],[SM,`You'd need a ${need.slice(0,-1).join(', ')} and a ${need[need.length-1]}. Then I suppose there has to be a maypole.`],[SE,'And EVERYONE has to dance.']])}
  else if(!S.seen.perf){S.seen.perf=1;save();await say([[SM,"You're a Grand Naturalist already, so here is the grown-up part. Every flower has a PERFECT one."],[SM,"A bud that glints gold is going to be Perfect. Wait till it's wide open."],[SM,"Or plant one and water it on three different days. Perfect things like being looked after."],[SE,'Like me.'],[SM,'You get a gold star in your journal for each one.']])}
- else await say([[SM,pickOne(['How is the journal going?','Found anything good? Show me.','Has Gus got all your pocket money yet?','I am guarding the blanket. It is important work.'])]]);
+ else await say(pickOne(CHAT));
  for(;;){const o=[];
   if(S.q.crownAsk&&!S.q.crownDone)o.push(['Make the flower crown',ngCrown]);
   if(S.q.fairAsk&&!S.q.fairDone)o.push(['Give Magnús a perfect specimen',giveFair]);
@@ -80,7 +95,7 @@ async function ngHint(){const pool=SP.filter(s=>inSeason(s)&&!S.journal[s.id]&&(
  if(!pool.length){await say([[SG,'You have found everything this season has. I have nothing left to sell you. It is very upsetting.']]);return}
  if(S.coins<10){await say([[SG,'Hints are ten coins.'],[SE,'Five!'],[SG,'Ten. I see what you are doing.']]);return}
  const s=pool.sort((a,b)=>a.r-b.r)[S.hintN%pool.length];S.hintN++;S.coins-=10;sfx.coin();updHud();save();
- await say([[SG,'Ten coins. A pleasure. Lean in...'],[SG,s.id==='violet'?'Tiny purple things hide where the trees crowd out the sun. So I hear.':s.id==='pansy'?'I am told that fairies like dancers.':HINTS[s.id].replace('Grandma says','My grandmother said').replace('Grandpa says','My grandfather said')]])}
+ await say([[SG,'Ten coins. A pleasure. Lean in...'],[SG,s.id==='violet'?'Tiny purple things hide where the trees crowd out the sun. So I hear.':s.id==='pansy'?'I am told that fairies like dancers.':HINTS[s.id].replace('Grandma says','My grandmother said').replace('Grandpa says','My grandfather said')],[SE,pickOne(['I knew that. I nearly knew that.','Ten coins for THAT? ...Which way was it?','I will write it down. In my best letters.'])]])}
 async function ngSell(){if(!S.satchel.length){await say([[SG,'Your satchel is empty, small human.']]);return}
  while(S.satchel.length){const i=await pickSale();if(i<0)return;await haggle(i)}}
 async function ngHats(){for(;;){const o=[{t:'No hat',r:S.hat==='auto'?'Wearing':'Free'}].concat(HAT_LIST.map(x=>({t:x.n,r:S.hat===x.id?'Wearing':S.hats.includes(x.id)?'Owned':x.p+' coins',hat:x.id})));
@@ -100,9 +115,21 @@ async function ngStall(){sfx.open();openBox();
  await say([[SG,pickOne(['Ah, Erika. Open for business.','Erika! My favourite customer. My only customer.','Hello, small human. Buying or selling?'])]]);
  for(;;){const o=[['Sell to Gus',ngSell],["Gus's Hat Stall",ngHats],['Buy a hint (10 coins)',ngHint],['Bye!',null]];
   const i=await ask(SG,'What will it be?',o.map(x=>x[0]));
-  if(!o[i][1]){await say([[SG,'Farewell. Come back richer. In flowers.']]);endTalk();return}
+  if(!o[i][1]){await say([[SE,pickOne(['Bye, Gussy.','I will be back. With BETTER flowers.','Do not spend it all at once.'])],[SG,'Farewell. Come back richer. In flowers.']]);endTalk();return}
   try{await o[i][1]()}catch(e){console.error(e);endTalk();return}}}
 spot({x:STALLFRONT.x,z:STALLFRONT.z,r:1.9,label:'Shop',on:()=>!!S.ng&&area==='top'&&!isNight()&&PART.st==='base',act:ngStall});
+
+/* --- Gus haggles back, hard. A tap in the middle of the green is his only weakness: any other gets some of it
+   talked down again, a miss costs money, and walking off once the price is fair gets the bluff called --- */
+function ngOpen(s){const first=!S.seen.hard;S.seen.hard=1;showLine(SG,first?`A ${s.name}. ${H.offer} coins. I shall haggle back. Only dead centre gets past me.`:pickOne([`A ${s.name}. Slightly bent. ${H.offer} coins.`,`A ${s.name}. I have seen better on a compost heap. ${H.offer}.`,`A ${s.name}. Times are hard, small human. ${H.offer} coins.`,`A ${s.name}. Is that a nibble on that leaf? ${H.offer}.`]))}
+function ngClaw(inc){const h=H,back=Math.floor(inc/2);if(!back)return;after(.8,()=>{if(H!==h||h.end)return;h.offer=Math.max(1,h.offer-back);GUS.talk=1;sfx.hmph();
+ showLine(SG,pickOne(['Less the dent in that petal.','Less my handling fee.','Less a little for the soil.','Did I say that? I meant less.'])+` ${h.offer}.`);renderHag()})}
+function ngMiss(){showLine(SG,pickOne(['No. And now it is wilting.','You blinked. The price went down.','Absolutely not. I am taking some back.','Gus raises one eyebrow and lowers one price.'])+` ${H.offer}.`)}
+function ngBluff(){const h=H;showLine(SE,"Then I'll sell it to Magnús instead!");after(1,()=>{if(H!==h||h.end)return;h.offer=Math.max(1,h.offer-Math.round(h.V*.1));sfx.hmph();
+ showLine(SG,`Magnús has no coins left. I have them. ${h.offer}.`);renderHag()});renderHag()}
+/* how it went, as the two of them see it */
+async function ngSold(amt,V){const r=amt/V;await say([[SG,r<1?`${amt} coins. Pleasure doing business. All mine.`:`${amt} coins. You are robbing a poor gopher.`],
+ [SE,r>=1.5?pickOne(['I got LOTS more than it is worth. I counted.','You taught me that. Sorry.']):r>=1?pickOne(['Deal. I am counting it twice.','That is fair. I checked your paws for extra coins.']):pickOne(['You got me. Next time, Gus.','I wanted more than that. I am doing a face at you.'])]])}
 
 /* the Golden Tooth, when Erika beats him at his own game */
 {const before=haggle;haggle=async i=>{await before(i);if(!S.ng||S.badges.tooth||S.stats.best<2)return;
@@ -116,6 +143,7 @@ function eriHat(id){if(!eriHats[id]&&GUS.hats[id]){const c=GUS.hats[id].clone();
 {const before=applyLook;applyLook=()=>{const hat=S.hat;
  /* Gus keeps his own old hat on behind the counter; the player's is on Erika */
  if(S.ng)S.hat='auto';before();S.hat=hat;
+ artBox.querySelector('img').alt=S.ng?'A painting by Erika':'A painting by Gus';
  if(S.ng){GUS.toothM.color.setHex(0xfffbf2);GUS.toothM.emissive.setHex(0)}
  if(S.ng&&hat!=='auto')eriHat(hat);
  for(const id in eriHats)eriHats[id].visible=!!S.ng&&id===hat}}

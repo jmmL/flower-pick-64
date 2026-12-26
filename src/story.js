@@ -101,10 +101,8 @@ catHead.add(M(clay.mesh(H,{cell:.012}),fur));
 for(const s of[-1,1]){const inn=prop(catHead,new T.ConeGeometry(.033,.08,8),pink,s*.115,.155,.038);inn.rotation.z=-s*.28;
 prop(catEyes,Sph(.047,12,10),B(0xc8f040),s*.072,0,.14).scale.z=.5;prop(catEyes,Sph(.022,8,6),B(0x140c08),s*.072,0,.166).scale.set(.55,1.5,.5);prop(catEyes,Sph(.011,6,5),B(0xffffff),s*.072-.016,.019,.171);
 for(const k of[-.02,.02]){const w=prop(catHead,new T.CylinderGeometry(.0035,.0035,.16,3),B(0xd8d8e8),s*.17,-.045+k,.12);w.rotation.z=Math.PI/2+s*k*7;w.material.depthWrite=false}}
-/* a soft muzzle, a small nose and a mouth */
-{const soft=L(0x4a4458);for(const s of[-1,1])prop(catHead,Sph(1,12,9),soft,s*.031,-.058,.157).scale.set(.037,.028,.022);
+/* a button nose */
 prop(catHead,Sph(1,10,8),pink,0,-.031,.182).scale.set(.024,.017,.014);
-for(const s of[-1,1])prop(catHead,new T.TubeGeometry(new T.CatmullRomCurve3([[0,-.045,.183],[s*.018,-.067,.181],[s*.043,-.062,.174]].map(p=>new T.Vector3(...p))),8,.0038,4,false),B(0x100a10),0,0,0)}
 prop(catB,new T.TorusGeometry(.128,.024,8,28),L(0xd8343c),0,.385,.228).rotation.x=Math.PI/2+.55;prop(catB,Sph(.034,8,6),Ph(0xf2c25c,{shininess:120,specular:0xffffff}),0,.31,.36);
 /* the tail is one tube, re-shaped as it swishes */
 const geo=new T.CylinderGeometry(1,1,1,10,12,true);catTail.push(M(geo,fur),prop(catB,Sph(.042,10,8),fur,0,0,0));catTail[0].frustumCulled=false;catB.add(catTail[0]);
