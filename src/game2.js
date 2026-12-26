@@ -66,7 +66,7 @@ const NOOKS=[[-36,-6],[14,26],[-33,16],[25,8],[-2,30],[34,-8],[-6,-22],[22,-30]]
 function pickNook(b){const ok=NOOKS.filter(([x,z])=>clearOf(x,z,.5)&&!HAB.some(h=>h.sp.id==='harebell'&&Math.hypot(h.x-x,h.z-z)<1)&&Math.hypot(x-b.x,z-b.z)>5);return ok.length?pickOne(ok):null}
 function feedBunny(b){clover--;updHud();b.st='munch';b.t=1.8;b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);sfx.munch();burst(b.x,1,b.z,0xff9ab0,6,{spd:.8,up:2,life:1});
 const n=pickNook(b);b.nook=n;if(!S.seen.bun){S.seen.bun=1;after(.5,()=>hint('The bunny wants you to follow it!',4))}}
-function updBuns(dt){buns.forEach(b=>{if(b.st==='cut')return;b.t-=dt;const dp=Math.hypot(b.x-pl.x,b.z-pl.z);let sp=0,tx=b.x,tz=b.z;
+function updBuns(dt){buns.forEach(b=>{if(b.lop||b.st==='cut')return;/* the grumpy one goes his own way (pets.js) */b.t-=dt;const dp=Math.hypot(b.x-pl.x,b.z-pl.z);let sp=0,tx=b.x,tz=b.z;
 if(area!=='top'){b.g.visible=true}
 const pt=b.st==='wander'&&partyTarget(b);
 if(pt){b.go=0;const dx=pt.x-b.x,dz=pt.z-b.z,d=pt.d;if(d>.25){b.ph+=dt*14;const k=.35+1.02*Math.abs(Math.sin(b.ph)),mv=Math.min(d,pt.sp*k*dt);b.x+=dx/d*mv;b.z+=dz/d*mv;b.go=1;b.ang=Math.atan2(dx,dz)}else{b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);if(pt.dance){b.ph+=dt*9;b.go=.8;b.ang+=Math.sin(now*3+b.x)*.9}}
