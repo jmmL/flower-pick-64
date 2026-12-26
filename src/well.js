@@ -34,8 +34,8 @@ for(const s of[-1,1])for(let i=0;i<=8;i++)bulb(lerp(-1.14,1.14,i/8),2.48-Math.si
 for(const x of[-1.17,1.17])for(const s of[-1,1])for(const t of[.35,.68,1])bulb(x,2.52+rise*t,s*run*(1-t));
 for(let i=0;i<20;i++){const a=i/20*Math.PI*2;bulb(Math.cos(a)*(TR+.04),Y+.02,Math.sin(a)*(TR+.04))}
 /* the picnic, only laid while they are sitting at it */
-const plate=L(0xfbf6ea);for(const[x,z]of[[-1,.05],[0,1],[1,.05]])prop(wellFood,new T.CylinderGeometry(.2,.2,.03,18),plate,x,Y+TH+.02,z);
-prop(wellFood,new T.CylinderGeometry(.12,.14,.3,12),L(0x6f9ac8),.25,Y+TH+.16,.45);wellFood.visible=false;
+const spread=picnicSpread();spread.position.y=Y+TH;wellFood.add(spread);
+wellFood.visible=false;
 g.add(wi(lit),wellFood);solid(g,WELL.x,WELL.z,2.3,scene);g.rotation.y=WELL_TURN;weld(g,[lit,wellFood]);
 cols.push({x:WELL.x,z:WELL.z,r:1.45});for(let k=0;k<4;k++)for(const d of[-.4,0,.4]){const a=k*Math.PI/2+d+WELL_TURN;cols.push({x:WELL.x+Math.cos(a)*1.87,z:WELL.z-Math.sin(a)*1.87,r:.22})}}
 perFrame.push(()=>{if(!winter()||area!=='top')return;const tw=Math.floor(now*2);wellBulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%5?b.userData.c:0xfff6e6));wellHaloM.forEach((m,i)=>m.opacity=.18+nf*(.4+.1*Math.sin(now*2.4+i*1.6)))});
