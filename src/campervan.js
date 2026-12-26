@@ -127,6 +127,11 @@ const HAUNTS=[
  {x:MOOR.x-2.5,z:MOOR.z-3,clue:'They do say heather smells sweetest at night. I wonder who else thinks so?'}];
 const haunt=()=>HAUNTS[luck(S.day,5)*HAUNTS.length|0];
 const about=()=>{const v=state();return autumn()&&v.met&&!v.holding&&!v.feast&&v.caught!==S.day&&(!v.first||v.first===S.day||luck(S.day,7)<.6)};
+/* The van is only about some autumn days, so the phone holds its shapes only while they are on show (there is not
+   much graphics memory to spare). Letting go is not for good: three.js sends a shape again when it is next drawn. */
+const holder=(...roots)=>{const own=new Set;roots.forEach(r=>r.traverse(m=>{if(m.isMesh&&!m.userData.ao&&m.geometry!==shadowG||m.isLineSegments)own.add(m.geometry)}));
+ let held=true;/* loading draws everything once */return on=>{if(held&&!on)own.forEach(g=>g.dispose());held=on}};
+const holdCamp=holder(camp),holdCatch=holder(wz.g,bag);
 let fly=0,swoop=-1,hit=false,hum=0,up=0,shown=false,feasting=false,wx=0,wy=2,wz_=0;
 /* it dips down low for part of each loop: that is when the bag can reach it */
 const low=()=>(fly%4.6)<1.9;
@@ -177,7 +182,7 @@ spot({x:chat.x,z:chat.z,r:2,label:'Visit',on:()=>area==='top'&&lawn.visible&&!fe
 
 const toot=()=>{tweet(0,392,392,.16,.09,'square');tweet(.24,330,330,.3,.09,'square')};
 perFrame.push(dt=>{const playing=mode!=='title',here=playing&&area==='top'&&(feasting||due());
-lawn.visible=here;
+lawn.visible=here;holdCamp(here);holdCatch(playing&&autumn());
 if(!playing||!autumn()){wz.g.visible=bag.visible=false;swoop=-1;return}
 const v=state();
 if(here){
