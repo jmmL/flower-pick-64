@@ -155,4 +155,9 @@ for(const k of FISH){const id='fish:'+slug(k.n);if(!ART[id])art(id,()=>pose(M(fi
 art('fish:crab',()=>pose(copy(crabs[0].g),.55,-.25),.95)}
 
 function drawArt(cv,id,have=true){const a=ART[id];if(!a)return false;drawModel(cv,'art:'+id,a[0],!have,a[1]);return true}
-{const before=findIcon;findIcon=(c,f,have)=>{if(!drawArt(c,f[0],have))before(c,f,have)}}
+/* on the Finds page something not yet found stays a question mark, so its outline gives nothing away */
+{const before=findIcon;findIcon=(c,f,have)=>{if(!have||!drawArt(c,f[0]))before(c,f,have)}}
+/* draw what has been found one at a time while the player stands still, so the Finds page opens without a stall */
+{let wait=3;const tried=new Set(),spare=document.createElement('canvas');spare.width=spare.height=104;
+perFrame.push(dt=>{wait-=dt;if(wait>0||!S.ng||mode!=='play'||Math.hypot(pl.vx,pl.vz)>.05)return;wait=.4;
+const f=FINDS.find(f=>notes()[f[0]]&&ART[f[0]]&&!tried.has(f[0]));if(f){tried.add(f[0]);try{drawArt(spare,f[0])}catch(e){console.error(e)}}})}
