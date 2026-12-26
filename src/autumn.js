@@ -46,11 +46,18 @@ for(const[z,kz]of[[.09,.1],[.045,-.01],[0,-.14]])prop(g,tubeGeo([[s*.035,-.03,z]
 const shape=new T.Shape();shape.moveTo(0,0);shape.bezierCurveTo(.07,.045,.24,.085,.33,.05);shape.bezierCurveTo(.36,.01,.2,-.04,0,0);
 const wingG=new T.ShapeGeometry(shape,10).rotateX(Math.PI/2),wingM=B(0xd8ecf6,{transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false});
 const wings=[-1,1].map(s=>{const w=new T.Group();w.position.set(s*.035,.085,.05);const m=prop(w,wingG,wingM,0,0,0);m.scale.x=s;m.rotation.y=s*.8;g.add(w);return w});
-weld(g,wings);g.scale.setScalar(1.15);g.visible=false;scene.add(g);
-return{g,flap(){const k=.35+Math.sin(now*70)*.45;wings[0].rotation.z=-k;wings[1].rotation.z=k}}}
+wings.forEach((w,i)=>w.name='wing'+i);weld(g,wings);g.scale.setScalar(1.15);g.visible=false;scene.add(g);
+return waspFlap(g)}
+const waspFlap=g=>{const a=g.getObjectByName('wing0'),b=g.getObjectByName('wing1');return{g,flap(){const k=.35+Math.sin(now*70)*.45;a.rotation.z=-k;b.rotation.z=k}}};
+const waspCopy=w=>{const g=w.g.clone();scene.add(g);return waspFlap(g)};
 /* the game is played at the barrel itself: whoever you are leans in from the far side and the apples go round */
-const RING=.62,AY=.83,holeM=B(0x2a160a),rotM=L(0x7a4a20),wasps=[mkWasp(),mkWasp(),mkWasp()];
-const holes=ap.map(a=>{const h=new T.Group();prop(h,new T.CircleGeometry(.052,14),holeM,0,0,.004);prop(h,new T.TorusGeometry(.056,.016,6,16),rotM,0,0,0);h.position.set(0,.135,.13);h.rotation.x=-.85;h.visible=false;a.add(h);return h});
+const RING=.62,AY=.83,holeM=B(0x2a160a),rotM=L(0x7a4a20);
+/* the wasps and the holes are only made once somebody plays, and their shapes are let go of afterwards: phones
+   have little graphics memory to spare. The three wasps share one set of shapes. */
+let wasps=null,holes=null;
+const dress=()=>{if(wasps)return;const W=mkWasp();wasps=[W,waspCopy(W),waspCopy(W)];const disc=new T.CircleGeometry(.052,14),rim=new T.TorusGeometry(.056,.016,6,16);
+holes=ap.map(a=>{const h=new T.Group();prop(h,disc,holeM,0,0,.004);prop(h,rim,rotM,0,0,0);h.position.set(0,.135,.13);h.rotation.x=-.85;h.visible=false;a.add(h);return h})};
+const undress=()=>[...wasps.map(w=>w.g),...holes].forEach(o=>o.traverse(m=>{if(m.geometry)m.geometry.dispose()}));
 const at3=(x,y,z)=>{const q=rvA(P.x,P.z,x,z);return new T.Vector3(q.x,y,q.z)},view={p:at3(0,4.5,4.3),l:at3(0,.75,-.55)},wide={p:at3(0,4.9,5),l:at3(0,1.75,-.8)};/* sideways, the caption needs the top, so the barrel sits lower */
 let game=null;
 const bzz=()=>{if(!AC)return;const o=osc('sawtooth',190,at(0)),g=gn(.0001,at(0)),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;
@@ -60,9 +67,9 @@ const reachOf=()=>{const kid=HERO!==GUS,h=kid?1.46:1.18,d=kid?.4:.62,lean=kid?.8
 const say_=(m,g=game)=>caption(`${m}\nBites ${'●'.repeat(g.tries)}${'○'.repeat(5-g.tries)}`);
 const button=(a,b)=>{MG.al=a;MG.bl=b;$('mgA').textContent=a;$('mgB').textContent=b};
 const rest=()=>{ap.forEach(a=>{a.visible=true;a.scale.setScalar(1);a.rotation.set(.1,a.rotation.y,0)});holes.forEach(h=>h.visible=false);wasps.forEach(w=>w.g.visible=false)};
-const stop=()=>{if(!game)return;game=null;bobbing=false;camOv=null;caption('');evText.style.whiteSpace='';rest();HERO.b.rotation.x=0;snapCam()};
+const stop=()=>{if(!game)return;game=null;bobbing=false;camOv=null;caption('');evText.style.whiteSpace='';rest();HERO.b.rotation.x=0;undress();snapCam()};
 function quit(){stop();closeMg()}
-function bob(){stop();const wasby=[1,0,Math.random()<.5,0,0].map(Boolean).sort(()=>Math.random()-.5);
+function bob(){stop();dress();const wasby=[1,0,Math.random()<.5,0,0].map(Boolean).sort(()=>Math.random()-.5);
 flowers.forEach(f=>{if(!f.hab&&!f.garden&&f.st!=='held'&&Math.hypot(f.x-P.x,f.z-P.z)<6){f.st='fade';f.t=0}});
 bobbing=true;game={spin:0,got:0,tries:5,dunk:0,bitten:true,held:-1,after:0,over:false,wasby,gone:[]};rest();wasby.forEach((w,i)=>holes[i].visible=w);
 openMg({title:'',al:'Dunk!',bl:'Stop',a:()=>game&&game.over?bob():bite(),b:quit});$('mg').hidden=true;$('mgt').textContent='Apple bobbing';camOv=innerWidth>innerHeight?wide:view;snapCam();evText.style.whiteSpace='pre-line';
