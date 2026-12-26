@@ -2958,7 +2958,7 @@ const hoot=async l=>{sfx.hoot();await say([[SPH,l]])};
 await hoot('Hoo-hoo! Ahem. Welcome, welcome, to the Junior Science Fair!');
 await say([[SPH,'First, the volcano.'],[SE,'It exploded on Tuesday.'],[SPH,'...Yes. It certainly did.'],[SPH,'Next, the potato battery.'],[SM,"That's not ours. That's the twins'."],
 [SPH,`And finally... a Perfect ${s.name}. Collected by Magnús, and his assistant, Gus.`],[SG,'Partner.'],[SPH,'Partner. Hoo.']]);
-await hoot('The judges have decided. First prize goes to...');await wait(.6);await say([[SPH,'MAGNÚS!']]);
+await hoot('The judges have decided. First prize goes to...');twizzle();await wait(.6);await say([[SPH,'MAGNÚS!']]);
 S.q.fairDone=1;MAG.ros.visible=true;sfx.fanfare();confetti(fx,2.5,fz-.5,60);MAG.pose='cheer';PART.pose='cheer';MAG.hop=2;PART.hop=2;banner('First Prize!','Blue ribbon for Magnús');
 await say([[SM,'WE WON! Gus! Half this ribbon is yours!'],[SG,"I'll take my half in coins."],[SM,"...You can't haggle over a RIBBON."],[SG,'Thirty coins.'],[SM,'...Fine.']]);
 S.coins+=30;sfx.coin();updHud();save(true);await say([[SE,'I helped! I held the jar!']]);endTalk();
@@ -7777,7 +7777,7 @@ spot({x:q.x,z:q.z,r:2.2,label:'Hello',on:()=>season==='winter'&&area==='top',act
 /* --- the freezer's warm-up line, and Erika's bat: she is sure one flew into the rock with the key under it. It did not. --- */
 {const KEYROCK={x:HILL.x-1.75,z:HILL.z+.25}; /* the rock with the key under it, as rockery.js places it */
 perFrame.push(()=>{if(S.q.bat||q4().key||area!=='top'||mode!=='play')return;if(Math.hypot(pl.x-KEYROCK.x,pl.z-KEYROCK.z)>4.5)return;
- S.q.bat=1;save();say(erikaSays('A bat flew into that rock! I saw it go straight in. Something is under there, I am sure of it.')).then(endTalk)})}
+ S.q.bat=1;save();if(HERO===ERI)startle();say(erikaSays('A bat flew into that rock! I saw it go straight in. Something is under there, I am sure of it.')).then(endTalk)})}
 
 /* --- the pet website: Erika's one-time story, after the first hint is bought. Base game only, Gus is the player. --- */
 async function petSiteTale(){if(S.q.petSite||HERO!==GUS)return;S.q.petSite=1;save();
@@ -8737,7 +8737,7 @@ async function hamMoment(){await storyStart(CAGEAT.x,CAGEAT.z,[.4,3,4.1],[.1,.6,
  save(true);await storyEnd();hamShow=false}
 async function hamGone(){const h=S.q.ham,who=S.ng?'Magnús':'Gus';
  await storyStart(CAGEAT.x,CAGEAT.z,[.4,3,4.1],[.1,.6,0],[[ERI,-1.15,.2,.9],[MAG,1.35,-.1,-.9],[GUS,1.5,1.05,-1.7]],CYAW,[-1.4,1.3]);
- h.s=2;h.c=1;sfx.hmph();ERI.hop=1.5;banner('Oh No!',`${h.n} has escaped`);await wait(.8);
+ h.s=2;h.c=1;sfx.hmph();ERI.hop=1.5;banner('Oh No!',`${h.n} has escaped`);twizzle(12);await wait(.8);
  await say([[SE,`${who}! The little door is open. ${h.n} is GONE!`],[SM,'Nobody move. I will stay on the blanket, in case he comes back.'],[SE,'Look! Seed shells. He has left a trail.'],['',HAMCLUE[1]]]);
  save(true);await storyEnd()}
 async function hamFound(){const h=S.q.ham,p=HAMSPOT[3];
@@ -8791,6 +8791,75 @@ perFrame.push(()=>{lopSpot.x=lop.x;lopSpot.z=lop.z});
 
 /* New Game+ journal (the order is part of the save code: only ever add to the end) */
 FINDS.push(['hamster','secret','Hamster found','Asleep in a hat.',()=>hamst().s===3],['lop','secret','A grumpy friend','He would never admit it.',()=>S.q.lop]);
+
+/* ===== the children's rare movements: Erika's gurp (a burp backwards) and Magnús's hair twizzling ===== */
+/* A gurp is what Erika does when something surprises her: she breathes IN, all at once. Both are laid on top of
+   whatever animKid has already done, so they work whether she is playing or standing about. */
+const GURP=1.3,TWIZ=3.6;
+let gurpAt=-99,gurpT=0,twizT=0,twizWant=0,twizAt=-99,boredIn=rand(5,10),knotSide=1;
+
+/* rising, growing and cut off short: a burp played backwards */
+sfx.gurp=()=>{if(!AC)return;const t=AC.currentTime,o=osc('sawtooth',85,t),f=AC.createBiquadFilter(),g=gn(.0001,t),rough=osc('square',31,t),depth=gn(.0001,t),am=gn(1,t);
+o.frequency.exponentialRampToValueAtTime(260,t+.46);f.type='bandpass';f.Q.value=1.3;f.frequency.setValueAtTime(420,t);f.frequency.exponentialRampToValueAtTime(1300,t+.46);
+g.gain.exponentialRampToValueAtTime(.05,t+.18);g.gain.exponentialRampToValueAtTime(.34,t+.44);g.gain.exponentialRampToValueAtTime(.0001,t+.49);
+depth.gain.linearRampToValueAtTime(.55,t+.1);rough.frequency.linearRampToValueAtTime(19,t+.46);rough.connect(depth);depth.connect(am.gain);
+o.connect(f);f.connect(am);am.connect(g);g.connect(sfxBus);swish(t,.47,500,2600,.09,sfxBus);softTone('sine',t+.52,620,300,.07,.08,sfxBus);
+o.start(t);rough.start(t);o.stop(t+.5);rough.stop(t+.5)};
+
+/* Is she there to be seen? Surprise her, though not every time and never twice close together. */
+function startle(chance=1){const near=ERI.g.visible&&area!=='reef'&&(HERO===ERI||area==='top'&&Math.hypot(ERI.x-pl.x,ERI.z-pl.z)<16);
+ if(!near||mode==='title'||gurpT>0||now-gurpAt<20||Math.random()>chance)return false;
+ gurpAt=now;gurpT=GURP;sfx.gurp();sayAt('gurp!',ERI.x,(ERI.y||0)+2.55,ERI.z,'#ffc0d8',.3);return true}
+
+/* little puffs of air on their way in to her mouth */
+const gulps=[0,1,2,3,4,5,6].map(i=>{const m=new T.Mesh(Sph(.035,8,6),B(0xffffff,{transparent:true,opacity:0,depthWrite:false}));m.visible=false;ERI.g.add(m);return m});
+
+/* A knot is left in his hair where he twizzled it, one side and then the other. It works itself out in a minute. */
+const knots=[-1,1].map(sx=>{const g=new T.Group(),curl=(r,w,p,q,x,y,z)=>{const m=M(new T.TorusKnotGeometry(r,w,64,8,p,q),hairM);m.position.set(x,y,z);g.add(m);return m};
+ curl(.056,.022,2,3,0,0,0);curl(.038,.018,3,4,sx*.035,.065,.02).rotation.set(.9,.6,0);
+ /* and the ends that got away */
+ for(const[x,y,z,tilt]of[[.02,.14,0,-.45],[.1,.06,.02,-1.35],[-.04,.11,.02,.5]]){const e=M(new T.ConeGeometry(.022,.13,7),hairM);e.position.set(sx*x,y,z);e.rotation.z=sx*tilt;g.add(e)}
+ g.position.set(sx*.42,.07,.1);g.rotation.y=sx*1.1;g.visible=false;MAG.hd.add(g);return{g,t:0}});
+
+/* He will, as soon as his hands are free (a few seconds from now at most) */
+function twizzle(wait=6){twizWant=Math.max(twizWant,wait)}
+
+const bump=(t,a,b,c,d)=>clamp(Math.min((t-a)/(b-a),(d-t)/(d-c)),0,1);
+function gurpPose(k){const t=GURP-gurpT,puff=bump(t,0,.45,.85,1.15),arm=bump(t,0,.2,.55,.75),hand=bump(t,.6,.85,1.05,GURP),jolt=t>.46&&t<.75?Math.sin((t-.46)*65)*(.75-t)*.14:0;
+ k.b.scale.x=k.b.scale.z=1+.17*puff;k.b.scale.y=(1+.1*puff)*(1+jolt);k.b.position.y+=.1*puff+Math.abs(jolt);
+ k.hd.rotation.x=lerp(k.hd.rotation.x,-.34,puff);k.eyes.scale.y=lerp(k.eyes.scale.y,1.5,Math.max(puff,hand));
+ /* mouth round and wide open while the air goes in */
+ const o=bump(t,0,.12,.46,.55);k.mouth.scale.x=1+.15*o;k.mouth.scale.y=lerp(k.mouth.scale.y,2.3,o);
+ k.arms.forEach((a,j)=>{const sx=j?1:-1,el=k.elbows[j];a.rotation.x=lerp(a.rotation.x,.35,arm);a.rotation.z=lerp(a.rotation.z,sx*1.15,arm);el.rotation.x=lerp(el.rotation.x,-.5,arm)});
+ /* and afterwards, a hand over it */
+ const a=k.arms[0],el=k.elbows[0];a.rotation.x=lerp(a.rotation.x,-1.7,hand);a.rotation.z=lerp(a.rotation.z,.4,hand);el.rotation.x=lerp(el.rotation.x,-.6,hand);el.rotation.z=lerp(el.rotation.z,0,hand);
+ gulps.forEach((m,i)=>{const u=(t-i*.045)/.24,on=u>0&&u<1;m.visible=on;if(!on)return;const an=i*2.4,r=(1-u)*.75;
+  m.position.set(Math.cos(an)*r,1.46+Math.sin(an)*r*.7+(k.b.position.y),.46+r*.55);m.scale.setScalar(.5+1.1*(1-u));m.material.opacity=Math.min(1,u*3)*.85});
+ if(t>=GURP-.02){k.mouth.scale.x=1;k.b.scale.x=k.b.scale.z=1;gulps.forEach(m=>m.visible=false)}}
+
+function twizPose(k){const t=TWIZ-twizT,e=bump(t,0,.45,TWIZ-.5,TWIZ),a=k.arms[1],el=k.elbows[1],w=t*13;
+ a.rotation.x=lerp(a.rotation.x,-.1+Math.sin(w)*.13,e);a.rotation.z=lerp(a.rotation.z,2.6+Math.cos(w)*.07,e);
+ el.rotation.x=lerp(el.rotation.x,-.7+Math.cos(w)*.2,e);el.rotation.z=lerp(el.rotation.z,.4+Math.sin(w)*.12,e);
+ k.hd.rotation.z=lerp(k.hd.rotation.z,-.2,e);k.hd.rotation.y=lerp(k.hd.rotation.y,-.28+Math.sin(now*1.3)*.08,e);k.hd.rotation.x=lerp(k.hd.rotation.x,.12,e);
+ k.mouth.scale.x=1-.35*e;
+ const kn=knots[knotSide>0?1:0];if(t>.5){kn.g.visible=true;kn.t=60+TWIZ-t;const s=Math.min(1,(t-.5)/2.4);kn.g.scale.setScalar(.25+.95*s);kn.g.rotation.z=s<1?w*.5:kn.g.rotation.z}}
+
+{const before=animKid;animKid=(k,dt)=>{before(k,dt);
+ if(k===ERI&&gurpT>0){gurpPose(k);gurpT-=dt;if(gurpT<=0){k.mouth.scale.x=1;k.b.scale.x=k.b.scale.z=1;gulps.forEach(m=>m.visible=false)}}
+ if(k!==MAG)return;
+ knots.forEach(o=>{if(o.t>0&&(o.t-=dt)<=0)o.g.visible=false});
+ const free=!(k.hop>0)&&!(k.mv>.05)&&!k.pose&&!(k.pout>0)&&!k.air;
+ /* bored: standing about with nothing happening, including long spells over his console */
+ if(free&&k.st==='base'&&!(k.talk>0)&&mode==='play'&&!isNight()){boredIn-=dt;if(boredIn<=0){boredIn=rand(35,70);twizzle()}}
+ if(twizWant>0){twizWant-=dt;if(free&&!(twizT>0)&&now-twizAt>12){twizWant=0;twizAt=now;twizT=TWIZ;knotSide=-knotSide}}
+ if(twizT>0){if(!free){twizT=0;k.mouth.scale.x=1;return}twizPose(k);twizT-=dt;if(twizT<=0)k.mouth.scale.x=1}}}
+
+/* What surprises her: big news on the screen, a flower nobody has found before, somebody landing beside her */
+{const before=banner;banner=(big,small)=>{before(big,small);if(!/^Day /.test(big))after(.9,()=>startle(.8))}}
+{const before=sfx.get;sfx.get=(r,first)=>{before(r,first);if(first)after(.9,()=>startle(.5))}}
+onLand.push(()=>{if(area==='top'&&mode==='play'&&HERO!==ERI&&Math.hypot(ERI.x-pl.x,ERI.z-pl.z)<3)after(.15,()=>startle(.35))});
+/* What makes him anxious: losing at haggling */
+perFrame.push(()=>{if(mode==='haggle'&&H&&!H.gb&&(H.walk||H.offer>=H.V))twizzle(2)});
 
 /* ===== journal pictures of things that are not flowers, hats or shells =====
    drawArt(canvas, id, have) draws the picture for id and returns true; where there is none it returns false and
