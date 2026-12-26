@@ -2,7 +2,9 @@
    Some autumn days a campervan is parked out on the lawn. Alf and Mabel Prickett lend whoever is playing a bag for
    catching woozels, which only fly after dark. Take them one and there is a hamburger feast the next day.
    q4().van = {met, holding (a woozel in the bag), feast (the day it is ready), feasts, first (the first night out is
-   sure to have a woozel), tooted}. Not in save codes: nothing is lost that cannot be had again. */
+   sure to have a woozel), tooted}. On the first day of winter they drive away and leave a red tin with a fruit cake in it (after the ones baked in
+   Corsicana, Texas). here: they have yet to leave; tin: the tin is in the snow; opened: its lid is off.
+   Not in save codes: nothing is lost that cannot be had again. */
 VOX.Alf=[150,1.15];VOX.Mabel=[290,1.2];
 SPEECH.Alf=[138,8,.8,[3,3,0,2],[0,-2,1,-3]];SPEECH.Mabel=[288,7,1.08,[1,0,4,2],[2,3,-1,1,-2]];
 {const VAN={x:-24.2,z:2.6},at=(x,z)=>rvA(VAN.x,VAN.z,x,z);
@@ -184,7 +186,7 @@ const chat=at(0,3.4);
 spot({x:chat.x,z:chat.z,r:2,label:'Visit',on:()=>area==='top'&&lawn.visible&&!feasting,act:visit});
 
 const toot=()=>{tweet(0,392,392,.16,.09,'square');tweet(.24,330,330,.3,.09,'square')};
-perFrame.push(dt=>{const playing=mode!=='title',here=playing&&area==='top'&&(feasting||due());
+perFrame.push(dt=>{const playing=mode!=='title',here=playing&&area==='top'&&(feasting||leaving||due());
 lawn.visible=here;holdCamp(here);holdCatch(playing&&autumn());
 if(!playing||!autumn()){wz.g.visible=bag.visible=false;swoop=-1;return}
 const v=state();
@@ -216,4 +218,59 @@ if(swoop>=0){swoop+=dt;const k=Math.min(1,swoop/.45),a=pl.ang+1.6-k*2.4,r=.8+Mat
  bag.position.set(pl.x+Math.sin(a)*r,y,pl.z+Math.cos(a)*r);bag.rotation.set(.4,pl.ang,1.3-k*2.2);bag.visible=true;inBag.visible=hit&&k>.8;
  if(swoop>.6){if(!hit&&mode==='play')hint(low()?'Swish! So close.':'Swish! Too high. Wait for it to dip down.',3);swoop=-1}}
 else{const carry=area==='top'&&!!v.holding&&!feasting&&mode!=='cut';bag.visible=carry||out&&Math.hypot(pl.x-wx,pl.z-wz_)<6;inBag.visible=carry;
- if(bag.visible){/* always on the side the camera can see */const side=rv(.72,.3);bag.position.set(pl.x+side.x,pl.y+.8+Math.sin(now*2.4)*.03,pl.z+side.z);bag.rotation.set(0,pl.ang,Math.sin(now*2)*.08)}}});}
+ if(bag.visible){/* always on the side the camera can see */const side=rv(.72,.3);bag.position.set(pl.x+side.x,pl.y+.8+Math.sin(now*2.4)*.03,pl.z+side.z);bag.rotation.set(0,pl.ang,Math.sin(now*2)*.08)}}});
+/* --- goodbye: the van drives off on the first day of winter, and the tin is what is left --- */
+const tin=new T.Group(),lid=new T.Group(),TIN={x:2.1,z:2.3}/* to the right of the snowman that stands out here */;
+{const red=Ph(0xc4262e,{shininess:90,specular:0x999999,side:T.DoubleSide}),gold=Ph(0xe8bc4c,{shininess:100,specular:0xffffff}),wood=L(0x9a6c44),dark=L(0x6e4a2e),
+ crumb=L(0xb87430),crust=L(0x8a4e20),pecan=Ph(0x6e3618,{shininess:40}),cherry=Ph(0xd8182c,{shininess:110,specular:0xffffff}),pine=Ph(0xf4cc48,{shininess:70}),
+ cyl=(r,h,open)=>new T.CylinderGeometry(r,r,h,32,1,!!open),ring=r=>new T.TorusGeometry(r,.016,6,36).rotateX(Math.PI/2);
+/* left on an upturned crate, so it is not lost in the snow */
+prop(tin,new T.BoxGeometry(.8,.34,.8),wood,0,.17,0);for(const y of[.05,.29])prop(tin,new T.BoxGeometry(.84,.06,.84),dark,0,y,0);
+prop(tin,cyl(.46,.2,true),red,0,.44,0);prop(tin,cyl(.46,.02),red,0,.35,0);for(const y of[.36,.53])prop(tin,ring(.462),gold,0,y,0);
+/* the cake: a ring, thick with pecans, glace cherries and pineapple */
+const side=(r,h)=>prop(tin,cyl(r,h,true),crust,0,.36+h/2,0);side(.4,.22);
+prop(tin,new T.CylinderGeometry(.12,.12,.22,20,1,true),Ph(0x8a4e20,{side:T.DoubleSide}),0,.47,0);
+prop(tin,new T.RingGeometry(.12,.4,36).rotateX(-Math.PI/2),crumb,0,.58,0);
+const nut=Sph(.055,10,8),berry=Sph(.042,10,8),chunk=new T.BoxGeometry(.07,.035,.045);
+for(let i=0;i<14;i++){const a=i/14*Math.PI*2,m=prop(tin,nut,pecan,Math.cos(a)*.33,.595,Math.sin(a)*.33);m.scale.set(1.25,.5,.7);m.rotation.y=-a+1.57}
+for(let i=0;i<7;i++){const a=i/7*Math.PI*2+.2;prop(tin,berry,cherry,Math.cos(a)*.22,.6,Math.sin(a)*.22);const b=a+.45,c=prop(tin,chunk,pine,Math.cos(b)*.23,.6,Math.sin(b)*.23);c.rotation.y=-b}
+prop(lid,cyl(.48,.08),red,0,0,0);prop(lid,ring(.48),gold,0,-.035,0);prop(lid,cyl(.3,.012),gold,0,.044,0);prop(lid,cyl(.26,.014),red,0,.046,0);
+for(let i=0;i<8;i++){const a=i/8*Math.PI*2;prop(lid,Sph(.03,8,6),gold,Math.cos(a)*.14,.052,Math.sin(a)*.14).scale.y=.3}prop(lid,Sph(.055,10,8),gold,0,.052,0).scale.y=.3;
+shad(tin,true);shad(lid);ao(tin,0,0,.75,.75,.4);weld(lid);weld(tin);tin.add(lid)}
+/* shut: on the tin. open: leaning against the crate, its top to whoever is looking */
+const setLid=open=>{if(open){lid.position.set(.72,.45,.22);lid.rotation.set(1.25,0,-.2)}else{lid.position.set(0,.66,0);lid.rotation.set(0,0,0)}};
+{const p=at(TIN.x,TIN.z);tin.position.set(p.x,0,p.z);tin.rotation.y=CYAW;tin.visible=false;setLid(false);scene.add(tin);
+ cols.push({x:p.x,z:p.z,r:.55,get off(){return!tin.visible}});
+ spot({x:p.x,z:p.z,r:1.8,label:'Open',on:()=>area==='top'&&tin.visible&&!leaving,act:openTin})}
+const holdTin=holder(tin);
+async function openTin(){const v=state();sfx.open();
+ if(!v.opened){await say([['',`A red cake tin, left just so. A label says: "For ${who()}. Winter is for cake. Back with the falling leaves. Love, Alf and Mabel."`]]);
+  v.opened=1;setLid(true);save(true);sfx.magic();burst(tin.position.x,.9,tin.position.z,[0xffd36a,0xfff6e6,0xd8182c],30,{spd:1.5,up:4,life:1.1});
+  await say([['','Inside is a ring of fruit cake, heavy with pecans, cherries and pineapple. It smells of honey.'],[playAs==='erika'?SG:SE,playAs==='erika'?'That is a very valuable cake. I would not sell it. Much.':'Can I have the bit with the most cherries?']]);sfx.munch()}
+ else{await say([['',pickOne(['You cut a thin slice. Very thin. Well, fairly thin. Mmm.','One pecan goes missing. Nobody saw anything.','It is even better today. Fruit cake is like that.'])]]);sfx.munch()}
+ endTalk()}
+let leaving=false,drive=-1,wait_=0;
+async function depart(){const v=state();leaving=true;await cutStart();want='day';area='top';
+ flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-VAN.x,f.z-VAN.z)<13){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
+ {const p=at(4.1,2.9),c=at(0,1);heroCut=true;pl.x=p.x;pl.z=p.z;pl.ang=Math.atan2(c.x-p.x,c.z-p.z);pl.y=groundAt(p.x,p.z,0);HERO.pose=''}
+ /* seen from the right, to look round that snowman */
+ const e=at(4.6,8.2),l=at(-.2,1.2),far=at(5.6,11),tall=innerHeight>innerWidth;
+ camOv={p:new T.Vector3((tall?far:e).x,tall?5.6:3.8,(tall?far:e).z),l:new T.Vector3(l.x,.8,l.z)};
+ v.here=0;v.tin=1;delete v.opened;delete v.stay;setLid(false);save(true);
+ snapCam();await fadeIn();banner('First day of winter');
+ await say([['Mabel',`Frost on the windows, ${who()}. That is us off somewhere warm.`],['Alf','My knees have voted. Look after the island for us.'],['Mabel','We have left you a little something. Until the leaves fall!']]);endTalk();
+ /* in they get, and away */
+ alf.g.visible=mabel.g.visible=table.visible=false;burst(at(-1.3,1.6).x,.6,at(-1.3,1.6).z,0xffffff,14,{spd:1,up:2,life:.6});await wait(.7);
+ toot();drive=0;await wait(3.6);toot();await wait(.6);
+ drive=-1;leaving=false;lawn.visible=false;camp.position.set(VAN.x,0,VAN.z);alf.g.visible=mabel.g.visible=table.visible=true;
+ const c=at(TIN.x,TIN.z),q=at(TIN.x+1.2,TIN.z+3.4);camOv={p:new T.Vector3(q.x,2.6,q.z),l:new T.Vector3(c.x,.5,c.z)};await wait(2.2);
+ heroCut=false;await cutEnd();{const p=at(TIN.x+1.6,TIN.z+.5);pl.x=p.x;pl.z=p.z;pl.y=groundAt(p.x,p.z,0);snapCam()}
+ hint('The campervan has gone. What is that red tin in the snow?',5)}
+perFrame.push(dt=>{const v=q4().van,playing=mode!=='title';
+ if(v&&playing){if(autumn()&&v.met)v.here=1;
+  if(!winter()&&v.tin&&v.opened){delete v.tin;delete v.opened}
+  /* once everyone has had a moment to see the snow */
+  if(winter()&&v.met&&v.here!==0&&!leaving){wait_=mode==='play'&&area==='top'&&!inCut?wait_+dt:0;if(wait_>1.2){wait_=0;depart()}}}
+ if(drive>=0){drive+=dt;const d=drive*drive*1.7,p=at(-d,0);camp.position.set(p.x,Math.abs(Math.sin(drive*17))*.035,p.z);
+  if(Math.random()<dt*9){const q=at(1.8-d,0);burst(q.x,.5,q.z,0xd8d8d8,3,{spd:.6,up:1.4,life:.7})}}
+ const show=playing&&area==='top'&&winter()&&!!(v&&v.tin)&&v.here===0;if(show&&!tin.visible)setLid(!!v.opened);const on=show&&(!leaving||drive>=0);tin.visible=on;holdTin(on)});}
