@@ -73,7 +73,7 @@ const dynHab={};// event habitats, positioned at runtime
 const selHab=hab('selene',HILL.x+1.3,HILL.z-.9,()=>isNight()&&WX.type==='fullmoon');
 
 /* a hat's picture is a portrait of the very model he wears */
-const HAT_TURN={straw:[.42,-.5],beanie:[.3,0],top:[.3,-.35],pith:[.4,-.55],beret:[.55,-.2],prop:[.4,-.55],wizard:[.28,.1],party:[.3,0],crown:[.3,.25],bee:[.3,-.3],captain:[.27,-.1]};
+const HAT_TURN={straw:[.42,-.5],beanie:[.3,0],top:[.3,-.35],pith:[.4,-.55],beret:[.55,-.2],prop:[.4,-.55],wizard:[.28,.1],party:[.3,0],crown:[.3,.25],bee:[.3,-.3],captain:[.27,-.1],cap:[.32,.5]};
 function drawHat(cv,id){drawModel(cv,'hat:'+id,()=>{const h=GUS.hats[id].clone(),g=new T.Group(),turned=new T.Group(),[tx,ty]=HAT_TURN[id]||[.35,-.4];
 h.visible=true;h.position.set(0,0,0);h.rotation.set(0,0,h.rotation.z);
 h.traverse(m=>{if(m.userData.veil)m.material=L(0xffffff,{side:T.DoubleSide,map:ctex(32,32,c=>{c.fillStyle='#e9dcc0';c.fillRect(0,0,32,32);c.strokeStyle='#a89474';c.lineWidth=2.5;c.strokeRect(0,0,32,32)},34,8)})});turned.add(h);turned.rotation.y=ty;g.add(turned);g.rotation.x=tx;return g})}
