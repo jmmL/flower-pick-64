@@ -105,7 +105,7 @@ async function ngHats(){for(;;){const o=[{t:'No hat',r:S.hat==='auto'?'Wearing':
    if(await ask(SG,`${PRICE} coins, and you can put your face in the sea.`,['Buy it','Not today']))continue;
    S.coins-=PRICE;S.q.snork=1;sfx.deal();updHud();save(true);await say([[SG,'Breathe through the tube. Not the other way round.']]);continue}
   if(i===0){S.hat='auto';applyLook();save();sfx.ok();continue}
-  const x=HAT_LIST[i-1];if(S.hats.includes(x.id)){S.hat=x.id;applyLook();save();await say([[SG,pickOne(['Very dashing.','It suits you. It suited me better.','No charge for looking in the mirror.'])]]);continue}
+  const x=HAT_LIST[i-1];if(x.id==='cap'){await capDress();continue}if(S.hats.includes(x.id)){S.hat=x.id;applyLook();save();await say([[SG,pickOne(['Very dashing.','It suits you. It suited me better.','No charge for looking in the mirror.'])]]);continue}
   if(S.coins<x.p){await say([[SG,`The ${x.n} is ${x.p} coins. Come back richer.`]]);continue}
   await say([[SG,`The ${x.n}. ${x.d}`]]);if(await ask(SG,`${x.p} coins. I don't haggle on my own stall.`,['Buy it','Not today']))continue;
   S.coins-=x.p;S.hats.push(x.id);S.hat=x.id;sfx.deal();applyLook();updHud();save(true);burst(pl.x,2.4,pl.z,[0xf2c25c,0xffffff],14);
@@ -131,11 +131,12 @@ function ngBluff(){const h=H;showLine(SE,"Then I'll sell it to Magnús instead!"
 async function ngSold(amt,V){const r=amt/V;await say([[SG,r<1?`${amt} coins. Pleasure doing business. All mine.`:`${amt} coins. You are robbing a poor gopher.`],
  [SE,r>=1.5?pickOne(['I got LOTS more than it is worth. I counted.','You taught me that. Sorry.']):r>=1?pickOne(['Deal. I am counting it twice.','That is fair. I checked your paws for extra coins.']):pickOne(['You got me. Next time, Gus.','I wanted more than that. I am doing a face at you.'])]])}
 
-/* the Golden Tooth, when Erika beats him at his own game */
+/* the Merchant's Cap (cap.js), when Erika beats him at his own game */
 {const before=haggle;haggle=async i=>{await before(i);if(!S.ng||S.badges.tooth||S.stats.best<2)return;
- await say([[SG,'Twice what it is worth. Out of MY pocket.'],[SG,'I have been keeping this for somebody who could do that. I did not think it would be somebody so short.']]);
- S.badges.tooth=1;save(true);sfx.fanfare();burst(pl.x,pl.y+1.2,pl.z+.5,[0xf2c25c,0xfff6d0],30,{spd:2.5,up:4});banner('Golden Tooth!','Hardest Bargainer in the Whole World');
- await say([[SE,'I accept this honour. For a small fee.'],[SG,'...She learned that from me.']]);endTalk()}}
+ await say([[SG,'Twice what it is worth. Out of MY pocket.'],[SG,'This was my cap, from my merchant days. I kept it for somebody who could do that. I did not think it would be somebody so short.']]);
+ S.badges.tooth=1;save(true);sfx.fanfare();burst(pl.x,pl.y+1.2,pl.z+.5,[0xf2c25c,0xfff6d0],30,{spd:2.5,up:4});banner("A Merchant's Cap!",'Hardest Bargainer in the Whole World');
+ capSync();S.hat='cap';applyLook();save(true);
+ await say([[SE,'It has a FEATHER. I accept this honour. For a small fee.'],[SG,'...She learned that from me.']]);await capDress();endTalk()}}
 
 /* --- hats on Erika: copies of Gus's, sat on her head --- */
 const ERIHAT={at:[0,-.04,0],s:.86};const eriHats={};
@@ -170,7 +171,7 @@ const FINDS=[
  ['star','sight','Fallen star','A shooting star came all the way down.',onTop(()=>WX.landed)],
  ['moon','sight','Full moon','Round, white and looking in at every window.',onTop(()=>WX.type==='fullmoon'&&isNight())],
  ['snow','sight','Snowfall','The whole island went quiet.',onTop(()=>season==='winter'&&WX.type==='snow')],
- ['turtle','sight','Sea turtle','Hardly anyone sees one.',()=>S.q.turtle],
+ ['turtle','fish','Sea turtle','Hardly anyone sees one.',()=>S.q.turtle],
  ['opal','sight','Opal Butterfly','It only rests on cornflowers.',sawVis('Opal Butterfly')],
  ['robin','sight','Robin','A red waistcoat and a beady eye.',()=>sawVis('Robin')()||hadGuest('robin')()||notes().redbreast],
  ['ring','sight','Fairy ring','Somebody danced, and something came up.',onTop(()=>flowers.some(f=>f.sp.id==='pansy'))],
@@ -189,7 +190,7 @@ const FINDS=[
  ['crumble','game','Crumble','Blackberry and apple, still warm.',()=>q4().crumbles],
  ['picnic','game','Picnic at the well','Cut three ways, and measured.',()=>S.q.picnicked],
  ['stream','game','Unblocking the stream','Sorry, beaver.',()=>q4().jamPaid],
- ['tooth','game','Golden Tooth','You out-haggled Gus.',()=>S.badges.tooth],
+ ['tooth','game',"Merchant's Cap",'Velvet and gold thread. You out-haggled Gus.',()=>S.badges.tooth],
  ...['party','beret','pith','prop','top','wizard','crown','captain','bee'].map(id=>['hat-'+id,'hat',null,'',()=>S.hats.includes(id),id]),
  ['cave','secret','Crystal cave','Deep under the island.',()=>S.seen.cave],
  ['walled','secret','Secret garden','Behind the old walls.',()=>S.q.walled],
@@ -210,10 +211,11 @@ const FINDS=[
  ...[['Ornate wrasse','Green, with a red head scribbled in blue.'],['Damselfish','Dark little fish that hang about in a cloud.'],['Young damselfish','Electric blue, until they grow up.'],
   ['Salema','A silver shoal with golden stripes.'],['Saddled seabream','It wears a black spot by its tail.'],['Two-banded seabream','A black collar and a black band.'],
   ['Red mullet','It noses along the sand for its supper.'],['Bogue','A slim silver fish with big eyes, always in company.'],['Crab','Sideways, and in no mood to chat.']].map(([n,d])=>['fish:'+seaId(n),'fish',n,d,()=>S.q.sea&&S.q.sea[seaId(n)]])];
-{const before=picnic;picnic=async()=>{const out=await before();S.q.picnicked=1;save();return out}}
 const findName=f=>f[2]||(HAT_LIST.find(h=>h.id===f[5])||{n:f[5]==='captain'?"Captain's Hat":'Hat'}).n;
 const notes=()=>S.notes||(S.notes={});
-const findsGot=()=>FINDS.filter(f=>notes()[f[0]]).length;
+/* a row in group 'retired' only holds its place in save codes: it is neither shown nor counted */
+const findList=()=>FINDS.filter(f=>f[1]!=='retired');
+const findsGot=()=>findList().filter(f=>notes()[f[0]]).length;
 
 /* noticed as they happen. What a new journal starts with (the hats) goes in without a fuss */
 const fresh_=[];let seenS=null,findT=0;
@@ -239,15 +241,6 @@ function findIcon(c,f,have){const g=c.getContext('2d'),W=c.width;g.clearRect(0,0
  else{g.beginPath();g.arc(48,48,32,0,7);fill('#8fb3c4');g.beginPath();g.arc(48,39,9,0,7);g.moveTo(43,45);g.lineTo(39,66);g.lineTo(57,66);g.lineTo(53,45);g.closePath();g.fillStyle='#3a241a';g.fill()}
  g.restore()}
 
-let findSel=null;
-function renderFinds(grid,det){const at=grid.dataset.tab==='fi'?grid.scrollTop:0;grid.dataset.tab='fi';grid.innerHTML='';det.innerHTML='';det.hidden=false;
- let group='';for(const f of FINDS){const have=!!notes()[f[0]];if(f[1]!==group){group=f[1];const h=document.createElement('h3');h.className='fgroup';const list=FINDS.filter(x=>x[1]===group);h.textContent=`${GROUPS[group][0]} · ${list.filter(x=>notes()[x[0]]).length} of ${list.length}`;grid.appendChild(h)}
-  const d=document.createElement('button');d.className='jc'+(findSel===f[0]?' sel':'');d.dataset.find=f[0];const c=document.createElement('canvas');c.width=c.height=104;findIcon(c,f,have);const n=document.createElement('div');n.textContent=have?findName(f):'???';d.append(c,n);
-  d.addEventListener('click',()=>{findSel=f[0];renderFinds(grid,det)});grid.appendChild(d)}
- grid.scrollTop=at;
- const f=FINDS.find(x=>x[0]===findSel)||FINDS.find(x=>notes()[x[0]])||FINDS[0],have=!!notes()[f[0]],pic=document.createElement('canvas');pic.className='art';pic.width=pic.height=192;findIcon(pic,f,have);
- const b=document.createElement('b');b.textContent=have?findName(f):'???';det.append(pic,b,document.createElement('br'));det.scrollTop=0;
- det.append(have?`${f[1]==='hat'?'A hat of your own.':f[3]} Noted on day ${notes()[f[0]]}.`:`Not yet. ${GROUPS[f[1]][1]}`)}
 const tFi=document.createElement('button');tFi.id='tFi';tFi.textContent='Finds';$('tCl').before(tFi);
 tFi.addEventListener('click',()=>{jTab='fi';jSel=0;renderJournal()});
 {const before=renderJournal;renderJournal=()=>{tFi.hidden=!S.ng;if(jTab==='fi'&&!S.ng)jTab='fl';tFi.setAttribute('aria-pressed',jTab==='fi');
@@ -255,15 +248,13 @@ tFi.addEventListener('click',()=>{jTab='fi';jSel=0;renderJournal()});
   if(jTab==='fi')renderFinds($('jgrid'),$('jdet'))}}}
 /* a badge for the game that came before */
 {const before=renderClub;renderClub=(grid,det)=>{before(grid,det);const list=grid.querySelector('.badges');if(!S.ng||!list)return;const d=document.createElement('div');d.className='bd';const i=document.createElement('i');i.style.background='#e8845f';d.append(i,'First journal finished');list.appendChild(d)}}
-document.head.appendChild(document.createElement('style')).textContent=`.fgroup{grid-column:1/-1;margin:6px 0 0;font-weight:800;font-size:16px;color:var(--l-heading)}
-/* a sixth tab and a longer menu on the narrowest phones */
+document.head.appendChild(document.createElement('style')).textContent=`/* a sixth tab and a longer menu on the narrowest phones */
 @media(max-width:359px){.jtabs{gap:3px}.jtabs button{font-size:13px;padding-left:1px;padding-right:1px}}
 @media(max-width:700px) and (max-height:600px){#tmenu button{font-size:15px;padding-left:22px;padding-right:4px}}`;
 
 /* --- in New Game+ Magnús buys two more games for his console (handheld.js), as the coins go round --- */
 function gameScreens(title,paint){return(a,b,t)=>{paint(a,b,t);a.fillStyle='rgba(30,16,48,.82)';a.fillRect(0,4,GW,36);a.fillStyle='#fff';a.textAlign='center';a.textBaseline='middle';a.font='bold 13px monospace';title.forEach((w,i)=>a.fillText(w,GW/2,14+i*16,GW-4))}}
-const drawFeast=gameScreens(['HUNDRED-YEAR','FEAST'],(a,b,t)=>{for(const g of[a,b]){g.fillStyle='#5a3550';g.fillRect(0,0,GW,GH);g.fillStyle='#8a5b3a';g.fillRect(0,48,GW,24);g.fillStyle='#fbefd6';g.fillRect(0,48,GW,4)}
- for(let i=0;i<4;i++){const x=12+i*24;gwDisc(b,x,48,9,'#f4f0e8','#9a8a7a');gwDisc(b,x,44+(i&1),6,['#e8a040','#d85048','#8ab84a','#f2c25c'][i],'#4a2a1a');b.fillStyle='#ffe9a0';b.fillRect(x-1,14+Math.round(Math.sin(t*6+i*2)),3,5);b.fillStyle='#fbefd6';b.fillRect(x-1,20,3,14)}});
+const drawFeast=gameScreens(['HUNDRED-YEAR','FEAST'],(a,b)=>[a,b].forEach((g,i)=>{g.imageSmoothingEnabled=true;g.drawImage(FEAST_PICS[i],0,0,GW,GH)}));
 const drawSelf=gameScreens(['FLOWER','PICK 64'],(a,b,t)=>{for(const g of[a,b]){g.fillStyle='#7ab8e8';g.fillRect(0,0,GW,GH);g.fillStyle='#86b04e';g.fillRect(0,44,GW,28)}
  for(let i=0;i<6;i++){const x=8+i*17,y=52+(i%3)*7;for(const[dx,dy]of[[-3,0],[3,0],[0,-3],[0,3]])gwDisc(b,x+dx,y+dy,2,'#ffffff','#dddddd');gwDisc(b,x,y,2,'#ffc400','#a07000')}
  const x=48+Math.sin(t*.9)*26,y=36-Math.abs(Math.sin(t*6))*2;gwDisc(b,x,y,11,'#c98a5a','#5a3020');gwDisc(b,x,y+4,6,'#f0d0a8','#c99a70');b.fillStyle='#22140e';b.fillRect(Math.round(x)-5,Math.round(y)-4,2,3);b.fillRect(Math.round(x)+3,Math.round(y)-4,2,3);b.fillStyle='#fff';b.fillRect(Math.round(x)-1,Math.round(y)+5,3,3)});

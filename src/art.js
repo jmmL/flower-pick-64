@@ -72,7 +72,7 @@ for(const s of[-1,1])face([[s*.09,.05],[s*.2,.2],[s*.31,.05]],0xffe27a);face([[-
 art('frogs',()=>{const g=G();[[-.5,0,.9,.5],[0,.24,1.05,0],[.5,0,.9,-.5]].forEach(([x,y,s,r])=>{const f=copy(guest('frog').g);f.scale.setScalar(s);f.position.set(x*1.1,y,y?-.3:0);f.rotation.y=r;g.add(f)});
 for(const[x,y]of[[-.55,.85],[.6,.9]]){ball(g,.07,0x4a3a2c,x,y,0,1.25,.95,.7);cyl(g,.015,.015,.3,0x4a3a2c,x+.075,y+.15,0,6);const t=ball(g,.05,0x4a3a2c,x+.12,y+.27,0,1.4,.7,.5);t.rotation.z=-.5}return pose(g,.3,0)});
 art('maypole',()=>{const g=G(),was=mpWrap.scale.y;mpWrap.scale.y=1;g.add(copy(maypole));mpWrap.scale.y=was;const cs=[0xe8845f,0xf2c25c,0x6f94d6,0xeea0b8];
-for(let i=0;i<8;i++){const a=i/8*Math.PI*2,x=Math.sin(a),z=Math.cos(a);tube(g,[[x*.2,4.7,z*.2],[x*1.1,2.9,z*1.1],[x*2,.5,z*2]],.075,cs[i%4],14)}return pose(g,.2,.2)},.9);
+for(let i=0;i<8;i++){const a=i/8*Math.PI*2,x=Math.sin(a),z=Math.cos(a);tube(g,[[x*.17,4.95,z*.17],[x*1.1,3,z*1.1],[x*2,.5,z*2]],.09,cs[i%4],14)}return pose(g,.2,.2)},.9);
 art('fair',()=>{const g=G(),blue=0x3a68d4;for(const s of[-1,1]){const sh=new T.Shape();sh.moveTo(-.13,0);sh.lineTo(.13,0);sh.lineTo(.13,-.7);sh.lineTo(0,-.57);sh.lineTo(-.13,-.7);flat(g,new T.ShapeGeometry(sh),s<0?0x3058b8:0x4a80e0,s*.14,-.12,-.05).rotation.z=s*.28}
 for(let i=0;i<18;i++){const a=i/18*Math.PI*2;ball(g,.12,i%2?0x5a90ec:blue,Math.cos(a)*.38,.1+Math.sin(a)*.38,0,1,1,.35)}
 add(g,new T.CylinderGeometry(.36,.36,.09,32).rotateX(Math.PI/2),L(0x2a4ca8),0,.1,.02);add(g,new T.CylinderGeometry(.29,.29,.04,32).rotateX(Math.PI/2),L(0xfbf4e2),0,.1,.07);
@@ -86,8 +86,7 @@ add(g,new T.TorusGeometry(.34,.045,8,32,Math.PI),L(d),-.1,.4,-.05);const a=add(g
 const bread=ball(g,.14,0xe0a85c,-.22,.42,.03,1.7,.9,1);bread.rotation.z=.35;const jug=picnicSpread().children.pop();jug.position.set(.15,.34,-.05);g.add(jug);return pose(g,.45,-.35)},.9);
 art('stream',()=>{const g=G(),b=mkBeaver();cyl(g,.8,.8,.04,0x58b0e0,0,-.04,0,32);for(const[y,z,r,x]of[[.07,.5,.09,0],[.07,.3,.1,.05],[.21,.42,.075,-.08]]){const l=cyl(g,r,r,1,0x8a5a34,x,y,z,10);l.rotation.z=Math.PI/2;for(const s of[-1,1]){const e=cyl(g,r*.7,r*.7,.02,0xe0b878,x+s*.505,y,z,10);e.rotation.z=Math.PI/2}}
 const o=copy(b.g);o.position.set(0,.02,-.15);o.scale.setScalar(1.1);o.rotation.y=-.55;g.add(o);return pose(g,.38,0)},.95);
-art('tooth',()=>{const g=G(),m=gold(),{ball:cb,limb}=clay;const geo=clay.mesh([cb([0,.22,0],[.34,.26,.24],0xf2c25c),cb([-.17,.34,0],[.17,.15,.18],0xf2c25c,{k:.08}),cb([.17,.34,0],[.17,.15,.18],0xf2c25c,{k:.08}),limb([-.17,.12,0],[-.2,-.34,0],.15,.055,0xf2c25c,{k:.07}),limb([.17,.12,0],[.2,-.34,0],.15,.055,0xf2c25c,{k:.07})],{cell:.022});
-add(g,geo,m);for(const[x,y,r]of[[.45,.45,.13],[-.44,-.05,.09],[.38,-.2,.06]])add(g,starGeo(r,.04,4,.3),B(0xfff6c0),x,y,.1);return pose(g,.1,-.35)},.85);
+art('tooth',()=>{const h=copy(GUS.hats.cap);h.rotation.z=-.1;return pose(h,.28,-.8)},.9);
 
 /* --- secrets --- */
 art('cave',()=>{const g=G(),crG=crystalGeo(.19,.66),ms=[0x8ce8ff,0xc8a0ff,0xa0f0e0].map(c=>Ph(c,{shininess:120,specular:0xffffff,emissive:shade(c,.25)}));
@@ -122,13 +121,13 @@ for(const[x,y,r,c]of[[-.75,.9,.11,0xfff0a0],[.55,1.15,.08,0x9ad8ff],[-.6,.25,.07
 /* a box with rounded corners, from z=0 forward */
 const slab=(w,h,d,r)=>{const q=new T.Shape(),x=w/2,y=h/2;q.moveTo(-x+r,-y);q.lineTo(x-r,-y);q.quadraticCurveTo(x,-y,x,-y+r);q.lineTo(x,y-r);q.quadraticCurveTo(x,y,x-r,y);q.lineTo(-x+r,y);q.quadraticCurveTo(-x,y,-x,y-r);q.lineTo(-x,-y+r);q.quadraticCurveTo(-x,-y,-x+r,-y);
 return new T.ExtrudeGeometry(q,{depth:d,bevelEnabled:false,curveSegments:8})};
-const held=draw=>()=>{const g=G(),shell=0x3f6fb5,scr=[0,1].map(()=>{const c=document.createElement('canvas');c.width=GW;c.height=GH;return c});draw(...scr.map(c=>c.getContext('2d')),2.1);
+const held=(draw,k=1)=>()=>{const g=G(),shell=0x3f6fb5,scr=[0,1].map(()=>{const c=document.createElement('canvas');c.width=GW*k;c.height=GH*k;return c});draw(...scr.map(c=>{const x=c.getContext('2d');x.scale(k,k);return x}),2.1);
 const half=(y,rx,i)=>{const h=G();h.position.set(0,y,0);h.rotation.x=rx;g.add(h);add(h,slab(1.2,.82,.12,.1),L(shell),0,0,-.06);
-const tx=new T.CanvasTexture(scr[i]);tx.magFilter=T.NearestFilter;box(h,i?.8:.92,i?.6:.68,.02,0x22242c,0,0,.07);add(h,new T.PlaneGeometry(i?.73:.84,i?.53:.61),B(0xffffff,{map:tx}),0,0,.083);return h};
+const tx=new T.CanvasTexture(scr[i]);if(k===1)tx.magFilter=T.NearestFilter;box(h,i?.8:.92,i?.6:.68,.02,0x22242c,0,0,.07);add(h,new T.PlaneGeometry(i?.73:.84,i?.53:.61),B(0xffffff,{map:tx}),0,0,.083);return h};
 half(.4,.12,0);const low=half(-.44,-.45,1);box(low,.13,.045,.03,0x22242c,-.5,.04,.08);box(low,.045,.13,.03,0x22242c,-.5,.04,.08);
 for(const[x,y,c]of[[.5,.12,0xe0564a],[.5,-.04,0xf2c25c]])add(low,new T.CylinderGeometry(.048,.048,.04,14).rotateX(Math.PI/2),L(c),x,y,.08);
 const hinge=cyl(g,.065,.065,1.05,0x2f558f,0,-.02,-.02,14);hinge.rotation.z=Math.PI/2;return pose(g,.2,-.35)};
-art('germ',held(drawGermWar),.9);art('feast',held(drawFeast),.9);art('fp64',held(drawSelf),.9);
+art('germ',held(drawGermWar),.9);art('feast',held(drawFeast,3),.9);art('fp64',held(drawSelf),.9);
 
 /* --- feathers and Professor Hoot's school --- */
 const feather=(c,dk,tip)=>()=>{const g=G(),vane=petal(1.3,.46,(u,v)=>{const bar=Math.floor((u*11-Math.abs(v)*2.2)+20)%3===0;return u>.82?tip:Math.abs(v)<.09?dk:bar?mix(c,dk,.42):c},{shape:'point',curl:-.14,cup:.14,nu:28}),p=vane.attributes.position;
