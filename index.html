@@ -7397,7 +7397,7 @@ async function ngGameMoment(g){await storyStart(BASE.x,BASE.z,[.2,2.7,5.2],[0,1,
    After dark, at his tree: night school, three exams (a carnation each) and graduation.
    S.q.tutor: met, lessons {perfect,guests}, exam (how many passed), grad, quill (the feather quest: 1 asked, 2 done).
    S.q.feathers: robin, pigeon, duck, owl. */
-const CARNATION=['carnwhite','carnpink','carnred'];/* TODO: the ids New Game+ gives them */
+const CARNATION=['carnwhite','carnpink','carnred'];/* species ids; a paper is offered only once its carnation exists */
 {const tutoring=()=>!!S.ng,st=()=>S.q.tutor||(S.q.tutor={lessons:{},exam:0});
 const tree=TREES[TREES.length-4];
 const tell=async lines=>{sfx.hoot();await say(lines.map(l=>[SPH,l]))};
@@ -7408,7 +7408,10 @@ perfect:{name:'Lesson: Perfect flowers',lines:['Tonight: perfection. How to know
  'To know it: a Perfect flower sparkles gold. Gold AND new to your journal, and it sparkles orange.',
  'To wait for it: a bud is only ever a bud. Let it open fully, and watch for the gold.',
  'Not every flower has it in her. About one common flower in eight, and one rare one in four. If yours stays dull once open, pick it, and let another come up.',
- 'To keep it: plant it in the garden. What goes into the bed Perfect stays Perfect. Hoo.']},
+ 'To keep it: plant it in the garden. What goes into the bed Perfect stays Perfect. Hoo.',
+ /* these two come with the carnations' release */
+ ...(SPI[CARNATION[0]]?['To foresee it: a bud with a Perfect flower in it gives small, slow glints of gold. Wait for that one.',
+  'To cultivate it: water a flower in your garden on three different days, and it will make itself Perfect.']:[])]},
 guests:{name:'Lesson: garden visitors',lines:['Tonight: company. A garden is an invitation, and what you plant decides who accepts.',
  'Those who flutter like a mixture. Those who buzz are fond of gold, and one gold flower is not enough for them.',
  'Some like wet feet. Some like seeds. Some only keep my hours.',
@@ -7492,7 +7495,7 @@ async function lesson(){sfx.hoot();openBox();held=tday;talkCam=false;lookAtHim()
  if(!s.met){s.met=1;save();await tell(['Ah. A Grand Naturalist, out after bedtime.','You have found a great many things. Now would you like to understand them?',
   'Then you are my student. I teach after dark, under this tree. Hoo.'])}
  for(;;){const o=Object.entries(LESSONS).map(([k,l])=>[l.name,async()=>{await tell(l.lines);s.lessons[k]=1;save()}]);
-  const k=s.exam;if(k<3)o.push([`Sit the ${['first','middle','final'][k]} exam`,async()=>{
+  const k=s.exam;if(k<3&&SPI[CARNATION[k]])o.push([`Sit the ${['first','middle','final'][k]} exam`,async()=>{
    if(!S.journal[CARNATION[k]]){await tell(['A candidate sits wearing a carnation. You have none for this paper.',WHERE[k]]);return}
    if(await sit_(k)&&st().exam===3){await graduation();leave();return'exit'}}]);
   if(s.quill!==2)o.push([s.quill?'About those feathers':'Can I help you, Professor?',quill]);
