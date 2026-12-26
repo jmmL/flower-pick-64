@@ -6,8 +6,6 @@ const SHELLS={
  g:{name:'Green Urchin Shell',lat:'Paracentrotus lividus',col:'#8fbf6a',dark:'#5c8c48',bead:'#e2f2c4',chance:.83,desc:'Light as an eggshell once the spines have dropped off.'},
  p:{name:'Pink Urchin Shell',lat:'Echinus melo',col:'#f07888',dark:'#c23c54',bead:'#ffdcd8',chance:.15,desc:'Rosy as the inside of a seashell. Not one you see every day.'},
  v:{name:'Purple Urchin Shell',lat:'Sphaerechinus granularis',col:'#9a62d0',dark:'#62349c',bead:'#ecd8ff',chance:.02,desc:'Hardly anybody ever finds one of these.'}};
-/* open sand, clear of the live urchins (which prick), the seaweeds and the rocks */
-const SHELL_SPOTS=[[-3.2,1.2],[3.8,-2.2],[-1,6],[-5.8,3.2],[1.2,-4.4],[4.6,6],[-2.6,-6],[.2,-1.4],[-6.4,-6.6],[6.6,-2]];
 const shellKind=r=>r<SHELLS.v.chance?'v':r<SHELLS.v.chance+SHELLS.p.chance?'p':'g';
 
 /* a flattened dome in ten stripes, each wide one with two rows of little beads, and a hole on top */
@@ -29,7 +27,7 @@ function washUpShells(){if(S.q.shellDay===S.day)return;S.q.shellDay=S.day;
 const free=SHELL_SPOTS.map((_,i)=>i),n=2+(Math.random()<.5?1:0);
 S.q.shellsHere=Array.from({length:n},()=>[free.splice(Math.random()*free.length|0,1)[0],shellKind(Math.random())])}
 function showShells(){shellSlots.forEach((o,i)=>{const e=shellsHere()[i];o.g.visible=!!e;if(!e)return;
-const s=SHELL_SPOTS[e[0]],q=rAt(s[0],s[1]);o.g.position.set(q.x,RF.floor+.05,q.z);o.g.rotation.set(.12,e[0]*2.1,.08);for(const k in o.m)o.m[k].visible=k===e[1]})}
+const s=SHELL_SPOTS[e[0]],q=rAt(s[0],s[1]);o.g.position.set(q.x,floorY(s[0],s[1])+.05,q.z);o.g.rotation.set(.12,e[0]*2.1,.08);for(const k in o.m)o.m[k].visible=k===e[1]})}
 {let was=false;perFrame.push(()=>{const on=area==='reef';if(on&&!was){washUpShells();showShells();save()}was=on})}
 
 /* --- the picture for the card and the journal --- */
