@@ -2,6 +2,7 @@
 // the checks below catch text and controls that collide or fall off the screen.
 const fs = require('fs'), path = require('path');
 const { chromium, devices } = require('playwright');
+const { STORIES, darkShare } = require('./shot.js');
 
 const root = path.join(__dirname, '..'), shots = path.join(__dirname, 'shots');
 const file = process.env.PAGE || path.join(root, 'index.html');
@@ -24,7 +25,7 @@ for (const [name, device] of Object.entries({ pixel: 'Pixel 7', 'pixel-sideways'
 // Playwright has no Pixel 8a profile, so it is written out here, with Chrome's bars showing.
 for (const [name, size] of Object.entries({ 'pixel-8a': [412, 765], 'pixel-8a-sideways': [846, 340] })) PHONES[name] = [...size, undefined, { deviceScaleFactor: 2.625 }];
 
-const SAVE = `Object.assign(S,{coins:1234,rank:1,wish:'poppy',q:{crownAsk:1,fairAsk:1},
+const SAVE = `Object.assign(S,{coins:1234,rank:1,wish:'poppy',q:{crownAsk:1,fairAsk:1,...${JSON.stringify(STORIES)}},
   journal:Object.fromEntries(SP.slice(0,9).map(s=>[s.id,{n:1,best:'S',cm:30,day:1}])),
   satchel:SP.slice(0,8).map(s=>({id:s.id,g:'S',cm:33,vis:1}))});clover=3;updHud()`;
 
@@ -162,7 +163,9 @@ const screensFor = season => {
       if (until) await page.waitForSelector(`#${until}`, { state: 'visible', timeout: 60000 }).catch(() => errors.push(`${name} never appeared`));
       await page.waitForTimeout(until ? 4000 : 1500);
       const found = [...await page.evaluate(problems, insets), ...errors.splice(0)];
-      await page.screenshot({ path: path.join(shots, `${season}-${phone}-${name}.png`) });
+      const png = await page.screenshot({ path: path.join(shots, `${season}-${phone}-${name}.png`) });
+      // A fade or a surprise cutscene leaves nothing on screen to collide, so it must fail here.
+      if (await darkShare(page, png) > .9) found.push('the picture is black');
       for (const p of found) console.log(`FAIL ${season} ${phone} ${name}: ${p}`);
       failed += found.length;
     }

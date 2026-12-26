@@ -17,7 +17,7 @@ const word=(txt,col)=>{const sp=new T.Sprite(new T.SpriteMaterial({map:ctex(128,
 const auDisc=(c,x,y,r,fill,line=6)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=fill;c.fill();if(line){c.lineWidth=line;c.strokeStyle='#3a241a';c.stroke()}};
 const label=(c,t,x,y,size=32)=>{c.font=`${size}px "Lilita One",sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=8;c.strokeStyle='#3a241a';c.strokeText(t,x,y);c.fillStyle='#fbefd6';c.fillText(t,x,y)};
 
-/* --- apple bobbing: dunk when an apple is underneath; some have worms --- */
+/* --- apple bobbing: dunk when an apple is underneath; some are wasby (Erika's word: there is a wasp in) --- */
 {const P={x:-24,z:13},g=new T.Group();
 /* bulging staves, two iron hoops and a rolled rim */
 const seam=a=>Math.pow(Math.abs(Math.sin(a*8)),.25),stave=(c,a)=>shade(c,(.7+.3*seam(a))*(Math.floor(a*8/Math.PI)%2?.9:1.05)),wood=0x9a6c44;
@@ -33,19 +33,26 @@ perFrame.push(()=>{if(autumn())ap.forEach((a,i)=>{const t=now*.5+i*1.26;a.positi
 function head(c,y){if(HERO===ERI){auDisc(c,300,y,66,'#f2cf5a');auDisc(c,300,y+14,48,'#f6cfa8');for(const s of[-1,1])auDisc(c,300+s*18,y+6,7,'#3a241a',0);auDisc(c,300,y+38,9,'#b8584a',0)}
 else{for(const s of[-1,1])auDisc(c,300+s*48,y-44,22,'#b67d4e');auDisc(c,300,y,64,'#b67d4e');c.beginPath();c.ellipse(300,y+22,38,28,0,0,7);c.fillStyle='#f4dfc0';c.fill();for(const s of[-1,1])auDisc(c,300+s*24,y-14,9,'#3a241a',0);auDisc(c,300,y+10,10,'#8a4a3a',0);c.fillStyle='#fffbf2';c.fillRect(287,y+34,26,24);c.lineWidth=4;c.strokeRect(287,y+34,26,24);c.beginPath();c.moveTo(300,y+34);c.lineTo(300,y+58);c.stroke()}}
 function bob(){let t=0,got=0,tries=5,msg='Ready...',dunk=0,bitten=true,held=null,over=false;const splash=[];
-const worms=[1,0,Math.random()<.5,0,0].map(Boolean).sort(()=>Math.random()-.5),A=worms.map((worm,i)=>({x:i*136,worm,red:i%2===0,gone:false}));
-const worm=(c,x,y,big)=>{const w=Math.sin(t*9)*8*big;c.lineCap='round';for(const[lw,col]of[[20*big,'#3a241a'],[12*big,'#f2a0b0']]){c.lineWidth=lw;c.strokeStyle=col;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+22*big+w,y-14*big,x+10*big,y-40*big);c.stroke()}for(const s of[-1,1])auDisc(c,x+10*big+s*5*big,y-42*big,3*big,'#3a241a',0)};
-const apple=(c,a,x,y,r)=>{auDisc(c,x,y,r,a.red?'#d83a30':'#9ac840');c.beginPath();c.ellipse(x-r*.35,y-r*.35,r*.2,r*.32,-.6,0,7);c.fillStyle='rgba(255,255,255,.45)';c.fill();c.lineWidth=6;c.strokeStyle='#5a3a1a';c.beginPath();c.moveTo(x,y-r*.92);c.lineTo(x+8,y-r*1.4);c.stroke();if(a.worm)auDisc(c,x+r*.4,y+r*.1,r*.15,'#4a2a16',0)};
+const wasby=[1,0,Math.random()<.5,0,0].map(Boolean).sort(()=>Math.random()-.5),A=wasby.map((wasp,i)=>({x:i*136,wasp,red:i%2===0,gone:false}));
+/* a wasp: striped tail with its sting, round dark head and two blurred wings */
+const wasp=(c,x,y,k)=>{c.save();c.translate(x,y);c.scale(k,k);const flap=Math.sin(t*46)*.45;
+for(const s of[-1,1]){c.beginPath();c.ellipse(s*9,-20,9,19,s*(.55+flap*.6),0,7);c.fillStyle='rgba(232,246,255,.8)';c.fill();c.lineWidth=3;c.strokeStyle='#3a241a';c.stroke()}
+const tail=()=>{c.beginPath();c.ellipse(13,2,21,14,.25,0,7)};tail();c.fillStyle='#ffcc20';c.fill();c.save();tail();c.clip();c.fillStyle='#2a1a10';for(const dx of[8,22])c.fillRect(dx,-20,7,44);c.restore();tail();c.lineWidth=4;c.stroke();
+c.fillStyle='#2a1a10';c.beginPath();c.moveTo(31,4);c.lineTo(45,11);c.lineTo(30,12);c.fill();
+auDisc(c,-13,-3,13,'#2a1a10',0);for(const s of[-1,1])auDisc(c,-16+s*5,-6,3.2,'#ffe680',0);c.lineWidth=3;for(const s of[-1,1]){c.beginPath();c.moveTo(-16+s*4,-14);c.lineTo(-20+s*10,-27);c.stroke()}c.restore()};
+const bzz=()=>{if(!AC)return;const o=osc('sawtooth',190,at(0)),g=gn(.0001,at(0)),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;
+for(let i=1;i<=10;i++)o.frequency.linearRampToValueAtTime(i%2?232:184,at(i*.06));g.gain.linearRampToValueAtTime(.07,at(.05));g.gain.linearRampToValueAtTime(.05,at(.45));g.gain.linearRampToValueAtTime(.0001,at(.65));o.connect(lp);lp.connect(g);g.connect(sfxBus);o.start(at(0));o.stop(at(.7))};
+const apple=(c,a,x,y,r)=>{auDisc(c,x,y,r,a.red?'#d83a30':'#9ac840');c.beginPath();c.ellipse(x-r*.35,y-r*.35,r*.2,r*.32,-.6,0,7);c.fillStyle='rgba(255,255,255,.45)';c.fill();c.lineWidth=6;c.strokeStyle='#5a3a1a';c.beginPath();c.moveTo(x,y-r*.92);c.lineTo(x+8,y-r*1.4);c.stroke();if(a.wasp)auDisc(c,x+r*.4,y+r*.1,r*.17,'#4a2a16',0)};
 const draw=()=>{const c=mgx;c.clearRect(0,0,600,600);c.fillStyle='#8a5b3a';c.strokeStyle='#3a241a';c.lineWidth=7;c.beginPath();c.moveTo(6,230);c.lineTo(594,230);c.lineTo(550,590);c.lineTo(50,590);c.closePath();c.fill();c.stroke();c.lineWidth=16;c.strokeStyle='#55463a';for(const y of[470,560]){c.beginPath();c.moveTo(30,y);c.lineTo(570,y);c.stroke()}
 c.fillStyle='#6aa8c8';c.fillRect(18,238,564,180);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=4;for(let i=0;i<9;i++){const x=40+i*62,y=262+(i%3)*62+Math.sin(t*2+i)*6;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+20,y-10,x+40,y);c.stroke()}
-const hy=92+Math.sin(dunk*Math.PI)*182;head(c,hy);if(held){apple(c,held,300,hy+84,38);if(held.worm)worm(c,314,hy+90,1.3)}
-A.forEach((a,i)=>{if(a.gone)return;const y=336+Math.sin(t*4+i*1.7)*12;apple(c,a,a.x,y,48);if(a.worm&&Math.sin(t*2.6+i*2)>.2)worm(c,a.x+20,y+5,1)});
+const hy=92+Math.sin(dunk*Math.PI)*182;head(c,hy);if(held){apple(c,held,300,hy+84,38);if(held.wasp)wasp(c,356+Math.sin(t*11)*16,hy+66+Math.cos(t*14)*13,1.25)}
+A.forEach((a,i)=>{if(a.gone)return;const y=336+Math.sin(t*4+i*1.7)*12;apple(c,a,a.x,y,48);if(a.wasp&&Math.sin(t*2.6+i*2)>.2)wasp(c,a.x+28+Math.sin(t*13+i)*5,y-30+Math.cos(t*17+i)*5,.85)});
 splash.forEach(d=>auDisc(c,d.x,d.y,d.r,'#d8f0fa',0));label(c,msg,300,460,34);label(c,`Bites ${'●'.repeat(tries)}${'○'.repeat(5-tries)}`,300,524,30)};
 const finish=()=>{over=true;msg=got?`${got} good apple${got===1?'':'s'}!`:'Not one! Try again?';MG.al='Again';MG.bl='Done';$('mgA').textContent='Again';$('mgB').textContent='Done';mgNote(crumbly()?'Munch! Crumble apples are a different thing: pick those from the tree in summer.':'Munch! Nothing beats an apple straight from the barrel.');if(got>2)sfx.fanfare()};
 const resolve=()=>{bitten=true;const a=A.find(a=>!a.gone&&Math.abs(a.x-300)<62);for(let i=0;i<14;i++)splash.push({x:300+rand(-60,60),y:300,vx:rand(-130,130),vy:rand(-330,-90),r:rand(4,10)});
-if(!a){msg='Splash! Only water.';sfx.hmph();return}a.gone=true;held=a;sfx.pop();if(a.worm){msg='Eww! A worm waved at you!';sfx.hmph()}else{got++;q4().apples++;msg='Crunch! A good one.';sfx.munch();save()}};
+if(!a){msg='Splash! Only water.';sfx.hmph();return}a.gone=true;held=a;sfx.pop();if(a.wasp){msg='Bzzz! A wasby apple!';bzz();sfx.hmph()}else{got++;q4().apples++;msg='Crunch! A good one.';sfx.munch();save()}};
 const bite=()=>{if(over||dunk>0||!tries)return;tries--;dunk=.001;bitten=false;held=null;msg='';sfx.jump()};
-openMg({title:'Apple bobbing',note:'Tap to dunk when an apple is underneath. A dark hole means a worm!',al:'Dunk!',bl:'Stop',a:()=>over?bob():bite(),tap:bite,tick:dt=>{t+=dt;if(dunk>0){dunk+=dt*1.7;if(!bitten&&dunk>=.5)resolve();if(dunk>=1){dunk=0;held=null;if(!tries)finish()}}
+openMg({title:'Apple bobbing',note:`Tap to dunk when an apple is underneath. A dark hole means a wasby apple, ${HERO===ERI?'your':'Erika\u2019s'} name for one with a wasp in!`,al:'Dunk!',bl:'Stop',a:()=>over?bob():bite(),tap:bite,tick:dt=>{t+=dt;if(dunk>0){dunk+=dt*1.7;if(!bitten&&dunk>=.5)resolve();if(dunk>=1){dunk=0;held=null;if(!tries)finish()}}
 A.forEach(a=>{a.x+=135*dt;if(a.x>640)a.x-=680});for(let i=splash.length;i--;){const d=splash[i];d.vy+=800*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.y>330)splash.splice(i,1)}draw()}});draw()}
 spot({x:P.x,z:P.z+1.2,r:1.9,label:'Bob',on:here('autumn'),act:bob})}
 
@@ -317,7 +324,7 @@ perFrame.push(()=>{oven.label=crumbly()?'Bake':'Oven'});
 const stump=new T.Group();prop(stump,new T.CylinderGeometry(.42,.5,.6,12),trunkM,0,.3,0);const stumpOwl=mkOwl(),hoot=stumpOwl.g;hoot.position.set(0,.6,0);hoot.rotation.y=CYAW;stump.add(hoot);perFrame.push(dt=>{if(autumn()&&area==='top'&&Math.hypot(pl.x-H0.x,pl.z-H0.z)<30)stumpOwl.live(dt,hootSpeaking())});solid(stump,H0.x,H0.z,.7,autG);
 spot({x:H0.x,z:H0.z+1.1,r:1.7,label:'Hoot',on:here('autumn'),act:async()=>{const q=q4();sfx.hoot();if(!q.crumble){await say(!crumbly()?[[SPH,'Hoo. I have been thinking about pudding.'],[SPH,'Two kinds of fruit. One of them ripens in summer. I shall say no more.']]:stock().apples<need.a?[[SPH,'Hoo. It is crumble weather, and yet I see no apples about you.'],[SPH,'A proper crumble wants summer apples, picked from the tree by the barrel and put by. Bobbed ones go to mush.'],[SPH,'Come summer, gather two. You may turn the season from your journal. I can wait. Not happily.']]:[[SPH,'Hoo. You put summer apples by! Sensible. Now blackberries from the brambles, and the oven at the cottage door. Hoo.']]);endTalk();return}
 const how=q.crumble;q.crumble=0;q.crumbles++;const pay=(q.crumbles===1?40:15)+(how===2?10:0);S.coins+=pay;updHud();save(true);sfx.fanfare();confetti(H0.x,2,H0.z,30);
-await say([[SPH,'Is that... blackberry AND apple? With the crunchy bits?'],[SPH,how===2?'Hoo-HOO! Golden! First class. Highest marks. No worms that I can detect.':how===1?'Hoo. A touch pale. I shall eat every bit regardless.':'Hoo. Somewhat... smoky. I shall call it caramelised.'],[SPH,`Take ${pay} coins for your trouble.`]]);endTalk()}})}
+await say([[SPH,'Is that... blackberry AND apple? With the crunchy bits?'],[SPH,how===2?'Hoo-HOO! Golden! First class. Highest marks. No wasps that I can detect.':how===1?'Hoo. A touch pale. I shall eat every bit regardless.':'Hoo. Somewhat... smoky. I shall call it caramelised.'],[SPH,`Take ${pay} coins for your trouble.`]]);endTalk()}})}
 
 /* --- pumpkins to carve with your finger --- */
 const CARVE=[
@@ -370,7 +377,40 @@ onSeason.push(s=>{left=6;back=0;told=false;top.visible=s!=='winter';top.material
 perFrame.push(dt=>{if(!ripe())return;if(back>0){back-=dt;if(back<=0){left=6;hang()}}
 if(!told&&mode==='play'&&area==='top'&&Math.hypot(pl.x-X,pl.z-Z)<4.5){told=true;hint(crumbly()?'Ripe apples! Pick a few now: an autumn crumble will want them.':'Ripe apples! They look like good keepers.',5)}});
 spot({x:X,z:Z,r:2.3,label:'Pick apple',on:()=>ripe()&&area==='top'&&left>0,act:()=>{left--;hang();if(!left)back=90;const q=q4();q.picked=(q.picked||0)+1;save();sfx.pop();burst(X,2.2,Z,0x6f9a4c,10,{k:'petal',spd:1.5,up:2,life:1});
-const n=stock().apples;hint(!crumbly()?(n<2?'One apple put by.':`${n} apples put by.`):n<2?'One apple put by. A crumble needs two.':`${n} apples put by for the autumn crumble.`,3.5)}})}
+const w=fallenState();w.got=Math.min(6,w.got+1);save();
+const n=stock().apples;hint(!crumbly()?(n<2?'One apple put by.':`${n} apples put by.`):n<2?'One apple put by. A crumble needs two.':`${n} apples put by for the autumn crumble.`,3.5)}});
+
+/* --- windfalls: what was not picked in summer lies mouldy under the tree all autumn. The fungus has knitted
+   each one to the grass, so it takes several quick heaves to get it up. --- */
+/* got: how many this summer's picking took. up: which windfalls have been pulled up. */
+function fallenState(){const q=q4();return q.windfall||(q.windfall={got:0,up:0,last:season})}
+const HEAVES=6,appleM=VC(),rot=appleGeo().clone(),brown=new T.Color(0x5e4e2a),dark=new T.Color(0x2e2618),tone=new T.Color();
+{const c=rot.attributes.color,q=rot.attributes.position;for(let i=0;i<c.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),n=Math.sin(x*17+z*9)*Math.sin(y*19-x*7)+Math.sin(z*23+y*5)*.6;
+tone.fromBufferAttribute(c,i).lerp(n>.25?dark:brown,n>.25?.9:.82);c.setXYZ(i,tone.r,tone.g,tone.b)}}
+const fuzz=L(0x8fb8a4),thread=L(0xc6c4a4),stalk=L(0x4a3420),fg=new T.IcosahedronGeometry(.055,0),flat=new T.BoxGeometry(1,.008,.018).translate(.5,0,0),strand=new T.CylinderGeometry(.008,.014,1,4).translate(0,.5,0),nub=new T.CylinderGeometry(.012,.014,.1,5);
+const mouldy=[[1.8,.4],[1.35,1.6],[.2,2.05],[-1.05,1.75],[-1.9,.7],[-1.95,-.6]].map(([dx,dz],i)=>{const x=X+dx,z=Z+dz,g=new T.Group(),a=new T.Group(),mat=new T.Group();
+prop(a,rot,appleM,0,0,0).scale.set(.64,.5,.64);prop(a,nub,stalk,.03,.19,0).rotation.z=-.7;
+for(let k=0;k<10;k++){const t=k*2.4+i,h=.03+(k%3)*.06,r=Math.sqrt(Math.max(0,1-(h/.18)**2))*.25;prop(a,fg,fuzz,Math.cos(t)*r,h,Math.sin(t)*r).scale.set(k%3?1:1.6,.6,k%3?1:1.6)}
+/* faint threads run out flat over the grass */
+for(let k=0;k<9;k++){const t=k*.7+i,m=prop(mat,flat,thread,0,.025,0);m.rotation.y=t;m.scale.x=.32+((k*7+i)%5)*.05}
+/* and more hold it down from underneath, stretching as it comes */
+const ties=[0,1,2,3,4].map(k=>{const t=k*1.26+i,m=prop(g,strand,thread,Math.cos(t)*.24,0,Math.sin(t)*.24);m.rotation.set(Math.sin(t)*-.35,0,Math.cos(t)*.35);return m});
+a.rotation.set(Math.sin(i*2)*.35,i*1.9,Math.cos(i*3)*.35);g.add(a,mat);g.position.set(x,groundAt(x,z,0),z);shad(a);weld(a);weld(mat);autG.add(g);g.visible=false;
+const o={g,a,ties,pull:0,x,z};
+spot({x,z,r:1.05,label:'Tug',on:()=>autumn()&&area==='top'&&g.visible,act:()=>tug(o,i)});return o});
+function tug(o,i){o.pull++;sfx.step('grass',1);burst(o.x,.12,o.z,0x8a6040,3,{k:'dirt',spd:1,up:1.5,life:.4,sz:.5});
+if(o.pull<HEAVES){hint(o.pull<2?'It is stuck fast. The mould has grown right into the grass. Keep tugging!':o.pull<4?'Heave!':'It is starting to give. Heave!',2.5);return}
+const w=fallenState();w.up|=1<<i;o.pull=0;o.g.visible=false;save();sfx.pop();burst(o.x,.3,o.z,0xc8ceb4,18,{spd:1.6,up:2.5,life:1.1,sz:.7});burst(o.x,.15,o.z,0x6a4a26,10,{k:'dirt',spd:2,up:3,life:.6,sz:.8});
+const left=mouldy.filter((_,k)=>k<6-w.got&&!(w.up&(1<<k))).length;hint(left?`Schlorp! Eurgh, it is all squishy. ${left} to go.`:'Schlorp! That is the last one. The grass can breathe again.',3.5)}
+let warned=false;onSeason.push(()=>{warned=false;mouldy.forEach(o=>o.pull=0)});
+perFrame.push(dt=>{const w=fallenState();
+/* a new summer brings a new crop */
+if(mode==='play'&&w.last!==season){if(season==='summer'){w.got=0;w.up=0}w.last=season;save()}
+if(!autumn())return;
+mouldy.forEach((o,i)=>{o.g.visible=i<6-w.got&&!(w.up&(1<<i));if(!o.g.visible)return;
+/* let go for a moment and it settles back down */
+o.pull=Math.max(0,o.pull-dt*.35);const lift=o.pull/HEAVES*.34;o.a.position.y=.15+lift;o.a.position.x=o.pull?Math.sin(now*40)*.012:0;o.ties.forEach(m=>{m.scale.y=.07+lift;m.scale.x=m.scale.z=1-lift*1.8})});
+if(!warned&&mode==='play'&&area==='top'&&mouldy.some(o=>o.g.visible)&&Math.hypot(pl.x-X,pl.z-Z)<4.5){warned=true;hint('Eurgh. The apples nobody picked in summer have fallen and gone mouldy.',5)}})}
 
 /* ===== the upright freezer behind the cottage: fruit not used by the end of a season is kept here, for next season or next year ===== */
 {const q=cot(-3.2,-2.3),X=q.x,Z=q.z,g=new T.Group(),white=Ph(0xeef2f4,{shininess:60}),grey=L(0x9aa4ac),blue=L(0x4a8ac8),dark=L(0x4a4e56);
