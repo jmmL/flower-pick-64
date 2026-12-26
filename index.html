@@ -9363,7 +9363,7 @@ async function supper(){await cutStart();BBQ=BBQ||mkBarbecue();TABLE=TABLE||mkTa
  sizzle();sfx.hoot();
  await say(again?[[SPH,'Hoo. The coals are exactly right. I have been staring at them for an hour.'],[SPH,'Sit, sit. A sausage waits for no one.']]
   :[[SPH,'Hoo. Welcome. Tonight I am not Professor. Tonight I am Pitmaster.'],[SPH,'One turns a sausage once. Once. That is science.']]);endTalk();
- await fadeOut();sit_();TABLE.supper.visible=true;BBQ.cookAt(WELL.x+2.45-GRILL.x,.55,WELL.z-1.12-GRILL.z,-1);
+ await fadeOut();sit_();TABLE.supper.visible=true;BBQ.cookAt(WELL.x+2.65-GRILL.x,.6,WELL.z-.95-GRILL.z,-1);
  camOv={p:new T.Vector3(WELL.x-3.6,3.1,WELL.z+4.8),l:new T.Vector3(WELL.x+.1,1.2,WELL.z-.1)};snapCam();await fadeIn();
  banner('Barbecue at the well');sfx.munch();
  await say(again?[[SM,'Mine is a bit black.'],[SPH,'Hoo. That is called flavour.'],[P,'The moths have come for supper too.']]
