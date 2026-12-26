@@ -261,8 +261,7 @@ document.head.appendChild(document.createElement('style')).textContent=`.fgroup{
 
 /* --- in New Game+ Magnús buys two more games for his console (handheld.js), as the coins go round --- */
 function gameScreens(title,paint){return(a,b,t)=>{paint(a,b,t);a.fillStyle='rgba(30,16,48,.82)';a.fillRect(0,4,GW,36);a.fillStyle='#fff';a.textAlign='center';a.textBaseline='middle';a.font='bold 13px monospace';title.forEach((w,i)=>a.fillText(w,GW/2,14+i*16,GW-4))}}
-const drawFeast=gameScreens(['HUNDRED-YEAR','FEAST'],(a,b,t)=>{for(const g of[a,b]){g.fillStyle='#5a3550';g.fillRect(0,0,GW,GH);g.fillStyle='#8a5b3a';g.fillRect(0,48,GW,24);g.fillStyle='#fbefd6';g.fillRect(0,48,GW,4)}
- for(let i=0;i<4;i++){const x=12+i*24;gwDisc(b,x,48,9,'#f4f0e8','#9a8a7a');gwDisc(b,x,44+(i&1),6,['#e8a040','#d85048','#8ab84a','#f2c25c'][i],'#4a2a1a');b.fillStyle='#ffe9a0';b.fillRect(x-1,14+Math.round(Math.sin(t*6+i*2)),3,5);b.fillStyle='#fbefd6';b.fillRect(x-1,20,3,14)}});
+const drawFeast=gameScreens(['HUNDRED-YEAR','FEAST'],(a,b)=>[a,b].forEach((g,i)=>{g.imageSmoothingEnabled=true;g.drawImage(FEAST_PICS[i],0,0,GW,GH)}));
 const drawSelf=gameScreens(['FLOWER','PICK 64'],(a,b,t)=>{for(const g of[a,b]){g.fillStyle='#7ab8e8';g.fillRect(0,0,GW,GH);g.fillStyle='#86b04e';g.fillRect(0,44,GW,28)}
  for(let i=0;i<6;i++){const x=8+i*17,y=52+(i%3)*7;for(const[dx,dy]of[[-3,0],[3,0],[0,-3],[0,3]])gwDisc(b,x+dx,y+dy,2,'#ffffff','#dddddd');gwDisc(b,x,y,2,'#ffc400','#a07000')}
  const x=48+Math.sin(t*.9)*26,y=36-Math.abs(Math.sin(t*6))*2;gwDisc(b,x,y,11,'#c98a5a','#5a3020');gwDisc(b,x,y+4,6,'#f0d0a8','#c99a70');b.fillStyle='#22140e';b.fillRect(Math.round(x)-5,Math.round(y)-4,2,3);b.fillRect(Math.round(x)+3,Math.round(y)-4,2,3);b.fillStyle='#fff';b.fillRect(Math.round(x)-1,Math.round(y)+5,3,3)});
