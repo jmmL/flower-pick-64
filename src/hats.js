@@ -46,11 +46,7 @@ const cap=prop(g,new T.CylinderGeometry(TOR.r,TOR.r*.95,.14,14),moss,0,TOR.top-.
 for(let i=0;i<7;i++){const a=i*.9,o=prop(g,Sph(.22,8,6),moss,Math.cos(a)*1.0,TOR.top-.12-(i%3)*.12,Math.sin(a)*1.0);o.scale.y=.6}
 g.position.set(TOR.x,0,TOR.z);shad(g,true);scene.add(g);ao(scene,TOR.x,TOR.z,2.2,2.2,.45);weld(g);PLATS.push(TOR)}
 {const before=clearOf;clearOf=(x,z,pad)=>Math.hypot(x-TOR.x,z-TOR.z)>pad+2.2&&before(x,z,pad)}
-const nest=new T.Group(),coins=new T.Group();
-{const twig=L(0x8b6b4c),gold=Ph(0xf2c25c,{shininess:120,specular:0xffffff,emissive:0x664400,emissiveIntensity:.4});
-for(let i=0;i<3;i++)prop(nest,new T.TorusGeometry(.34-i*.03,.06,6,16).rotateX(Math.PI/2),twig,(i-1)*.03,.05+i*.07,0);
-for(let i=0;i<7;i++){const c=prop(coins,new T.CylinderGeometry(.11,.11,.035,14),gold,Math.cos(i*2.4)*.05*i**.5*1.3,.09+i*.018,Math.sin(i*2.4)*.05*i**.5*1.3);c.rotation.set(Math.sin(i)*.35,0,Math.cos(i*1.7)*.35)}
-nest.add(coins);nest.position.set(TOR.x,TOR.top,TOR.z);shad(nest);scene.add(nest)}
+const{nest,coins}=nestModel();nest.position.set(TOR.x,TOR.top,TOR.z);shad(nest);scene.add(nest);
 let torGlint=2;
 perFrame.push(dt=>{coins.visible=!S.q.nest;if(S.q.nest||area!=='top'||mode!=='play')return;torGlint-=dt;if(torGlint<=0){torGlint=rand(1.5,3.5);if(Math.hypot(pl.x-TOR.x,pl.z-TOR.z)<16)burst(TOR.x+rand(-.2,.2),TOR.top+.45,TOR.z,0xfff0a0,3,{spd:.3,up:.9,life:.8,g:0,sz:.9})}
 if(pl.gr&&pl.y>TOR.top-.1&&Math.hypot(pl.x-TOR.x,pl.z-TOR.z)<TOR.r){S.q.nest=1;S.coins+=100;updHud();save(true);sfx.fanfare();confetti(TOR.x,TOR.top+2,TOR.z,40);banner('A secret stash!','100 coins in an old nest')}});
@@ -93,12 +89,7 @@ if(party.on.length&&party.still>.6&&Math.random()<dt*5)burst(pl.x+rand(-2.5,2.5)
 duckSpot.r=party.on.includes(duck)?1.2:3.2});
 
 /* --- Beret: he sets up an easel and paints what he can see --- */
-const easel=new T.Group();
-{const wood=L(0x8b6b4c),leg=(x,z,rx,rz)=>{const o=prop(easel,new T.CylinderGeometry(.035,.035,1.6,6),wood,x,.75,z);o.rotation.set(rx,0,rz)};
-leg(-.3,.05,0,-.16);leg(.3,.05,0,.16);leg(0,-.3,.34,0);prop(easel,new T.BoxGeometry(.8,.06,.1),wood,0,.78,.1);
-prop(easel,new T.BoxGeometry(.86,.68,.05),L(0xfffaf0),0,1.15,.07).rotation.x=-.08;
-[[-.2,1.3,0x6f94d6],[.12,1.32,0x6f94d6],[-.1,1.06,0x86a85a],[.18,1.02,0x86a85a],[0,1.12,0xe8845f],[.24,1.22,0xf2c25c]].forEach(([x,y,c],i)=>{const d=prop(easel,Sph(.07+i%3*.02,8,6),L(c),x,y,.115);d.scale.set(1.5,.8,.12)});
-shad(easel);easel.visible=false;scene.add(easel)}
+const easel=easelModel();shad(easel);easel.visible=false;scene.add(easel);
 const artStyle=document.createElement('style');artStyle.textContent=`
 #art{position:fixed;inset:0;z-index:11;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:rgba(30,18,12,.62)}
 #art[hidden]{display:none}#art .in{display:flex;flex-direction:column;align-items:center;gap:12px;max-height:100%}
