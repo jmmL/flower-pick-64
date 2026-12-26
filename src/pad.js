@@ -37,7 +37,7 @@ function padMenu(top,dx,dy){
  if(top==='title'){tSel=items.indexOf(to);items.forEach((e,i)=>e.className=i===tSel?'sel':'')}else padFocus(to)}
 function padA(top){if(top==='sure')return sureAct();if(top==='press'||top==='title')return titleA();
  if(top==='opts'){if(performance.now()-optAt>350)pickOpt(optIdx);return}
- if(top==='mg'&&!padDot.hidden)return padTap();
+ if(top==='mg'&&MG.slide)return MG.a();if(top==='mg'&&!padDot.hidden)return padTap();
  if(top==='art'||top==='code'||top==='journal'||top==='sell'||(top==='mg'&&padEl)){if(!padEl)return;if(padEl.tagName==='TEXTAREA')padEl.focus();else padEl.click();return}
  act()}
 function padB(top){if(top==='art')return closeArt();actB()}
@@ -56,11 +56,12 @@ perFrame.push(dt=>{const s=padRead(),was=padWas,hit=i=>s.b[i]&&!was[i];padWas=s.
  /* menus: one step per push, then repeating while held */
  const dir=push&&(padRoot[top]||top==='sure'||top==='opts')?Math.abs(s.x)>Math.abs(s.y)?(s.x>0?'r':'l'):(s.y>0?'d':'u'):'';
  /* in a card game the stick is the pointer and the d-pad picks buttons */
- const pointing=top==='mg'&&MG.tap!==noTap&&push&&!(s.b[12]||s.b[13]||s.b[14]||s.b[15]);
+ if(top==='mg'&&MG.slide){if(push)MG.turn.drag(s.x*220*dt,0);padDir='';padFocus(null);padDot.hidden=true}
+ const pointing=top==='mg'&&!MG.slide&&MG.tap!==noTap&&push&&!(s.b[12]||s.b[13]||s.b[14]||s.b[15]);
  if(pointing){padFocus(null);padDot.hidden=false;padCur.x=clamp(padCur.x+s.x*360*dt,0,600);padCur.y=clamp(padCur.y+s.y*360*dt,0,600);
   const r=mg.getBoundingClientRect();padDot.style.left=r.left+padCur.x/600*r.width+'px';padDot.style.top=r.top+padCur.y/600*r.height+'px';
   if(s.b[0]&&MG.tap===scrape)MG.tap(padCur.x,padCur.y);padDir=''}
- else if(dir){padWait-=dt;if(dir!==padDir||padWait<=0){padWait=dir!==padDir?.4:.16;padDir=dir;if(top==='mg')padDot.hidden=true;
+ else if(dir&&!(top==='mg'&&MG.slide)){padWait-=dt;if(dir!==padDir||padWait<=0){padWait=dir!==padDir?.4:.16;padDir=dir;if(top==='mg')padDot.hidden=true;
    padMenu(top,dir==='r'?1:dir==='l'?-1:0,dir==='d'?1:dir==='u'?-1:0)}}
  else padDir='';
  /* the right stick scrolls long pages */
