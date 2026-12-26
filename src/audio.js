@@ -91,13 +91,16 @@ song=SONGS[id];songG=AC.createGain();songG.gain.setValueAtTime(0.0001,AC.current
 function music(){if(!AC||!musicOn)return;setSong(want);if(!song)return;const S=song,spb=60/S.bpm/4,o=songG;if(nextT<AC.currentTime-.2)nextT=AC.currentTime+.05;
 while(nextT<AC.currentTime+.2){const s=step%(S.chs.length*16),si=s%16,bar=s>>4,C=S.chs[bar],nb=S.chs[(bar+1)%S.chs.length];let t=nextT;if(si%4===2)t+=S.sw*spb;
 const tone=(i,oct)=>(i=Math.floor(i),C.root+C.tones[i%C.tones.length]+12*(oct+Math.floor(i/C.tones.length)));
-if(si%2===0){
+// Every other meadow chorus leaves eight bars for the rhythm section.
+const reprise=S.sty==='day'&&Math.floor(step/(S.chs.length*16))%2===1;
+const interlude=reprise&&bar<8;
+if(si%2===0&&!interlude){
  const e=S.m.ev[(bar*8+si/2)%S.m.n];
  if(e){
   const [pitch,length]=e,d=length*spb*2;
   if(S.sty==='day'){
    // Trade the tune between the seasonal soloist and a second player.
-   const reply=bar%8>=4;
+   const reply=(bar%8>=4)!==reprise;
    const answer=S.lead==='fl'?'wood':'fl';
    const lead=reply?answer:S.lead;
    const accent=si===0||length>1?1:.78;
@@ -111,6 +114,17 @@ switch(S.sty){
 case 'day':{
  const turnaround=bar%4===3;
  const root=C.root>=48?C.root-12:C.root;
+ if(interlude){
+  // Fingerpick the current chord. Bring the soloist back with a short pickup.
+  if(si===0)INST.bass(root,t,spb*10,.12,o);
+  const strings={0:0,6:2,10:1,14:2};
+  if(si in strings&&(!turnaround||si<10))
+   INST.nylon(tone(strings[si],1),t,spb*6,si===0?.092:.07,o,-.18);
+  if(si===4)INST.ep(tone(1,2),t,spb*6,.045,o,.24);
+  if(bar>=4&&si===8)DR.shk(t,.018,o);
+  if(bar===7&&(si===12||si===14))INST[S.lead](si===12?67:71,t,spb*1.6,.065,o,.1);
+  break
+ }
  if(si===0)INST.bass(root,t,spb*5,.155,o);
  if(si===8&&!turnaround)INST.bass(root+7,t,spb*3,.112,o);
  if(si===14&&bar%4===2)INST.bass(nb.root,t,spb*1.5,.072,o);
@@ -183,14 +197,40 @@ let duckUntil=0,duckLevel=1;
 function duckMusic(level,hold){const t=AC.currentTime,g=musBus.gain;
 duckLevel=t<duckUntil?Math.min(duckLevel,level):level;duckUntil=Math.max(duckUntil,t+hold);
 g.cancelScheduledValues(t);g.setTargetAtTime(MUSIC_LEVEL*duckLevel,t,.035);g.setTargetAtTime(MUSIC_LEVEL,duckUntil,.22)}
+let stemBuffer;
+function pickupTexture(kind,t){
+ if(kind==='sea'){
+  swish(t,.21,480,1900,.09,sfxBus);
+  softTone('sine',t,310,570,.095,.073,sfxBus);
+  softTone('sine',t+.072,660,1010,.075,.042,sfxBus);
+ }else if(kind==='shell'){
+  nz(t,.065,.12,'bandpass',2600,1.3,sfxBus,-.09);
+  softTone('triangle',t,1470,1230,.06,.052,sfxBus);
+  softTone('sine',t+.038,1900,1780,.05,.036,sfxBus);
+ }else{
+  if(!stemBuffer){
+   const bytes=atob(pickPCM);
+   stemBuffer=AC.createBuffer(1,bytes.length/2,24000);
+   const samples=stemBuffer.getChannelData(0);
+   for(let i=0;i<samples.length;i++){
+    const lo=bytes.charCodeAt(i*2),hi=bytes.charCodeAt(i*2+1);
+    samples[i]=((hi>=128?hi-256:hi)*256+lo)/32768
+   }
+  }
+  const stem=AC.createBufferSource();
+  stem.buffer=stemBuffer;stem.playbackRate.value=rand(.89,1.08);
+  const level=gn(.75,t);stem.connect(level);level.connect(sfxBus);stem.start(t)
+ }
+}
 const sfx={
- get:(r,first)=>{if(!AC)return;const t=AC.currentTime;
- swish(t,.105,950,3100,.075,sfxBus);
- if(!first){INST.wood(72,t+.025,.15,.09,sfxBus,-.1);INST.wood(r>2?84:79,t+.11,.29,.085,sfxBus,.1);return}
+ get:(r,first,kind)=>{if(!AC)return;const t=AC.currentTime;
+ pickupTexture(kind,t);
+ const chime=t+.075;
+ if(!first){INST.wood(72,chime,.15,.09,sfxBus,-.1);INST.wood(r>2?84:79,chime+.085,.29,.085,sfxBus,.1);return}
  const seq=[72,74,79,76,84,88,91].slice(0,3+r);
  duckMusic(.52,.16+seq.length*.085);
- seq.forEach((m,i)=>INST.wood(m,t+.025+i*.085,.36,.115,sfxBus,i%2?.18:-.18));
- INST.glock(seq[seq.length-1],t+.025+(seq.length-1)*.085,.3,.046,sfxBus)
+ seq.forEach((m,i)=>INST.wood(m,chime+i*.085,.36,.115,sfxBus,i%2?.18:-.18));
+ INST.glock(seq[seq.length-1],chime+(seq.length-1)*.085,.3,.046,sfxBus)
  },
  coin:()=>{if(!AC)return;const t=AC.currentTime;
   INST.wood(83,t,.14,.072,sfxBus);INST.glock(88,t+.068,.2,.045,sfxBus)},
