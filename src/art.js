@@ -51,7 +51,6 @@ art('bees',()=>{const g=G();[[-.42,.2,1.25,-.7],[.45,.3,.95,.6],[.12,-.36,1.1,-.
 art('moths',()=>{const g=G();[[-.3,.2,.4,.25],[.38,-.22,.3,-.4]].forEach(([x,y,s,r])=>{const b=mkButterfly('white',s);b.flutter(.1,.5,false);const o=pose(copy(b.g),1.15,r);o.position.set(x,y,0);g.add(o)});
 add(g,moonGeo(.22,.06),B(0xffe27a),.42,.42,-.1);return g},.92);
 art('frog',()=>pose(copy(guest('frog').g),.3,-.45));
-art('redbreast',()=>{const g=G();cyl(g,.09,.11,.5,0x8b6b4c,0,-.27,0,10);cyl(g,.12,.12,.05,0xa8855f,0,0,0,10);const r=copy(robin);r.scale.setScalar(1.25);r.position.y=.2;g.add(r);return pose(g,.15,-.75)});
 art('bunny',()=>pose(copy(guest('bunny').b),.18,-.5),.95);
 art('squirrel',()=>{const s=mkSquirrel('grey');s.set(-.3);s.live(0,2.3,false);return pose(copy(s.g),.15,-.75)});
 art('hedgehog',()=>pose(copy(guest('hedgehog').b),.32,-.85));
@@ -112,8 +111,7 @@ cyl(g,.4,.38,.07,0x6f9a4c,0,.89,0,14);const{nest}=nestModel();nest.position.y=.9
 add(g,starGeo(.12,.03,4,.3),B(0xfff6c0),.36,1.35,.1);return pose(g,.34,0)},.9);
 art('burrows',()=>{const g=G();cyl(g,1,1.04,.1,0x86b04e,0,-.05,0,32);g.add(moundModel().g);
 for(const[x,z]of[[-.66,-.5],[.72,-.34]]){cyl(g,.014,.014,.34,0x4f8a3c,x,.17,z,6);for(let i=0;i<5;i++){const a=i*1.256;ball(g,.06,0xffffff,x+Math.cos(a)*.07,.35,z+Math.sin(a)*.07,1,.4,1)}ball(g,.04,0xf4b420,x,.37,z)}return pose(g,.65,0)},.9);
-art('sue',()=>{const s=mkSquirrel('red');s.set(.35);s.live(0,2.3,false);const g=G();g.add(copy(s.g));const h=new T.Shape();h.moveTo(0,-.11);h.bezierCurveTo(-.2,.02,-.11,.17,0,.07);h.bezierCurveTo(.11,.17,.2,.02,0,-.11);
-add(g,new T.ShapeGeometry(h),B(0xf2588a,{side:T.DoubleSide}),.45,1.08,0).scale.setScalar(1.3);return pose(g,.15,-.55)});
+art('sue',()=>pose(copy(sueModel()),.15,-.4));
 art('painting',()=>pose(easelModel(),.1,-.35),.9);
 art('spell',()=>{const g=G(),o=copy(GUS.hats.wizard);o.position.set(0,0,0);g.add(o);
 const wand=cyl(g,.035,.045,1,0x6a4428,.78,.35,.2,8);wand.rotation.z=-.55;add(g,starGeo(.17,.07),B(0xffe27a),1.05,.8,.18);
