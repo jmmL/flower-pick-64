@@ -4817,7 +4817,7 @@ if(mode==='play'&&w.last!==season){if(season==='summer'){w.got=0;w.up=0}w.last=s
 if(!autumn())return;
 mouldy.forEach((o,i)=>{o.g.visible=i<6-w.got&&!(w.up&(1<<i));if(!o.g.visible)return;
 /* let go for a moment and it settles back down */
-o.pull=Math.max(0,o.pull-dt*.8);const lift=o.pull/HEAVES*.34;o.a.position.y=.15+lift;o.a.position.x=o.pull?Math.sin(now*40)*.012:0;o.ties.forEach(m=>{m.scale.y=.07+lift;m.scale.x=m.scale.z=1-lift*1.8})});
+o.pull=Math.max(0,o.pull-dt*.35);const lift=o.pull/HEAVES*.34;o.a.position.y=.15+lift;o.a.position.x=o.pull?Math.sin(now*40)*.012:0;o.ties.forEach(m=>{m.scale.y=.07+lift;m.scale.x=m.scale.z=1-lift*1.8})});
 if(!warned&&mode==='play'&&area==='top'&&mouldy.some(o=>o.g.visible)&&Math.hypot(pl.x-X,pl.z-Z)<4.5){warned=true;hint('Eurgh. The apples nobody picked in summer have fallen and gone mouldy.',5)}})}
 
 /* ===== the upright freezer behind the cottage: fruit not used by the end of a season is kept here, for next season or next year ===== */
