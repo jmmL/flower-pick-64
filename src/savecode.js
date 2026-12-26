@@ -3,7 +3,7 @@
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:8,
+ VERSION:9,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -71,6 +71,8 @@ function makeCode(s,seasonNow){let bits='';
  num(CODE.VERSION-7);
  /* from version 8: whether this is a New Game+ journal, and if so its finds (ngplus.js) */
  if(group(s.ng))list(FINDS.map(f=>(s.notes||{})[f[0]]),7);
+ /* from version 9: studies with Professor Hoot (tutor.js) */
+ const t=q.tutor,fe=q.feathers||{};if(group(t)){const l=t.lessons||{};[t.met,l.perfect,l.guests,t.grad].forEach(y=>put(y?1:0,1));put(t.exam||0,2);put(t.quill||0,2);['robin','pigeon','duck','owl'].forEach(k=>put(fe[k]?1:0,1))}
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -121,6 +123,8 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   const v=version===7&&at<bits.length?7+num():version;
   if(v>CODE.VERSION)return 'This code is from a newer game. Refresh the page and try again.';
   if(v>=8&&get(1)){s.ng=1;s.erika=true;s.notes={};list(7).forEach(i=>{if(FINDS[i])s.notes[FINDS[i][0]]=s.day});for(const k of['feast','fp64'])if(s.notes[k])q[k]=1}
+  if(v>=9&&get(1)){const t=q.tutor={lessons:{},exam:0};if(get(1))t.met=1;for(const k of['perfect','guests'])if(get(1))t.lessons[k]=1;if(get(1))t.grad=1;t.exam=get(2);t.quill=get(2);
+   for(const k of['robin','pigeon','duck','owl'])if(get(1))(q.feathers||(q.feathers={}))[k]=1}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 

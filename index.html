@@ -6660,7 +6660,7 @@ document.head.appendChild(document.createElement('style')).textContent=`
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:8,
+ VERSION:9,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -6728,6 +6728,8 @@ function makeCode(s,seasonNow){let bits='';
  num(CODE.VERSION-7);
  /* from version 8: whether this is a New Game+ journal, and if so its finds (ngplus.js) */
  if(group(s.ng))list(FINDS.map(f=>(s.notes||{})[f[0]]),7);
+ /* from version 9: studies with Professor Hoot (tutor.js) */
+ const t=q.tutor,fe=q.feathers||{};if(group(t)){const l=t.lessons||{};[t.met,l.perfect,l.guests,t.grad].forEach(y=>put(y?1:0,1));put(t.exam||0,2);put(t.quill||0,2);['robin','pigeon','duck','owl'].forEach(k=>put(fe[k]?1:0,1))}
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -6778,6 +6780,8 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   const v=version===7&&at<bits.length?7+num():version;
   if(v>CODE.VERSION)return 'This code is from a newer game. Refresh the page and try again.';
   if(v>=8&&get(1)){s.ng=1;s.erika=true;s.notes={};list(7).forEach(i=>{if(FINDS[i])s.notes[FINDS[i][0]]=s.day});for(const k of['feast','fp64'])if(s.notes[k])q[k]=1}
+  if(v>=9&&get(1)){const t=q.tutor={lessons:{},exam:0};if(get(1))t.met=1;for(const k of['perfect','guests'])if(get(1))t.lessons[k]=1;if(get(1))t.grad=1;t.exam=get(2);t.quill=get(2);
+   for(const k of['robin','pigeon','duck','owl'])if(get(1))(q.feathers||(q.feathers={}))[k]=1}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
@@ -7282,7 +7286,8 @@ perFrame.push(()=>{if(!S.ng){for(const id in eriHats)eriHats[id].visible=false;r
 /* --- the wider journal: everything that is not a flower. S.notes={id:day}. A find that has not happened yet
    shows only ???, so nothing is given away. The order is part of the save code: only ever ADD to the end --- */
 const GROUPS={sight:['Rare sights','Something you only see if you are lucky.'],guest:['Garden visitors','Somebody might come, if the garden suits them.'],
- game:['Games and wins','There is something to win, or finish, somewhere.'],hat:['Hats','There is a hat you do not have.'],secret:['Secrets','Something is tucked away.'],shell:['Shells','Look on the sea floor.'],console:["Magnús's games",'He is saving up. It helps if money is going round.']};
+ game:['Games and wins','There is something to win, or finish, somewhere.'],hat:['Hats','There is a hat you do not have.'],secret:['Secrets','Something is tucked away.'],shell:['Shells','Look on the sea floor.'],console:["Magnús's games",'He is saving up. It helps if money is going round.'],
+ feather:['Feathers','Birds leave things behind.'],study:['Studies','Somebody teaches after dark.']};
 const sawVis=k=>()=>S.stats.vis[k],hadGuest=id=>()=>S.q.guests&&S.q.guests[id],onTop=f=>()=>area==='top'&&f();
 const FINDS=[
  ['rainbow','sight','Rainbow','All the colours at once, after the rain.',onTop(()=>WX.bow>.4)],
@@ -7322,7 +7327,9 @@ const FINDS=[
  ...['g','p','v'].map(k=>['shell-'+k,'shell',SHELLS[k].name,SHELLS[k].desc,()=>S.q.shells&&S.q.shells[k],k]),
  ['germ','console','Germ Warfare','You are a white blood cell. Zap.',()=>S.q.handheld],
  ['feast','console','Hundred-Year Feast','A very long dinner.',()=>S.q.feast],
- ['fp64','console','Flower Pick 64','A gopher, looking for flowers. It seems familiar.',()=>S.q.fp64]];
+ ['fp64','console','Flower Pick 64','A gopher, looking for flowers. It seems familiar.',()=>S.q.fp64],
+ ...[['robin','Robin feather','From a red waistcoat.'],['pigeon','Pigeon feather','Grey, with a little green shine.'],['duck','Duck feather','Perfectly waterproof.'],['owl','Professor Hoot\u2019s feather','He has been saving it since his own graduation.']].map(([k,n,d])=>['feather-'+k,'feather',n,d,()=>S.q.feathers&&S.q.feathers[k],k]),
+ ['grad','study','Scholar of the Night','Three papers, three carnations.',()=>S.q.tutor&&S.q.tutor.grad]];
 {const before=picnic;picnic=async()=>{const out=await before();S.q.picnicked=1;save();return out}}
 const findName=f=>f[2]||(HAT_LIST.find(h=>h.id===f[5])||{n:f[5]==='captain'?"Captain's Hat":'Hat'}).n;
 const notes=()=>S.notes||(S.notes={});
@@ -7344,6 +7351,7 @@ function findIcon(c,f,have){const g=c.getContext('2d'),W=c.width;g.clearRect(0,0
  const fill=col=>{g.fillStyle=have?col:'#b7a893';g.fill();g.stroke()},circ=(x,y,r,col)=>{g.beginPath();g.arc(x,y,r,0,7);fill(col)};
  if(!have){circ(48,48,30,'');g.fillStyle='#fbefd6';g.font='800 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',48,51)}
  else if(f[1]==='sight'){g.beginPath();for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,r=i%2?17:38;g[i?'lineTo':'moveTo'](48+Math.cos(a)*r,50+Math.sin(a)*r)}g.closePath();fill('#f2c25c')}
+ else if(f[1]==='feather'){g.translate(48,48);g.rotate(.7);g.beginPath();g.moveTo(0,-38);g.bezierCurveTo(24,-18,18,16,0,26);g.bezierCurveTo(-18,16,-24,-18,0,-38);fill({robin:'#d8583a',pigeon:'#8a94a8',duck:'#f4f2ec',owl:'#9a7a5a'}[f[5]]);g.beginPath();g.moveTo(0,-26);g.lineTo(0,40);g.stroke()}
  else if(f[1]==='console'){g.beginPath();g.rect(22,14,52,32);fill('#3f6fb5');g.beginPath();g.rect(18,50,60,34);fill('#4a7cc4');g.fillStyle='#22242c';g.fillRect(31,20,34,20);g.fillRect(34,56,28,20);g.fillRect(22,64,9,3);g.fillRect(25,61,3,9);circ(70,66,3,'#e0564a')}
  else if(f[1]==='guest'){g.beginPath();g.ellipse(48,62,20,17,0,0,7);fill('#c98a5a');for(const[x,y]of[[22,42],[38,26],[58,26],[74,42]])circ(x,y,9,'#c98a5a')}
  else if(f[1]==='game'){g.beginPath();g.moveTo(28,18);g.lineTo(68,18);g.quadraticCurveTo(68,56,48,58);g.quadraticCurveTo(28,56,28,18);fill('#f2c25c');for(const s of[-1,1]){g.beginPath();g.arc(48+s*24,30,10,s>0?-1.5:4.64,s>0?1.7:1.44,s<0);g.stroke()}g.beginPath();g.rect(43,58,10,14);fill('#f2c25c');g.beginPath();g.rect(30,72,36,10);fill('#a9744c')}
@@ -7387,7 +7395,8 @@ async function ngGameMoment(g){await storyStart(BASE.x,BASE.z,[.2,2.7,5.2],[0,1,
 
 /* ===== New Game+: Professor Hoot takes Erika on as his student =====
    After dark, at his tree: night school, three exams (a carnation each) and graduation.
-   S.q.tutor: met, lessons {perfect,guests}, exam (how many passed), grad. */
+   S.q.tutor: met, lessons {perfect,guests}, exam (how many passed), grad, quill (the feather quest: 1 asked, 2 done).
+   S.q.feathers: robin, pigeon, duck, owl. */
 const CARNATION=['carnwhite','carnpink','carnred'];/* TODO: the ids New Game+ gives them */
 {const tutoring=()=>!!S.ng,st=()=>S.q.tutor||(S.q.tutor={lessons:{},exam:0});
 const tree=TREES[TREES.length-4];
@@ -7425,12 +7434,42 @@ async function sit_(k){const paper=[...PAPERS[k]],own=fromJournal();if(own)paper
  st().exam=k+1;save(true);sfx.fanfare();confetti(pl.x,pl.y+2,pl.z,40);banner('Passed!',['First paper','Middle paper','Final paper'][k]);
  await tell([['Hoo! A pass. Wear that white with pride.','Hoo-hoo! A pass. You are pinker than the flower.','Hoo... HOO! Full marks. I have something in my eye.'][k]]);return true}
 
+/* --- the quill: a one-time quest. Three birds drop a feather for somebody polite; the fourth is his own --- */
+const FEATHERS={robin:{col:0xd8583a,hint:'Somebody in a red waistcoat lives over the water. Have you said hello?'},
+ pigeon:{col:0x8a94a8,hint:'The wood pigeons like to be noticed. Can you answer one back, I wonder?'},
+ duck:{col:0xf4f2ec,hint:'There is one on the pond with very firm opinions. She likes to be greeted.'}};
+const have=k=>!!(S.q.feathers&&S.q.feathers[k]),wanted=k=>tutoring()&&!!S.q.tutor&&S.q.tutor.quill===1&&!have(k);
+const down={};
+for(const[k,f]of Object.entries(FEATHERS)){const g=new T.Group(),m=L(f.col,{emissive:f.col,emissiveIntensity:.25});
+ prop(g,Sph(.2,12,8),m,0,0,0).scale.set(.45,.12,1.5);prop(g,new T.CylinderGeometry(.012,.012,.78,5),L(0x5a3c2c),0,.02,.08).rotation.x=Math.PI/2;g.visible=false;scene.add(g);
+ const sp=spot({x:0,z:0,r:1.3,label:'Pick up',on:()=>wanted(k)&&area==='top'&&down[k].g.visible,act:()=>{(S.q.feathers||(S.q.feathers={}))[k]=1;g.visible=false;sfx.magic();burst(sp.x,.8,sp.z,[f.col,0xfff6d0],18,{spd:1.6,up:3});save(true);hint(`A ${k==='pigeon'?'pigeon':k} feather!`,3)}});
+ down[k]={g,sp,fall:0}}
+/* it drifts down from the bird and lands just beyond her, on the far side from it, so it is never in the water */
+function drop(k,x,y,z){const d=down[k];if(!wanted(k)||d.g.visible)return;const dx=pl.x-x,dz=pl.z-z,l=Math.hypot(dx,dz)||1,q={x:pl.x+dx/l*.9,z:pl.z+dz/l*.9};Object.assign(d,{from:[x,y,z],fall:1.6});d.sp.x=q.x;d.sp.z=q.z;d.g.visible=true;d.g.position.set(x,y,z)}
+perFrame.push(dt=>{for(const k in down){const d=down[k];if(!d.g.visible)continue;if(!wanted(k)){d.g.visible=false;continue}
+ d.fall=Math.max(0,d.fall-dt);const u=d.fall/1.6,[x,y,z]=d.from,gy=groundAt(d.sp.x,d.sp.z,99)+.35;
+ d.g.position.set(lerp(d.sp.x,x,u)+Math.sin(now*4)*.5*u,lerp(gy,y,u)+(u?0:Math.sin(now*2.5)*.08),lerp(d.sp.z,z,u));d.g.rotation.set(Math.sin(now*4)*.6*u,now*(u?3:.8),0);
+ if(!u&&Math.random()<dt*3)burst(d.sp.x+rand(-.3,.3),gy+.2,d.sp.z+rand(-.3,.3),0xfff6d0,1,{k:'shine',spd:.2,up:.8,life:.8,sz:.6})}});
+/* saying hello is what does it */
+const after_=(sp,f)=>{const act=sp.act;sp.act=(...a)=>{f();return act(...a)}};
+after_(duckSpot,()=>drop('duck',duck.x,1,duck.z));
+{const sp=SPOTS.find(s=>s.label==='Robin');after_(sp,()=>drop('robin',sp.x-1,2.8,sp.z+.3))}
+after_(SPOTS.find(s=>s.label==='Look'&&s.x===-21&&s.z===15),()=>drop('pigeon',-21,2.2,15));
+perFrame.push(()=>{if(cooing&&wanted('pigeon')){const b=cooing.list[0];drop('pigeon',b.x,groundAt(b.x,b.z,0)+1.6,b.z)}});
+
+async function quill(){const s=st();
+ if(!s.quill){s.quill=1;save();await tell(['As it happens, yes. I am writing your report, and my quill has given out.','A good report wants good company. One feather from the robin, one from a wood pigeon, one from the duck.','No plucking. They drop them for the polite.']);return}
+ const left=Object.keys(FEATHERS).filter(k=>!have(k));
+ if(left.length){await tell(left.map(k=>FEATHERS[k].hint));return}
+ await tell(['Three! And none of them plucked, I trust.','Yet a scholar\u2019s report wants a fourth.','Here. One of mine. I have been saving it since my own graduation.']);
+ S.q.feathers.owl=1;s.quill=2;S.coins+=100;updHud();save(true);sfx.fanfare();confetti(pl.x,pl.y+2,pl.z,40);banner('A full set!','Four feathers, and 100 coins')}
+
 /* --- mortarboards: one for Erika, and one for Gus, who insists he earned it too --- */
 const mortarboard=()=>{const h=new T.Group(),black=L(0x2a2430),gold=L(0xf2c25c);
  prop(h,new T.CylinderGeometry(.19,.23,.11,18),black,0,0,0);prop(h,new T.BoxGeometry(.52,.045,.52),black,0,.075,0).rotation.y=.785;
  prop(h,new T.CylinderGeometry(.012,.012,.22,5),gold,.27,-.03,.06);prop(h,Sph(.035,8,6),gold,.27,-.15,.06);h.visible=false;shad(h);return h};
 const capE=mortarboard(),capG=mortarboard();capE.position.y=.45;ERI.hd.add(capE);capG.position.y=.56;GUS.head.add(capG);
-perFrame.push(()=>{const on=tutoring()&&!!(S.q.tutor&&S.q.tutor.grad);capE.visible=on;capG.visible=on&&area!=='reef';
+perFrame.push(()=>{const on=tutoring()&&!!(S.q.tutor&&S.q.tutor.grad);capE.visible=on&&S.hat==='auto';capG.visible=on&&area!=='reef';
  if(capG.visible)Object.values(GUS.hats).forEach(o=>o.visible=false)});
 
 async function graduation(){endTalk();const q=rvA(tree.x,tree.z,0,3.6),h=rvA(q.x,q.z,0,-.6);
@@ -7456,6 +7495,7 @@ async function lesson(){sfx.hoot();openBox();held=tday;talkCam=false;lookAtHim()
   const k=s.exam;if(k<3)o.push([`Sit the ${['first','middle','final'][k]} exam`,async()=>{
    if(!S.journal[CARNATION[k]]){await tell(['A candidate sits wearing a carnation. You have none for this paper.',WHERE[k]]);return}
    if(await sit_(k)&&st().exam===3){await graduation();leave();return'exit'}}]);
+  if(s.quill!==2)o.push([s.quill?'About those feathers':'Can I help you, Professor?',quill]);
   o.push(['Goodnight',null]);
   const i=await ask(SPH,'What shall it be?',o.map(x=>x[0]));
   if(!o[i][1]){await tell([pickOne(['Goodnight, student. Hoo.','Mind the roots on your way.','Sleep well. I shall not.'])]);break}
