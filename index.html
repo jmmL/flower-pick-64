@@ -1714,7 +1714,7 @@ robin.visible=false;scene.add(robin)}
 const owlSkin=(()=>{const{ball,limb}=clay,brown=0x9a7a5a,P=[ball([0,.5,0],[.44,.5,.4],brown),ball([0,.9,.02],[.37,.33,.33],brown,{k:.14})];
 for(const s of[-1,1])P.push(limb([s*.23,1.1,0],[s*.34,1.34,-.02],.1,.015,0x7a5e44,{k:.06}),ball([s*.41,.5,-.02],[.09,.28,.22],0x86684a,{k:.025}),limb([s*.15,.06,.12],[s*.16,.045,.36],.065,.04,0xe8b040,{k:.02}));
 const belly=new T.Color(0xe8d8b8);return clay.mesh(P,{cell:.026,paint:(c,x,y,z)=>{if(z>.1)c.lerp(belly,clay.ss(1.08,.94,Math.hypot(x/.3,(y-.47)/.32)))}})})();
-const mkOwl=()=>{const g=new T.Group(),geo=owlSkin.clone(),skin=M(geo,clay.skin);g.add(skin);
+const mkOwl=bare=>{/* bare: no mortarboard, for owls who are not professors */const g=new T.Group(),geo=owlSkin.clone(),skin=M(geo,clay.skin);g.add(skin);
 const wing=s=>({at:[s*.34,.72,0],w:(x,y)=>clay.ss(.34,.44,x*s)*clay.ss(.82,.68,y)});
 const bend=clay.rig(geo,{head:{at:[0,.8,0],w:(x,y)=>clay.ss(.6,.82,y)*(y<.8?1-clay.ss(.3,.36,Math.abs(x)):1)},wl:wing(-1),wr:wing(1)});
 const head=new T.Group();head.position.y=.8;g.add(head);const on=(m,x,y,z,to=head)=>{m.position.set(x,y-(to===head?.8:.9),z);to.add(m);return m};
@@ -1726,8 +1726,8 @@ on(M(new T.ConeGeometry(.05,.13,8),L(0xe8b040)),0,.775,.38).rotation.x=Math.PI/2
 /* the lower half of his beak, hinged where it meets his face */
 const jaw=new T.Group();jaw.position.set(0,-.04,.34);head.add(jaw);{const m=M(new T.ConeGeometry(.034,.09,8),L(0xc89030));m.rotation.x=Math.PI/2+.75;m.position.set(0,-.012,.028);jaw.add(m)}
 /* the mortarboard sits down on his head */
-on(M(new T.CylinderGeometry(.17,.21,.11,18),L(0x2a2430)),0,1.2,0);
-on(M(new T.BoxGeometry(.46,.045,.46),L(0x2a2430)),0,1.27,0).rotation.y=.785;on(M(new T.CylinderGeometry(.012,.012,.2,5),L(0xf2c25c)),.24,1.17,.07);on(M(Sph(.03,8,6),L(0xf2c25c)),.24,1.06,.07);
+if(!bare){on(M(new T.CylinderGeometry(.17,.21,.11,18),L(0x2a2430)),0,1.2,0);
+on(M(new T.BoxGeometry(.46,.045,.46),L(0x2a2430)),0,1.27,0).rotation.y=.785;on(M(new T.CylinderGeometry(.012,.012,.2,5),L(0xf2c25c)),.24,1.17,.07);on(M(Sph(.03,8,6),L(0xf2c25c)),.24,1.06,.07);}
 shad(g);weld(eyes);weld(head,[eyes,jaw]);
 let yaw=0,talk=0,look=0,hold=1;
 /* He swivels his head to look about, blinks and ruffles. Talking, he nods, opens his beak and waves a wing. */
@@ -5982,6 +5982,223 @@ await tell(pickOne(season==='summer'?['Look at those grapes! Give them until the
  :[s.v?'Little green leaves! Summer is on its way.':'Come summer, I\u2019d like something growing round my pot.','Swing me gently. My stuffing shifts.']))};
 spot({x:0,z:0,r:2.1,label:'Sue',on:function(){const b=beds[bed];this.x=b.x;this.z=b.z;return area==='top'&&lounging()},act:talk})}
 
+/* ===== the campervan: an old hedgehog, his wife, woozels and a hamburger feast =====
+   Some autumn days a campervan is parked out on the lawn. Alf and Mabel Prickett lend whoever is playing a bag for
+   catching woozels, which only fly after dark. Take them one and there is a hamburger feast the next day.
+   q4().van = {met, holding (a woozel in the bag), feast (the day it is ready), feasts, first (the first night out is
+   sure to have a woozel), tooted}. Not in save codes: nothing is lost that cannot be had again. */
+VOX.Alf=[150,1.15];VOX.Mabel=[290,1.2];
+{const VAN={x:-24.2,z:2.6},at=(x,z)=>rvA(VAN.x,VAN.z,x,z);
+const state=()=>q4().van||(q4().van={});
+const luck=(d,n)=>{const x=Math.sin(d*51.331+n)*43758.5453;return x-Math.floor(x)};
+/* here every autumn day until met, then about one day in three, and whenever something is owed either way */
+const due=()=>{const v=state();return autumn()&&(!v.met||!!v.holding||!!v.feast||v.stay===S.day||luck(S.day,1)<.34)};
+const who=()=>playAs==='erika'?'Erika':'Gus';
+const{ball,limb}=clay;
+
+/* --- the van. Local x runs across the screen with the nose to the left; local z is towards the camera --- */
+const camp=new T.Group(),lawn=new T.Group();camp.position.set(VAN.x,0,VAN.z);camp.rotation.y=CYAW;
+{const sage=Ph(0x7fae8e,{shininess:60}),cream=Ph(0xf6e9c8,{shininess:60}),dark=L(0x3d342c),chrome=Ph(0xd8d8d0,{shininess:100,specular:0xffffff}),
+ glass=Ph(0x5a86a0,{shininess:120,specular:0xddeeff}),red=L(0xc8483c),white=L(0xfbf5e6),tyre=L(0x2c2824),wood=L(0xa9774a),case_=[0x9a5a36,0x4a6a8a,0xb8863c].map(c=>L(c));
+const box=(w,h,d,m,x,y,z,p=camp)=>prop(p,new T.BoxGeometry(w,h,d),m,x,y,z);
+/* a rounded slab, seen from the side: corners rounded by rt on top and rb underneath */
+const slab=(x0,x1,y0,y1,rt,rb,depth,m)=>{const s=new T.Shape();s.moveTo(x0+rb,y0);s.lineTo(x1-rb,y0);s.quadraticCurveTo(x1,y0,x1,y0+rb);s.lineTo(x1,y1-rt);s.quadraticCurveTo(x1,y1,x1-rt,y1);s.lineTo(x0+rt,y1);s.quadraticCurveTo(x0,y1,x0,y1-rt);s.lineTo(x0,y0+rb);s.quadraticCurveTo(x0,y0,x0+rb,y0);
+ const g=new T.ExtrudeGeometry(s,{depth:depth-.14,bevelEnabled:true,bevelThickness:.07,bevelSize:.05,bevelSegments:3,curveSegments:10}).translate(0,0,-(depth-.14)/2);return prop(camp,g,m,0,0,0)};
+slab(-1.7,1.6,.4,1.18,.04,.22,1.5,sage);slab(-1.66,1.56,1.2,2.16,.5,.02,1.46,cream);
+box(3.36,.07,1.58,cream,-.05,1.19,0);box(3.1,.09,.06,chrome,-.05,.5,.77);
+for(const x of[-1.74,1.63])box(.12,.14,1.42,chrome,x,.5,0);
+/* wheels */
+const wheel=new T.CylinderGeometry(.33,.33,.22,20).rotateX(Math.PI/2),hub=new T.CylinderGeometry(.14,.16,.25,14).rotateX(Math.PI/2),arch=new T.TorusGeometry(.38,.055,6,18,Math.PI);
+for(const x of[-1.1,1.02])for(const s of[-1,1]){prop(camp,wheel,tyre,x,.33,s*.68);prop(camp,hub,chrome,x,.33,s*.69);prop(camp,arch,cream,x,.34,s*.77)}
+/* the windows along the near side, with gingham curtains tied back, and a stable door */
+const pane=(x,y,w,h,z)=>{box(w+.09,h+.09,.04,chrome,x,y,z);box(w,h,.05,glass,x,y,z+.005);
+ for(const s of[-1,1]){const c=box(w*.2,h*.92,.03,red,x+s*w*.38,y,z+.03);c.rotation.z=s*.13;box(w*.22,.05,.04,white,x+s*w*.34,y-h*.08,z+.035)}};
+pane(-1.08,1.6,.58,.48,.74);pane(.98,1.6,.62,.48,.74);
+box(.82,1.44,.05,cream,-.1,1.2,.755);box(.74,.62,.05,sage,-.1,.82,.77);pane(-.1,1.58,.46,.42,.765);box(.14,.05,.06,chrome,.17,1.14,.8);box(.9,.08,.3,dark,-.1,.34,.84);
+/* the nose: a windscreen, two round lamps, a grin of a bumper and a spare face badge */
+box(.05,.56,1.16,glass,-1.72,1.56,0);box(.06,.6,.05,chrome,-1.72,1.56,0);
+for(const s of[-1,1]){prop(camp,Sph(.15,14,10),chrome,-1.73,.88,s*.48).scale.x=.6;prop(camp,Sph(.11,12,9),B(0xfff3c0),-1.79,.88,s*.48).scale.x=.6}
+prop(camp,new T.TorusGeometry(.14,.025,6,18),chrome,-1.76,.9,0).rotation.y=Math.PI/2;
+/* a luggage rack on top, with a rolled tent and two cases */
+for(const z of[-.55,.55]){box(2.3,.05,.05,chrome,0,2.31,z);for(const x of[-1.05,0,1.05])box(.05,.16,.05,chrome,x,2.23,z)}
+prop(camp,new T.CylinderGeometry(.19,.19,1,12).rotateX(Math.PI/2),L(0xc9764a),-.6,2.42,0);
+box(.62,.3,.8,case_[0],.25,2.37,0);box(.46,.22,.55,case_[1],.3,2.63,-.05).rotation.y=.25;box(.34,.3,.6,case_[2],.85,2.37,.05);
+/* a striped awning over the door, on two poles */
+const stripes=ctex(128,32,g=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#fbf0d8':'#d2703a';g.fillRect(i*16,0,16,32)}});
+const aw=prop(camp,new T.PlaneGeometry(2.3,1.02),L(0xffffff,{map:stripes,side:T.DoubleSide}),-.1,2.01,1.24);aw.rotation.x=-Math.PI/2+.22;
+for(let i=0;i<9;i++){const f=prop(camp,new T.CircleGeometry(.128,10,Math.PI,Math.PI),L(i%2?0xfbf0d8:0xd2703a,{side:T.DoubleSide}),-1.122+i*.256,1.9,1.74)}
+for(const x of[-1.2,1])box(.05,1.9,.05,wood,x,.95,1.72);
+shad(camp,true);ao(camp,0,0,2.2,1.3,.5);lawn.add(camp);weld(camp)}
+
+/* --- the camp table, with a lamp and, on the day, a great pile of burgers --- */
+const table=new T.Group(),spread=new T.Group(),tea=new T.Group(),TZ=2.45;
+{const wood=L(0xb98552),dark=L(0x6e4a2e),cloth=ctex(64,64,g=>{g.fillStyle='#fbf0d8';g.fillRect(0,0,64,64);g.fillStyle='rgba(200,72,60,.55)';for(let i=0;i<4;i++){g.fillRect(i*16,0,8,64);g.fillRect(0,i*16,64,8)}});
+prop(table,new T.BoxGeometry(1.7,.07,.78),L(0xffffff,{map:cloth}),0,.66,0);
+for(const x of[-.74,.74])for(const z of[-.29,.29])prop(table,new T.CylinderGeometry(.035,.035,.64,6),dark,x,.32,z);
+prop(table,new T.CylinderGeometry(.09,.11,.05,10),dark,.68,.72,-.18);prop(table,Sph(.085,10,8),B(0xffe09a),.68,.82,-.18);prop(table,new T.ConeGeometry(.1,.08,10),dark,.68,.92,-.18);
+/* a teapot and two mugs for an ordinary day */
+const pot=Ph(0x5a84b0,{shininess:80});prop(tea,Sph(.14,14,10),pot,-.15,.81,0).scale.y=.85;prop(tea,new T.CylinderGeometry(.02,.035,.2,8),pot,.02,.84,0).rotation.z=-.9;
+prop(tea,new T.TorusGeometry(.07,.02,6,12),pot,-.3,.82,0);prop(tea,Sph(.035,8,6),pot,-.15,.95,0);
+for(const[x,c]of[[.27,0xd8a03c],[-.55,0x9a5a8a]])prop(tea,new T.CylinderGeometry(.065,.06,.11,10),Ph(c),x,.76,.1);
+/* burgers: bun, lettuce, patty, cheese, tomato, lid and sesame */
+const plate=L(0xfbf8f2),bun=Ph(0xd89248,{shininess:25}),leaf=L(0x76ac40),meat=L(0x6a3a22),cheese=L(0xf6c232),tom=Ph(0xd8382a,{shininess:60}),seed=L(0xfdf0c8),cyl=(a,b,h)=>new T.CylinderGeometry(a,b,h,16),dome=Sph(.14,16,8);
+const burger=(x,z,y=.7,k=1)=>{const g=new T.Group();prop(g,cyl(.14,.12,.05),bun,0,.03,0);prop(g,cyl(.16,.155,.018),leaf,0,.063,0);prop(g,cyl(.145,.145,.05),meat,0,.095,0);prop(g,new T.BoxGeometry(.22,.014,.22),cheese,0,.127,0).rotation.y=.6;prop(g,cyl(.125,.125,.022),tom,0,.146,0);
+ prop(g,dome,bun,0,.165,0).scale.y=.62;for(let i=0;i<7;i++){const a=i*2.4,r=.03+(i%3)*.028;prop(g,Sph(.012,5,4),seed,Math.cos(a)*r,.248-r*r*3,Math.sin(a)*r).scale.y=.5}
+ g.position.set(x,y,z);g.scale.setScalar(k);spread.add(g)};
+for(const[x,z]of[[-.62,.14],[0,.2],[.56,.14]]){prop(spread,cyl(.2,.18,.015),plate,x,.705,z);burger(x,z,.71)}
+prop(spread,cyl(.3,.27,.02),plate,-.18,.71,-.14);burger(-.3,-.14,.72,.95);burger(-.04,-.16,.72,.95);burger(-.17,-.13,.93,.9);
+for(const[x,c]of[[.3,0xd8382a],[.42,0xf6c232]]){prop(spread,cyl(.05,.055,.2),Ph(c),x,.8,-.2);prop(spread,new T.ConeGeometry(.035,.09,8),Ph(c),x,.945,-.2)}
+for(const x of[-.38,.3])prop(spread,cyl(.06,.05,.14),Ph(0xf2e06a,{transparent:true,opacity:.85}),x,.77,.3);
+spread.visible=false;table.add(spread,tea);table.position.z=TZ;shad(table,true);ao(table,0,0,1,.55,.35);camp.add(table);weld(spread);weld(tea);weld(table,[spread,tea])}
+
+/* --- Alf and Mabel: hedgehogs who stand up, with spines down their backs --- */
+const spine=new T.ConeGeometry(.024,.16,5,3).translate(0,.06,0),coats=[[0x4a3428,0x8b6b4c,0xf4e2c0],[0x5a4e46,0x9a8c80,0xf2eee6]].map(cs=>{const p=spine.attributes.position,a=[];
+for(let i=0;i<p.count;i++){const t=clamp((p.getY(i)+.02)/.16,0,1),c=new T.Color(cs[t<.3?0:t<.7?1:2]);a.push(c.r,c.g,c.b)}return new T.Float32BufferAttribute(a,3)});
+const elder=(coat,shirt,extra)=>{const g=new T.Group(),FACE=0xe6c49a,FUR=0x8a6c58,V=(x,y,z)=>new T.Vector3(x,y,z);
+const P=[ball([0,.44,-.02],[.29,.34,.26],shirt),ball([0,.86,0],[.22,.21,.21],FACE,{k:.07}),limb([0,.84,.14],[0,.8,.34],.11,.038,FACE,{k:.06})];
+for(const s of[-1,1])P.push(ball([s*.17,1.01,0],[.065,.07,.035],FUR,{k:.02}),limb([s*.12,.22,.03],[s*.14,.05,.08],.085,.06,FUR,{k:.04}),ball([s*.14,.04,.14],[.08,.045,.11],0xc89870,{k:.02}));
+prop(g,clay.mesh(P,{cell:.018}),clay.skin,0,0,0);
+for(const s of[-1,1]){prop(g,Sph(.033,10,8),eyeM,s*.085,.9,.19);prop(g,Sph(.01,6,5),B(0xffffff),s*.078,.915,.22);prop(g,Sph(.04,8,6),L(0xe89c8c),s*.15,.83,.15).scale.set(1,.6,.4)}
+prop(g,Sph(.042,10,8),Ph(0x2a1a14,{shininess:110}),0,.805,.372);
+prop(g,new T.TubeGeometry(new T.CatmullRomCurve3([V(-.055,.765,.26),V(0,.743,.3),V(.055,.765,.26)]),10,.007,4,false),B(0x5a3428),0,0,0);
+/* the coat of spines, over the back and the top of the head */
+const list=[],m=new T.Matrix4(),q=new T.Quaternion(),up=V(0,1,0);
+const coatOn=(c,r,n,keep)=>{for(let i=0;i<n;i++){const y=1-(i+.5)/n*2,w=Math.sqrt(1-y*y),a=i*2.39996,d=V(Math.cos(a)*w,y,Math.sin(a)*w);if(!keep(d))continue;
+ const p=V(c[0]+d.x*r[0],c[1]+d.y*r[1],c[2]+d.z*r[2]),nrm=V(d.x,d.y*.6-.25,d.z-.45).normalize(),s=spine.clone();s.setAttribute('color',coats[coat]);list.push(s.applyMatrix4(m.compose(p,q.setFromUnitVectors(up,nrm),V(1,.85+.25*(i%4)/4,1))))}};
+coatOn([0,.44,-.02],[.27,.32,.24],360,d=>d.z<-.05&&d.y>-.75);coatOn([0,.86,0],[.2,.19,.19],230,d=>d.z<.35&&d.y>-.5&&!(d.y>.7&&d.z>.1));
+prop(g,merge(list),L(0xffffff,{vertexColors:true}),0,0,0);
+const arms=[-1,1].map(s=>{const a=new T.Group();a.position.set(s*.25,.6,.03);const l=limb([0,0,0],[s*.09,-.22,.08],.065,.042,shirt);prop(a,clay.mesh([l],{cell:.016}),clay.skin,0,0,0);prop(a,Sph(.052,10,8),L(0xc89870),s*.095,-.245,.09);g.add(a);return a});
+extra(g);g.scale.setScalar(1.12);shad(g);blob(.36,0,0,g);camp.add(g);arms.forEach(a=>weld(a));weld(g,arms);return{g,arms}};
+const specs=(g,col)=>{const m=Ph(col,{shininess:90});for(const s of[-1,1])prop(g,new T.TorusGeometry(.055,.008,5,18),m,s*.085,.9,.225);prop(g,new T.BoxGeometry(.06,.008,.008),m,0,.91,.235)};
+/* Alf: a tweed cap, gold specs and a mustard waistcoat with buttons */
+const alf=elder(1,0xd8a23c,g=>{const tweed=L(0x6a7a4a);prop(g,Sph(.17,16,10),tweed,0,1.07,.01).scale.set(1.05,.42,1.05);prop(g,Sph(.09,12,8),tweed,0,1.055,.17).scale.set(1.3,.2,.9);specs(g,0xe0b040);
+ for(const y of[.58,.48,.38])prop(g,Sph(.022,8,6),L(0x6a4428),0,y,.245);for(const s of[-1,1])prop(g,Sph(.06,10,8),L(0xf2eee6),s*.06,.775,.3).scale.set(1.3,.45,.6)});
+/* Mabel: a spotted headscarf, a white apron and a plum cardigan */
+const mabel=elder(0,0x9a5a8a,g=>{const scarf=L(0xd2504a),white=L(0xfbf5e6);prop(g,new T.SphereGeometry(.235,20,10,0,Math.PI*2,0,1.15),scarf,0,.87,-.015).rotation.x=-.35;
+ for(let i=0;i<9;i++){const a=i*2.4,r=.25+(i%3)*.25,d=new T.Vector3(Math.sin(r)*Math.cos(a),Math.cos(r),Math.sin(r)*Math.sin(a)).applyAxisAngle(new T.Vector3(1,0,0),-.35);prop(g,Sph(.016,6,5),white,d.x*.236,.87+d.y*.236,-.015+d.z*.236)}
+ prop(g,Sph(.2,14,10),white,0,.38,.13).scale.set(1,1.15,.62);for(const s of[-1,1])prop(g,Sph(.05,8,6),scarf,s*.05,.64,.2).scale.set(1.2,.7,.5);
+ for(const s of[-1,1])for(const t of[-.018,.018])prop(g,Sph(.008,4,4),eyeM,s*.11+t,.945,.19)});
+alf.g.position.set(-1.28,0,1.95);mabel.g.position.set(1.22,0,1.95);alf.g.rotation.y=.25;mabel.g.rotation.y=-.25;
+
+lawn.visible=false;scene.add(lawn);
+const flat=(x,z,r)=>{const p=at(x,z);return{x:p.x,z:p.z,r,get off(){return!lawn.visible}}};
+cols.push(flat(-1.1,0,.9),flat(0,0,.9),flat(1.1,0,.9),flat(-.45,TZ,.5),flat(.45,TZ,.5),flat(-1.28,1.95,.25),flat(1.22,1.95,.25));
+
+/* --- the woozel: a plump, fluffy night-flier with far too many wings and a glow at the back --- */
+const mkWoozel=()=>{const g=new T.Group(),fur=L(0xc8a8f0,{emissive:0x4a2a7a}),pale=L(0xfff0c8,{emissive:0x6a5a30}),ink=B(0x2a1a3a);
+prop(g,Sph(.13,14,10),fur,0,0,0);prop(g,Sph(.1,14,10),pale,0,-.04,-.1).scale.set(1,.9,1.25);prop(g,Sph(.095,12,10),fur,0,.07,.11);
+for(const s of[-1,1]){prop(g,Sph(.05,10,8),B(0xffffff),s*.055,.095,.18);prop(g,Sph(.026,8,6),ink,s*.058,.095,.222);
+ prop(g,new T.TubeGeometry(new T.CatmullRomCurve3([[s*.04,.15,.13],[s*.09,.27,.16],[s*.17,.28,.17],[s*.17,.22,.18]].map(p=>new T.Vector3(...p))),14,.008,4,false),ink,0,0,0);prop(g,Sph(.022,8,6),pale,s*.17,.22,.18)}
+const wm=B(0xcff6ff,{transparent:true,opacity:.7,side:T.DoubleSide,depthWrite:false}),wings=[];
+for(const s of[-1,1])for(const[z,k]of[[.04,1],[-.09,.72]]){const w=new T.Group(),m=prop(w,new T.CircleGeometry(.14*k,16).rotateX(-Math.PI/2),wm,s*.14*k,0,0);m.scale.z=.55;w.position.set(s*.07,.08,z);g.add(w);wings.push({w,s})}
+const glow=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0x9affd8,transparent:true,opacity:.6,depthWrite:false,fog:false,blending:T.AdditiveBlending}));glow.position.set(0,-.03,-.16);glow.scale.setScalar(1.15);g.add(glow);
+weld(g,wings.map(o=>o.w));return{g,glow,flap:t=>wings.forEach((o,i)=>o.w.rotation.z=o.s*(.25+Math.sin(t*38+i)*.6))}};
+const wz=mkWoozel();wz.g.scale.setScalar(2.2);wz.g.visible=false;scene.add(wz.g);
+
+/* the bag: a soft net on a hoop. It swings when you swoop, and glows at your side with a woozel inside */
+const bag=new T.Group(),inBag=new T.Group();
+{const rim=Ph(0xb07a3a,{shininess:50}),net=L(0xd8c898,{transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false}),cord=new T.LineBasicMaterial({color:0x8a744a});
+prop(bag,new T.TorusGeometry(.2,.022,6,22).rotateX(Math.PI/2),rim,0,0,0);
+const sack=new T.SphereGeometry(.2,16,10,0,Math.PI*2,Math.PI/2,Math.PI/2).scale(1,1.7,1);prop(bag,sack,net,0,0,0);
+bag.add(new T.LineSegments(new T.WireframeGeometry(sack),cord));
+const glow=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0x9affd8,transparent:true,opacity:.75,depthWrite:false,blending:T.AdditiveBlending}));glow.scale.setScalar(.7);glow.position.y=-.17;inBag.add(glow);prop(inBag,Sph(.06,8,6),B(0xd8b8ff),0,-.2,0);
+bag.add(inBag);bag.visible=false;scene.add(bag)}
+
+/* --- where the woozel is tonight --- */
+const HAUNTS=[
+ {x:POND.x-4.5,z:POND.z-4.8,clue:'Where would a sleepy duck hear humming, I wonder?'},
+ {x:OAK.x+5,z:OAK.z+5,clue:'Something very old and very tall might like some company after dark...'},
+ {x:MOOR.x-2.5,z:MOOR.z-3,clue:'They do say heather smells sweetest at night. I wonder who else thinks so?'}];
+const haunt=()=>HAUNTS[luck(S.day,5)*HAUNTS.length|0];
+const about=()=>{const v=state();return autumn()&&v.met&&!v.holding&&!v.feast&&v.caught!==S.day&&(!v.first||v.first===S.day||luck(S.day,7)<.6)};
+/* The van is only about some autumn days, so the phone holds its shapes only while they are on show (there is not
+   much graphics memory to spare). Letting go is not for good: three.js sends a shape again when it is next drawn. */
+const holder=(...roots)=>{const own=new Set;roots.forEach(r=>r.traverse(m=>{if(m.isMesh&&!m.userData.ao&&m.geometry!==shadowG||m.isLineSegments)own.add(m.geometry)}));
+ let held=true;/* loading draws everything once */return on=>{if(held&&!on)own.forEach(g=>g.dispose());held=on}};
+const holdCamp=holder(camp),holdCatch=holder(wz.g,bag);
+let fly=0,swoop=-1,hit=false,hum=0,up=0,shown=false,feasting=false,wx=0,wy=2,wz_=0;
+/* it dips down low for part of each loop: that is when the bag can reach it */
+const low=()=>(fly%4.6)<1.9;
+
+const catchSpot=spot({x:0,z:0,r:2.3,label:'Swoop',on:()=>area==='top'&&wz.g.visible&&swoop<0,act:()=>{
+ swoop=0;hit=low();pl.ang=Math.atan2(wx-pl.x,wz_-pl.z);sfx.jump();if(!hit)return;
+ mode='busy';tgt=null;pl.vx=pl.vz=0;
+ after(.45,async()=>{const v=state();v.holding=1;v.caught=S.day;delete v.first;save(true);mode='play';sfx.magic();burst(wx,wy,wz_,[0x9affd8,0xd8b8ff,0xfff0c8],30,{spd:2,up:3,life:1});
+  banner('A woozel!','Safe and soft in the bag');await narrate(pickOne(['Swish! Got it. The woozel hums in the bag, not at all cross.','Swoosh! One woozel. It glows through the net and blinks at you.'])+' Somebody by a campervan would love to see this.')})}});
+
+/* --- talking to them --- */
+async function meet(){const v=state();
+ await say([['Mabel',`Hello, dear! Mind the guy rope. I'm Mabel, and this is Alf.`],['Alf','Fifty-one autumns we have been touring in this van. Looking for woozels.'],
+  ['Mabel',"Little flying things. Terribly rare. They only come out at night."],['Alf',"And my knees don't care for night any more. Would you take our bag?"],
+  ['Mabel','Creep up, wait for it to dip down low, and swoop! Bring us one and I shall make hamburgers.']]);
+ v.met=1;v.first=S.day;v.stay=S.day;save(true);sfx.get(2,true);banner('The woozel bag','Lent to you by Alf and Mabel')}
+async function handOver(){const v=state();
+ await say([['Alf','Is that...? Mabel. MABEL. Fetch my other glasses.'],['Mabel',`Oh, ${who()}. Look at its little face.`],['','Alf draws it very carefully in a fat old notebook. Then he opens the bag, and the woozel loops away into the sky.'],
+  ['Alf','Seen, drawn and let go. Best day since last time.'],['Mabel','Now, a promise is a promise. Come back tomorrow. Hamburgers!']]);
+ v.holding=0;v.feast=S.day+1;save(true);sfx.magic();const p=at(0,TZ);burst(p.x,1.6,p.z,[0x9affd8,0xd8b8ff],36,{spd:1.5,up:5,life:1.4})}
+async function feast(){const v=state();endTalk();await cutStart();feasting=true;want='day';area='top';
+ flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-VAN.x,f.z-VAN.z)<13){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
+ /* everyone round the near side of the table, with a gap in the middle so the burgers show */
+ const face=Math.atan2(-Math.cos(CYAW),Math.sin(CYAW)),seat=(x,z)=>{const p=at(x,z),c=at(0,TZ);return{x:p.x,z:p.z,ang:Math.atan2(c.x-p.x,c.z-p.z)}};
+ heroCut=true;{const s=seat(0,1.55);pl.x=s.x;pl.z=s.z;pl.ang=s.ang;pl.y=groundAt(s.x,s.z,0);HERO.pose=''}
+ [[MAG,-2.25,2.75],[PART,2.25,2.75]].forEach(([k,x,z])=>{const s=seat(x,z);k.st='cut';k.x=s.x;k.z=s.z;k.ang=s.ang;k.y=0;k.pose='';k.mv=0});
+ const e=at(0,8.4),l=at(0,1.9),tall=innerHeight>innerWidth;
+ camOv={p:new T.Vector3(tall?at(0,11.4).x:e.x,tall?5.4:3.9,tall?at(0,11.4).z:e.z),l:new T.Vector3(l.x,.75,l.z)};
+ delete v.feast;v.feasts=(v.feasts||0)+1;v.ate=S.day;v.stay=S.day;S.q.vanFeast=1;save(true);
+ snapCam();await fadeIn();banner('Hamburger feast!');sfx.fanfare();
+ const small=playAs==='erika'?SG:SE;
+ await say([['Mabel','Sit down, sit down, all of you. There is plenty. There is always plenty.'],[small,playAs==='erika'?'Is this one free? I am asking for a friend. The friend is me.':'I have got sauce on my NOSE.'],
+  [SM,'Mine is as tall as my head. I am not going to let that stop me.'],['Alf',v.feasts>1?'Here is to woozels. We never get tired of them.':'Here is to the first woozel in eleven years. And to whoever caught it.']]);
+ sfx.munch();confetti(at(0,TZ).x,2.2,at(0,TZ).z,30);
+ await say([[small,'Mmmf. Mmm. MMMF.'],['Mabel','That means seconds.']]);sfx.munch();endTalk();
+ heroCut=false;feasting=false;await cutEnd();const p=at(0,4.2);pl.x=p.x;pl.z=p.z;pl.y=groundAt(pl.x,pl.z,0);snapCam()}
+async function visit(){const v=state();sfx.open();
+ if(!v.met)await meet();
+ else if(v.holding)await handOver();
+ else if(v.feast&&S.day>=v.feast){const i=await ask('Mabel','Hamburgers are ready! Shall we?',['Feast!','In a little while']);if(i===0)return feast();await say([['Mabel',"I'll keep them warm, dear."]])}
+ else if(v.feast)await say([['Mabel','Tomorrow, dear. Good hamburgers will not be rushed.'],['Alf','She means the onions.']]);
+ else if(v.ate===S.day)await say([['Alf',"Don't ask me to stand up. I've had three."]]);
+ else if(!about())await say([['Alf',pickOne(['No humming tonight, I should think. My whiskers are never wrong. Seldom wrong.','Put the kettle on, Mabel. We have a visitor.','This van has been to the sea and back nine hundred times. Give or take.'])]]);
+ else await say([['Alf',isNight()?'Listen... can you hear a wobbly sort of hum?':'They only come out once it is dark. Have a sit down first.'],['Mabel',haunt().clue]]);
+ endTalk()}
+const chat=at(0,3.4);
+spot({x:chat.x,z:chat.z,r:2,label:'Visit',on:()=>area==='top'&&lawn.visible&&!feasting,act:visit});
+
+const toot=()=>{tweet(0,392,392,.16,.09,'square');tweet(.24,330,330,.3,.09,'square')};
+perFrame.push(dt=>{const playing=mode!=='title',here=playing&&area==='top'&&(feasting||due());
+lawn.visible=here;holdCamp(here);holdCatch(playing&&autumn());
+if(!playing||!autumn()){wz.g.visible=bag.visible=false;swoop=-1;return}
+const v=state();
+if(here){
+ spread.visible=feasting||!!(v.feast&&S.day>=v.feast);tea.visible=!spread.visible;
+ /* wild flowers do not come up under the van */
+ flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&f.st!=='fade'&&Math.hypot(f.x-VAN.x,f.z-VAN.z)<3.8){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
+ [alf,mabel].forEach((h,i)=>{h.g.position.y=Math.abs(Math.sin(now*2.1+i*2))*.02;h.arms[0].rotation.z=Math.sin(now*1.3+i)*.08;
+  /* a wave to anyone coming */
+  const near=Math.hypot(pl.x-VAN.x,pl.z-VAN.z)<9&&!feasting;h.arms[1].rotation.z=near&&Math.sin(now*.9+i*3)>.55?1.9+Math.sin(now*11)*.35:Math.sin(now*1.1+i)*.08})}
+if(due()&&v.tooted!==S.day&&mode==='play'&&area==='top'){v.tooted=S.day;save();toot();hint(!v.met?'Toot toot! A campervan has pulled up near the cottage.':v.holding||v.feast?'Toot toot! The campervan is here.':"Toot toot! Alf and Mabel's campervan is back.",5)}
+
+/* the woozel */
+const h=haunt(),out=area==='top'&&isNight()&&about()&&!feasting||swoop>=0&&hit&&swoop<.45;
+wz.g.visible=out;
+if(out){fly+=dt;const k=low()?.45:1;up+=((low()?1.15:2.7)-up)*Math.min(1,dt*3);
+ if(swoop<0){const tx=h.x+Math.sin(fly*1.13)*1.2*k+Math.sin(fly*2.9)*.25,tz=h.z+Math.cos(fly*.83)*1.1*k,x0=wx,z0=wz_;
+  wx+=(tx-wx)*Math.min(1,dt*2.5);wz_+=(tz-wz_)*Math.min(1,dt*2.5);if(!shown){wx=tx;wz_=tz}
+  wy=groundAt(h.x,h.z,0)+up+Math.sin(fly*7)*.12;wz.g.rotation.y=turn(wz.g.rotation.y,Math.atan2(wx-x0,wz_-z0),Math.min(1,dt*5))}
+ wz.g.position.set(wx,wy,wz_);wz.g.rotation.z=Math.sin(fly*6)*.25;wz.flap(now);wz.glow.material.opacity=low()?1:.7;
+ catchSpot.x=wx;catchSpot.z=wz_;
+ const d=Math.hypot(pl.x-wx,pl.z-wz_);hum-=dt;
+ if(d<14&&hum<=0){hum=rand(1.6,2.4);const vol=.05*(1-d/18);tweet(0,330,440,.25,vol,'triangle');tweet(.25,440,300,.3,vol,'triangle');if(d<9)sayAt('wooz...',wx,wy+.6,wz_,'#d8fff0')}
+ if(d<8&&!v.seen&&mode==='play'){v.seen=1;save();hint('There! It hums, it glows... wait for it to dip.',5)}}
+shown=out;
+
+/* the bag in the air, or at your side */
+if(swoop>=0){swoop+=dt;const k=Math.min(1,swoop/.45),a=pl.ang+1.6-k*2.4,r=.8+Math.sin(k*Math.PI)*.5,y=pl.y+.7+Math.sin(k*Math.PI)*1.1;
+ bag.position.set(pl.x+Math.sin(a)*r,y,pl.z+Math.cos(a)*r);bag.rotation.set(.4,pl.ang,1.3-k*2.2);bag.visible=true;inBag.visible=hit&&k>.8;
+ if(swoop>.6){if(!hit&&mode==='play')hint(low()?'Swish! So close.':'Swish! Too high. Wait for it to dip down.',3);swoop=-1}}
+else{const carry=area==='top'&&!!v.holding&&!feasting&&mode!=='cut';bag.visible=carry||out&&Math.hypot(pl.x-wx,pl.z-wz_)<6;inBag.visible=carry;
+ if(bag.visible){/* always on the side the camera can see */const side=rv(.72,.3);bag.position.set(pl.x+side.x,pl.y+.8+Math.sin(now*2.4)*.03,pl.z+side.z);bag.rotation.set(0,pl.ang,Math.sin(now*2)*.08)}}});}
+
 /* ===== autumn leaves: every broad-leaved crown turns to mixed browns, thins out and sheds ===== */
 {const PAL=[0x3f2a18,0x533420,0x673b22,0x6f4a28,0x825c34,0x8e7044,0x9e865a].map(c=>new T.Color(c));
 const hsh=n=>{const h=Math.sin(n*12.9898+4.137)*43758.5453;return h-Math.floor(h)},pal=i=>PAL[clamp(i,0,PAL.length-1)];
@@ -7600,7 +7817,7 @@ document.head.appendChild(document.createElement('style')).textContent=`
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:16,
+ VERSION:17,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -7681,7 +7898,9 @@ function makeCode(s,seasonNow){let bits='';
  /* from version 15: Sue's secret garden (vineyard.js): weeds pulled, how far the vines are, days until the
     next glass, and whether the duck has had wine or grapes */
  const vn=q.vine;if(group(vn)){put(vn.w,8);put(vn.v,2);put(Math.max(0,5-(s.day-(vn.d||-9))),3);['wine','grape'].forEach(k=>put(q.duck&&q.duck[k]?1:0,1))}
- /* from version 16: the winter stargazing and the spring torch walk (nights.js) */
+ /* from version 16: how far Magnús's bug study has got, and whether the glow-worm was seen (bugs.js) */
+ const b=q.bugs;if(group(b&&b.s)){put(b.s,3);put(b.g?1:0,1)}
+ /* from version 17: the winter stargazing and the spring torch walk (skywalk.js) */
  const st=q.stars,tw=q.torch;if(group(st)){put(st.c||0,4);put(st.w?1:0,1);put(st.a?1:0,1);put(st.met?1:0,1)}
  if(group(tw)){put(tw.b||0,2);put(tw.w?1:0,1);num(tw.n||0)}
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
@@ -7741,7 +7960,8 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(v>=13){if(get(1))q.ham={n:HAMNAMES[get(2)]||HAMNAMES[0],s:get(2),c:get(2),d:num()};if(get(1))q.lop=1}
   if(v>=14&&get(1))q.bday={n:num()};
   if(v>=15&&get(1)){q.vine={w:get(8),v:get(2)};const left=get(3);if(left)q.vine.d=s.day-5+left;for(const k of['wine','grape'])if(get(1))(q.duck||(q.duck={}))[k]=TASTE[k][0]}
-  if(v>=16){if(get(1))q.stars={c:get(4),w:get(1),a:get(1),met:get(1)};if(get(1)){q.torch={b:get(2),w:get(1),n:num()};q.torch.d=s.day-1}}
+  if(v>=16&&get(1)){q.bugs={s:get(3),d:0};if(get(1))q.bugs.g=1}
+  if(v>=17){if(get(1))q.stars={c:get(4),w:get(1),a:get(1),met:get(1)};if(get(1)){q.torch={b:get(2),w:get(1),n:num()};q.torch.d=s.day-1}}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
@@ -9286,6 +9506,464 @@ if(bdayG.visible)balloons.forEach(q=>{q.g.position.y=q.y+Math.sin(now*1.4+q.i*2)
 /* New Game+ journal (the order is part of the save code: only ever add to the end) */
 FINDS.push(['bday','secret','Magnús’s birthday','Wet all over, and worth it.',()=>bd().n>0]);
 
+/* ===== summer nights: a barbecue at the well with Professor Hoot as pitmaster, or on another night four owls
+   who sing without any instruments. One thing a night at most.
+   S.q.snight={day, kind: 'bbq', 'owls' or ''}: what tonight holds. S.q.bbqHad, S.q.owlsHeard: found once.
+   S.q.bbqAte: the night supper was last eaten. ===== */
+const OWLSTAGE={x:-5,z:3};
+const summerNight=()=>season==='summer'&&S.intro&&isNight();
+/* settled once, at nightfall: the two take turns until both have been found, then there are quiet nights too */
+function nightKind(){if(!summerNight())return'';let n=S.q.snight;
+ if(!n||n.day!==S.day){const a=S.q.bbqHad,b=S.q.owlsHeard;
+  n=S.q.snight={day:S.day,kind:!a&&!b?(n&&n.kind==='bbq'?'owls':'bbq'):!a?'bbq':!b?'owls':['bbq','owls',''][S.day%3]};save()}
+ return n.kind}
+const bbqOn=()=>nightKind()==='bbq',owlsOn=()=>nightKind()==='owls';
+let nightHold=null;/* the hour is held still while supper is eaten or the owls sing */
+
+/* The models for a night are only made when that night comes, and thrown away after it, so the phone holds
+   nothing for them the rest of the time. Materials are made once. */
+const binNight=g=>{g.traverse(o=>{if(o.isMesh&&o.geometry!==aoG&&o.geometry!==shadowG)o.geometry.dispose()});scene.remove(g)};
+const glowM=(color,opacity,add=true)=>new T.SpriteMaterial({map:glowT,color,blending:add?T.AdditiveBlending:T.NormalBlending,transparent:true,depthWrite:false,opacity});
+const glowAt=(g,m,x,y,z,w,h=w)=>{const s=new T.Sprite(m);s.scale.set(w,h,1);s.position.set(x,y,z);g.add(s);return s};
+
+/* --- the barbecue, beside the well on the side you walk up from --- */
+const GRILL={x:WELL.x+2.7,z:WELL.z+2.5};
+const grillCol={x:GRILL.x,z:GRILL.z,r:.75,off:true};cols.push(grillCol);
+const iron=Ph(0x35323a,{shininess:50,specular:0x666666}),ironIn=Ph(0x35323a,{side:T.DoubleSide,shininess:40}),woodN=L(0x8a6444),coalA=B(0xff7a28),coalB=B(0xffc050),sausageM=Ph(0xb0502c,{shininess:60}),cornM=Ph(0xf2c840,{shininess:30});
+const apron=L(0xfff6e6,{side:T.DoubleSide,emissive:0x333028}),apronBand=L(0xd84a3a,{side:T.DoubleSide,emissive:0x401008}),steel=Ph(0xc8ccd4,{shininess:120,specular:0xffffff}),crateM=L(0xa47a4e);
+const LCOL=[0xffc060,0xff8a70,0xffe090],lampsM=LCOL.map(c=>B(c)),lampGlow=LCOL.map(c=>glowM(c,.4)),grillGlow=glowM(0xff8a30,.55),smokeM=Array.from({length:6},()=>glowM(0xc8c4cc,0,false));
+let BBQ=null;/* {g, cook, cookAt, smoke} while it is out */
+function mkBarbecue(){const root=new T.Group(),g=new T.Group(),lamps=new T.Group(),smoke=[];
+ prop(g,new T.CylinderGeometry(.55,.55,1.3,18,1,true,Math.PI,Math.PI).rotateZ(Math.PI/2),ironIn,0,.95,0);
+ for(const x of[-.65,.65])prop(g,new T.CircleGeometry(.55,14,Math.PI,Math.PI).rotateY(Math.PI/2),ironIn,x,.95,0);
+ for(const x of[-.55,.55])for(const z of[-.3,.3])prop(g,new T.CylinderGeometry(.04,.04,.75,6),iron,x,.36,z);
+ for(let i=0;i<16;i++)prop(g,new T.DodecahedronGeometry(.1,0),i%3?coalA:coalB,-.48+(i%8)*.137,.74+(i%2)*.03,(i<8?-.14:.13));
+ for(let i=0;i<11;i++)prop(g,new T.CylinderGeometry(.012,.012,1.02,4).rotateX(Math.PI/2),iron,-.6+i*.12,.97,0);
+ for(let i=0;i<4;i++)prop(g,new T.CylinderGeometry(.055,.055,.26,10).rotateX(Math.PI/2),sausageM,-.45+i*.17,1.035,.02).rotation.y=.12;
+ for(const x of[.27,.45])prop(g,new T.CylinderGeometry(.07,.07,.36,10).rotateX(Math.PI/2),cornM,x,1.05,-.03);
+ prop(g,new T.BoxGeometry(.4,.06,.8),woodN,.92,.93,0);
+ glowAt(g,grillGlow,0,1,.1,2.2,1.3);solid(g,0,0,.9,root);weld(g);g.rotation.y=.5;
+ /* Professor Hoot, in an apron, holding the tongs, on an upturned crate so he can see over things */
+ const cook=mkOwl();prop(cook.g,new T.CylinderGeometry(.43,.45,.46,18,1,true,-.85,1.7),apron,0,.4,0).scale.z=.99;
+ prop(cook.g,new T.CylinderGeometry(.452,.455,.06,18,1,true,-.85,1.7),apronBand,0,.6,0);
+ const tongs=new T.Group();for(const s of[-1,1])prop(tongs,new T.BoxGeometry(.035,.035,.55),steel,s*.05,0,.2).rotation.y=-s*.09;
+ tongs.position.set(.42,.62,.22);tongs.rotation.x=.25;cook.g.add(tongs);weld(tongs);
+ const crate=prop(cook.g,new T.BoxGeometry(.62,1,.62),crateM,0,-.5,0);
+ const cookAt=(x,y,z,turn_)=>{cook.g.position.set(x,y,z);cook.g.rotation.y=turn_;crate.scale.y=y;crate.position.y=-y/2};
+ cookAt(-.15,.32,-.95,.35);root.add(cook.g);
+ for(let i=0;i<6;i++)smoke.push(glowAt(root,smokeM[i],0,1.2,0,.35));
+ /* paper lanterns under the well roof */
+ const bulb=Sph(.11,10,8);for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.3,x=WELL.x-GRILL.x+Math.cos(a)*1.05,z=WELL.z-GRILL.z+Math.sin(a)*1.05;
+  prop(lamps,bulb,lampsM[i%3],x,2.28,z).scale.y=1.2;glowAt(root,lampGlow[i%3],x,2.28,z,.8)}
+ root.add(lamps);weld(lamps);
+ root.position.set(GRILL.x,0,GRILL.z);scene.add(root);return{g:root,cook,cookAt,smoke}}
+
+/* --- what is on the table: supper first, then the pudding, barbecued black bananas in white dishes --- */
+const tableAt=(dx,dz)=>({x:WELL.x+dx,z:WELL.z+dz}),TOP_Y=1;
+/* one place in front of each of the three, and one on the side nearest you */
+const PLACES=[0,-Math.PI/2,Math.PI].map(a=>tableAt(Math.cos(a+WELL_TURN)*1.02,-Math.sin(a+WELL_TURN)*1.02)).concat(tableAt(-.55,.85));
+const china=Ph(0xffffff,{shininess:90,specular:0xffffff,emissive:0x3a3a40}),skinM=Ph(0x1d130d,{shininess:70,specular:0x8a6a50}),flesh=L(0xffe9a8,{emissive:0x4a3c18}),bun=L(0xd89a50,{emissive:0x201004}),banger=Ph(0xa8482a,{shininess:60});
+let TABLE=null;/* {supper, pud} while you are eating */
+function mkTable(){const supperG=new T.Group(),pudG=new T.Group();
+ const dish=new T.LatheGeometry([[.001,0],[.2,0],[.34,.07],[.325,.085],[.19,.025],[.001,.025]].map(p=>new T.Vector2(...p)),26);
+ const bend=(k,y)=>new T.CatmullRomCurve3([-1,-.5,0,.5,1].map(t=>new T.Vector3(t*.23*k,y,t*t*.1-.05)));
+ PLACES.forEach((p,i)=>{const s=new T.Group(),b=new T.Group();for(const g of[s,b]){g.position.set(p.x,TOP_Y,p.z);g.rotation.y=i*.7-.6;prop(g,dish,china,0,0,0)}
+  prop(s,new T.CylinderGeometry(.06,.06,.3,10).rotateZ(Math.PI/2),bun,0,.09,0);prop(s,new T.CylinderGeometry(.035,.035,.36,10).rotateZ(Math.PI/2),banger,0,.14,0);
+  /* a fat black curve with a stalk, split along the top to show it soft and golden inside */
+  prop(b,new T.TubeGeometry(bend(1,.095),16,.07,10),skinM,0,0,0);for(const t of[-1,1])prop(b,Sph(.068,10,8),skinM,t*.23,.095,.05);
+  prop(b,new T.CylinderGeometry(.018,.03,.09,6),skinM,-.28,.12,.09).rotation.z=1.1;
+  prop(b,new T.TubeGeometry(bend(.72,.15),16,.033,8),flesh,0,0,0);for(const t of[-1,1])prop(b,Sph(.033,8,6),flesh,t*.166,.15,.002);
+  supperG.add(s);pudG.add(b)});
+ weld(supperG);weld(pudG);supperG.visible=pudG.visible=false;scene.add(supperG,pudG);return{supper:supperG,pud:pudG}}
+const binTable=()=>{if(TABLE){binNight(TABLE.supper);binNight(TABLE.pud);TABLE=null}};
+
+async function supper(){await cutStart();BBQ=BBQ||mkBarbecue();TABLE=TABLE||mkTable();nightHold=tday;want='night';area='top';
+ const again=!!S.q.bbqHad,P=PART===ERI?SE:SG,seat=a=>({x:WELL.x+Math.cos(a+WELL_TURN)*1.86,z:WELL.z-Math.sin(a+WELL_TURN)*1.86,ang:Math.atan2(-Math.cos(a+WELL_TURN),Math.sin(a+WELL_TURN))});
+ flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-WELL.x,f.z-WELL.z)<7){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
+ const sit_=()=>{const s=seat(0);Object.assign(pl,{x:s.x,z:s.z,ang:s.ang,y:groundAt(s.x,s.z,0),vx:0,vz:0,pose:''});heroCut=true;HERO.x=pl.x;HERO.z=pl.z;HERO.y=pl.y;HERO.ang=s.ang;HERO.mv=0;HERO.pose='picnic'};
+ /* first, the pitmaster at work */
+ Object.assign(pl,{x:GRILL.x-1.7,z:GRILL.z+1,y:0,ang:Math.atan2(1.7,-1),vx:0,vz:0});heroCut=true;HERO.x=pl.x;HERO.z=pl.z;HERO.y=0;HERO.ang=pl.ang;HERO.pose='';
+ camOv={p:new T.Vector3(GRILL.x-.4,3,GRILL.z+4.6),l:new T.Vector3(GRILL.x-.2,.9,GRILL.z-.3)};snapCam();await fadeIn();
+ sizzle();sfx.hoot();
+ await say(again?[[SPH,'Hoo. The coals are exactly right. I have been staring at them for an hour.'],[SPH,'Sit, sit. A sausage waits for no one.']]
+  :[[SPH,'Hoo. Welcome. Tonight I am not Professor. Tonight I am Pitmaster.'],[SPH,'One turns a sausage once. Once. That is science.']]);endTalk();
+ await fadeOut();sit_();TABLE.supper.visible=true;BBQ.cookAt(WELL.x+2.65-GRILL.x,.6,WELL.z-.95-GRILL.z,-1);
+ camOv={p:new T.Vector3(WELL.x-3.6,3.1,WELL.z+4.8),l:new T.Vector3(WELL.x+.1,1.2,WELL.z-.1)};snapCam();await fadeIn();
+ banner('Barbecue at the well');sfx.munch();
+ await say(again?[[SM,'Mine is a bit black.'],[SPH,'Hoo. That is called flavour.'],[P,'The moths have come for supper too.']]
+  :[[SM,'Pitmaster! Mine is on fire!'],[SPH,'Hoo. Briefly. Blow on it.'],[P,'Eating outside in the dark is the best kind of eating.']]);sfx.munch();
+ await say([[SPH,'And now. Hoo-hoo. The MAIN dessert.']]);endTalk();
+ await fadeOut();TABLE.supper.visible=false;TABLE.pud.visible=true;
+ const d=PLACES[3];camOv={p:new T.Vector3(d.x-.55,2.05,d.z+.85),l:new T.Vector3(d.x,1.08,d.z),exact:1};snapCam();await fadeIn();sfx.magic();
+ await say(again?[[SPH,'Barbecued black banana, in a white dish. There is no improving it.']]
+  :[[SPH,'The barbecued black banana. Served, as is proper, in a white dish.'],[P,'It has gone completely black.'],[SPH,'Hoo. As intended. Look inside.']]);endTalk();
+ await fadeOut();camOv={p:new T.Vector3(WELL.x-3.6,3.1,WELL.z+4.8),l:new T.Vector3(WELL.x+.1,1.2,WELL.z-.1)};snapCam();await fadeIn();sfx.munch();
+ await say(again?[[SM,'I am eating the middle and keeping the outside as a boat.'],[P,'Warm banana. Warm night. Do not talk to me.']]
+  :[[SM,'It is like custard wearing a coat!'],[P,HERO===GUS?'I want to lick the dish. I am going to lick the dish.':'I could sell these. I could sell these for SO much.'],[SPH,'Hoo. My work here is done.']]);sfx.munch();endTalk();
+ S.q.bbqHad=1;S.q.bbqAte=S.day;heroCut=false;HERO.pose='';await cutEnd();
+ binTable();BBQ.cookAt(-.15,.32,-.95,.35);
+ NPCS().forEach(k=>{k.st='inside';k.pose='';k.g.visible=false});
+ pl.x=GRILL.x-1.6;pl.z=GRILL.z+1.4;pl.y=groundAt(pl.x,pl.z,0);nightHold=null;snapCam();save(true)}
+/* the sizzle and spit off the coals */
+function sizzle(v=1){if(!AC)return;for(let i=0;i<14;i++)nz(at(i*.09+Math.random()*.05),.07,.035*v,'bandpass',3200+Math.random()*3000,2,sfxBus)}
+spot({x:GRILL.x,z:GRILL.z,r:2.4,label:'Supper',on:()=>area==='top'&&bbqOn()&&!nightHold,act:async()=>{sfx.hoot();
+ if(S.q.bbqAte===S.day){await say([[SPH,pickOne(['Hoo. The kitchen is closed. The kitchen is me, and I am full.','Hoo. I am guarding the last banana skin. For research.'])]]);endTalk();return}
+ const i=await ask(SPH,'Hoo. Supper is nearly ready. Are you stopping?',['Yes, please!','Not yet']);endTalk();if(i===0)return supper()}});
+
+/* --- the owls: four sizes, four colours, each with a bow tie, in a row on a log --- */
+const owlCols=[-1.8,-.6,.6,1.8].map(k=>{const q=rvA(OWLSTAGE.x,OWLSTAGE.z,k,0),c={x:q.x,z:q.z,r:.65,off:true};cols.push(c);return c});
+const logBark=L(0x8b6b4c,{map:barkT}),logCut=L(0xd8b888),moonM=glowM(0x9ab8ff,.2);
+/* soprano, alto, tenor, bass: where each stands, how big, what colour, and their bow tie */
+const VOICES=[[-1.8,.72,0xffd0a0,0xe0604c],[-.6,.88,0xffffff,0x6f94d6],[.6,1,0xb4c0dc,0xf2c25c],[1.8,1.22,0x9c8878,0x7ab86a]].map(([x,size,fur,tie])=>{
+ const skin=clay.skin.clone();skin.color.setHex(fur);skin.emissive.setHex(0x3a3542);return{x,size,skin,tie:L(tie,{emissive:new T.Color(tie).multiplyScalar(.3)})}});
+let CHOIR=null;/* {g, singers} while they are there */
+function mkChoir(){const root=new T.Group(),stage=new T.Group();
+ prop(stage,new T.CylinderGeometry(.34,.38,4.9,14).rotateZ(Math.PI/2),logBark,0,.3,0);for(const x of[-2.46,2.46])prop(stage,new T.CylinderGeometry(.31,.31,.03,14).rotateZ(Math.PI/2),logCut,x,.3,0);
+ shad(stage,true);ao(stage,0,0,2.8,.8,.4);root.add(stage);weld(stage);
+ const singers=VOICES.map(v=>{const o=mkOwl(true),g=o.g,tie=new T.Group();g.children[0].material=v.skin;
+  for(const s of[-1,1])prop(tie,new T.ConeGeometry(.075,.15,4).rotateZ(s*Math.PI/2),v.tie,s*.075,.7,.43);prop(tie,Sph(.038,8,6),v.tie,0,.7,.45);g.add(tie);weld(tie);
+  g.scale.setScalar(v.size);g.position.set(v.x,.6,0);root.add(g);return{...o,x:v.x,size:v.size,open:0,y:.6}});
+ glowAt(root,moonM,0,1,-.8,7,3.4);root.position.set(OWLSTAGE.x,0,OWLSTAGE.z);root.rotation.y=CYAW;scene.add(root);return{g:root,singers}}
+
+/* one owl, one note: a breathy "hoo" with a little scoop into it. Enough overtones for a phone to carry the bass */
+function owlNote(midi,d,len,v,pan){if(!AC)return;const t=at(d),f=mtof(midi),lp=AC.createBiquadFilter(),g=gn(.0001,t),lfo=osc('sine',5.1+pan,t),lg=gn(f*.008,t);
+ lp.type='lowpass';lp.frequency.value=Math.min(1500,Math.max(700,f*3));lp.Q.value=2.5;lfo.connect(lg);
+ const os=[['triangle',1],['sawtooth',.28]].map(([type,k])=>{const o=osc(type,f*.96,t),og=gn(k,t);o.frequency.exponentialRampToValueAtTime(f,t+.09);lg.connect(o.frequency);o.connect(og);og.connect(lp);return o});
+ g.gain.linearRampToValueAtTime(v,t+.07);g.gain.setValueAtTime(v,t+Math.max(.08,len-.12));g.gain.exponentialRampToValueAtTime(.0001,t+len+.08);
+ lp.connect(g);panTo(g,pan,sfxBus);[lfo,...os].forEach(o=>{o.start(t);o.stop(t+len+.12)})}
+/* the song, two bars to a line. The high owl has the tune as [note, beats]; the others hold the chords */
+const OWLBEAT=.62;
+const OWLTUNE=[[72,1],[74,1],[72,2],[69,1],[70,1],[69,2],[70,1],[72,1],[74,2],[72,3],[69,1],[70,1],[70,1],[74,2],[72,1],[70,1],[67,2],[74,2],[76,2],[77,4]];
+const OWLBARS=[[65,60,53],[65,57,50],[65,58,46],[65,60,53],[67,62,55],[67,64,48],[65,62,46,67,64,48],[69,60,53]];
+const OWLWORDS=['Hoo, the sun has gone to bed,','the stars are out above your head,','so leave the kettle, leave the bread,','and sing the summer night.'];
+function owlSong(){let d=0;OWLTUNE.forEach(([n,b])=>{owlNote(n,d,b*OWLBEAT*.92,.085,-.4);d+=b*OWLBEAT});
+ OWLBARS.forEach((c,i)=>{const t=i*4*OWLBEAT,parts=c.length>3?[[c.slice(0,3),t,2],[c.slice(3),t+2*OWLBEAT,2]]:[[c,t,4]];
+  parts.forEach(([[alto,tenor,bass],s,b])=>{owlNote(alto,s,b*OWLBEAT*.95,.038,-.13);owlNote(tenor,s,b*OWLBEAT*.95,.038,.13);
+   for(let k=0;k<b;k+=2)owlNote(bass,s+k*OWLBEAT,i===7?4*OWLBEAT:OWLBEAT*1.2,.085,.4)})});
+ return 32*OWLBEAT}
+let singing=0;/* seconds into the song */
+async function concert(){await cutStart();CHOIR=CHOIR||mkChoir();nightHold=tday;want='night';area='top';
+ flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-OWLSTAGE.x,f.z-OWLSTAGE.z)<7){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
+ /* the audience stands to the front, leaving a gap in the middle */
+ const stand=(u,w)=>{const p=rvA(OWLSTAGE.x,OWLSTAGE.z,u,w);return{x:p.x,z:p.z,ang:Math.atan2(OWLSTAGE.x-p.x,OWLSTAGE.z-p.z)}};
+ {const s=stand(-1.5,4.5);Object.assign(pl,{x:s.x,z:s.z,ang:s.ang,y:0,vx:0,vz:0,pose:''});heroCut=true;HERO.x=pl.x;HERO.z=pl.z;HERO.y=0;HERO.ang=s.ang;HERO.mv=0;HERO.pose=''}
+ [[MAG,.3,4.9],[PART,1.6,4.5]].forEach(([k,u,w])=>{const s=stand(u,w);Object.assign(k,{st:'cut',x:s.x,z:s.z,ang:s.ang,y:0,mv:0,pose:''});k.g.visible=true});
+ const c=rvA(OWLSTAGE.x,OWLSTAGE.z,0,8),l=rvA(OWLSTAGE.x,OWLSTAGE.z,0,.9);camOv={p:new T.Vector3(c.x,6.2,c.z),l:new T.Vector3(l.x,.5,l.z)};snapCam();await fadeIn();
+ if(!S.q.owlsHeard){await say([['','Four owls, in bow ties. The smallest one coughs politely.']]);endTalk()}
+ if(AC)duckMusic(0,32*OWLBEAT+1.5);
+ singing=.001;const secs=owlSong();await wait(secs+.6);singing=0;caption('');
+ CHOIR.singers[0].open=1;sfx.hoot();await wait(1);CHOIR.singers[0].open=0;
+ const P=PART===ERI?SE:SG;
+ await say(S.q.owlsHeard?[[SM,pickOne(['I was not crying. An owl got in my eye.','Again! No. It is better if they choose.','I did the low part. Quietly. In my head.'])]]
+  :[[SM,'They had no instruments. Not even one!'],[P,'The little one did an extra hoo at the end.'],[SM,'Every choir has one.']]);endTalk();
+ S.q.owlsHeard=1;heroCut=false;await cutEnd();NPCS().forEach(k=>{k.st='inside';k.pose='';k.g.visible=false});
+ const q=rvA(OWLSTAGE.x,OWLSTAGE.z,0,2.6);pl.x=q.x;pl.z=q.z;pl.y=groundAt(pl.x,pl.z,0);nightHold=null;snapCam();save(true)}
+{const q=rvA(OWLSTAGE.x,OWLSTAGE.z,0,1.3);spot({x:q.x,z:q.z,r:2.6,label:'Listen',on:()=>area==='top'&&owlsOn()&&!nightHold,act:concert})}
+/* the well benches are taken while there is supper on */
+SEATS.forEach(s=>{if(s.id.startsWith('well'))s.on=()=>!bbqOn()});
+
+/* --- each frame --- */
+let nightHumT=2;
+perFrame.push(dt=>{if(nightHold!==null)tday=S.tday=nightHold;
+ const live=mode!=='title'&&area==='top',bbq=mode!=='title'&&(bbqOn()||!!TABLE),owls=mode!=='title'&&owlsOn();
+ if(bbq&&!BBQ)BBQ=mkBarbecue();else if(!bbq&&BBQ){binNight(BBQ.g);BBQ=null}
+ if(owls&&!CHOIR)CHOIR=mkChoir();else if(!owls&&CHOIR){binNight(CHOIR.g);CHOIR=null}
+ if(BBQ)BBQ.g.visible=area==='top';if(CHOIR)CHOIR.g.visible=area==='top';grillCol.off=!bbq;owlCols.forEach(c=>c.off=!owls);
+ if(!live)return;
+ if(bbq){BBQ.cook.live(dt,hootSpeaking());BBQ.smoke.forEach((s,i)=>{const k=(now*.22+i/6)%1;s.position.set(Math.sin(now*.7+i)*.25+k*1.1,1.2+k*3.4,-k*.5);s.scale.setScalar(.35+k*1.2);s.material.opacity=(1-k)*.45*Math.min(1,k*5)});
+  /* the others are waiting at the table until you have eaten together */
+  if(mode==='play'&&S.q.bbqAte!==S.day)[[MAG,-Math.PI/2],[PART,Math.PI]].forEach(([k,a])=>{const x=WELL.x+Math.cos(a+WELL_TURN)*1.86,z=WELL.z-Math.sin(a+WELL_TURN)*1.86;
+   Object.assign(k,{st:'cut',x,z,y:0,mv:0,pose:'picnic',ang:Math.atan2(WELL.x-x,WELL.z-z)});k.g.visible=true})}
+ /* morning, or another season, with them still out: they were never left behind */
+ else if(mode==='play'&&nightHold===null)NPCS().forEach(k=>{if(k.st==='cut'&&k.pose==='picnic'&&Math.hypot(k.x-WELL.x,k.z-WELL.z)<2.5){k.st='inside';k.pose=''}});
+ if(CHOIR){if(singing){singing+=dt;const beat=singing/OWLBEAT,line=beat/8|0;caption(singing<32*OWLBEAT?'\u266a '+OWLWORDS[Math.min(3,line)]+' \u266a':'')}
+  CHOIR.singers.forEach((o,i)=>{const on=singing>0&&singing<32*OWLBEAT;o.live(dt,on||o.open>0);o.g.rotation.z=on?Math.sin(singing/OWLBEAT*Math.PI/2+i*.25)*.09:0;
+   o.g.position.y=o.y+(on?Math.abs(Math.sin(singing/OWLBEAT*Math.PI/2))*.05:0);if(on&&Math.random()<dt*1.1){const p=rvA(OWLSTAGE.x,OWLSTAGE.z,o.x,0);puffNote(p.x,.6+1.4*o.size,p.z)}})}
+ if(mode!=='play')return;
+ /* a hint at nightfall, then only the sound to go by */
+ if((bbq||owls)&&S.q.nightHint!==S.day){S.q.nightHint=S.day;save();hint(bbq?'Something smells smoky. Is that coming from the well?':'Listen. Who is that humming, in parts, out in the meadow?',5)}
+ nightHumT-=dt;if(nightHumT>0)return;
+ if(owls){const d=Math.hypot(pl.x-OWLSTAGE.x,pl.z-OWLSTAGE.z),v=clamp(1-d/34,0,1);nightHumT=rand(5,8);if(v>0){[[65,-.3],[69,.1],[72,.3]].forEach(([n,p],i)=>owlNote(n,i*.3,1.5-i*.3,.03*v,p));
+  const q=rvA(OWLSTAGE.x,OWLSTAGE.z,pickOne([-1.8,-.6,.6,1.8]),0);puffNote(q.x,2,q.z)}}
+ else if(bbq){const v=clamp(1-Math.hypot(pl.x-GRILL.x,pl.z-GRILL.z)/18,0,1);nightHumT=rand(2,4);if(v>0)sizzle(v)}});
+
+/* ===== journal pictures of things that are not flowers, hats or shells =====
+   drawArt(canvas, id, have) draws the picture for id and returns true; where there is none it returns false and
+   the caller draws its own. have=false gives the flat outline of something not yet found.
+   ids: those in FINDS (ngplus.js); 'fish:'+a slug of the fish's name, e.g. 'fish:ornate-wrasse' (reef.js), and
+   'fish:crab'. Flowers, carnations included, stay with drawIcon; hats with drawHat; shells with drawShell.
+   Every picture is a portrait of a model: the island's own where there is one, else one made here.
+   ART holds id -> [make(), light]: make builds the model, turned as it should be seen. */
+const ART={};
+{const G=()=>new T.Group();
+/* turn a model to show it: nodded forward by rx, then turned by ry */
+const pose=(o,rx=.25,ry=-.5)=>{const g=G(),h=G();h.add(o);h.rotation.y=ry;g.add(h);g.rotation.x=rx;return g};
+/* a copy of something on the island, stood upright at the middle, without its soft shadow */
+const copy=src=>{const c=src.clone(true),drop=[];c.visible=true;c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.set(1,1,1);
+c.traverse(o=>{if(o.isSprite||o.userData.ao||(o.material&&o.material.map===aoT))drop.push(o)});drop.forEach(o=>o.parent.remove(o));return c};
+const add=(g,geo,m,x=0,y=0,z=0)=>{const o=M(geo,m);o.position.set(x,y,z);g.add(o);return o};
+const art=(id,make,light)=>{ART[id]=[make,light]};
+const ball=(g,r,c,x,y,z,sx=1,sy=1,sz=1)=>{const o=add(g,Sph(r,16,12),L(c),x,y,z);o.scale.set(sx,sy,sz);return o};
+const cyl=(g,r0,r1,h,c,x,y,z,n=20)=>add(g,new T.CylinderGeometry(r0,r1,h,n),L(c),x,y,z);
+const box=(g,w,h,d,c,x,y,z)=>add(g,new T.BoxGeometry(w,h,d),L(c),x,y,z);
+const tube=(g,pts,r,c,n=20)=>add(g,tubeGeo(pts,r,n),L(c));
+const flat=(g,geo,c,x,y,z)=>add(g,geo,L(c,{side:T.DoubleSide}),x,y,z);
+const gold=()=>Ph(0xf2c25c,{shininess:120,specular:0xffffff,emissive:0x664400,emissiveIntensity:.3});
+const puff=(g,list,c)=>list.forEach(([x,y,r])=>ball(g,r,c,x,y,0,1,1,.6));
+
+/* --- rare sights --- */
+art('rainbow',()=>{const g=G();[0xe0584c,0xf2943c,0xf4d040,0x6cc060,0x4a98e0,0x7a64cc].forEach((c,i)=>add(g,new T.TorusGeometry(1-i*.095,.05,10,48,Math.PI),L(c)));
+for(const s of[-1,1])puff(g,[[s*.78,.02,.24],[s*1.02,-.04,.18],[s*.56,-.04,.17]],0xffffff);return g},.9);
+art('star',()=>{const g=G(),s=add(g,starGeo(.42,.14,5,.52),L(0xffd23c,{emissive:0x664400}),.2,.2,0);s.rotation.z=-.25;
+for(const[dx,w,c]of[[0,.13,0xfff0a0],[-.17,.08,0xffc860],[.17,.07,0xff9ac0]])tube(g,[[.1+dx*.5,.1-dx*.6,-.05],[-.25+dx,-.2-dx,-.05],[-.7+dx,-.55-dx*.7,-.05]],w*.35,c);
+for(const[x,y,r]of[[-.35,.45,.08],[.62,-.3,.1],[-.75,0,.055]])add(g,starGeo(r,.04),B(0xfff6d0),x,y,0);return pose(g,.1,-.2)});
+art('moon',()=>{const g=G();ball(g,.62,0xf4f0d8,0,0,0);for(const[x,y,r]of[[-.2,.22,.14],[.24,.05,.1],[.02,-.28,.17],[-.34,-.12,.07],[.22,.34,.06]]){const z=Math.sqrt(.385-x*x-y*y);const o=ball(g,r,0xd6d0b8,x,y,z-.005);o.scale.z=.12;o.lookAt(x*2,y*2,z*2)}
+for(const[x,y,r]of[[-.82,.42,.1],[.8,-.36,.13],[.72,.55,.065]])add(g,starGeo(r,.05,4,.35),B(0xffe27a),x,y,0);return g},.95);
+art('snow',()=>{const g=G(),m=L(0xbfe4ff),bar=(x0,y0,a,len,w)=>{const o=add(g,new T.CylinderGeometry(w,w,len,7),m,x0+Math.cos(a)*len/2,y0+Math.sin(a)*len/2,0);o.rotation.z=a-Math.PI/2;add(g,Sph(w*1.5,8,6),L(0xffffff),x0+Math.cos(a)*len,y0+Math.sin(a)*len,0)};
+for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/2;bar(0,0,a,.72,.055);for(const[t,l]of[[.32,.24],[.52,.16]])for(const s of[-1,1])bar(Math.cos(a)*t,Math.sin(a)*t,a+s*.9,l,.036)}
+add(g,new T.CylinderGeometry(.16,.16,.1,6).rotateX(Math.PI/2),L(0xffffff),0,0,0);return pose(g,.15,-.25)});
+art('turtle',()=>pose(copy(TURTLE.g),.75,-.65),.95);
+art('opal',()=>{const b=mkButterfly('blue',.5);b.flutter(.1,.3,false);const g=copy(b.g);g.traverse(m=>{if(m.isMesh){m.material=m.material.clone();if(m.material.emissive)m.material.emissive.setHex(0x14385c)}});return pose(g,1.05,.45)});
+art('robin',()=>pose(copy(robin),.2,-.85));
+/* a ring of red toadstools with the pansy's little face of petals in the middle */
+art('ring',()=>{const g=G();cyl(g,1,1.04,.08,0x86b04e,0,-.04,0,32);for(let i=0;i<9;i++){const a=i/9*Math.PI*2,x=Math.sin(a)*.76,z=Math.cos(a)*.76,s=.85+(i%3)*.13;
+cyl(g,.05*s,.075*s,.22*s,0xfbf2dc,x,.11*s,z,10);const c=add(g,new T.SphereGeometry(.17*s,16,8,0,Math.PI*2,0,Math.PI*.5),L(0xd8483a),x,.2*s,z);c.scale.y=.8;
+for(let k=0;k<4;k++){const b=k*1.7+i;ball(g,.028*s,0xfff6e6,x+Math.sin(b)*.1*s,.305*s,z+Math.cos(b)*.1*s,1,.5,1)}}
+const sp=SPI.pansy,h=G();h.add(M(sp.sg,stemM));const hd=G();hd.add(M(sp.hg,sp.pm));hd.position.y=sp.hy;hd.rotation.x=sp.tilt;h.add(hd);h.scale.setScalar(1.1);g.add(h);return pose(g,.55,0)},.9);
+art('cat',()=>{catPose(0);catEyes.scale.y=1;/* never caught mid-blink */return pose(copy(catG),.2,-.7)},1.05);
+art('fish',()=>{const was=fishA.visible,at=fishA.position.clone(),r=fishA.rotation.y;fishA.visible=true;fishA.position.set(0,.93,.12);fishA.rotation.y=1.25;const o=copy(fishG);fishA.visible=was;fishA.position.copy(at);fishA.rotation.y=r;return pose(o,.3,.35)},.9);
+
+/* --- garden visitors --- */
+const guest=id=>GUESTS.find(v=>v.id===id);
+art('butterflies',()=>{const g=G();[['fritillary',-.4,.22,.34,.2],['blue',.42,.02,.28,-.35],['brimstone',-.05,-.42,.26,.5]].forEach(([k,x,y,s,r])=>{const b=mkButterfly(k,s);b.flutter(.1,.4,false);const o=pose(copy(b.g),1.15,r);o.position.set(x,y,0);g.add(o)});return g});
+art('bees',()=>{const g=G();[[-.42,.2,1.25,-.7],[.45,.3,.95,.6],[.12,-.36,1.1,-.35]].forEach(([x,y,s,r])=>{const m=copy(bee.g),o=pose(m,.45,r);o.scale.setScalar(s);o.position.set(x,y,0);g.add(o)});return g},.95);
+art('moths',()=>{const g=G();[[-.3,.2,.4,.25],[.38,-.22,.3,-.4]].forEach(([x,y,s,r])=>{const b=mkButterfly('white',s);b.flutter(.1,.5,false);const o=pose(copy(b.g),1.15,r);o.position.set(x,y,0);g.add(o)});
+add(g,moonGeo(.22,.06),B(0xffe27a),.42,.42,-.1);return g},.92);
+art('frog',()=>pose(copy(guest('frog').g),.3,-.45));
+art('bunny',()=>pose(copy(guest('bunny').b),.18,-.5),.95);
+art('squirrel',()=>{const s=mkSquirrel('grey');s.set(-.3);s.live(0,2.3,false);return pose(copy(s.g),.15,-.75)});
+art('hedgehog',()=>pose(copy(guest('hedgehog').b),.32,-.85));
+/* head up and alert, whatever it happens to be doing on the pond */
+art('duck',()=>{const a=duckNeck.rotation.x;duckNeck.rotation.x=0;duckBend({head:[0,0,0]});const o=copy(duckG);duckNeck.rotation.x=a;
+const g=new T.Group();g.add(o);o.traverse(m=>{if(m.isMesh)m.geometry=m.geometry.clone()});duckBend({head:[a,0,0]});return pose(g,.22,-.75)},.9);
+
+/* --- games and wins --- */
+art('golf',()=>{const g=G();cyl(g,.75,.8,.1,0x6fae52,0,-.05,0,32);const e=ball(g,.24,0xfff4dc,-.22,.27,.1,1,1.3,1);e.rotation.z=.12;
+for(const[a,y,c]of[[0,.3,0xe8667a],[.7,.42,0x4a78d4],[-.65,.2,0xf2a63c],[.35,.14,0x5cb06c]])ball(g,.05,c,-.22+Math.sin(a)*.22,y,.1+Math.cos(a)*.22,1,1,.45);
+cyl(g,.022,.022,1,0xfbf6ee,.34,.5,-.12,8);const f=new T.Shape();f.moveTo(0,0);f.lineTo(.42,-.13);f.lineTo(0,-.28);flat(g,new T.ShapeGeometry(f),0x3f9a5c,.35,.99,-.12);return pose(g,.3,-.2)},.9);
+const appleShape=()=>appleGeo();
+const leafOn=(g,x,y,z,s,rz,c=0x6c9a44)=>{const l=ball(g,.12*s,c,x,y,z,1.7,.55,.3);l.rotation.z=rz;return l};
+art('apples',()=>{const g=G();add(g,appleShape(),VC());tube(g,[[0,.25,0],[.02,.4,0],[.08,.48,0]],.025,0x6a4428);leafOn(g,.2,.42,0,1,.4);ball(g,.07,0xfff4e8,-.2,.12,.36,1,1.5,.3).rotation.z=-.5;
+for(const[x,s]of[[-.58,.13],[.56,.1],[.66,.06]])ball(g,s,0x7ac0e8,x,-.3+s,.1);return pose(g,.2,-.2)},.9);
+art('pumpkin',()=>{const g=G();add(g,pumpkinGeo(),VC());
+const face=(pts,c)=>{const s=new T.Shape();pts.forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x,y));const m=add(g,new T.ShapeGeometry(s),B(c,{side:T.DoubleSide}));const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,Math.sqrt(Math.max(0,.6*.6-x*x-y*y*.6))+.005)}};
+for(const s of[-1,1])face([[s*.09,.05],[s*.2,.2],[s*.31,.05]],0xffe27a);face([[-.3,-.08],[-.15,-.13],[-.08,-.08],[0,-.14],[.08,-.08],[.15,-.13],[.3,-.08],[.17,-.25],[0,-.29],[-.17,-.25]],0xffe27a);return pose(g,.2,-.15)},.9);
+art('frogs',()=>{const g=G();[[-.5,0,.9,.5],[0,.24,1.05,0],[.5,0,.9,-.5]].forEach(([x,y,s,r])=>{const f=copy(guest('frog').g);f.scale.setScalar(s);f.position.set(x*1.1,y,y?-.3:0);f.rotation.y=r;g.add(f)});
+for(const[x,y]of[[-.55,.85],[.6,.9]]){ball(g,.07,0x4a3a2c,x,y,0,1.25,.95,.7);cyl(g,.015,.015,.3,0x4a3a2c,x+.075,y+.15,0,6);const t=ball(g,.05,0x4a3a2c,x+.12,y+.27,0,1.4,.7,.5);t.rotation.z=-.5}return pose(g,.3,0)});
+art('maypole',()=>{const g=G(),was=mpWrap.scale.y;mpWrap.scale.y=1;g.add(copy(maypole));mpWrap.scale.y=was;const cs=[0xe8845f,0xf2c25c,0x6f94d6,0xeea0b8];
+for(let i=0;i<8;i++){const a=i/8*Math.PI*2,x=Math.sin(a),z=Math.cos(a);tube(g,[[x*.17,4.95,z*.17],[x*1.1,3,z*1.1],[x*2,.5,z*2]],.09,cs[i%4],14)}return pose(g,.2,.2)},.9);
+art('fair',()=>{const g=G(),blue=0x3a68d4;for(const s of[-1,1]){const sh=new T.Shape();sh.moveTo(-.13,0);sh.lineTo(.13,0);sh.lineTo(.13,-.7);sh.lineTo(0,-.57);sh.lineTo(-.13,-.7);flat(g,new T.ShapeGeometry(sh),s<0?0x3058b8:0x4a80e0,s*.14,-.12,-.05).rotation.z=s*.28}
+for(let i=0;i<18;i++){const a=i/18*Math.PI*2;ball(g,.12,i%2?0x5a90ec:blue,Math.cos(a)*.38,.1+Math.sin(a)*.38,0,1,1,.35)}
+add(g,new T.CylinderGeometry(.36,.36,.09,32).rotateX(Math.PI/2),L(0x2a4ca8),0,.1,.02);add(g,new T.CylinderGeometry(.29,.29,.04,32).rotateX(Math.PI/2),L(0xfbf4e2),0,.1,.07);
+add(g,starGeo(.2,.04),gold(),0,.1,.09);return pose(g,.1,-.2)},.9);
+art('crumble',()=>{const g=G();add(g,turnedGeo([[.001,-.02,0xb8483a],[.5,-.02,0xb8483a],[.66,.26,0xd8604c],[.72,.28,0xf4e8d8],[.69,.32,0xf4e8d8],[.62,.28,0x8a2c50],[.001,.28,0x8a2c50]],{seg:48}),VC());
+for(let i=0;i<170;i++){const a=i*2.39996,r=.6*Math.sqrt((i+.5)/170),fruit=i%23===7;const o=add(g,new T.IcosahedronGeometry(fruit?.07:.05+(i%4)*.012,0),L(fruit?(i%2?0x4a2458:0xc23048):[0xe8b058,0xf0c474,0xd89840,0xf6d890][i%4],{flatShading:true}),Math.sin(a)*r,.31+.1*(1-r*r/.36)+(i%3)*.012,Math.cos(a)*r);o.rotation.set(i,i*2,0)}
+for(const x of[-.3,.05,.36])tube(g,[[x,.55,0],[x-.06,.7,0],[x+.04,.83,0],[x-.02,.97,0]],.018,0xfbf8f0);return pose(g,.6,-.3)},.9);
+art('picnic',()=>{const g=G();for(let i=0;i<5;i++)for(let j=0;j<5;j++)box(g,.3,.03,.3,(i+j)%2?0xfbf0e0:0xd8584c,-.6+i*.3,-.015,-.6+j*.3);
+const w=0xb8834c,d=0x8a5c30;add(g,turnedGeo([[.001,0,d],[.34,0,d],...plait([.36,.02],[.44,.36],5,w,d),[.47,.38,d],[.45,.42,w],[.4,.38,d],[.001,.34,d]],{seg:64,col:weaveCol}),VC(),-.1,0,-.05).scale.z=.75;
+add(g,new T.TorusGeometry(.34,.045,8,32,Math.PI),L(d),-.1,.4,-.05);const a=add(g,appleShape(),VC(),.45,.2,.3);a.scale.setScalar(.5);
+const bread=ball(g,.14,0xe0a85c,-.22,.42,.03,1.7,.9,1);bread.rotation.z=.35;const jug=picnicSpread().children.pop();jug.position.set(.15,.34,-.05);g.add(jug);return pose(g,.45,-.35)},.9);
+art('stream',()=>{const g=G(),b=mkBeaver();cyl(g,.8,.8,.04,0x58b0e0,0,-.04,0,32);for(const[y,z,r,x]of[[.07,.5,.09,0],[.07,.3,.1,.05],[.21,.42,.075,-.08]]){const l=cyl(g,r,r,1,0x8a5a34,x,y,z,10);l.rotation.z=Math.PI/2;for(const s of[-1,1]){const e=cyl(g,r*.7,r*.7,.02,0xe0b878,x+s*.505,y,z,10);e.rotation.z=Math.PI/2}}
+const o=copy(b.g);o.position.set(0,.02,-.15);o.scale.setScalar(1.1);o.rotation.y=-.55;g.add(o);return pose(g,.38,0)},.95);
+art('tooth',()=>{const h=copy(GUS.hats.cap);h.rotation.z=-.1;return pose(h,.28,-.8)},.9);
+
+/* --- secrets --- */
+art('cave',()=>{const g=G(),crG=crystalGeo(.19,.66),ms=[0x8ce8ff,0xc8a0ff,0xa0f0e0].map(c=>Ph(c,{shininess:120,specular:0xffffff,emissive:shade(c,.25)}));
+for(let i=0;i<9;i++){const a=i*2.4,r=.12+i*.055,rock=add(g,new T.DodecahedronGeometry(.16+(i%3)*.04,0),L(0x6a6480,{flatShading:true}),Math.sin(a)*r,.02,Math.cos(a)*r*.6);rock.rotation.set(i,i,0)}
+[[0,1.15,1,0,0],[-.3,.75,.8,.45,1],[.3,.82,.8,-.4,2],[-.12,.48,.55,.9,0],[.18,.46,.55,-.95,1]].forEach(([x,h,w,t,c])=>{const o=add(g,crG,ms[c],x,0,0);o.scale.set(w,h/.66,w);o.rotation.z=t});return pose(g,.3,-.2)},.85);
+art('walled',()=>{const g=G(),st=[0xb8ac98,0xa89a84,0xc8beaa],ivy=[0x4f7040,0x74ac4c].map(c=>L(c,{side:T.DoubleSide}));
+const stone=(x,y,z,i,sx,sy,sz)=>{const o=add(g,new T.DodecahedronGeometry(1,0),L(st[i%3],{flatShading:true}),x,y,z);o.scale.set(sx,sy,sz);o.rotation.set((i%3)*.14,i*1.9,(i%5)*.07);return o};
+for(const s of[-1,1])for(let y=0;y<6;y++)stone(s*.62,.14+y*.22,0,y+(s>0),.2,.14,.2);
+for(let i=0;i<=8;i++){const a=i/8*Math.PI;stone(Math.cos(a)*.62,1.38+Math.sin(a)*.46,0,i,.17,.13,.2).rotation.z=a-Math.PI/2}
+[[-.66,.35,1],[-.7,.85,1.25],[-.58,1.45,1.1],[-.28,1.86,1.2],[.12,1.92,.95],[.46,1.72,1.1],[.7,1.2,.8],[.64,.3,.75]].forEach(([x,y,k],i)=>{const o=add(g,ivyGeo(),ivy[i%2],x,y,.22);o.rotation.y=Math.PI/2;o.scale.setScalar(k);if(i%3===1)ball(g,.055,i%2?0xf2769c:0xfff0f4,x+.05,y+.02,.33)});
+return pose(g,.15,-.3)},.9);
+art('reef',()=>{const g=G(),red=0xe0563c,br=(p,a,len,r,n)=>{const q=[p[0]+Math.sin(a)*len,p[1]+Math.cos(a)*len,p[2]];tube(g,[p,q],r,red,2);ball(g,r*1.25,n?red:0xfff0e8,...q);if(n){br(q,a-.55,len*.8,r*.75,n-1);br(q,a+.55,len*.8,r*.75,n-1)}};
+br([-.28,0,0],-.12,.34,.075,3);for(const[x,h]of[[.34,.62],[.56,.4],[.18,.3]]){cyl(g,.12,.085,h,0xf0b428,x,h/2,.05,12);const o=add(g,new T.CircleGeometry(.085,12).rotateX(-Math.PI/2),B(0x6a4a10),x,h+.002,.05)}
+ball(g,.3,0xa88a4c,.05,.02,.2,1.3,.55,1);for(const[x,y,s]of[[-.6,.75,.1],[.55,.95,.075],[.38,1.2,.05]])add(g,new T.TorusGeometry(s,s*.18,8,24),B(0x9ad8ff),x,y,0);
+ball(g,1,0xf4e0a0,0,-.06,.05,.82,.09,.5);return pose(g,.3,0)},.9);
+art('key',()=>{const g=keyModel(Ph(0xb4682c,{shininess:60,specular:0x886040}));
+for(const[x,y]of[[.05,.05],[-.52,.23],[.4,-.04],[-.3,-.16]])ball(g,.035,0x7a3c1c,x,y,.07,1,.8,.5);const o=pose(g,.1,-.3);o.rotation.z=.5;const w=G();w.add(o);return w});
+art('chest',()=>{const g=G(),{box,lid}=chestModel(L(0x9a6236,{side:T.DoubleSide}));g.add(box);lid.rotation.x=-1.9;
+const h=copy(GUS.hats.captain);h.scale.setScalar(.82);h.position.set(0,.56,.06);h.rotation.y=-.35;g.add(h);return pose(g,.38,-.45)},.9);
+art('stash',()=>{const g=G(),stone=[0x9b978a,0x857f74];[[0,.13,.52],[.04,.36,.4],[-.03,.56,.35],[.02,.74,.38]].forEach(([x,y,r],i)=>{const o=add(g,new T.DodecahedronGeometry(1,0),L(stone[i%2],{flatShading:true}),x,y,0);o.scale.set(r,i?.14:.2,r);o.rotation.y=i*1.3});
+cyl(g,.4,.38,.07,0x6f9a4c,0,.89,0,14);const{nest}=nestModel();nest.position.y=.91;nest.scale.setScalar(.95);g.add(nest);
+add(g,starGeo(.12,.03,4,.3),B(0xfff6c0),.36,1.35,.1);return pose(g,.34,0)},.9);
+art('burrows',()=>{const g=G();cyl(g,1,1.04,.1,0x86b04e,0,-.05,0,32);g.add(moundModel().g);
+for(const[x,z]of[[-.66,-.5],[.72,-.34]]){cyl(g,.014,.014,.34,0x4f8a3c,x,.17,z,6);for(let i=0;i<5;i++){const a=i*1.256;ball(g,.06,0xffffff,x+Math.cos(a)*.07,.35,z+Math.sin(a)*.07,1,.4,1)}ball(g,.04,0xf4b420,x,.37,z)}return pose(g,.65,0)},.9);
+art('sue',()=>pose(copy(sueModel()),.15,-.4));
+art('painting',()=>pose(easelModel(),.1,-.35),.9);
+art('spell',()=>{const g=G(),o=copy(GUS.hats.wizard);o.position.set(0,0,0);g.add(o);
+const wand=cyl(g,.035,.045,1,0x6a4428,.78,.35,.2,8);wand.rotation.z=-.55;add(g,starGeo(.17,.07),B(0xffe27a),1.05,.8,.18);
+for(const[x,y,r,c]of[[-.75,.9,.11,0xfff0a0],[.55,1.15,.08,0x9ad8ff],[-.6,.25,.07,0xeea0b8],[1.3,.45,.06,0xffe27a]])add(g,starGeo(r,.04,4,.3),B(c),x,y,.2);return pose(g,.2,0)},.9);
+
+/* --- Magnús's games: his console, with the game on its screens --- */
+/* a box with rounded corners, from z=0 forward */
+const slab=(w,h,d,r)=>{const q=new T.Shape(),x=w/2,y=h/2;q.moveTo(-x+r,-y);q.lineTo(x-r,-y);q.quadraticCurveTo(x,-y,x,-y+r);q.lineTo(x,y-r);q.quadraticCurveTo(x,y,x-r,y);q.lineTo(-x+r,y);q.quadraticCurveTo(-x,y,-x,y-r);q.lineTo(-x,-y+r);q.quadraticCurveTo(-x,-y,-x+r,-y);
+return new T.ExtrudeGeometry(q,{depth:d,bevelEnabled:false,curveSegments:8})};
+const held=(draw,k=1)=>()=>{const g=G(),shell=0x3f6fb5,scr=[0,1].map(()=>{const c=document.createElement('canvas');c.width=GW*k;c.height=GH*k;return c});draw(...scr.map(c=>{const x=c.getContext('2d');x.scale(k,k);return x}),2.1);
+const half=(y,rx,i)=>{const h=G();h.position.set(0,y,0);h.rotation.x=rx;g.add(h);add(h,slab(1.2,.82,.12,.1),L(shell),0,0,-.06);
+const tx=new T.CanvasTexture(scr[i]);if(k===1)tx.magFilter=T.NearestFilter;box(h,i?.8:.92,i?.6:.68,.02,0x22242c,0,0,.07);add(h,new T.PlaneGeometry(i?.73:.84,i?.53:.61),B(0xffffff,{map:tx}),0,0,.083);return h};
+half(.4,.12,0);const low=half(-.44,-.45,1);box(low,.13,.045,.03,0x22242c,-.5,.04,.08);box(low,.045,.13,.03,0x22242c,-.5,.04,.08);
+for(const[x,y,c]of[[.5,.12,0xe0564a],[.5,-.04,0xf2c25c]])add(low,new T.CylinderGeometry(.048,.048,.04,14).rotateX(Math.PI/2),L(c),x,y,.08);
+const hinge=cyl(g,.065,.065,1.05,0x2f558f,0,-.02,-.02,14);hinge.rotation.z=Math.PI/2;return pose(g,.2,-.35)};
+art('germ',held(drawGermWar),.9);art('feast',held(drawFeast,3),.9);art('fp64',held(drawSelf),.9);
+
+/* --- feathers and Professor Hoot's school --- */
+const feather=(c,dk,tip)=>()=>{const g=G(),vane=petal(1.3,.46,(u,v)=>{const bar=Math.floor((u*11-Math.abs(v)*2.2)+20)%3===0;return u>.82?tip:Math.abs(v)<.09?dk:bar?mix(c,dk,.42):c},{shape:'point',curl:-.14,cup:.14,nu:28}),p=vane.attributes.position;
+/* a couple of nicks in the edge, where the barbs have parted */
+for(let i=0;i<p.count;i++){const u=p.getX(i)/1.3,z=p.getZ(i);if((Math.abs(u-.42)<.03&&z>.1)||(Math.abs(u-.64)<.03&&z<-.08))p.setZ(i,z*.45)}vane.computeVertexNormals();
+add(g,vane.rotateX(Math.PI/2).translate(-.6,0,0),L(0xffffff,{vertexColors:true,side:T.DoubleSide}),0,0,.01);tube(g,[[-.86,-.015,.03],[-.5,0,.035],[.1,-.03,.04],[.62,-.15,.04]],.02,0xfbf4e4);
+for(let i=0;i<6;i++){const s=i%2?1:-1;tube(g,[[-.58+i*.018,0,.02],[-.66+i*.02,s*(.07+i*.008),.02],[-.7+i*.02,s*(.14+(i%3)*.02),.02]],.009,mix(c,0xffffff,.5),6)}
+const o=pose(g,.1,-.15);o.rotation.z=.72;const w=G();w.add(o);return w};
+art('feather-robin',feather(0xd8583a,0x6a3020,0xf0a060));art('feather-pigeon',feather(0x8a94a8,0x3a4258,0x6aa890),.95);art('feather-duck',feather(0xf4f2ec,0xbcb4a4,0xffffff),.9);art('feather-owl',feather(0x9a7a5a,0x4a3424,0xd8c0a0),.95);
+art('grad',()=>{const g=G(),o=copy(HOOT.g);g.add(o);const cap=0x2a2438;cyl(g,.27,.3,.17,cap,0,1.5,0,20);box(g,.74,.055,.74,cap,0,1.61,0).rotation.y=.5;ball(g,.045,0xf2c25c,0,1.65,0);
+tube(g,[[0,1.66,0],[.3,1.66,.12],[.4,1.5,.16],[.41,1.34,.16]],.016,0xf2c25c);cyl(g,.035,.055,.12,0xf2c25c,.41,1.29,.16,8);return pose(g,.15,-.35)},.95);
+
+/* --- fish of the reef: each from its own shape and coat --- */
+const slug=n=>n.toLowerCase().replace(/[^a-z]+/g,'-');
+for(const k of FISH){const id='fish:'+slug(k.n);if(!ART[id])art(id,()=>pose(M(fishGeo(k.len*1.3,k.deep,k.coat,k.tail,k.fin),fishM),.12,Math.PI/2-.35),.92)}
+art('fish:crab',()=>pose(copy(crabs[0].g),.55,-.25),.95)}
+
+function drawArt(cv,id,have=true){const a=ART[id];if(!a)return false;drawModel(cv,'art:'+id,a[0],!have,a[1]);return true}
+/* on the Finds page something not yet found stays a question mark, so its outline gives nothing away */
+{const before=findIcon;findIcon=(c,f,have)=>{if(!have||!drawArt(c,f[0]))before(c,f,have)}}
+/* draw what has been found one at a time while the player stands still, so the Finds page opens without a stall */
+{let wait=3;const tried=new Set(),spare=document.createElement('canvas');spare.width=spare.height=104;
+perFrame.push(dt=>{wait-=dt;if(wait>0||!S.ng||mode!=='play'||Math.hypot(pl.vx,pl.vz)>.05)return;wait=.4;
+const f=FINDS.find(f=>notes()[f[0]]&&ART[f[0]]&&!tried.has(f[0]));if(f){tried.add(f[0]);try{drawArt(spare,f[0])}catch(e){console.error(e)}}})}
+
+/* ===== Magnús's bug study: one spring he sinks a pitfall trap (a jam jar in the ground, under a slate roof) in
+   the rockery on The Hill. Whoever is playing checks it on three different mornings, names what fell in and lets
+   it all go, then Magnús reads out his findings.
+   S.q.bugs={s:1 trap set, 2 and 3 one and two hauls in, 4 all three in, 5 written up; d: day of the last visit;
+   g:1 if the glow-worm has been seen} ===== */
+{const study=()=>S.q.bugs||{},T_={x:HILL.x-3.7,z:HILL.z+1.9};
+const Y=groundAt(T_.x,T_.z,0),TOP=Y+.16;
+{const before=clearOf;clearOf=(x,z,pad)=>Math.hypot(x-T_.x,z-T_.z)>pad+1&&before(x,z,pad)}
+
+/* --- the trap --- */
+const trap=new T.Group(),lid=new T.Group(),jar=new T.Group();trap.position.set(T_.x,TOP,T_.z);trap.visible=false;scene.add(trap);trap.add(jar);
+{const soil=L(0x7a5a3c,{map:sandT}),stone=L(0xc8c0b0,{map:rockT});
+prop(jar,new T.CylinderGeometry(.56,.74,.5,24),soil,0,-.255,0);
+prop(jar,new T.CircleGeometry(.36,28).rotateX(-Math.PI/2),L(0x4a3626),0,.006,0);
+prop(jar,new T.TorusGeometry(.37,.028,8,36).rotateX(Math.PI/2),Ph(0xd8f0f8,{shininess:140,specular:0xffffff}),0,.03,0);
+/* a dead leaf to hide under */
+const leaf=prop(jar,Sph(.11,10,6),L(0xa87838),-.15,.02,-.14);leaf.scale.set(1.3,.12,.75);leaf.rotation.y=.7;
+for(const[x,z,r]of[[.02,.49,.085],[.46,-.18,.075],[-.3,-.4,.095]]){prop(lid,new T.DodecahedronGeometry(r,0),stone,x,.08,z).scale.y=1.1}
+const slate=prop(lid,new T.CylinderGeometry(.5,.53,.06,7),L(0x7d8494,{map:rockT}),.02,.19,0);slate.rotation.z=.05;
+trap.add(lid);shad(trap,true);weld(lid)}
+
+/* --- what falls in. Every creature is built facing +z and about .2 long, so it shows on a phone --- */
+const shine=c=>Ph(c,{shininess:110,specular:0xaaaaaa});
+const rodGeo=new T.CylinderGeometry(1,1,1,5),ballGeo=Sph(1,12,9);/* every leg and body is one of these, stretched */
+function mkBug(kind){const g=new T.Group(),dark=shine(0x1c1620);
+const blob=(m,r,x,y,z,sx=1,sy=1,sz=1)=>{const o=prop(g,ballGeo,m,x,y,z);o.scale.set(r*sx,r*sy,r*sz);return o};
+const stick=(m,x0,y0,z0,x1,y1,z1,r=.008)=>{const a=new T.Vector3(x0,y0,z0),b=new T.Vector3(x1,y1,z1),o=prop(g,rodGeo,m,0,0,0);o.scale.set(r,a.distanceTo(b),r);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.sub(a).normalize())};
+const legs=(m,n,len,from,to,r)=>{for(const s of[-1,1])for(let i=0;i<n;i++){const z=lerp(from,to,n>1?i/(n-1):0),out=(i/(n-1||1)-.5)*len*.9;stick(m,s*.02,.04,z,s*len*.6,.06,z+out*.4,r);stick(m,s*len*.6,.06,z+out*.4,s*len,.006,z+out,r)}};
+const feelers=(m,z,len=.07)=>{for(const s of[-1,1])stick(m,s*.02,.06,z,s*.07,.09,z+len,.005)};
+if(kind==='beetle'||kind==='bloody'||kind==='chafer'){const m=shine({beetle:0x34206a,bloody:0x17131c,chafer:0x2fa050}[kind]),fat=kind==='beetle'?.85:1.15;
+ blob(m,.085,0,.065,-.03,fat,.65,1.25);blob(m,.05,0,.06,.08,1.15,.7,.85);blob(dark,.033,0,.055,.135);stick(shine(kind==='chafer'?0xa8e090:0x9070e0),0,.121,-.11,0,.121,.035,.004);
+ legs(dark,3,.14,.07,-.06);feelers(dark,.15);if(kind==='bloody')blob(shine(0xe02828),.024,0,.04,.172)}
+else if(kind==='louse'){const m=L(0x8b8d9c),e=L(0x62646f);for(let i=0;i<6;i++){const k=1-Math.abs(i-2.5)*.14;blob(i%2?m:e,.058*k,0,.035,i*.033-.085,1.2,.75,.55)}legs(e,5,.09,.07,-.07,.006);feelers(e,.085,.04)}
+else if(kind==='millipede'||kind==='centipede'){const c=kind==='centipede',m=shine(c?0xe07a28:0x2a2430),n=13;
+ for(let i=0;i<n;i++){const z=.14-i*.024,x=Math.sin(i*.55)*.04;blob(m,c?.025:.028,x,.032,z,c?1.2:1,.8,1);for(const s of[-1,1])stick(c?m:dark,x,.028,z,x+s*(c?.07:.038),.004,z-(c?.02:0),c?.006:.004)}
+ feelers(m,.15,c?.09:.04)}
+else if(kind==='coach'){blob(dark,.042,0,.055,.02,1,.7,1.5);blob(dark,.036,0,.055,.1);for(let i=0;i<5;i++)blob(dark,.032-i*.003,0,.055+i*i*.008,-.04-i*.03+i*i*.003);legs(dark,3,.12,.07,-.02);
+ for(const s of[-1,1])stick(dark,s*.015,.05,.125,s*.045,.05,.17,.009);feelers(dark,.12)}
+else if(kind==='spider'){const m=L(0x7a5636),d=L(0x4a3220);blob(m,.06,0,.065,-.055,.95,.8,1.2);blob(d,.043,0,.06,.04);stick(L(0xe0c8a0),0,.114,-.11,0,.114,-.01,.006);
+ legs(d,4,.16,.075,0,.009);for(const s of[-1,1])blob(shine(0x0c0808),.013,s*.018,.085,.072)}
+else{/* glow-worm */const m=L(0x6a4c38);for(let i=0;i<6;i++)blob(m,.032,0,.035,.09-i*.033,1.1,.7,.8);legs(m,3,.07,.09,.04,.005);
+ const lamp=B(0xd8ff70);blob(lamp,.04,0,.037,-.11,1.1,.75,1.1);const halo=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xc8ff60,transparent:true,opacity:.85,depthWrite:false,blending:T.AdditiveBlending}));halo.position.set(0,.06,-.11);halo.scale.setScalar(.34);g.add(halo)}
+g.scale.setScalar(1.15);return g}
+
+/* one haul a visit: who is in the jar, the one to be named, the clue, three guesses (the first is right) and
+   what the notebook says */
+const HAULS=[
+ {in:['beetle','louse','millipede','louse'],clue:'A long black walker with a purple shine all round the edges. It is in a great hurry.',names:['Violet ground beetle','Plum beetle','Very small car'],
+  note:'Violet ground beetle! It hunts slugs at night. Also two woodlice and a millipede, who did not have a thousand legs. You counted.'},
+ {in:['coach','spider','louse'],clue:'Thin and black. When your nose gets close, it curls its tail up over its back and opens its jaws.',names:["Devil's coach horse",'Pocket scorpion','Cross earwig'],
+  note:"Devil's coach horse! All show: it only wants to look enormous. Also a wolf spider, who carries no web and chases dinner on foot."},
+ {in:['bloody','chafer','centipede'],clue:'Round, slow and black. It has dribbled a bright red drop from its mouth, to tell you off.',names:['Bloody-nosed beetle','Jam beetle','Vampire beetle'],
+  note:'Bloody-nosed beetle! The red is only for frightening birds. Also a shiny green rose chafer, and a centipede who left first.'}];
+
+/* the creatures in the jar: each wanders in its own patch, and runs for it when let out */
+let crowd=[],fleeing=-1,peeking=false;
+const clear=()=>{crowd.forEach(c=>jar.remove(c.g));crowd=[];fleeing=-1};
+function fill(kinds){clear();crowd=kinds.map((k,i)=>{const g=mkBug(k),a=i/kinds.length*Math.PI*2+.6,r=kinds.length>1?.19:0;jar.add(g);return{g,x:Math.sin(a)*r,z:Math.cos(a)*r,a,i,glow:k==='glow'}})}
+function moveBugs(dt){if(fleeing>=0)fleeing+=dt;for(const c of crowd){const t=now*(.7+c.i*.13)+c.i*2;
+ if(fleeing>=0){const d=Math.max(0,fleeing-c.i*.18)*.75;c.g.position.set(c.x+Math.sin(c.a)*d,.012-Math.max(0,d-.45)*.5,c.z+Math.cos(c.a)*d);c.g.rotation.y=c.a;c.g.visible=d<1}
+ else{c.g.position.set(c.x+Math.sin(t)*.035,.012,c.z+Math.cos(t*1.3)*.035);c.g.rotation.y=c.a+2.2+Math.sin(t*.8)*.9}}}
+
+/* --- looking in --- */
+const V=(x,y,z)=>new T.Vector3(x,y,z),STAND={x:T_.x+.1,z:T_.z-1.3};
+const view={p:V(T_.x-2.1,TOP+2.5,T_.z+.1),l:V(T_.x-.8,TOP-.1,T_.z)};
+function shut(){peeking=false;camOv=null;cat.scene=null;clear();lid.position.set(0,0,0)}
+async function look(){const b=S.q.bugs;tgt=null;pl.vx=pl.vz=0;
+ if(b.d>=S.day){sfx.pop();return narrate(pickOne(['Nothing new under the slate yet. A good trap needs a night.','Just the leaf. Bugs do their walking after bedtime. Try again tomorrow.','Empty for now. Magnús says science is mostly waiting.']))}
+ const h=HAULS[b.s-1],glow=isNight()&&!b.g;mode='busy';peeking=true;pl.x=STAND.x;pl.z=STAND.z;pl.y=groundAt(STAND.x,STAND.z,0);pl.ang=Math.atan2(T_.x-pl.x,T_.z-pl.z);
+ fill(glow?[...h.in,'glow']:h.in);camOv=view;
+ /* Erika's cat would sit in the jar, given half a chance */
+ if(S.q.cat)cat.scene={x:T_.x+1.2,z:T_.z-2,ang:-.6};sfx.dig();await wait(.9);sfx.magic();burst(T_.x,TOP+.2,T_.z,[0xfff6d0,0xc8f080],10,{spd:1,up:1.6,life:.7,sz:.7});await wait(.5);
+ if(!peeking)return;
+ const order=[0,1,2].sort(()=>Math.random()-.5),i=await ask('Field notebook',h.clue+' What will you write down?',order.map(k=>h.names[k]));
+ sfx[order[i]?'hmph':'ok']();
+ await say([['Field notebook',(order[i]?'Hmm. You check the picture in the book. ':'Spot on. ')+h.note]].concat(glow?[['','And something is shining under the leaf, small and green. A glow-worm! You would never have seen that by day.']]:[]));
+ endTalk();mode='busy';if(glow)b.g=1;
+ fleeing=0;sfx.pop();await wait(1.7);
+ b.s++;b.d=S.day;save(true);shut();mode='play';
+ if(b.s>=4){sfx.fanfare();banner('Study finished!','Take the notebook to Magnús')}else hint(`Everybody out and home safe. That is ${b.s-1} of 3 for the study.`,4)}
+
+spot({x:T_.x,z:T_.z,r:1.4,label:'Look',on:()=>area==='top'&&trap.visible&&!peeking,act:look});
+onSeason.push(()=>{if(peeking)shut()});
+let glint=2;
+perFrame.push(dt=>{const s=study().s;trap.visible=area==='top'&&(peeking||season==='spring'&&s>=1&&s<=3||trapShow);
+ lid.position.x=peeking?Math.min(1.2,lid.position.x+dt*2):0;lid.visible=!peeking||lid.position.x<.9;
+ if(!trap.visible)return;if(crowd.length)moveBugs(dt);
+ /* a glint when there is something new to see */
+ if(!peeking&&mode==='play'&&s>=1&&s<=3&&study().d<S.day){glint-=dt;if(glint<=0){glint=rand(1.8,3);if(Math.hypot(pl.x-T_.x,pl.z-T_.z)<9)burst(T_.x,TOP+.45,T_.z,0xfff0a0,3,{spd:.4,up:1,life:.8,g:0,sz:.8})}}});
+
+/* --- Magnús sets it up, and later reads out what was found --- */
+let trapShow=false,lifted=[];
+/* people in a story stand at sea level, and this one is half way up a hill: lift them on to the grass */
+{const before=animActors;animActors=dt=>{if(inCut)lifted.forEach(A=>A.y=groundAt(A.x,A.z,0));before(dt)}}
+async function bugStart(){const who=S.ng?'Erika':'Gus',back={x:pl.x,z:pl.z,y:pl.y,ang:pl.ang};
+ const cast=[[MAG,1.15,-.2,-1.15],[ERI,-1.2,.6,1.3],[GUS,-1.55,-.8,1]];
+ lifted=cast.map(c=>c[0]).filter(A=>A!==HERO);
+ await storyStart(T_.x,T_.z,[.2,TOP+3.4,5.4],[0,TOP+.3,0],cast,CYAW,[-2.1,.6]);
+ trapShow=true;sfx.dig();burst(T_.x,TOP+.2,T_.z,[0x8a6a48,0x6a5038],20,{spd:1.5,up:2.5,life:.7});
+ await say([[SM,'I am doing a STUDY. On bugs. This is a pitfall trap.'],[SE,'It is one of Mum’s jam jars.'],[SM,'It WAS. Now it is sunk up to its neck. Bugs walk along, and plop.'],
+  [SE,'Does it hurt them?'],[SM,'No. There is a leaf to hide under, and a slate on top so the rain cannot get in. We look every day, and we let them go.'],
+  [SM,`I need three good mornings of bugs. ${who}, you are my field assistant. You have the knees for it.`]]);
+ S.q.bugs={s:1,d:S.day};save(true);banner('A Bug Study!',"Magnús's field assistant");await wait(1);
+ endTalk();heroCut=false;await fadeOut();Object.assign(pl,back);HERO.x=back.x;HERO.z=back.z;HERO.y=back.y;HERO.ang=back.ang;trapShow=false;await cutEnd();lifted=[];
+ hint('The trap is in the rockery on The Hill. Give it a night.',5)}
+async function bugReport(){const b=S.q.bugs,who=S.ng?'Erika':'Gus';
+ await say([[SM,'The notebook! Give it here. Ahem.'],[SM,'“A Study Of Bugs In The Rockery, by Professor Magnús.” '],[SE,'You are not a professor.'],
+  [SM,'“Finding one. Most bugs are going somewhere. Finding two. Nobody knows where.”'],[SM,'“Finding three. Woodlice come to everything.”']]
+  .concat(b.g?[[SM,'“Finding four. THERE IS A GLOW-WORM.” I have underlined it five times.']]:[])
+  .concat([[SM,`“With thanks to ${who}, who did the kneeling.” Here. This is your half of the research money.`]]));
+ b.s=5;const coins=b.g?40:25;S.coins+=coins;updHud();save(true);sfx.fanfare();confetti(pl.x,pl.y+2.4,pl.z,45);banner('Science!',`Bug study complete: ${coins} coins`);endTalk()}
+/* one moment to a chat, after the others have had their turns */
+{const before=storyNext;storyNext=()=>{const n=before();if(n||!S.intro)return n;const s=study().s;
+ if(s===4)return bugReport;return!s&&season==='spring'&&S.day>=2&&found()>=3&&S.wx!=='rain'&&!isNight()?bugStart:null}}
+
+/* kept with the club badges once written up */
+{const before=renderClub;renderClub=(grid,det)=>{before(grid,det);const list=grid.querySelector('.badges');if(study().s!==5||!list)return;const d=document.createElement('div');d.className='bd';const i=document.createElement('i');i.style.background='#6a48b0';d.append(i,'Bug study');list.appendChild(d)}}
+
+/* New Game+ journal (the order is part of the save code: only ever add to the end), and its picture */
+FINDS.push(['bugs','game','Bug study','Counted, named and let go.',()=>study().s===5]);
+ART.bugs=[()=>{const g=new T.Group(),h=new T.Group(),m=mkBug('beetle');m.scale.setScalar(4);m.position.y=-.2;h.add(m);h.rotation.y=-.6;g.add(h);g.rotation.x=.85;return g},1]}
+
 /* ===== two things to do after dark =====
    Clear winter nights: Professor Hoot's astronomy, stargazing and aurora watching, under his tree.
    One spring night: everybody walks round the island with long beeswax torches. That needs wax, the wax needs
@@ -9587,161 +10265,6 @@ perFrame.push(()=>{if(TW||mode!=='play'||!walkNight()||!S.intro||(S.q.torch.n)||
 /* New Game+ journal (the order is part of the save code: only ever add to the end) */
 FINDS.push(['stargazer','sight','Constellations','Four shapes, joined up with the Professor.',()=>S.q.stars&&S.q.stars.c===ALL_STARS],
  ['torchwalk','secret','The torch walk','All round the island by candlelight.',()=>S.q.torch&&S.q.torch.n>0]);
-
-/* ===== journal pictures of things that are not flowers, hats or shells =====
-   drawArt(canvas, id, have) draws the picture for id and returns true; where there is none it returns false and
-   the caller draws its own. have=false gives the flat outline of something not yet found.
-   ids: those in FINDS (ngplus.js); 'fish:'+a slug of the fish's name, e.g. 'fish:ornate-wrasse' (reef.js), and
-   'fish:crab'. Flowers, carnations included, stay with drawIcon; hats with drawHat; shells with drawShell.
-   Every picture is a portrait of a model: the island's own where there is one, else one made here.
-   ART holds id -> [make(), light]: make builds the model, turned as it should be seen. */
-const ART={};
-{const G=()=>new T.Group();
-/* turn a model to show it: nodded forward by rx, then turned by ry */
-const pose=(o,rx=.25,ry=-.5)=>{const g=G(),h=G();h.add(o);h.rotation.y=ry;g.add(h);g.rotation.x=rx;return g};
-/* a copy of something on the island, stood upright at the middle, without its soft shadow */
-const copy=src=>{const c=src.clone(true),drop=[];c.visible=true;c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.set(1,1,1);
-c.traverse(o=>{if(o.isSprite||o.userData.ao||(o.material&&o.material.map===aoT))drop.push(o)});drop.forEach(o=>o.parent.remove(o));return c};
-const add=(g,geo,m,x=0,y=0,z=0)=>{const o=M(geo,m);o.position.set(x,y,z);g.add(o);return o};
-const art=(id,make,light)=>{ART[id]=[make,light]};
-const ball=(g,r,c,x,y,z,sx=1,sy=1,sz=1)=>{const o=add(g,Sph(r,16,12),L(c),x,y,z);o.scale.set(sx,sy,sz);return o};
-const cyl=(g,r0,r1,h,c,x,y,z,n=20)=>add(g,new T.CylinderGeometry(r0,r1,h,n),L(c),x,y,z);
-const box=(g,w,h,d,c,x,y,z)=>add(g,new T.BoxGeometry(w,h,d),L(c),x,y,z);
-const tube=(g,pts,r,c,n=20)=>add(g,tubeGeo(pts,r,n),L(c));
-const flat=(g,geo,c,x,y,z)=>add(g,geo,L(c,{side:T.DoubleSide}),x,y,z);
-const gold=()=>Ph(0xf2c25c,{shininess:120,specular:0xffffff,emissive:0x664400,emissiveIntensity:.3});
-const puff=(g,list,c)=>list.forEach(([x,y,r])=>ball(g,r,c,x,y,0,1,1,.6));
-
-/* --- rare sights --- */
-art('rainbow',()=>{const g=G();[0xe0584c,0xf2943c,0xf4d040,0x6cc060,0x4a98e0,0x7a64cc].forEach((c,i)=>add(g,new T.TorusGeometry(1-i*.095,.05,10,48,Math.PI),L(c)));
-for(const s of[-1,1])puff(g,[[s*.78,.02,.24],[s*1.02,-.04,.18],[s*.56,-.04,.17]],0xffffff);return g},.9);
-art('star',()=>{const g=G(),s=add(g,starGeo(.42,.14,5,.52),L(0xffd23c,{emissive:0x664400}),.2,.2,0);s.rotation.z=-.25;
-for(const[dx,w,c]of[[0,.13,0xfff0a0],[-.17,.08,0xffc860],[.17,.07,0xff9ac0]])tube(g,[[.1+dx*.5,.1-dx*.6,-.05],[-.25+dx,-.2-dx,-.05],[-.7+dx,-.55-dx*.7,-.05]],w*.35,c);
-for(const[x,y,r]of[[-.35,.45,.08],[.62,-.3,.1],[-.75,0,.055]])add(g,starGeo(r,.04),B(0xfff6d0),x,y,0);return pose(g,.1,-.2)});
-art('moon',()=>{const g=G();ball(g,.62,0xf4f0d8,0,0,0);for(const[x,y,r]of[[-.2,.22,.14],[.24,.05,.1],[.02,-.28,.17],[-.34,-.12,.07],[.22,.34,.06]]){const z=Math.sqrt(.385-x*x-y*y);const o=ball(g,r,0xd6d0b8,x,y,z-.005);o.scale.z=.12;o.lookAt(x*2,y*2,z*2)}
-for(const[x,y,r]of[[-.82,.42,.1],[.8,-.36,.13],[.72,.55,.065]])add(g,starGeo(r,.05,4,.35),B(0xffe27a),x,y,0);return g},.95);
-art('snow',()=>{const g=G(),m=L(0xbfe4ff),bar=(x0,y0,a,len,w)=>{const o=add(g,new T.CylinderGeometry(w,w,len,7),m,x0+Math.cos(a)*len/2,y0+Math.sin(a)*len/2,0);o.rotation.z=a-Math.PI/2;add(g,Sph(w*1.5,8,6),L(0xffffff),x0+Math.cos(a)*len,y0+Math.sin(a)*len,0)};
-for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/2;bar(0,0,a,.72,.055);for(const[t,l]of[[.32,.24],[.52,.16]])for(const s of[-1,1])bar(Math.cos(a)*t,Math.sin(a)*t,a+s*.9,l,.036)}
-add(g,new T.CylinderGeometry(.16,.16,.1,6).rotateX(Math.PI/2),L(0xffffff),0,0,0);return pose(g,.15,-.25)});
-art('turtle',()=>pose(copy(TURTLE.g),.75,-.65),.95);
-art('opal',()=>{const b=mkButterfly('blue',.5);b.flutter(.1,.3,false);const g=copy(b.g);g.traverse(m=>{if(m.isMesh){m.material=m.material.clone();if(m.material.emissive)m.material.emissive.setHex(0x14385c)}});return pose(g,1.05,.45)});
-art('robin',()=>pose(copy(robin),.2,-.85));
-/* a ring of red toadstools with the pansy's little face of petals in the middle */
-art('ring',()=>{const g=G();cyl(g,1,1.04,.08,0x86b04e,0,-.04,0,32);for(let i=0;i<9;i++){const a=i/9*Math.PI*2,x=Math.sin(a)*.76,z=Math.cos(a)*.76,s=.85+(i%3)*.13;
-cyl(g,.05*s,.075*s,.22*s,0xfbf2dc,x,.11*s,z,10);const c=add(g,new T.SphereGeometry(.17*s,16,8,0,Math.PI*2,0,Math.PI*.5),L(0xd8483a),x,.2*s,z);c.scale.y=.8;
-for(let k=0;k<4;k++){const b=k*1.7+i;ball(g,.028*s,0xfff6e6,x+Math.sin(b)*.1*s,.305*s,z+Math.cos(b)*.1*s,1,.5,1)}}
-const sp=SPI.pansy,h=G();h.add(M(sp.sg,stemM));const hd=G();hd.add(M(sp.hg,sp.pm));hd.position.y=sp.hy;hd.rotation.x=sp.tilt;h.add(hd);h.scale.setScalar(1.1);g.add(h);return pose(g,.55,0)},.9);
-art('cat',()=>{catPose(0);catEyes.scale.y=1;/* never caught mid-blink */return pose(copy(catG),.2,-.7)},1.05);
-art('fish',()=>{const was=fishA.visible,at=fishA.position.clone(),r=fishA.rotation.y;fishA.visible=true;fishA.position.set(0,.93,.12);fishA.rotation.y=1.25;const o=copy(fishG);fishA.visible=was;fishA.position.copy(at);fishA.rotation.y=r;return pose(o,.3,.35)},.9);
-
-/* --- garden visitors --- */
-const guest=id=>GUESTS.find(v=>v.id===id);
-art('butterflies',()=>{const g=G();[['fritillary',-.4,.22,.34,.2],['blue',.42,.02,.28,-.35],['brimstone',-.05,-.42,.26,.5]].forEach(([k,x,y,s,r])=>{const b=mkButterfly(k,s);b.flutter(.1,.4,false);const o=pose(copy(b.g),1.15,r);o.position.set(x,y,0);g.add(o)});return g});
-art('bees',()=>{const g=G();[[-.42,.2,1.25,-.7],[.45,.3,.95,.6],[.12,-.36,1.1,-.35]].forEach(([x,y,s,r])=>{const m=copy(bee.g),o=pose(m,.45,r);o.scale.setScalar(s);o.position.set(x,y,0);g.add(o)});return g},.95);
-art('moths',()=>{const g=G();[[-.3,.2,.4,.25],[.38,-.22,.3,-.4]].forEach(([x,y,s,r])=>{const b=mkButterfly('white',s);b.flutter(.1,.5,false);const o=pose(copy(b.g),1.15,r);o.position.set(x,y,0);g.add(o)});
-add(g,moonGeo(.22,.06),B(0xffe27a),.42,.42,-.1);return g},.92);
-art('frog',()=>pose(copy(guest('frog').g),.3,-.45));
-art('bunny',()=>pose(copy(guest('bunny').b),.18,-.5),.95);
-art('squirrel',()=>{const s=mkSquirrel('grey');s.set(-.3);s.live(0,2.3,false);return pose(copy(s.g),.15,-.75)});
-art('hedgehog',()=>pose(copy(guest('hedgehog').b),.32,-.85));
-/* head up and alert, whatever it happens to be doing on the pond */
-art('duck',()=>{const a=duckNeck.rotation.x;duckNeck.rotation.x=0;duckBend({head:[0,0,0]});const o=copy(duckG);duckNeck.rotation.x=a;
-const g=new T.Group();g.add(o);o.traverse(m=>{if(m.isMesh)m.geometry=m.geometry.clone()});duckBend({head:[a,0,0]});return pose(g,.22,-.75)},.9);
-
-/* --- games and wins --- */
-art('golf',()=>{const g=G();cyl(g,.75,.8,.1,0x6fae52,0,-.05,0,32);const e=ball(g,.24,0xfff4dc,-.22,.27,.1,1,1.3,1);e.rotation.z=.12;
-for(const[a,y,c]of[[0,.3,0xe8667a],[.7,.42,0x4a78d4],[-.65,.2,0xf2a63c],[.35,.14,0x5cb06c]])ball(g,.05,c,-.22+Math.sin(a)*.22,y,.1+Math.cos(a)*.22,1,1,.45);
-cyl(g,.022,.022,1,0xfbf6ee,.34,.5,-.12,8);const f=new T.Shape();f.moveTo(0,0);f.lineTo(.42,-.13);f.lineTo(0,-.28);flat(g,new T.ShapeGeometry(f),0x3f9a5c,.35,.99,-.12);return pose(g,.3,-.2)},.9);
-const appleShape=()=>appleGeo();
-const leafOn=(g,x,y,z,s,rz,c=0x6c9a44)=>{const l=ball(g,.12*s,c,x,y,z,1.7,.55,.3);l.rotation.z=rz;return l};
-art('apples',()=>{const g=G();add(g,appleShape(),VC());tube(g,[[0,.25,0],[.02,.4,0],[.08,.48,0]],.025,0x6a4428);leafOn(g,.2,.42,0,1,.4);ball(g,.07,0xfff4e8,-.2,.12,.36,1,1.5,.3).rotation.z=-.5;
-for(const[x,s]of[[-.58,.13],[.56,.1],[.66,.06]])ball(g,s,0x7ac0e8,x,-.3+s,.1);return pose(g,.2,-.2)},.9);
-art('pumpkin',()=>{const g=G();add(g,pumpkinGeo(),VC());
-const face=(pts,c)=>{const s=new T.Shape();pts.forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x,y));const m=add(g,new T.ShapeGeometry(s),B(c,{side:T.DoubleSide}));const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,Math.sqrt(Math.max(0,.6*.6-x*x-y*y*.6))+.005)}};
-for(const s of[-1,1])face([[s*.09,.05],[s*.2,.2],[s*.31,.05]],0xffe27a);face([[-.3,-.08],[-.15,-.13],[-.08,-.08],[0,-.14],[.08,-.08],[.15,-.13],[.3,-.08],[.17,-.25],[0,-.29],[-.17,-.25]],0xffe27a);return pose(g,.2,-.15)},.9);
-art('frogs',()=>{const g=G();[[-.5,0,.9,.5],[0,.24,1.05,0],[.5,0,.9,-.5]].forEach(([x,y,s,r])=>{const f=copy(guest('frog').g);f.scale.setScalar(s);f.position.set(x*1.1,y,y?-.3:0);f.rotation.y=r;g.add(f)});
-for(const[x,y]of[[-.55,.85],[.6,.9]]){ball(g,.07,0x4a3a2c,x,y,0,1.25,.95,.7);cyl(g,.015,.015,.3,0x4a3a2c,x+.075,y+.15,0,6);const t=ball(g,.05,0x4a3a2c,x+.12,y+.27,0,1.4,.7,.5);t.rotation.z=-.5}return pose(g,.3,0)});
-art('maypole',()=>{const g=G(),was=mpWrap.scale.y;mpWrap.scale.y=1;g.add(copy(maypole));mpWrap.scale.y=was;const cs=[0xe8845f,0xf2c25c,0x6f94d6,0xeea0b8];
-for(let i=0;i<8;i++){const a=i/8*Math.PI*2,x=Math.sin(a),z=Math.cos(a);tube(g,[[x*.17,4.95,z*.17],[x*1.1,3,z*1.1],[x*2,.5,z*2]],.09,cs[i%4],14)}return pose(g,.2,.2)},.9);
-art('fair',()=>{const g=G(),blue=0x3a68d4;for(const s of[-1,1]){const sh=new T.Shape();sh.moveTo(-.13,0);sh.lineTo(.13,0);sh.lineTo(.13,-.7);sh.lineTo(0,-.57);sh.lineTo(-.13,-.7);flat(g,new T.ShapeGeometry(sh),s<0?0x3058b8:0x4a80e0,s*.14,-.12,-.05).rotation.z=s*.28}
-for(let i=0;i<18;i++){const a=i/18*Math.PI*2;ball(g,.12,i%2?0x5a90ec:blue,Math.cos(a)*.38,.1+Math.sin(a)*.38,0,1,1,.35)}
-add(g,new T.CylinderGeometry(.36,.36,.09,32).rotateX(Math.PI/2),L(0x2a4ca8),0,.1,.02);add(g,new T.CylinderGeometry(.29,.29,.04,32).rotateX(Math.PI/2),L(0xfbf4e2),0,.1,.07);
-add(g,starGeo(.2,.04),gold(),0,.1,.09);return pose(g,.1,-.2)},.9);
-art('crumble',()=>{const g=G();add(g,turnedGeo([[.001,-.02,0xb8483a],[.5,-.02,0xb8483a],[.66,.26,0xd8604c],[.72,.28,0xf4e8d8],[.69,.32,0xf4e8d8],[.62,.28,0x8a2c50],[.001,.28,0x8a2c50]],{seg:48}),VC());
-for(let i=0;i<170;i++){const a=i*2.39996,r=.6*Math.sqrt((i+.5)/170),fruit=i%23===7;const o=add(g,new T.IcosahedronGeometry(fruit?.07:.05+(i%4)*.012,0),L(fruit?(i%2?0x4a2458:0xc23048):[0xe8b058,0xf0c474,0xd89840,0xf6d890][i%4],{flatShading:true}),Math.sin(a)*r,.31+.1*(1-r*r/.36)+(i%3)*.012,Math.cos(a)*r);o.rotation.set(i,i*2,0)}
-for(const x of[-.3,.05,.36])tube(g,[[x,.55,0],[x-.06,.7,0],[x+.04,.83,0],[x-.02,.97,0]],.018,0xfbf8f0);return pose(g,.6,-.3)},.9);
-art('picnic',()=>{const g=G();for(let i=0;i<5;i++)for(let j=0;j<5;j++)box(g,.3,.03,.3,(i+j)%2?0xfbf0e0:0xd8584c,-.6+i*.3,-.015,-.6+j*.3);
-const w=0xb8834c,d=0x8a5c30;add(g,turnedGeo([[.001,0,d],[.34,0,d],...plait([.36,.02],[.44,.36],5,w,d),[.47,.38,d],[.45,.42,w],[.4,.38,d],[.001,.34,d]],{seg:64,col:weaveCol}),VC(),-.1,0,-.05).scale.z=.75;
-add(g,new T.TorusGeometry(.34,.045,8,32,Math.PI),L(d),-.1,.4,-.05);const a=add(g,appleShape(),VC(),.45,.2,.3);a.scale.setScalar(.5);
-const bread=ball(g,.14,0xe0a85c,-.22,.42,.03,1.7,.9,1);bread.rotation.z=.35;const jug=picnicSpread().children.pop();jug.position.set(.15,.34,-.05);g.add(jug);return pose(g,.45,-.35)},.9);
-art('stream',()=>{const g=G(),b=mkBeaver();cyl(g,.8,.8,.04,0x58b0e0,0,-.04,0,32);for(const[y,z,r,x]of[[.07,.5,.09,0],[.07,.3,.1,.05],[.21,.42,.075,-.08]]){const l=cyl(g,r,r,1,0x8a5a34,x,y,z,10);l.rotation.z=Math.PI/2;for(const s of[-1,1]){const e=cyl(g,r*.7,r*.7,.02,0xe0b878,x+s*.505,y,z,10);e.rotation.z=Math.PI/2}}
-const o=copy(b.g);o.position.set(0,.02,-.15);o.scale.setScalar(1.1);o.rotation.y=-.55;g.add(o);return pose(g,.38,0)},.95);
-art('tooth',()=>{const h=copy(GUS.hats.cap);h.rotation.z=-.1;return pose(h,.28,-.8)},.9);
-
-/* --- secrets --- */
-art('cave',()=>{const g=G(),crG=crystalGeo(.19,.66),ms=[0x8ce8ff,0xc8a0ff,0xa0f0e0].map(c=>Ph(c,{shininess:120,specular:0xffffff,emissive:shade(c,.25)}));
-for(let i=0;i<9;i++){const a=i*2.4,r=.12+i*.055,rock=add(g,new T.DodecahedronGeometry(.16+(i%3)*.04,0),L(0x6a6480,{flatShading:true}),Math.sin(a)*r,.02,Math.cos(a)*r*.6);rock.rotation.set(i,i,0)}
-[[0,1.15,1,0,0],[-.3,.75,.8,.45,1],[.3,.82,.8,-.4,2],[-.12,.48,.55,.9,0],[.18,.46,.55,-.95,1]].forEach(([x,h,w,t,c])=>{const o=add(g,crG,ms[c],x,0,0);o.scale.set(w,h/.66,w);o.rotation.z=t});return pose(g,.3,-.2)},.85);
-art('walled',()=>{const g=G(),st=[0xb8ac98,0xa89a84,0xc8beaa],ivy=[0x4f7040,0x74ac4c].map(c=>L(c,{side:T.DoubleSide}));
-const stone=(x,y,z,i,sx,sy,sz)=>{const o=add(g,new T.DodecahedronGeometry(1,0),L(st[i%3],{flatShading:true}),x,y,z);o.scale.set(sx,sy,sz);o.rotation.set((i%3)*.14,i*1.9,(i%5)*.07);return o};
-for(const s of[-1,1])for(let y=0;y<6;y++)stone(s*.62,.14+y*.22,0,y+(s>0),.2,.14,.2);
-for(let i=0;i<=8;i++){const a=i/8*Math.PI;stone(Math.cos(a)*.62,1.38+Math.sin(a)*.46,0,i,.17,.13,.2).rotation.z=a-Math.PI/2}
-[[-.66,.35,1],[-.7,.85,1.25],[-.58,1.45,1.1],[-.28,1.86,1.2],[.12,1.92,.95],[.46,1.72,1.1],[.7,1.2,.8],[.64,.3,.75]].forEach(([x,y,k],i)=>{const o=add(g,ivyGeo(),ivy[i%2],x,y,.22);o.rotation.y=Math.PI/2;o.scale.setScalar(k);if(i%3===1)ball(g,.055,i%2?0xf2769c:0xfff0f4,x+.05,y+.02,.33)});
-return pose(g,.15,-.3)},.9);
-art('reef',()=>{const g=G(),red=0xe0563c,br=(p,a,len,r,n)=>{const q=[p[0]+Math.sin(a)*len,p[1]+Math.cos(a)*len,p[2]];tube(g,[p,q],r,red,2);ball(g,r*1.25,n?red:0xfff0e8,...q);if(n){br(q,a-.55,len*.8,r*.75,n-1);br(q,a+.55,len*.8,r*.75,n-1)}};
-br([-.28,0,0],-.12,.34,.075,3);for(const[x,h]of[[.34,.62],[.56,.4],[.18,.3]]){cyl(g,.12,.085,h,0xf0b428,x,h/2,.05,12);const o=add(g,new T.CircleGeometry(.085,12).rotateX(-Math.PI/2),B(0x6a4a10),x,h+.002,.05)}
-ball(g,.3,0xa88a4c,.05,.02,.2,1.3,.55,1);for(const[x,y,s]of[[-.6,.75,.1],[.55,.95,.075],[.38,1.2,.05]])add(g,new T.TorusGeometry(s,s*.18,8,24),B(0x9ad8ff),x,y,0);
-ball(g,1,0xf4e0a0,0,-.06,.05,.82,.09,.5);return pose(g,.3,0)},.9);
-art('key',()=>{const g=keyModel(Ph(0xb4682c,{shininess:60,specular:0x886040}));
-for(const[x,y]of[[.05,.05],[-.52,.23],[.4,-.04],[-.3,-.16]])ball(g,.035,0x7a3c1c,x,y,.07,1,.8,.5);const o=pose(g,.1,-.3);o.rotation.z=.5;const w=G();w.add(o);return w});
-art('chest',()=>{const g=G(),{box,lid}=chestModel(L(0x9a6236,{side:T.DoubleSide}));g.add(box);lid.rotation.x=-1.9;
-const h=copy(GUS.hats.captain);h.scale.setScalar(.82);h.position.set(0,.56,.06);h.rotation.y=-.35;g.add(h);return pose(g,.38,-.45)},.9);
-art('stash',()=>{const g=G(),stone=[0x9b978a,0x857f74];[[0,.13,.52],[.04,.36,.4],[-.03,.56,.35],[.02,.74,.38]].forEach(([x,y,r],i)=>{const o=add(g,new T.DodecahedronGeometry(1,0),L(stone[i%2],{flatShading:true}),x,y,0);o.scale.set(r,i?.14:.2,r);o.rotation.y=i*1.3});
-cyl(g,.4,.38,.07,0x6f9a4c,0,.89,0,14);const{nest}=nestModel();nest.position.y=.91;nest.scale.setScalar(.95);g.add(nest);
-add(g,starGeo(.12,.03,4,.3),B(0xfff6c0),.36,1.35,.1);return pose(g,.34,0)},.9);
-art('burrows',()=>{const g=G();cyl(g,1,1.04,.1,0x86b04e,0,-.05,0,32);g.add(moundModel().g);
-for(const[x,z]of[[-.66,-.5],[.72,-.34]]){cyl(g,.014,.014,.34,0x4f8a3c,x,.17,z,6);for(let i=0;i<5;i++){const a=i*1.256;ball(g,.06,0xffffff,x+Math.cos(a)*.07,.35,z+Math.sin(a)*.07,1,.4,1)}ball(g,.04,0xf4b420,x,.37,z)}return pose(g,.65,0)},.9);
-art('sue',()=>pose(copy(sueModel()),.15,-.4));
-art('painting',()=>pose(easelModel(),.1,-.35),.9);
-art('spell',()=>{const g=G(),o=copy(GUS.hats.wizard);o.position.set(0,0,0);g.add(o);
-const wand=cyl(g,.035,.045,1,0x6a4428,.78,.35,.2,8);wand.rotation.z=-.55;add(g,starGeo(.17,.07),B(0xffe27a),1.05,.8,.18);
-for(const[x,y,r,c]of[[-.75,.9,.11,0xfff0a0],[.55,1.15,.08,0x9ad8ff],[-.6,.25,.07,0xeea0b8],[1.3,.45,.06,0xffe27a]])add(g,starGeo(r,.04,4,.3),B(c),x,y,.2);return pose(g,.2,0)},.9);
-
-/* --- Magnús's games: his console, with the game on its screens --- */
-/* a box with rounded corners, from z=0 forward */
-const slab=(w,h,d,r)=>{const q=new T.Shape(),x=w/2,y=h/2;q.moveTo(-x+r,-y);q.lineTo(x-r,-y);q.quadraticCurveTo(x,-y,x,-y+r);q.lineTo(x,y-r);q.quadraticCurveTo(x,y,x-r,y);q.lineTo(-x+r,y);q.quadraticCurveTo(-x,y,-x,y-r);q.lineTo(-x,-y+r);q.quadraticCurveTo(-x,-y,-x+r,-y);
-return new T.ExtrudeGeometry(q,{depth:d,bevelEnabled:false,curveSegments:8})};
-const held=(draw,k=1)=>()=>{const g=G(),shell=0x3f6fb5,scr=[0,1].map(()=>{const c=document.createElement('canvas');c.width=GW*k;c.height=GH*k;return c});draw(...scr.map(c=>{const x=c.getContext('2d');x.scale(k,k);return x}),2.1);
-const half=(y,rx,i)=>{const h=G();h.position.set(0,y,0);h.rotation.x=rx;g.add(h);add(h,slab(1.2,.82,.12,.1),L(shell),0,0,-.06);
-const tx=new T.CanvasTexture(scr[i]);if(k===1)tx.magFilter=T.NearestFilter;box(h,i?.8:.92,i?.6:.68,.02,0x22242c,0,0,.07);add(h,new T.PlaneGeometry(i?.73:.84,i?.53:.61),B(0xffffff,{map:tx}),0,0,.083);return h};
-half(.4,.12,0);const low=half(-.44,-.45,1);box(low,.13,.045,.03,0x22242c,-.5,.04,.08);box(low,.045,.13,.03,0x22242c,-.5,.04,.08);
-for(const[x,y,c]of[[.5,.12,0xe0564a],[.5,-.04,0xf2c25c]])add(low,new T.CylinderGeometry(.048,.048,.04,14).rotateX(Math.PI/2),L(c),x,y,.08);
-const hinge=cyl(g,.065,.065,1.05,0x2f558f,0,-.02,-.02,14);hinge.rotation.z=Math.PI/2;return pose(g,.2,-.35)};
-art('germ',held(drawGermWar),.9);art('feast',held(drawFeast,3),.9);art('fp64',held(drawSelf),.9);
-
-/* --- feathers and Professor Hoot's school --- */
-const feather=(c,dk,tip)=>()=>{const g=G(),vane=petal(1.3,.46,(u,v)=>{const bar=Math.floor((u*11-Math.abs(v)*2.2)+20)%3===0;return u>.82?tip:Math.abs(v)<.09?dk:bar?mix(c,dk,.42):c},{shape:'point',curl:-.14,cup:.14,nu:28}),p=vane.attributes.position;
-/* a couple of nicks in the edge, where the barbs have parted */
-for(let i=0;i<p.count;i++){const u=p.getX(i)/1.3,z=p.getZ(i);if((Math.abs(u-.42)<.03&&z>.1)||(Math.abs(u-.64)<.03&&z<-.08))p.setZ(i,z*.45)}vane.computeVertexNormals();
-add(g,vane.rotateX(Math.PI/2).translate(-.6,0,0),L(0xffffff,{vertexColors:true,side:T.DoubleSide}),0,0,.01);tube(g,[[-.86,-.015,.03],[-.5,0,.035],[.1,-.03,.04],[.62,-.15,.04]],.02,0xfbf4e4);
-for(let i=0;i<6;i++){const s=i%2?1:-1;tube(g,[[-.58+i*.018,0,.02],[-.66+i*.02,s*(.07+i*.008),.02],[-.7+i*.02,s*(.14+(i%3)*.02),.02]],.009,mix(c,0xffffff,.5),6)}
-const o=pose(g,.1,-.15);o.rotation.z=.72;const w=G();w.add(o);return w};
-art('feather-robin',feather(0xd8583a,0x6a3020,0xf0a060));art('feather-pigeon',feather(0x8a94a8,0x3a4258,0x6aa890),.95);art('feather-duck',feather(0xf4f2ec,0xbcb4a4,0xffffff),.9);art('feather-owl',feather(0x9a7a5a,0x4a3424,0xd8c0a0),.95);
-art('grad',()=>{const g=G(),o=copy(HOOT.g);g.add(o);const cap=0x2a2438;cyl(g,.27,.3,.17,cap,0,1.5,0,20);box(g,.74,.055,.74,cap,0,1.61,0).rotation.y=.5;ball(g,.045,0xf2c25c,0,1.65,0);
-tube(g,[[0,1.66,0],[.3,1.66,.12],[.4,1.5,.16],[.41,1.34,.16]],.016,0xf2c25c);cyl(g,.035,.055,.12,0xf2c25c,.41,1.29,.16,8);return pose(g,.15,-.35)},.95);
-
-/* --- fish of the reef: each from its own shape and coat --- */
-const slug=n=>n.toLowerCase().replace(/[^a-z]+/g,'-');
-for(const k of FISH){const id='fish:'+slug(k.n);if(!ART[id])art(id,()=>pose(M(fishGeo(k.len*1.3,k.deep,k.coat,k.tail,k.fin),fishM),.12,Math.PI/2-.35),.92)}
-art('fish:crab',()=>pose(copy(crabs[0].g),.55,-.25),.95)}
-
-function drawArt(cv,id,have=true){const a=ART[id];if(!a)return false;drawModel(cv,'art:'+id,a[0],!have,a[1]);return true}
-/* on the Finds page something not yet found stays a question mark, so its outline gives nothing away */
-{const before=findIcon;findIcon=(c,f,have)=>{if(!have||!drawArt(c,f[0]))before(c,f,have)}}
-/* draw what has been found one at a time while the player stands still, so the Finds page opens without a stall */
-{let wait=3;const tried=new Set(),spare=document.createElement('canvas');spare.width=spare.height=104;
-perFrame.push(dt=>{wait-=dt;if(wait>0||!S.ng||mode!=='play'||Math.hypot(pl.vx,pl.vz)>.05)return;wait=.4;
-const f=FINDS.find(f=>notes()[f[0]]&&ART[f[0]]&&!tried.has(f[0]));if(f){tried.add(f[0]);try{drawArt(spare,f[0])}catch(e){console.error(e)}}})}
 
 /* ===== Perfect flowers, New Game+ =====
    A Grand Naturalist collects a Perfect one of every flower: S.journal[id].best==='S'. A bud that will be

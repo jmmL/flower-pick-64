@@ -1,301 +1,180 @@
-/* ===== two things to do after dark =====
-   Clear winter nights: Professor Hoot's astronomy, stargazing and aurora watching, under his tree.
-   One spring night: everybody walks round the island with long beeswax torches. That needs wax, the wax needs
-   honey bees, and the bees only trust somebody in the Beekeeper's Hat.
-   S.q.stars = {c: constellations found, one bit each; w: has wished; a: has seen the lights}.
-   S.q.torch = {b: bees in the hive; d: the day the last one arrived; w: the candles are made; n: walks finished}. */
-const sky_=()=>S.q.stars||(S.q.stars={c:0}),hive_=()=>S.q.torch||(S.q.torch={b:0});
-const BEES_WANTED=3;
+/* ===== summer nights: a barbecue at the well with Professor Hoot as pitmaster, or on another night four owls
+   who sing without any instruments. One thing a night at most.
+   S.q.snight={day, kind: 'bbq', 'owls' or ''}: what tonight holds. S.q.bbqHad, S.q.owlsHeard: found once.
+   S.q.bbqAte: the night supper was last eaten. ===== */
+const OWLSTAGE={x:-5,z:3};
+const summerNight=()=>season==='summer'&&S.intro&&isNight();
+/* settled once, at nightfall: the two take turns until both have been found, then there are quiet nights too */
+function nightKind(){if(!summerNight())return'';let n=S.q.snight;
+ if(!n||n.day!==S.day){const a=S.q.bbqHad,b=S.q.owlsHeard;
+  n=S.q.snight={day:S.day,kind:!a&&!b?(n&&n.kind==='bbq'?'owls':'bbq'):!a?'bbq':!b?'owls':['bbq','owls',''][S.day%3]};save()}
+ return n.kind}
+const bbqOn=()=>nightKind()==='bbq',owlsOn=()=>nightKind()==='owls';
+let nightHold=null;/* the hour is held still while supper is eaten or the owls sing */
 
-/* ---------- the winter sky ---------- */
-/* stars are placed in a square that runs -1 to 1; each line joins two of them */
-const CONSTELLATIONS=[
- {n:'The Gopher',clue:'First: a small round somebody with two ears. You may know him.',
-  s:[[-.55,-.62],[-.3,-.4],[.02,-.66],[.1,-.3],[.5,.2],[.3,.68],[-.3,.66],[-.45,.12]],l:[[0,1],[2,3],[1,3],[3,4],[4,5],[5,6],[6,7],[7,1]],
-  done:['The Gopher. He rises in winter and argues with the Moon about prices.','I have never been up there in my life.']},
- {n:'The Jam Jar',clue:'Next: something to keep a flower in.',
-  s:[[-.34,-.64],[.34,-.64],[-.3,-.38],[.3,-.38],[-.52,-.12],[.52,-.12],[-.46,.66],[.46,.66]],l:[[0,1],[0,2],[1,3],[2,3],[2,4],[3,5],[4,6],[5,7],[6,7]],
-  done:['The Jam Jar. The ancients say it holds one wish, very tightly.','Somebody should poke holes in the lid.']},
- {n:'The Sun Hat',clue:'Now: something that would keep the sun off. Not that there is any.',
-  s:[[-.8,.3],[-.4,.14],[-.3,-.36],[0,-.52],[.3,-.36],[.4,.14],[.8,.3],[0,.42]],l:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,0],[1,5]],
-  done:['The Sun Hat. It only comes out when it is too cold to need one.','Erika would charge forty coins for that.']},
- {n:'The Great Owl',clue:'Last, and by far the most important. Somebody wise.',
-  s:[[-.55,-.7],[-.2,-.42],[.2,-.42],[.55,-.7],[-.5,.02],[.5,.02],[0,.72],[0,-.12]],l:[[0,1],[1,2],[2,3],[0,4],[3,5],[4,6],[5,6],[1,7],[2,7]],
-  done:['The Great Owl. Magnificent. Wise. Extremely well proportioned.','Did you name that one yourself?']}];
-const ALL_STARS=(1<<CONSTELLATIONS.length)-1;
-const starNight=()=>season==='winter'&&isNight()&&['clear','stars','fullmoon'].includes(S.wx);
+/* The models for a night are only made when that night comes, and thrown away after it, so the phone holds
+   nothing for them the rest of the time. Materials are made once. */
+const binNight=g=>{g.traverse(o=>{if(o.isMesh&&o.geometry!==aoG&&o.geometry!==shadowG)o.geometry.dispose()});scene.remove(g)};
+const glowM=(color,opacity,add=true)=>new T.SpriteMaterial({map:glowT,color,blending:add?T.AdditiveBlending:T.NormalBlending,transparent:true,depthWrite:false,opacity});
+const glowAt=(g,m,x,y,z,w,h=w)=>{const s=new T.Sprite(m);s.scale.set(w,h,1);s.position.set(x,y,z);g.add(s);return s};
 
-document.head.appendChild(document.createElement('style')).textContent=`
-#stars{position:fixed;inset:0;z-index:5;background:#070c28;touch-action:none}#stars[hidden]{display:none}
-#stars canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#stars .say{position:absolute;left:50%;transform:translateX(-50%);top:max(12px,env(safe-area-inset-top));width:min(420px,calc(100% - 20px));padding:8px 14px;text-align:center;font-size:17px;line-height:1.3;color:var(--cream);pointer-events:none}
-#stars button{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));min-width:104px;min-height:48px;padding:0 18px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);box-shadow:0 2px 0 var(--l-ink);font:inherit;font-size:17px}
-@media(max-height:500px){#stars .say{left:max(10px,env(safe-area-inset-left));transform:none;width:min(300px,42%);font-size:15px}}`;
-const stBox=document.createElement('div');stBox.id='stars';stBox.hidden=true;
-const stC=document.createElement('canvas'),stSay=document.createElement('div'),stBtn=document.createElement('button');
-stSay.className='say box';stSay.setAttribute('role','status');stC.setAttribute('aria-label','The night sky');stBox.append(stC,stSay,stBtn);document.body.appendChild(stBox);
-const stX=stC.getContext('2d');
-/* the northern lights are painted small and stretched, which is what makes them soft */
-const auC=document.createElement('canvas'),auX=auC.getContext('2d');
-const curtain=(a,b)=>{const c=document.createElement('canvas');c.width=1;c.height=128;const g=c.getContext('2d'),r=g.createLinearGradient(0,0,0,128);
- r.addColorStop(0,`rgba(${a},0)`);r.addColorStop(.45,`rgba(${a},.35)`);r.addColorStop(.86,`rgba(${b},.85)`);r.addColorStop(1,`rgba(${b},0)`);g.fillStyle=r;g.fillRect(0,0,1,128);return c};
-const CURTAINS=[curtain('140,76,235','40,235,140'),curtain('235,80,170','90,240,190'),curtain('60,110,230','60,225,215')];
-/* SKYV: the sitting in progress */
-let SKYV=null;
-const stLayout=()=>{const W=innerWidth,H=innerHeight,d=Math.min(2,devicePixelRatio||1),wide=W>H*1.3;
- stC.width=W*d;stC.height=H*d;stX.setTransform(d,0,0,d,0,0);auC.width=Math.ceil(W/5);auC.height=Math.ceil(H/5);
- /* the figure sits clear of the words above it (or beside it, with the phone on its side) and the ground below */
- SKYV.W=W;SKYV.H=H;SKYV.cx=W*(wide?.62:.5);SKYV.cy=H*(wide?.42:.45);SKYV.r=Math.min(W*(wide?.22:.42),H*(wide?.34:.24));
- let k=9;const r=()=>(k=k*16807%2147483647)/2147483647;SKYV.field=Array.from({length:150},()=>({x:r()*W,y:r()*H*.82,s:.5+r()*1.2,p:r()*7}))};
-const starAt=([x,y])=>({x:SKYV.cx+x*SKYV.r,y:SKYV.cy+y*SKYV.r});
-const speak=t=>{stSay.textContent=t};
-function openSky(kind,line,n){return new Promise(done=>{SKYV={kind,n,t:0,done,lit:new Set(),meteors:[],next:1,wishes:0,sparks:[],idle:0,end:0,rip:0};
- mode='stars';tgt=null;holding=false;pl.vx=pl.vz=0;$('hint').hidden=true;stBox.hidden=false;stBtn.textContent='Go back';stLayout();speak(line||'');drawSky(0)})}
-function closeSky(found){if(!SKYV)return;const v=SKYV;SKYV=null;stBox.hidden=true;mode='play';sfx.close();v.done(!!found)}
-stBtn.addEventListener('click',()=>closeSky(SKYV&&(SKYV.end||SKYV.kind==='lights'&&SKYV.t>5)));
-stBtn.addEventListener('pointerdown',e=>e.stopPropagation());
-addEventListener('resize',()=>{if(SKYV)stLayout()});
-addEventListener('keydown',e=>{if(SKYV&&e.key==='Escape')closeSky()});
+/* --- the barbecue, beside the well on the side you walk up from --- */
+const GRILL={x:WELL.x+2.7,z:WELL.z+2.5};
+const grillCol={x:GRILL.x,z:GRILL.z,r:.75,off:true};cols.push(grillCol);
+const iron=Ph(0x35323a,{shininess:50,specular:0x666666}),ironIn=Ph(0x35323a,{side:T.DoubleSide,shininess:40}),woodN=L(0x8a6444),coalA=B(0xff7a28),coalB=B(0xffc050),sausageM=Ph(0xb0502c,{shininess:60}),cornM=Ph(0xf2c840,{shininess:30});
+const apron=L(0xfff6e6,{side:T.DoubleSide,emissive:0x333028}),apronBand=L(0xd84a3a,{side:T.DoubleSide,emissive:0x401008}),steel=Ph(0xc8ccd4,{shininess:120,specular:0xffffff}),crateM=L(0xa47a4e);
+const LCOL=[0xffc060,0xff8a70,0xffe090],lampsM=LCOL.map(c=>B(c)),lampGlow=LCOL.map(c=>glowM(c,.4)),grillGlow=glowM(0xff8a30,.55),smokeM=Array.from({length:6},()=>glowM(0xc8c4cc,0,false));
+let BBQ=null;/* {g, cook, cookAt, smoke} while it is out */
+function mkBarbecue(){const root=new T.Group(),g=new T.Group(),lamps=new T.Group(),smoke=[];
+ prop(g,new T.CylinderGeometry(.55,.55,1.3,18,1,true,Math.PI,Math.PI).rotateZ(Math.PI/2),ironIn,0,.95,0);
+ for(const x of[-.65,.65])prop(g,new T.CircleGeometry(.55,14,Math.PI,Math.PI).rotateY(Math.PI/2),ironIn,x,.95,0);
+ for(const x of[-.55,.55])for(const z of[-.3,.3])prop(g,new T.CylinderGeometry(.04,.04,.75,6),iron,x,.36,z);
+ for(let i=0;i<16;i++)prop(g,new T.DodecahedronGeometry(.1,0),i%3?coalA:coalB,-.48+(i%8)*.137,.74+(i%2)*.03,(i<8?-.14:.13));
+ for(let i=0;i<11;i++)prop(g,new T.CylinderGeometry(.012,.012,1.02,4).rotateX(Math.PI/2),iron,-.6+i*.12,.97,0);
+ for(let i=0;i<4;i++)prop(g,new T.CylinderGeometry(.055,.055,.26,10).rotateX(Math.PI/2),sausageM,-.45+i*.17,1.035,.02).rotation.y=.12;
+ for(const x of[.27,.45])prop(g,new T.CylinderGeometry(.07,.07,.36,10).rotateX(Math.PI/2),cornM,x,1.05,-.03);
+ prop(g,new T.BoxGeometry(.4,.06,.8),woodN,.92,.93,0);
+ glowAt(g,grillGlow,0,1,.1,2.2,1.3);solid(g,0,0,.9,root);weld(g);g.rotation.y=.5;
+ /* Professor Hoot, in an apron, holding the tongs, on an upturned crate so he can see over things */
+ const cook=mkOwl();prop(cook.g,new T.CylinderGeometry(.43,.45,.46,18,1,true,-.85,1.7),apron,0,.4,0).scale.z=.99;
+ prop(cook.g,new T.CylinderGeometry(.452,.455,.06,18,1,true,-.85,1.7),apronBand,0,.6,0);
+ const tongs=new T.Group();for(const s of[-1,1])prop(tongs,new T.BoxGeometry(.035,.035,.55),steel,s*.05,0,.2).rotation.y=-s*.09;
+ tongs.position.set(.42,.62,.22);tongs.rotation.x=.25;cook.g.add(tongs);weld(tongs);
+ const crate=prop(cook.g,new T.BoxGeometry(.62,1,.62),crateM,0,-.5,0);
+ const cookAt=(x,y,z,turn_)=>{cook.g.position.set(x,y,z);cook.g.rotation.y=turn_;crate.scale.y=y;crate.position.y=-y/2};
+ cookAt(-.15,.32,-.95,.35);root.add(cook.g);
+ for(let i=0;i<6;i++)smoke.push(glowAt(root,smokeM[i],0,1.2,0,.35));
+ /* paper lanterns under the well roof */
+ const bulb=Sph(.11,10,8);for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.3,x=WELL.x-GRILL.x+Math.cos(a)*1.05,z=WELL.z-GRILL.z+Math.sin(a)*1.05;
+  prop(lamps,bulb,lampsM[i%3],x,2.28,z).scale.y=1.2;glowAt(root,lampGlow[i%3],x,2.28,z,.8)}
+ root.add(lamps);weld(lamps);
+ root.position.set(GRILL.x,0,GRILL.z);scene.add(root);return{g:root,cook,cookAt,smoke}}
 
-function lightStar(i){const C=CONSTELLATIONS[SKYV.n];if(SKYV.end||SKYV.lit.has(i))return;SKYV.lit.add(i);SKYV.idle=0;const p=starAt(C.s[i]);spark(p.x,p.y,14);
- tweet(0,520+SKYV.lit.size*70,540+SKYV.lit.size*70,.3,.07);
- if(SKYV.lit.size===C.s.length){SKYV.end=.01;sfx.magic();speak(`${C.n}!`)}else speak(`${C.s.length-SKYV.lit.size} more to find.`)}
-function wishOn(m){m.got=1;SKYV.wishes++;spark(m.x,m.y,30);sfx.star();
- speak(['One wish. Keep it to yourself.','Two wishes. You are getting good at this.','Three wishes! That is plenty for one night.'][SKYV.wishes-1]||'');if(SKYV.wishes>=3&&!SKYV.end)SKYV.end=.01}
-function spark(x,y,n){for(let i=0;i<n;i++){const a=rand(0,6.3),s=rand(20,90);SKYV.sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:rand(.4,1)})}}
-function skyTap(x,y){if(!SKYV)return;
- if(SKYV.kind==='find'){const C=CONSTELLATIONS[SKYV.n];let best=-1,bd_=Math.max(30,SKYV.r*.2);
-  C.s.forEach((s,i)=>{if(SKYV.lit.has(i))return;const p=starAt(s),d=Math.hypot(p.x-x,p.y-y);if(d<bd_){bd_=d;best=i}});
-  if(best>=0)lightStar(best);else spark(x,y,4)}
- else if(SKYV.kind==='wish'){const m=SKYV.meteors.find(m=>!m.got&&Math.hypot(m.x-x,m.y-y)<70);if(m)wishOn(m);else spark(x,y,4)}
- else{SKYV.rip=1;spark(x,y,8);tweet(0,rand(700,1100),rand(700,1100),.5,.04)}}
-stC.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();skyTap(e.clientX,e.clientY)});
-/* a pad or keyboard: A does the next thing for you, B goes back */
-function skyA(){if(!SKYV)return;if(SKYV.kind==='find'){const C=CONSTELLATIONS[SKYV.n],i=C.s.findIndex((_,i)=>!SKYV.lit.has(i));if(i>=0)lightStar(i)}else if(SKYV.kind==='wish'){const m=SKYV.meteors.find(m=>!m.got);if(m)wishOn(m)}else{SKYV.rip=1}}
+/* --- what is on the table: supper first, then the pudding, barbecued black bananas in white dishes --- */
+const tableAt=(dx,dz)=>({x:WELL.x+dx,z:WELL.z+dz}),TOP_Y=1;
+/* one place in front of each of the three, and one on the side nearest you */
+const PLACES=[0,-Math.PI/2,Math.PI].map(a=>tableAt(Math.cos(a+WELL_TURN)*1.02,-Math.sin(a+WELL_TURN)*1.02)).concat(tableAt(-.55,.85));
+const china=Ph(0xffffff,{shininess:90,specular:0xffffff,emissive:0x3a3a40}),skinM=Ph(0x1d130d,{shininess:70,specular:0x8a6a50}),flesh=L(0xffe9a8,{emissive:0x4a3c18}),bun=L(0xd89a50,{emissive:0x201004}),banger=Ph(0xa8482a,{shininess:60});
+let TABLE=null;/* {supper, pud} while you are eating */
+function mkTable(){const supperG=new T.Group(),pudG=new T.Group();
+ const dish=new T.LatheGeometry([[.001,0],[.2,0],[.34,.07],[.325,.085],[.19,.025],[.001,.025]].map(p=>new T.Vector2(...p)),26);
+ const bend=(k,y)=>new T.CatmullRomCurve3([-1,-.5,0,.5,1].map(t=>new T.Vector3(t*.23*k,y,t*t*.1-.05)));
+ PLACES.forEach((p,i)=>{const s=new T.Group(),b=new T.Group();for(const g of[s,b]){g.position.set(p.x,TOP_Y,p.z);g.rotation.y=i*.7-.6;prop(g,dish,china,0,0,0)}
+  prop(s,new T.CylinderGeometry(.06,.06,.3,10).rotateZ(Math.PI/2),bun,0,.09,0);prop(s,new T.CylinderGeometry(.035,.035,.36,10).rotateZ(Math.PI/2),banger,0,.14,0);
+  /* a fat black curve with a stalk, split along the top to show it soft and golden inside */
+  prop(b,new T.TubeGeometry(bend(1,.095),16,.07,10),skinM,0,0,0);for(const t of[-1,1])prop(b,Sph(.068,10,8),skinM,t*.23,.095,.05);
+  prop(b,new T.CylinderGeometry(.018,.03,.09,6),skinM,-.28,.12,.09).rotation.z=1.1;
+  prop(b,new T.TubeGeometry(bend(.72,.15),16,.033,8),flesh,0,0,0);for(const t of[-1,1])prop(b,Sph(.033,8,6),flesh,t*.166,.15,.002);
+  supperG.add(s);pudG.add(b)});
+ weld(supperG);weld(pudG);supperG.visible=pudG.visible=false;scene.add(supperG,pudG);return{supper:supperG,pud:pudG}}
+const binTable=()=>{if(TABLE){binNight(TABLE.supper);binNight(TABLE.pud);TABLE=null}};
 
-/* the four of them and the snow, along the bottom of the picture */
-function drawGround(W,H){const g=stX,b=H,u=Math.min(W,H*1.2)/390,cx=W*(W>H*1.3?.34:.42);
- g.fillStyle='#1d2a55';g.beginPath();g.moveTo(0,b);g.lineTo(0,b-70*u);g.quadraticCurveTo(W*.22,b-112*u,W*.52,b-78*u);g.quadraticCurveTo(W*.8,b-52*u,W,b-96*u);g.lineTo(W,b);g.fill();
- g.fillStyle='#101a3c';
- for(const[x,h]of[[W*.05,150],[W*.13,104],[W*.95,128]]){for(let k=0;k<3;k++){const y=b-(56+k*h*.22)*u,w=(34-k*8)*u;g.beginPath();g.moveTo(x-w,y);g.lineTo(x,y-h*.4*u);g.lineTo(x+w,y);g.fill()}}
- const dot=(x,y,rx,ry)=>{g.beginPath();g.ellipse(x,y,rx*u,(ry||rx)*u,0,0,7);g.fill()},y=b-84*u;
- g.fillStyle='#080e26';
- /* Gus, round, with two small ears */
- dot(cx-44*u,y,19,22);dot(cx-44*u,y-27*u,15);dot(cx-55*u,y-39*u,5);dot(cx-33*u,y-39*u,5);
- /* Erika, with bunches; Magnús, taller; the Professor on his stump */
- dot(cx+2*u,y+2*u,11,18);dot(cx+2*u,y-25*u,11);dot(cx-10*u,y-27*u,5);dot(cx+14*u,y-27*u,5);
- dot(cx+36*u,y-4*u,12,24);dot(cx+36*u,y-36*u,11.5);
- g.fillRect(cx+66*u,y,26*u,20*u);dot(cx+79*u,y-14*u,14,17);dot(cx+79*u,y-33*u,12);g.fillRect(cx+65*u,y-47*u,28*u,4*u);
- g.beginPath();g.moveTo(cx+68*u,y-38*u);g.lineTo(cx+67*u,y-50*u);g.lineTo(cx+76*u,y-42*u);g.fill();
- g.fillStyle='#f2e8d0';dot(cx+74*u,y-32*u,3.2);dot(cx+85*u,y-32*u,3.2)}
+async function supper(){await cutStart();BBQ=BBQ||mkBarbecue();TABLE=TABLE||mkTable();nightHold=tday;want='night';area='top';
+ const again=!!S.q.bbqHad,P=PART===ERI?SE:SG,seat=a=>({x:WELL.x+Math.cos(a+WELL_TURN)*1.86,z:WELL.z-Math.sin(a+WELL_TURN)*1.86,ang:Math.atan2(-Math.cos(a+WELL_TURN),Math.sin(a+WELL_TURN))});
+ flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-WELL.x,f.z-WELL.z)<7){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
+ const sit_=()=>{const s=seat(0);Object.assign(pl,{x:s.x,z:s.z,ang:s.ang,y:groundAt(s.x,s.z,0),vx:0,vz:0,pose:''});heroCut=true;HERO.x=pl.x;HERO.z=pl.z;HERO.y=pl.y;HERO.ang=s.ang;HERO.mv=0;HERO.pose='picnic'};
+ /* first, the pitmaster at work */
+ Object.assign(pl,{x:GRILL.x-1.7,z:GRILL.z+1,y:0,ang:Math.atan2(1.7,-1),vx:0,vz:0});heroCut=true;HERO.x=pl.x;HERO.z=pl.z;HERO.y=0;HERO.ang=pl.ang;HERO.pose='';
+ camOv={p:new T.Vector3(GRILL.x-.4,3,GRILL.z+4.6),l:new T.Vector3(GRILL.x-.2,.9,GRILL.z-.3)};snapCam();await fadeIn();
+ sizzle();sfx.hoot();
+ await say(again?[[SPH,'Hoo. The coals are exactly right. I have been staring at them for an hour.'],[SPH,'Sit, sit. A sausage waits for no one.']]
+  :[[SPH,'Hoo. Welcome. Tonight I am not Professor. Tonight I am Pitmaster.'],[SPH,'One turns a sausage once. Once. That is science.']]);endTalk();
+ await fadeOut();sit_();TABLE.supper.visible=true;BBQ.cookAt(WELL.x+2.65-GRILL.x,.6,WELL.z-.95-GRILL.z,-1);
+ camOv={p:new T.Vector3(WELL.x-3.6,3.1,WELL.z+4.8),l:new T.Vector3(WELL.x+.1,1.2,WELL.z-.1)};snapCam();await fadeIn();
+ banner('Barbecue at the well');sfx.munch();
+ await say(again?[[SM,'Mine is a bit black.'],[SPH,'Hoo. That is called flavour.'],[P,'The moths have come for supper too.']]
+  :[[SM,'Pitmaster! Mine is on fire!'],[SPH,'Hoo. Briefly. Blow on it.'],[P,'Eating outside in the dark is the best kind of eating.']]);sfx.munch();
+ await say([[SPH,'And now. Hoo-hoo. The MAIN dessert.']]);endTalk();
+ await fadeOut();TABLE.supper.visible=false;TABLE.pud.visible=true;
+ const d=PLACES[3];camOv={p:new T.Vector3(d.x-.55,2.05,d.z+.85),l:new T.Vector3(d.x,1.08,d.z),exact:1};snapCam();await fadeIn();sfx.magic();
+ await say(again?[[SPH,'Barbecued black banana, in a white dish. There is no improving it.']]
+  :[[SPH,'The barbecued black banana. Served, as is proper, in a white dish.'],[P,'It has gone completely black.'],[SPH,'Hoo. As intended. Look inside.']]);endTalk();
+ await fadeOut();camOv={p:new T.Vector3(WELL.x-3.6,3.1,WELL.z+4.8),l:new T.Vector3(WELL.x+.1,1.2,WELL.z-.1)};snapCam();await fadeIn();sfx.munch();
+ await say(again?[[SM,'I am eating the middle and keeping the outside as a boat.'],[P,'Warm banana. Warm night. Do not talk to me.']]
+  :[[SM,'It is like custard wearing a coat!'],[P,HERO===GUS?'I want to lick the dish. I am going to lick the dish.':'I could sell these. I could sell these for SO much.'],[SPH,'Hoo. My work here is done.']]);sfx.munch();endTalk();
+ S.q.bbqHad=1;S.q.bbqAte=S.day;heroCut=false;HERO.pose='';await cutEnd();
+ binTable();BBQ.cookAt(-.15,.32,-.95,.35);
+ NPCS().forEach(k=>{k.st='inside';k.pose='';k.g.visible=false});
+ pl.x=GRILL.x-1.6;pl.z=GRILL.z+1.4;pl.y=groundAt(pl.x,pl.z,0);nightHold=null;snapCam();save(true)}
+/* the sizzle and spit off the coals */
+function sizzle(v=1){if(!AC)return;for(let i=0;i<14;i++)nz(at(i*.09+Math.random()*.05),.07,.035*v,'bandpass',3200+Math.random()*3000,2,sfxBus)}
+spot({x:GRILL.x,z:GRILL.z,r:2.4,label:'Supper',on:()=>area==='top'&&bbqOn()&&!nightHold,act:async()=>{sfx.hoot();
+ if(S.q.bbqAte===S.day){await say([[SPH,pickOne(['Hoo. The kitchen is closed. The kitchen is me, and I am full.','Hoo. I am guarding the last banana skin. For research.'])]]);endTalk();return}
+ const i=await ask(SPH,'Hoo. Supper is nearly ready. Are you stopping?',['Yes, please!','Not yet']);endTalk();if(i===0)return supper()}});
 
-function drawSky(dt){const g=stX,W=SKYV.W,H=SKYV.H,t=SKYV.t+=dt;SKYV.rip=Math.max(0,SKYV.rip-dt*.8);
- const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#050920');bg.addColorStop(.6,'#132450');bg.addColorStop(1,'#2c5676');g.fillStyle=bg;g.fillRect(0,0,W,H);
- /* the northern lights: faint for most of it, and the whole sky when they are what you came for */
- {const lights=SKYV.kind==='lights',w=auC.width,h=auC.height,k=lights?Math.min(1,.35+t*.09):.16;auX.clearRect(0,0,w,h);auX.globalCompositeOperation='lighter';
-  CURTAINS.forEach((img,i)=>{for(let x=0;x<w;x++){const u=x/w,base=h*(.4+.11*i)+Math.sin(u*(5+i*2)+t*(.22+i*.07)+i*2)*h*.07+Math.sin(u*13-t*.4+i)*h*.025,
-    tall=h*(.24+.12*Math.sin(u*9+t*.3+i*4))*(1+SKYV.rip*.3),ray=.55+.45*Math.sin(u*71+i*9+Math.sin(u*23+t*.9)*2.5);
-    auX.globalAlpha=clamp(k*ray*(.75+.25*Math.sin(u*4-t*.5+i))*(1-i*.18)+SKYV.rip*.15,0,1);auX.drawImage(img,x,base-tall,1.5,tall)}});
-  auX.globalAlpha=1;g.globalCompositeOperation='lighter';g.drawImage(auC,0,0,W,H);g.globalCompositeOperation='source-over'}
- g.fillStyle='#fff4dc';for(const s of SKYV.field){g.globalAlpha=.35+.45*Math.abs(Math.sin(t*.9+s.p));g.beginPath();g.arc(s.x,s.y,s.s,0,7);g.fill()}g.globalAlpha=1;
- if(SKYV.kind==='find'){const C=CONSTELLATIONS[SKYV.n];SKYV.idle+=dt;
-  g.lineCap='round';g.lineWidth=2.5;g.strokeStyle='rgba(255,226,150,.85)';
-  for(const[a,b]of C.l){const p=starAt(C.s[a]),q=starAt(C.s[b]);
-   if(SKYV.lit.has(a)&&SKYV.lit.has(b)){g.setLineDash([])}else if(SKYV.idle>10){g.setLineDash([2,9])}else continue;
-   g.globalAlpha=SKYV.lit.has(a)&&SKYV.lit.has(b)?1:.45;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke()}
-  g.setLineDash([]);g.globalAlpha=1;
-  C.s.forEach((s,i)=>{const p=starAt(s),on=SKYV.lit.has(i),pulse=1+Math.sin(t*3+i*1.7)*.18,R=(on?11:7.5)*pulse;
-   const halo=g.createRadialGradient(p.x,p.y,0,p.x,p.y,R*3);halo.addColorStop(0,on?'rgba(255,214,120,.8)':'rgba(255,236,190,.42)');halo.addColorStop(1,'rgba(255,214,120,0)');g.fillStyle=halo;g.beginPath();g.arc(p.x,p.y,R*3,0,7);g.fill();
-   g.fillStyle=on?'#ffe08a':'#fff6e0';g.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,r=k%2?R*.34:R;g.lineTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r)}g.fill()});
-  if(SKYV.end){SKYV.end+=dt;g.fillStyle='#ffe9b0';g.textAlign='center';g.font='700 26px "Lilita One",sans-serif';g.fillText(C.n,SKYV.cx,SKYV.cy+SKYV.r+34)}}
- else if(SKYV.kind==='wish'){SKYV.next-=dt;if(SKYV.next<=0&&!SKYV.end){SKYV.next=rand(1.3,2.2);const dir=Math.random()<.5?-1:1;SKYV.meteors.push({x:W*(.5-dir*rand(.15,.4)),y:H*rand(.2,.36),vx:dir*W*rand(.2,.3),vy:H*rand(.05,.09),l:0})}
-  for(let i=SKYV.meteors.length-1;i>=0;i--){const m=SKYV.meteors[i];m.l+=dt;m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.l>2.4||m.got){SKYV.meteors.splice(i,1);continue}
-   const len=Math.min(.55,m.l),x=m.x-m.vx*len,y=m.y-m.vy*len,tail=g.createLinearGradient(x,y,m.x,m.y);tail.addColorStop(0,'rgba(255,240,200,0)');tail.addColorStop(1,'rgba(255,240,200,.95)');
-   g.globalAlpha=Math.min(1,(2.4-m.l)*1.6);g.strokeStyle=tail;g.lineWidth=4;g.beginPath();g.moveTo(x,y);g.lineTo(m.x,m.y);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(m.x,m.y,4.5,0,7);g.fill();g.globalAlpha=1}}
- else if(t>14&&!SKYV.end){SKYV.end=.01;stBtn.textContent='Go in';speak('Hoo. Take as long as you like.')}
- for(let i=SKYV.sparks.length-1;i>=0;i--){const p=SKYV.sparks[i];p.l-=dt;if(p.l<=0){SKYV.sparks.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;g.globalAlpha=Math.min(1,p.l*2);g.fillStyle='#ffe9b0';g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1;
- drawGround(W,H);
- /* a finished figure or a third wish is held for a moment before going back to the Professor */
- if(SKYV.end&&SKYV.kind!=='lights'){if(SKYV.kind==='wish')SKYV.end+=dt;if(SKYV.end>2.6)closeSky(true)}}
-perFrame.push(dt=>{if(SKYV){if(mode!=='stars')closeSky();else drawSky(dt)}});
+/* --- the owls: four sizes, four colours, each with a bow tie, in a row on a log --- */
+const owlCols=[-1.8,-.6,.6,1.8].map(k=>{const q=rvA(OWLSTAGE.x,OWLSTAGE.z,k,0),c={x:q.x,z:q.z,r:.65,off:true};cols.push(c);return c});
+const logBark=L(0x8b6b4c,{map:barkT}),logCut=L(0xd8b888),moonM=glowM(0x9ab8ff,.2);
+/* soprano, alto, tenor, bass: where each stands, how big, what colour, and their bow tie */
+const VOICES=[[-1.8,.72,0xffd0a0,0xe0604c],[-.6,.88,0xffffff,0x6f94d6],[.6,1,0xb4c0dc,0xf2c25c],[1.8,1.22,0x9c8878,0x7ab86a]].map(([x,size,fur,tie])=>{
+ const skin=clay.skin.clone();skin.color.setHex(fur);skin.emissive.setHex(0x3a3542);return{x,size,skin,tie:L(tie,{emissive:new T.Color(tie).multiplyScalar(.3)})}});
+let CHOIR=null;/* {g, singers} while they are there */
+function mkChoir(){const root=new T.Group(),stage=new T.Group();
+ prop(stage,new T.CylinderGeometry(.34,.38,4.9,14).rotateZ(Math.PI/2),logBark,0,.3,0);for(const x of[-2.46,2.46])prop(stage,new T.CylinderGeometry(.31,.31,.03,14).rotateZ(Math.PI/2),logCut,x,.3,0);
+ shad(stage,true);ao(stage,0,0,2.8,.8,.4);root.add(stage);weld(stage);
+ const singers=VOICES.map(v=>{const o=mkOwl(true),g=o.g,tie=new T.Group();g.children[0].material=v.skin;
+  for(const s of[-1,1])prop(tie,new T.ConeGeometry(.075,.15,4).rotateZ(s*Math.PI/2),v.tie,s*.075,.7,.43);prop(tie,Sph(.038,8,6),v.tie,0,.7,.45);g.add(tie);weld(tie);
+  g.scale.setScalar(v.size);g.position.set(v.x,.6,0);root.add(g);return{...o,x:v.x,size:v.size,open:0,y:.6}});
+ glowAt(root,moonM,0,1,-.8,7,3.4);root.position.set(OWLSTAGE.x,0,OWLSTAGE.z);root.rotation.y=CYAW;scene.add(root);return{g:root,singers}}
 
-/* --- an evening with the Professor --- */
-let nightHeld=null;
-perFrame.push(()=>{if(nightHeld!=null)tday=S.tday=nightHeld});
-{const tree=TREES[TREES.length-4],other=()=>partnerSays();
-const hoot=async lines=>{sfx.hoot();await say(lines.map(l=>[SPH,l]))};
-const lookUp=()=>{const o=OWL.position,x=(o.x+pl.x)/2,z=(o.z+pl.z)/2,q=rvA(x,z,0,8.5);camOv={p:new T.Vector3(q.x,4.8,q.z),l:new T.Vector3(x,1.7,z)};pl.ang=Math.atan2(o.x-pl.x,o.z-pl.z)};
-async function astronomy(){const v=sky_();let first=true;
- for(;;){let n=CONSTELLATIONS.findIndex((_,i)=>!(v.c>>i&1));const again=n<0;if(again){if(!first)return;n=Math.random()*CONSTELLATIONS.length|0}first=false;
-  const C=CONSTELLATIONS[n];endTalk();lookUp();
-  const open=openSky('find',again?`An old friend: ${C.n}. Tap its bright stars.`:`${C.clue} Tap its bright stars.`,n);
-  if(!await open)return;
-  const fresh_=!again;v.c|=1<<n;save(fresh_);
-  await hoot([C.done[0]]);await say([[other(),C.done[1]]]);
-  if(fresh_&&v.c===ALL_STARS){sfx.fanfare();confetti(pl.x,pl.y+2,pl.z,40);banner('Astronomer!','All four constellations');await hoot(['All four. I have written your name in the margin of a very old book. In pencil.']);return}
-  if(again)return;
-  if(await ask(SPH,'Shall we find another?',['Another one','Not tonight']))return}}
-async function gazing(){const v=sky_();endTalk();lookUp();
- if(!await openSky('wish','Lie back. When a star falls, tap it to wish.'))return;
- const firstWish=!v.w;v.w=1;save(firstWish);await say([[SM,pickOne(['I wished for a bigger slingshot. Do not tell.','I wished for no more baths.','I wished Gus would stop haggling.'])],[other(),HERO===ERI?'I wished for more stock.':pickOne(['I wished for a pony. A small one. For the stall.','I am not telling, or it will not work.'])],[SPH,'Hoo. I wished for quiet. So far, nothing.']])}
-async function lights(){const v=sky_();endTalk();lookUp();
- if(!await openSky('lights','The northern lights. Tap the sky, gently.'))return;
- const firstTime=!v.a;v.a=1;save(firstTime);await say([[other(),'It looks like the sky is doing its washing.'],[SPH,pickOne(['Some say it is the old owls, shaking out their feathers.','Hoo. I have seen it a thousand times. I look up every single one.'])]])}
-let before=null;/* whatever else A would have done with him: a hello, or a lesson */
-async function evening(){sfx.hoot();openBox();nightHeld=tday;talkCam=false;lookUp();const v=sky_();
- if(!v.met){v.met=1;await hoot(['Not a cloud. Do you know what that means? No? Then sit.','Tonight the sky is open, and I have brought my best eyes.'])}
- for(;;){const o=[['Astronomy',astronomy],['Star gazing',gazing],['Watch the aurora',lights]];
-  if(before)o.push([S.ng?'A lesson instead':'Just say hoo','other']);o.push(['Goodnight',null]);
-  const i=await ask(SPH,'What shall we look at?',o.map(x=>x[0]));
-  if(o[i][1]==='other'){endTalk();nightHeld=null;camOv=null;before.act();return}
-  if(!o[i][1])break;await o[i][1]();if(mode!=='dialog')openBox();lookUp()}
- await hoot([pickOne(['Mind the ice. Hoo.','Wrap up. Goodnight.','The stars will be here. So, probably, will I.'])]);endTalk();nightHeld=null;camOv=null}
-/* he already has a spot under the tree (a hello, or in New Game+ a lesson); on a clear night this one stands in */
-const old=SPOTS.filter(s=>s.x===tree.x&&s.z===tree.z&&(s.label==='Hoot'||s.label==='Lesson'));
-const clear=()=>starNight()&&area==='top'&&OWL.visible&&!owlMode&&!WALKING()&&S.intro;
-old.forEach(s=>{const on=s.on;s.on=()=>!clear()&&on()});
-spot({x:tree.x,z:tree.z,r:4.2,label:'Stars',on:clear,act:()=>{before=old.find(s=>s.label===(S.ng?'Lesson':'Hoot'))||null;evening().catch(e=>{console.error(e);closeSky();endTalk();nightHeld=null;camOv=null})}});
-let told=0;
-perFrame.push(()=>{if(mode!=='play'||!starNight()||area!=='top'||!S.intro||(S.q.stars&&S.q.stars.met)||told===S.day||!$('hint').hidden)return;
- told=S.day;sfx.bigHoot();hint('Not a cloud tonight. What is Professor Hoot looking at, up his tree?',6)})}
+/* one owl, one note: a breathy "hoo" with a little scoop into it. Enough overtones for a phone to carry the bass */
+function owlNote(midi,d,len,v,pan){if(!AC)return;const t=at(d),f=mtof(midi),lp=AC.createBiquadFilter(),g=gn(.0001,t),lfo=osc('sine',5.1+pan,t),lg=gn(f*.008,t);
+ lp.type='lowpass';lp.frequency.value=Math.min(1500,Math.max(700,f*3));lp.Q.value=2.5;lfo.connect(lg);
+ const os=[['triangle',1],['sawtooth',.28]].map(([type,k])=>{const o=osc(type,f*.96,t),og=gn(k,t);o.frequency.exponentialRampToValueAtTime(f,t+.09);lg.connect(o.frequency);o.connect(og);og.connect(lp);return o});
+ g.gain.linearRampToValueAtTime(v,t+.07);g.gain.setValueAtTime(v,t+Math.max(.08,len-.12));g.gain.exponentialRampToValueAtTime(.0001,t+len+.08);
+ lp.connect(g);panTo(g,pan,sfxBus);[lfo,...os].forEach(o=>{o.start(t);o.stop(t+len+.12)})}
+/* the song, two bars to a line. The high owl has the tune as [note, beats]; the others hold the chords */
+const OWLBEAT=.62;
+const OWLTUNE=[[72,1],[74,1],[72,2],[69,1],[70,1],[69,2],[70,1],[72,1],[74,2],[72,3],[69,1],[70,1],[70,1],[74,2],[72,1],[70,1],[67,2],[74,2],[76,2],[77,4]];
+const OWLBARS=[[65,60,53],[65,57,50],[65,58,46],[65,60,53],[67,62,55],[67,64,48],[65,62,46,67,64,48],[69,60,53]];
+const OWLWORDS=['Hoo, the sun has gone to bed,','the stars are out above your head,','so leave the kettle, leave the bread,','and sing the summer night.'];
+function owlSong(){let d=0;OWLTUNE.forEach(([n,b])=>{owlNote(n,d,b*OWLBEAT*.92,.085,-.4);d+=b*OWLBEAT});
+ OWLBARS.forEach((c,i)=>{const t=i*4*OWLBEAT,parts=c.length>3?[[c.slice(0,3),t,2],[c.slice(3),t+2*OWLBEAT,2]]:[[c,t,4]];
+  parts.forEach(([[alto,tenor,bass],s,b])=>{owlNote(alto,s,b*OWLBEAT*.95,.038,-.13);owlNote(tenor,s,b*OWLBEAT*.95,.038,.13);
+   for(let k=0;k<b;k+=2)owlNote(bass,s+k*OWLBEAT,i===7?4*OWLBEAT:OWLBEAT*1.2,.085,.4)})});
+ return 32*OWLBEAT}
+let singing=0;/* seconds into the song */
+async function concert(){await cutStart();CHOIR=CHOIR||mkChoir();nightHold=tday;want='night';area='top';
+ flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-OWLSTAGE.x,f.z-OWLSTAGE.z)<7){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
+ /* the audience stands to the front, leaving a gap in the middle */
+ const stand=(u,w)=>{const p=rvA(OWLSTAGE.x,OWLSTAGE.z,u,w);return{x:p.x,z:p.z,ang:Math.atan2(OWLSTAGE.x-p.x,OWLSTAGE.z-p.z)}};
+ {const s=stand(-1.5,4.5);Object.assign(pl,{x:s.x,z:s.z,ang:s.ang,y:0,vx:0,vz:0,pose:''});heroCut=true;HERO.x=pl.x;HERO.z=pl.z;HERO.y=0;HERO.ang=s.ang;HERO.mv=0;HERO.pose=''}
+ [[MAG,.3,4.9],[PART,1.6,4.5]].forEach(([k,u,w])=>{const s=stand(u,w);Object.assign(k,{st:'cut',x:s.x,z:s.z,ang:s.ang,y:0,mv:0,pose:''});k.g.visible=true});
+ const c=rvA(OWLSTAGE.x,OWLSTAGE.z,0,8),l=rvA(OWLSTAGE.x,OWLSTAGE.z,0,.9);camOv={p:new T.Vector3(c.x,6.2,c.z),l:new T.Vector3(l.x,.5,l.z)};snapCam();await fadeIn();
+ if(!S.q.owlsHeard){await say([['','Four owls, in bow ties. The smallest one coughs politely.']]);endTalk()}
+ if(AC)duckMusic(0,32*OWLBEAT+1.5);
+ singing=.001;const secs=owlSong();await wait(secs+.6);singing=0;caption('');
+ CHOIR.singers[0].open=1;sfx.hoot();await wait(1);CHOIR.singers[0].open=0;
+ const P=PART===ERI?SE:SG;
+ await say(S.q.owlsHeard?[[SM,pickOne(['I was not crying. An owl got in my eye.','Again! No. It is better if they choose.','I did the low part. Quietly. In my head.'])]]
+  :[[SM,'They had no instruments. Not even one!'],[P,'The little one did an extra hoo at the end.'],[SM,'Every choir has one.']]);endTalk();
+ S.q.owlsHeard=1;heroCut=false;await cutEnd();NPCS().forEach(k=>{k.st='inside';k.pose='';k.g.visible=false});
+ const q=rvA(OWLSTAGE.x,OWLSTAGE.z,0,2.6);pl.x=q.x;pl.z=q.z;pl.y=groundAt(pl.x,pl.z,0);nightHold=null;snapCam();save(true)}
+{const q=rvA(OWLSTAGE.x,OWLSTAGE.z,0,1.3);spot({x:q.x,z:q.z,r:2.6,label:'Listen',on:()=>area==='top'&&owlsOn()&&!nightHold,act:concert})}
+/* the well benches are taken while there is supper on */
+SEATS.forEach(s=>{if(s.id.startsWith('well'))s.on=()=>!bbqOn()});
 
-/* ---------- the hive by the cottage ---------- */
-const HIVEAT=cot(-3.6,3.6),hiveG=new T.Group(),hiveCol={x:HIVEAT.x,z:HIVEAT.z,r:.55,off:true};cols.push(hiveCol);
-{const straw=[0xd9ab55,0xc99a48].map(c=>L(c)),wood=L(0x7a5838),dark=L(0x3a241a);
- prop(hiveG,new T.BoxGeometry(1.1,.09,.9),wood,0,.45,0);for(const x of[-.42,.42])for(const z of[-.32,.32])prop(hiveG,new T.BoxGeometry(.1,.45,.1),wood,x,.22,z);
- [.43,.45,.43,.38,.3,.19].forEach((r,i)=>{prop(hiveG,new T.TorusGeometry(Math.max(.05,r-.1),.11,8,22).rotateX(Math.PI/2),straw[i%2],0,.6+i*.14,0)});
- prop(hiveG,new T.CylinderGeometry(.3,.34,.7,14),straw[0],0,.86,0);prop(hiveG,Sph(.13,10,8),straw[1],0,1.39,0).scale.y=.7;
- const door=prop(hiveG,new T.CircleGeometry(.1,12,0,Math.PI),dark,0,.58,.47);door.renderOrder=1;
- hiveG.position.set(HIVEAT.x,0,HIVEAT.z);hiveG.rotation.y=CYAW;shad(hiveG,true);ao(hiveG,0,0,.8,.7,.4);scene.add(hiveG);weld(hiveG);hiveG.visible=false}
-const hiveBees=Array.from({length:BEES_WANTED},()=>{const g=bee.g.clone();g.scale.setScalar(.6);g.visible=false;scene.add(g);return{g,wing:g.children.slice(-2)}});
-{const before=clearOf;clearOf=(x,z,pad)=>(hiveCol.off||Math.hypot(x-HIVEAT.x,z-HIVEAT.z)>pad+1.8)&&before(x,z,pad)}
-const hiveOwned=()=>S.hats.includes('bee');
-let hiveSeen=false;
-perFrame.push(()=>{const on=hiveOwned();hiveG.visible=on&&area==='top';hiveCol.off=!on;
- if(on!==hiveSeen){hiveSeen=on;if(on)flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-HIVEAT.x,f.z-HIVEAT.z)<1.8){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}})}
- const n=on&&S.q.torch&&!isNight()&&season!=='winter'&&WX.rain<.3?S.q.torch.b:0;
- hiveBees.forEach((b,i)=>{b.g.visible=i<n&&area==='top';if(!b.g.visible)return;const a=now*(1.6+i*.4)+i*2.1;b.g.position.set(HIVEAT.x+Math.cos(a)*(.8+i*.15),1.2+Math.sin(now*3+i*2)*.25,HIVEAT.z+Math.sin(a)*(.8+i*.15));
-  b.g.rotation.y=-a;b.wing.forEach((w,j)=>w.rotation.z=(j?1:-1)*Math.sin(now*60+i)*.6)})});
-
-/* a bee the hat has calmed can be coaxed home */
-const catchable=()=>mode==='play'&&area==='top'&&hatOn('bee')&&bee.st==='calm'&&!WALKING()&&(S.q.torch?S.q.torch.b:0)<BEES_WANTED&&Math.hypot(bee.x-pl.x,bee.z-pl.z)<4;
-function catchBee(){const h=hive_();h.b++;h.d=S.day;bee.st='off';bee.g.visible=false;buzz(0);bee.t=h.b<BEES_WANTED?rand(7,11):rand(30,50);
- sfx.pop();burst(bee.x,bee.y,bee.z,[0xf4c438,0xfff6d0],18,{spd:1.6,up:2.5,life:.9});HERO.hop=.6;save(true);
- if(h.b<BEES_WANTED){banner('Caught one!',`${h.b} of ${BEES_WANTED} for the hive`);if(h.b===1)after(1.2,()=>hint('Off it goes, to the little hive by your house. It could do with company.',5))}
- else{banner('A full hive!',`${BEES_WANTED} busy bees`);after(1.2,()=>hint('The hive is humming. Give them a night to get to work.',5))}}
-const catchSpot={label:'Catch',act:catchBee};
-{const near_=updNear;updNear=()=>{near_();if(catchable()){near={k:'spot',sp:catchSpot};setLabels()}}}
-perFrame.push(()=>{if(catchable()&&!S.seen.calm){S.seen.calm=1;hint('This one does not mind your hat at all. Would it like a home, I wonder?',5)}});
-
-/* ---------- the torch walk ---------- */
-let TW=null;/* the walk in progress */
-const WALKING=()=>!!TW;
-const waxReady=()=>!!(S.q.torch&&S.q.torch.w);
-const walkNight=()=>season==='spring'&&isNight()&&waxReady()&&area==='top';
-/* every torch is made of the same six shapes, to stay within the phone's graphics memory */
-const TG={wax:new T.CylinderGeometry(.05,.065,.95,10),grip:new T.CylinderGeometry(.085,.085,.07,10),blob:Sph(.085,10,8),tip:new T.ConeGeometry(.055,.16,8)};
-function mkTorch(){const g=new T.Group(),wax=L(0xf2d27a,{emissive:0x3a2800});
- prop(g,TG.wax,wax,0,0,0);prop(g,TG.grip,L(0x7a5838),0,-.2,0);
- for(const[y,a]of[[.36,.6],[.22,3.4]])prop(g,TG.blob,wax,Math.cos(a)*.055,y,Math.sin(a)*.055).scale.set(.3,.55,.3);
- const flame=new T.Group();flame.position.y=.6;g.add(flame);
- prop(flame,TG.blob,B(0xff9a2a),0,0,0).scale.set(1,1.7,1);prop(flame,TG.tip,B(0xffb040),0,.18,0);prop(flame,TG.blob,B(0xfff2b0),0,-.02,.05).scale.set(.53,.8,.53);
- const glow=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xffa040,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.55}));glow.scale.setScalar(2.1);flame.add(glow);
- g.userData={flame,glow};return g}
-/* a soft pool of light on the grass round each of them, in place of a real lamp apiece */
-const poolM=new T.MeshBasicMaterial({map:glowT,color:0xff9a3c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.25,polygonOffset:true,polygonOffsetFactor:-3});
-/* the Professor comes down from his tree for it; this is the torch he carries */
-const OWL_TORCH=mkTorch();OWL_TORCH.position.set(.56,.78,.42);OWL_TORCH.scale.setScalar(.9);OWL_TORCH.visible=false;OWL.add(OWL_TORCH);
-const poolG=new T.PlaneGeometry(5,5).rotateX(-Math.PI/2),pools=Array.from({length:4},()=>{const m=M(poolG,poolM);m.visible=false;m.renderOrder=2;scene.add(m);return m});
-
-/* the way round, and what is said at each stop */
-const walkStops=()=>[
- {x:OAK.x-3.2,z:OAK.z+1,n:'the big oak',say:()=>[[SM,'The big oak! It looks twice as big by candle.'],[partnerSays(),'Goodnight, tree. We are only passing.']]},
- {x:HILL.x-5.5,z:HILL.z+3,n:'the hill',say:()=>[[SPH,'From up there, I am told, a line of torches looks like a very slow dragon.'],[SM,'RAAAH. Slowly.']]},
- {x:POND.x-6,z:POND.z+2,n:'the pond',say:()=>[[SM,'Look! There are two of every torch in the water.'],[partnerSays(),'That is eight torches. We are rich.']]},
- {x:RING.x,z:RING.z+2.4,n:'the fairy ring',say:()=>[[partnerSays(),'Ssh. The fairies will think it is morning.'],[SPH,'Hoo. They have seen stranger things than us. Not many.']]},
- {x:WELL.x+2.4,z:WELL.z+2.6,n:'the well, and home',home:1}];
-
-document.head.appendChild(document.createElement('style')).textContent=`
-#walk{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 108px);transform:translateX(-50%);width:min(340px,calc(100% - 16px));display:flex;align-items:center;gap:8px;padding:5px 8px;font-size:15px;line-height:18px;z-index:4;text-align:center}
-#walk[hidden]{display:none}#walk span{flex:1}#walk button{flex:none;min-width:54px;min-height:36px;padding:0 8px;border:2px solid var(--l-ink);border-radius:999px;background:var(--l-paper);color:var(--l-ink);font:inherit}
-@media (max-height:500px){#walk{left:max(8px,env(safe-area-inset-left));transform:none;top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:min(280px,calc(50% - 20px));font-size:13px}}`;
-const wkBox=document.createElement('div');wkBox.id='walk';wkBox.className='box';wkBox.hidden=true;
-const wkSay=document.createElement('span');wkSay.setAttribute('role','status');const wkStop=document.createElement('button');wkStop.textContent='Stop';wkBox.append(wkSay,wkStop);document.body.appendChild(wkBox);
-wkStop.addEventListener('pointerdown',e=>e.stopPropagation());wkStop.addEventListener('click',()=>{if(!TW||mode!=='play')return;walkEnd();hint('The candles will keep. Light them from the hive on a spring night.',5)});
-
-const flamesOn=()=>TW.torches.forEach(t=>{const{flame,glow}=t.userData,k=Math.sin(now*13+t.id)*.5+Math.sin(now*31+t.id*2)*.5;flame.scale.set(1-k*.07,1+k*.16,1-k*.07);flame.rotation.z=Math.sin(now*7+t.id)*.1;glow.material.opacity=.5+k*.1});
-function walkBegin(){const stops=walkStops(),start=cot(0,7),dir=Math.atan2(stops[0].x-start.x,stops[0].z-start.z),dx=Math.sin(dir),dz=Math.cos(dir);
- const trail=Array.from({length:40},(_,i)=>({x:start.x-dx*i*.35,z:start.z-dz*i*.35}));
- flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-start.x,f.z-start.z)<6){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
- owlMode='fair';OWL.visible=true;OWL_TORCH.visible=true;bee.st='off';bee.t=20;
- TW={at:0,stops,trail,torches:[OWL_TORCH],busy:false,
-  who:[{A:PART,d:2.2},{A:MAG,d:4.1},{o:HOOT,d:6},{b:buns[0],d:7.8},{b:buns[1],d:9.2}]};
- standHere(start,dir);
- for(const A of[HERO,PART,MAG])TW.torches.push(give(A,mkTorch()));
- props.forEach(t=>t.traverse(m=>m.castShadow=false));
- TW.who.forEach(w=>{const q=trail[Math.round(w.d/.35)];if(w.A)bdPlace(w.A,q,dir);else if(w.o)w.o.g.position.set(q.x,0,q.z);else{w.b.st='cut';w.b.x=q.x;w.b.z=q.z;w.b.ang=dir}w.x=q.x;w.z=q.z});
- area='top';return start}
-/* shoulder to shoulder, facing us, for the send-off */
-function walkLineUp(){const ROW=[1.7,-1.8,3.4,-3.3,4.7],put=(x,z)=>rvA(COT.x,COT.z,x,z);
- {const q=put(0,7);standHere(q,CYAW)}
- TW.who.forEach((w,i)=>{const q=put(ROW[i],i>2?8:7);if(w.A)bdPlace(w.A,q,CYAW);else if(w.o){w.o.g.position.set(q.x,0,q.z);w.o.g.rotation.y=CYAW}else{Object.assign(w.b,{x:q.x,z:q.z,ang:CYAW,go:0});w.b.g.position.set(q.x,groundAt(q.x,q.z,0),q.z);w.b.g.rotation.y=CYAW}w.x=q.x;w.z=q.z});
- TW.gather=true;walkFrame(0)}
-function walkEnd(){if(!TW)return;takeBack();TW=null;wkBox.hidden=true;bdArrow.visible=false;camOv=null;nightHeld=null;
- OWL.visible=false;OWL_TORCH.visible=false;pools.forEach(p=>p.visible=false);owlMode='';
- /* it is past bedtime: the children go straight in, and the bunnies go back to the grass */
- NPCS().forEach(k=>{k.st=isNight()?'inside':'base';k.x=k.bx;k.z=k.bz;k.mv=0;k.pose='';k.hop=0;k.g.visible=!isNight()});
- buns.slice(0,2).forEach(b=>{if(b.st==='cut'){b.st='wander';b.t=1}});labA=labB='?'}
-/* everyone behind walks in the footsteps of whoever is leading */
-function onTrail(d){let px=pl.x,pz=pl.z;for(const p of TW.trail){const l=Math.hypot(p.x-px,p.z-pz);if(l>=d)return{x:px+(p.x-px)*d/l,z:pz+(p.z-pz)*d/l};d-=l;px=p.x;pz=p.z}return{x:px,z:pz}}
-function walkFrame(dt){const t=TW.trail;
- if(TW.gather){[[pl.x,pl.z],...TW.who.slice(0,3).map(w=>[w.x,w.z])].forEach(([x,z],i)=>{pools[i].visible=true;pools[i].position.set(x,groundAt(x,z,0)+.06+i*.004,z)});flamesOn();return}if(Math.hypot(t[0].x-pl.x,t[0].z-pl.z)>.35){t.unshift({x:pl.x,z:pl.z});if(t.length>80)t.pop()}
- TW.who.forEach((w,i)=>{const q=onTrail(w.d),mx=q.x-w.x,mz=q.z-w.z,m=Math.hypot(mx,mz),sp=dt?m/dt:0,moving=sp>.4;w.x=q.x;w.z=q.z;
-  const face=moving?Math.atan2(mx,mz):Math.atan2(pl.x-q.x,pl.z-q.z),gy=groundAt(q.x,q.z,0);
-  if(w.A){const A=w.A;A.st='cut';A.x=q.x;A.z=q.z;A.y=gy;A.ang=turn(A.ang,face,Math.min(1,dt*10));A.mv=moving?clamp(sp/6,.35,1):0;A.ph+=moving?dt*sp*2.1:0;A.g.visible=true}
-  else if(w.o){const g=w.o.g;g.position.set(q.x,gy+(moving?Math.abs(Math.sin(now*8))*.22:0),q.z);g.rotation.y=turn(g.rotation.y,face,Math.min(1,dt*8))}
-  else{const b=w.b;b.st='cut';b.x=q.x;b.z=q.z;b.ang=face;b.go=moving?1:0;if(moving)b.ph+=dt*12;b.g.position.set(q.x,gy,q.z);b.g.rotation.y=turn(b.g.rotation.y,face,Math.min(1,dt*10))}});
- [[pl.x,pl.z],...TW.who.slice(0,3).map(w=>[w.x,w.z])].forEach(([x,z],i)=>{pools[i].visible=true;pools[i].position.set(x,groundAt(x,z,0)+.06+i*.004,z)});
- flamesOn()}
-async function walkStart(){endTalk();mode='busy';tgt=null;pl.vx=pl.vz=0;await fadeOut();nightHeld=clamp(tday,.76,.86);
- const start=walkBegin(),dir=pl.ang;walkLineUp();camOv={p:new T.Vector3(cot(0,17).x,5.2,cot(0,17).z),l:new T.Vector3(cot(0,6).x,1.1,cot(0,6).z)};snapCam();await fadeIn();banner('The Torch Walk','All round the island');
- await say([[SM,'Long candles of real beeswax. One each. No sword fighting.'],[SPH,'I have been asked to carry mine carefully. I shall carry it magnificently.'],[partnerSays(),HERO===ERI?'You go in front. You know all the best places.':'You go first! We will follow you.']]);
- endTalk();mode='busy';await fadeOut();if(!TW)return;TW.gather=false;standHere(start,dir);camOv=null;wkBox.hidden=false;walkFrame(0);snapCam();await fadeIn();mode='play';hint('Follow the arrow round the island. Everyone will follow you.',5)}
-async function walkStop(){const s=TW.stops[TW.at];TW.busy=true;mode='busy';tgt=null;pl.vx=pl.vz=0;bdArrow.visible=false;
- if(!s.home){sfx.ok();await say(s.say());endTalk();if(!TW)return;TW.at++;TW.busy=false;return}
- /* home again */
- const h=hive_(),first=!h.n;h.n=(h.n||0)+1;save(true);sfx.fanfare();confetti(pl.x,3,pl.z,70);banner('Home again!','Not one torch blown out');
- await say([[SM,'The well! Everyone make a wish. Do not drop your torch in it.'],[SM,'We went ALL the way round. In the dark. On purpose.'],[partnerSays(),first?'Can we do it again? Can we do it every night?':'It was even better than last time.'],[SPH,'Once each spring is plenty. Twice, possibly. Hoo.'],[SG,HERO===GUS?'No charge for leading. This once.':'I have kept the wax drips. They are very valuable.']]);
- endTalk();await fadeOut();walkEnd();standHere(cot(.5,5.5),pl.ang);mode='play';snapCam();await fadeIn()}
-perFrame.push(dt=>{if(!TW)return;
- if(mode==='title'||season!=='spring'){const m=mode;walkEnd();mode=m;return}
- walkFrame(mode==='play'||mode==='dialog'||mode==='busy'?dt:0);if(mode!=='play'||TW.busy)return;
- bee.st='off';bee.t=Math.max(bee.t,8);
- const s=TW.stops[TW.at],dx=s.x-pl.x,dz=s.z-pl.z,d=Math.hypot(dx,dz);
- bdArrow.visible=d>4;if(d>4){bdArrow.position.set(pl.x+dx/d*1.9,groundAt(pl.x,pl.z,pl.y)+.25,pl.z+dz/d*1.9);bdArrow.rotation.y=Math.atan2(dx,dz);bdArrow.scale.setScalar(1+Math.sin(now*6)*.12)}
- const say_=s.home?'Last of all, the well by home.':`Lead everyone to ${s.n}.`;if(wkSay.textContent!==say_)wkSay.textContent=say_;
- if(d<3.6)walkStop().catch(e=>{console.error(e);endTalk();walkEnd();mode='play'})});
-/* while it is on, A has nothing to pick up or open, and the book waits */
-{const near_=updNear,a=act,c=actS;
- updNear=()=>{if(!TW)return near_();near=null;if(mode!=='play')return setLabels();if(labA!==''){labA='';$('la').textContent='';$('bA').classList.add('dim')}if(labB!=='Jump'){labB='Jump';$('lb').textContent='Jump';$('bB').classList.remove('dim')}};
- act=()=>{if(sure||codeOpen())return a();if(mode==='stars')return skyA();if(TW&&mode==='play')return;a()};
- actS=()=>{if(sure||codeOpen())return c();if(mode==='stars')return closeSky();if(TW&&mode==='play')return;c()};
- const b=actB;actB=()=>{if(sure||codeOpen()||mode!=='stars')return b();closeSky()}}
-
-/* --- the hive: what it says, and what it gives --- */
-async function lookHive(){const h=hive_();sfx.pop();
- if(h.b<BEES_WANTED)return narrate(h.b?pickOne([`A little straw hive. ${h.b===1?'One bee is':h.b+' bees are'} rattling about in it, looking lonely.`,'It hums, but only a little. There is room for more.']):'A little straw hive with nobody home. Who might you persuade, with a hat like that?');
- if(!h.w){if(S.day<=h.d)return narrate('Hummm. Busy, busy. Come back another day.');
-  h.w=1;S.coins+=30;updHud();save(true);sfx.fanfare();banner('Honey and wax!','Long beeswax candles');burst(HIVEAT.x,1.6,HIVEAT.z,[0xf4c438,0xfff6d0],24,{spd:1.5,up:3});
-  await say([[SM,'HONEY! And a great big lump of wax. I will take the honey to be tested.'],[partnerSays(),'You have licked it already. Here, thirty coins for the spare jar.'],[SM,'And the wax makes candles. Long ones. Torches!'],[SPH,'Hoo. A spring night would be the time to carry those.']]);endTalk();return}
- if(walkNight()){if(await ask(SM,'It is a fine spring night. Light the torches?',['Light them!','Not yet'])){endTalk();return}return walkStart()}
- return narrate(h.n?'The bees are dozing. The candles are waiting for a spring night.':'The candles are rolled and ready. All they need is a spring night.')}
-{const front=rvA(HIVEAT.x,HIVEAT.z,0,.9);spot({x:front.x,z:front.z,r:1.3,label:'Hive',on:()=>hiveG.visible&&!TW,act:()=>{lookHive().catch(e=>{console.error(e);endTalk()})}})}
-/* the first time there is a spring night and candles to burn, Magnús says so */
-let walkAsked=0;
-perFrame.push(()=>{if(TW||mode!=='play'||!walkNight()||!S.intro||(S.q.torch.n)||walkAsked===S.day||!pl.gr)return;walkAsked=S.day;sfx.cheer();
- (async()=>{tgt=null;pl.vx=pl.vz=0;const no=await ask(SM,'Psst! It is dark, it is spring, and we have CANDLES. Torch walk?',['Yes! Light them','Not tonight']);
-  if(no){await say([[SM,'All right. Look at the hive when you are ready.']]);endTalk();return}await walkStart()})().catch(e=>{console.error(e);endTalk();walkEnd();mode='play'})});
-
-/* New Game+ journal (the order is part of the save code: only ever add to the end) */
-FINDS.push(['stargazer','sight','Constellations','Four shapes, joined up with the Professor.',()=>S.q.stars&&S.q.stars.c===ALL_STARS],
- ['torchwalk','secret','The torch walk','All round the island by candlelight.',()=>S.q.torch&&S.q.torch.n>0]);
+/* --- each frame --- */
+let nightHumT=2;
+perFrame.push(dt=>{if(nightHold!==null)tday=S.tday=nightHold;
+ const live=mode!=='title'&&area==='top',bbq=mode!=='title'&&(bbqOn()||!!TABLE),owls=mode!=='title'&&owlsOn();
+ if(bbq&&!BBQ)BBQ=mkBarbecue();else if(!bbq&&BBQ){binNight(BBQ.g);BBQ=null}
+ if(owls&&!CHOIR)CHOIR=mkChoir();else if(!owls&&CHOIR){binNight(CHOIR.g);CHOIR=null}
+ if(BBQ)BBQ.g.visible=area==='top';if(CHOIR)CHOIR.g.visible=area==='top';grillCol.off=!bbq;owlCols.forEach(c=>c.off=!owls);
+ if(!live)return;
+ if(bbq){BBQ.cook.live(dt,hootSpeaking());BBQ.smoke.forEach((s,i)=>{const k=(now*.22+i/6)%1;s.position.set(Math.sin(now*.7+i)*.25+k*1.1,1.2+k*3.4,-k*.5);s.scale.setScalar(.35+k*1.2);s.material.opacity=(1-k)*.45*Math.min(1,k*5)});
+  /* the others are waiting at the table until you have eaten together */
+  if(mode==='play'&&S.q.bbqAte!==S.day)[[MAG,-Math.PI/2],[PART,Math.PI]].forEach(([k,a])=>{const x=WELL.x+Math.cos(a+WELL_TURN)*1.86,z=WELL.z-Math.sin(a+WELL_TURN)*1.86;
+   Object.assign(k,{st:'cut',x,z,y:0,mv:0,pose:'picnic',ang:Math.atan2(WELL.x-x,WELL.z-z)});k.g.visible=true})}
+ /* morning, or another season, with them still out: they were never left behind */
+ else if(mode==='play'&&nightHold===null)NPCS().forEach(k=>{if(k.st==='cut'&&k.pose==='picnic'&&Math.hypot(k.x-WELL.x,k.z-WELL.z)<2.5){k.st='inside';k.pose=''}});
+ if(CHOIR){if(singing){singing+=dt;const beat=singing/OWLBEAT,line=beat/8|0;caption(singing<32*OWLBEAT?'\u266a '+OWLWORDS[Math.min(3,line)]+' \u266a':'')}
+  CHOIR.singers.forEach((o,i)=>{const on=singing>0&&singing<32*OWLBEAT;o.live(dt,on||o.open>0);o.g.rotation.z=on?Math.sin(singing/OWLBEAT*Math.PI/2+i*.25)*.09:0;
+   o.g.position.y=o.y+(on?Math.abs(Math.sin(singing/OWLBEAT*Math.PI/2))*.05:0);if(on&&Math.random()<dt*1.1){const p=rvA(OWLSTAGE.x,OWLSTAGE.z,o.x,0);puffNote(p.x,.6+1.4*o.size,p.z)}})}
+ if(mode!=='play')return;
+ /* a hint at nightfall, then only the sound to go by */
+ if((bbq||owls)&&S.q.nightHint!==S.day){S.q.nightHint=S.day;save();hint(bbq?'Something smells smoky. Is that coming from the well?':'Listen. Who is that humming, in parts, out in the meadow?',5)}
+ nightHumT-=dt;if(nightHumT>0)return;
+ if(owls){const d=Math.hypot(pl.x-OWLSTAGE.x,pl.z-OWLSTAGE.z),v=clamp(1-d/34,0,1);nightHumT=rand(5,8);if(v>0){[[65,-.3],[69,.1],[72,.3]].forEach(([n,p],i)=>owlNote(n,i*.3,1.5-i*.3,.03*v,p));
+  const q=rvA(OWLSTAGE.x,OWLSTAGE.z,pickOne([-1.8,-.6,.6,1.8]),0);puffNote(q.x,2,q.z)}}
+ else if(bbq){const v=clamp(1-Math.hypot(pl.x-GRILL.x,pl.z-GRILL.z)/18,0,1);nightHumT=rand(2,4);if(v>0)sizzle(v)}});
