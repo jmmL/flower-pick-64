@@ -24,7 +24,7 @@ drawIcon($('cic'),s,false);$('cnew').hidden=!first;$('cname').textContent=s.name
 $('cgrade').textContent=`${GR[g][0]} specimen · ${f.size} cm`;$('cnote').textContent=vOn?`★ With a ${vname} resting on it! Worth double.`:s.r>=3?'Found: '+s.where.toLowerCase():(s.id===S.wish&&!S.ng?"Erika's wish!":'');
 $('card').hidden=false;sfx.get(Math.max(1,s.r),first);burst(pl.x,pl.y+2.6,pl.z,[s.col,0xfff6d0],18,{spd:2.5,up:4});updHud();save(true)}
 function closeCard(){$('card').hidden=true;if(cardF){cardF.g.parent&&cardF.g.parent.remove(cardF.g);flowers=flowers.filter(f=>f!==cardF);cardF=null}mode='play';pl.pose='';
-if(pending()&&found()>=3&&!S.seen['p'+found()]){S.seen['p'+found()]=1;hint(found()===SP.length?'Every species found! Go and see Magnús and Erika!':S.ng?'Magnús wants to see you!':'Magnús and Erika want to see you!',5)}}
+if(pending()&&found()>=3&&!S.seen['p'+found()]){S.seen['p'+found()]=1;hint(found()===flowerList().length?'Every species found! Go and see Magnús and Erika!':S.ng?'Magnús wants to see you!':'Magnús and Erika want to see you!',5)}}
 function placeDig(d){for(let k=0;k<20;k++){const s=meadowSpot(30,46);/* out of sight, so it is not seen arriving */if(s){d.x=s[0];d.z=s[1];d.g.position.set(d.x,0,d.z);d.g.visible=true;d.on=true;return}}}
 const digM=L(0x9a7050),digs=[];
 for(let i=0;i<3;i++){const g=new T.Group(),m=M(new T.SphereGeometry(.55,16,8,0,Math.PI*2,0,Math.PI/2),digM);m.scale.y=.6;g.add(m);for(let k=0;k<4;k++){const c=M(Sph(.12,6,4),digM);c.position.set(Math.cos(k*1.7)*.6,.05,Math.sin(k*1.7)*.6);g.add(c)}shad(g,true);scene.add(g);g.visible=false;digs.push({g,x:0,z:0,on:false,t:i*8+3})}
@@ -50,13 +50,13 @@ if(area==='cave'&&!S.seen.cave){S.seen.cave=1;banner('Crystal Cave','Deep under 
 /* ===== garden ===== */
 function gardenFlower(e){const sp=gardenSpots[e.i];const f=mkFlower(SPI[e.id],sp.x,sp.z,{bloom:e.g==='C'?.5:1,garden:e,y:.16});f.perfect=e.g==='S';f.size=e.cm;f.t=0;sp.f=f;return f}
 function spawnGarden(){gardenSpots.forEach(s=>s.f=null);S.garden.forEach(e=>{const f=gardenFlower(e);f.st='idle';f.g.scale.setScalar(f.sc)})}
-async function plantAt(k){const dry=S.satchel.filter(x=>!SPI[x.id].sea);if(!dry.length){await narrate(S.satchel.length?'Seaweed will not grow in a flower bed. It needs the sea.':'Your satchel is empty. Take a sample first, then plant it here!');return}
+async function plantAt(k){const dry=S.satchel.filter(x=>!SPI[x.id].sea);if(!dry.length){await narrate(S.satchel.some(x=>x.id==='carnred')?'A red carnation grows under the sea. It will not take in a flower bed.':S.satchel.length?'Seaweed will not grow in a flower bed. It needs the sea.':'Your satchel is empty. Take a sample first, then plant it here!');return}
 const opts=dry.map(x=>({t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm',icon:SPI[x.id]}));opts.push('Never mind');const i=await ask('','Plant which sample?',opts);if(i>=dry.length){endTalk();return}
 const x=S.satchel.splice(S.satchel.indexOf(dry[i]),1)[0],e={i:k,id:x.id,g:x.g,cm:x.cm,day:S.day};S.garden.push(e);gardenFlower(e);sfx.magic();save(true);endTalk();burst(gardenSpots[k].x,.5,gardenSpots[k].z,[0xfff6d0,0x86a85a],14,{spd:1.5,up:3});
 if(!S.seen.garden){S.seen.garden=1;hint('Planted! It will bloom in your garden in every season.',5)}}
 async function tendAt(k){const sp=gardenSpots[k],e=S.garden.find(g=>g.i===k);if(!e)return;const s=SPI[e.id];
-const i=await ask('',`Your ${GR[e.g][0].toLowerCase()} ${s.name}, ${e.cm} cm. Planted on day ${e.day}.`,['Water it','Look closer','Dig it up (back to satchel)','Leave it']);endTalk();
-if(i===0){burst(sp.x,1.4,sp.z,0x9ad8ff,16,{spd:1,up:1.5,life:.9,sz:.7});if(sp.f){sp.f.hop=1}sfx.ok()}
+const i=await ask('',`Your ${GR[e.g][0].toLowerCase()} ${s.name}, ${e.cm} cm. Planted on day ${e.day}.${waterNote(e)}`,['Water it','Look closer','Dig it up (back to satchel)','Leave it']);endTalk();
+if(i===0){burst(sp.x,1.4,sp.z,0x9ad8ff,16,{spd:1,up:1.5,life:.9,sz:.7});if(sp.f){sp.f.hop=1}sfx.ok();waterPerfect(e,sp)}
 else if(i===1)admireBed(k);
 else if(i===2){S.garden=S.garden.filter(g=>g!==e);if(sp.f){sp.f.st='fade';sp.f.t=0}sp.f=null;S.satchel.push({id:e.id,g:e.g,cm:e.cm});sfx.dig();save(true)}}
 
@@ -194,7 +194,7 @@ let owlMode='',creditsRes=null,creditsT=0;
 async function rollCredits(){await cutStart();mode='credits';want='credits';area='top';camOv={orbit:{x:-16,z:-4},r:30,h:15,ly:0,sp:.12};snapCam();
 const cr=$('croll');cr.innerHTML='';const add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;cr.appendChild(e)};
 add('div','Flower Pick 64','big');add('h4','Starring');add('div',S.ng?'Erika':'Gus the Gopher');add('h4','Co-starring');add('div','Magnús');add('div',S.ng?'Gus the Gopher':'Erika');add('h4','Special guest judge');add('div','Professor Hoot');
-add('h4','Featuring');['The Bunnies','A Very Helpful Bee','An Opal Butterfly','A Robin','Three Snails'].forEach(t=>add('div',t));add('h4','The Flora');SP.forEach(s=>add('div',s.name));
+add('h4','Featuring');['The Bunnies','A Very Helpful Bee','An Opal Butterfly','A Robin','Three Snails'].forEach(t=>add('div',t));add('h4','The Flora');flowerList().forEach(s=>add('div',s.name));
 add('h4','Haggling consultant');add('div','Gus');add('h4','Hats');add('div',S.ng?'Gus (sold at a profit)':'Erika (mostly glue)');add('h4','Thank you for playing!');add('div','Your Flora Journal is complete.');add('div','THE END?','big');
 $('credits').hidden=false;$('croll').style.animation='none';void $('croll').offsetWidth;$('croll').style.animation='';await fadeIn();creditsT=0;
 await new Promise(r=>{creditsRes=r;after(46,()=>{if(creditsRes){creditsRes=null;r()}})});

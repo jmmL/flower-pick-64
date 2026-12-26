@@ -19,7 +19,7 @@ const K=at(-1.75,.25),hole=prop(scene,new T.CircleGeometry(.5,20).rotateX(-Math.
 hole.rotation.z=.4;/* lies along the slope */
 const lid=new T.Group();lid.position.set(K.x+.55,K.y+.12,K.z);scene.add(lid);boulder(lid,-.55,.14,0,.55,3);
 const rustM=Ph(0xffffff,{map:ctex(32,32,c=>{c.fillStyle='#a85a28';c.fillRect(0,0,32,32);for(let i=0;i<60;i++){c.fillStyle=['#7a3a1a','#c87a38','#5a2c14','#d89850'][i%4];c.fillRect(rnd()*30|0,rnd()*30|0,2,2)}}),shininess:50,specular:0x886644,emissive:0x3a1c08});
-const mkKey=()=>{const k=new T.Group();prop(k,new T.TorusGeometry(.14,.048,8,18),rustM,-.27,0,0);prop(k,new T.CylinderGeometry(.045,.045,.46,8),rustM,.09,0,0).rotation.z=Math.PI/2;for(const[x,h]of[[.19,.15],[.29,.11]])prop(k,new T.BoxGeometry(.06,h,.07),rustM,x,-h/2,0);shad(k);return k};
+const mkKey=()=>{const k=new T.Group(),m=keyModel(rustM);m.scale.setScalar(.5);k.add(m);shad(k);return k};
 const lying=mkKey();lying.rotation.set(-Math.PI/2,0,.7);lying.position.set(K.x,K.y+.13,K.z);scene.add(lying);
 const lice=[[.2,.15],[-.18,-.2],[.05,-.3]].map(([x,z])=>{const m=prop(scene,Sph(.06,8,6),L(0x5a5a66),K.x+x,K.y+.09,K.z+z);m.scale.set(1.5,.6,1);return m});
 const held=mkKey();held.rotation.y=CYAW;held.scale.setScalar(1.7);
@@ -68,18 +68,11 @@ h.visible=false;shad(h);GUS.head.add(h);weld(h);GUS.hats.captain=h}
 const list=()=>{const i=HAT_LIST.indexOf(HAT),has=q4().chest===2||S.hats.includes('captain');if(has&&i<0)HAT_LIST.push(HAT);else if(!has&&i>=0)HAT_LIST.splice(i,1)};
 
 const P=shoreAt(120,2.8),Y=groundAt(P.x,P.z,0),root=new T.Group(),box=new T.Group();root.position.set(P.x,Y,P.z);root.rotation.y=CYAW;root.visible=false;scene.add(root);root.add(box);
-const wood=L(0x8a5a34,{map:barkT}),iron=Ph(0x4a4a52,{shininess:60}),brass=Ph(0xc89a48,{shininess:90,specular:0xffffff});
-prop(box,new T.BoxGeometry(1.3,.12,.8),wood,0,.06,0);for(const z of[-.36,.36])prop(box,new T.BoxGeometry(1.3,.55,.09),wood,0,.36,z);for(const x of[-.61,.61])prop(box,new T.BoxGeometry(.09,.55,.8),wood,x,.36,0);
-for(const x of[-.45,.45])for(const z of[-.415,.415])prop(box,new T.BoxGeometry(.11,.6,.03),iron,x,.34,z);
-const inside=prop(box,new T.PlaneGeometry(1.14,.64).rotateX(-Math.PI/2),B(0x2a1a10),0,.14,0);
-const lid=new T.Group();lid.position.set(0,.63,-.4);box.add(lid);
-const dome=prop(lid,new T.CylinderGeometry(.42,.42,1.3,18,1,false,0,Math.PI),L(0x8a5a34,{map:barkT,side:T.DoubleSide}),0,0,.4);dome.rotation.z=Math.PI/2;dome.scale.x=.75;
-for(const x of[-.45,.45]){const b=prop(lid,new T.TorusGeometry(.43,.035,6,18,Math.PI),iron,x,0,.4);b.rotation.y=Math.PI/2;b.scale.y=.75}
-prop(box,new T.BoxGeometry(.24,.26,.05),brass,0,.5,.43);prop(box,new T.CircleGeometry(.045,10),B(0x1a100a),0,.53,.46);prop(box,new T.BoxGeometry(.035,.1,.01),B(0x1a100a),0,.47,.459);
+const{box:body,lid,inside}=chestModel(L(0x8a5a34,{map:barkT,side:T.DoubleSide}));box.add(body);
 shad(root,true);weld(lid);
 for(let i=0;i<9;i++){const a=i*.7,m=prop(root,Sph(.22,8,6),L(0xecd7a6,{map:sandT}),Math.cos(a)*.85,0,Math.sin(a)*.62);m.scale.set(1.4,.45,1.1)}
 for(const[x,z,r]of[[-.8,.45,.4],[.75,.55,-.6],[.9,-.3,1.2]])prop(root,new T.BoxGeometry(.5,.04,.09),L(0x4f7a42),x,.12,z).rotation.y=r;
-ao(root,0,0,1,.7,.45);weld(box,[lid,inside]);weld(root,[box]);
+ao(root,0,0,1,.7,.45);weld(body,[lid,inside]);weld(root,[box]);
 const prize=GUS.hats.captain.clone();prize.visible=true;prize.position.set(0,.3,0);prize.scale.setScalar(.8);prize.visible=false;box.add(prize);
 const col={x:P.x,z:P.z,r:.55,off:1};cols.push(col);
 {const before=clearOf;clearOf=(x,z,pad)=>Math.hypot(x-P.x,z-P.z)>pad+1.6&&before(x,z,pad)}

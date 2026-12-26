@@ -280,14 +280,20 @@ function portrait3d(g,light=1){const N=256,sc=new T.Scene();sc.add(g);
 sc.add(new T.HemisphereLight(0xfff4e0,0x8a8468,.95*light));const d=new T.DirectionalLight(0xffe8c8,.55*light);d.position.set(-2,3,4);sc.add(d);
 sc.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g),c=bb.getCenter(new T.Vector3()),sz=bb.getSize(new T.Vector3()),h=Math.max(sz.x,sz.y)*.54;
 const cm=new T.OrthographicCamera(-h,h,h,-h,.1,40);cm.position.set(c.x,c.y,bb.max.z+8);
+/* opaque things marked half-opaque only ask for a thin ink line (see look.js): in a portrait they are solid */
+const thin=new Set();g.traverse(o=>{const q=o.material;if(q&&!q.transparent&&q.opacity<1){thin.add(q);q.userData.thin=q.opacity;q.opacity=1}});
 const rt=new T.WebGLRenderTarget(N,N),px=new Uint8Array(N*N*4),a=R.getClearAlpha();
-R.setClearAlpha(0);R.setRenderTarget(rt);R.clear();R.render(sc,cm);R.readRenderTargetPixels(rt,0,0,N,N,px);R.setRenderTarget(null);R.setClearAlpha(a);rt.dispose();
+R.setClearAlpha(0);R.setRenderTarget(rt);R.clear();R.render(sc,cm);R.readRenderTargetPixels(rt,0,0,N,N,px);R.setRenderTarget(null);R.setClearAlpha(a);rt.dispose();thin.forEach(q=>q.opacity=q.userData.thin);
+/* see-through parts come out already dimmed by their thinness: undo that, or they are dimmed twice */
+for(let i=0;i<px.length;i+=4){const q=px[i+3];if(q>0&&q<255)for(let k=0;k<3;k++)px[i+k]=Math.min(255,px[i+k]*255/q)}
 const cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),im=x.createImageData(N,N);for(let y=0;y<N;y++)im.data.set(px.subarray((N-1-y)*N*4,(N-y)*N*4),y*N*4);x.putImageData(im,0,0);return cv}
 /* paste a portrait into a journal picture, inked round the edge; sil fills it flat, glow puts a halo behind */
 function inked(cv,art,sil,glow){const g=cv.getContext('2d'),W=cv.width,m=W*.05,z=W-m*2;g.clearRect(0,0,W,W);
 const flat=c=>{const t=document.createElement('canvas');t.width=t.height=art.width;const x=t.getContext('2d');x.drawImage(art,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,t.width,t.height);return t};
 if(!sil&&glow!==undefined){const r=g.createRadialGradient(W/2,W*.45,W*.05,W/2,W*.45,W*.48);r.addColorStop(0,hex(glow)+'99');r.addColorStop(1,hex(glow)+'00');g.fillStyle=r;g.fillRect(0,0,W,W)}
 const ink=flat(sil?'#5a4434':'#2a1810'),o=Math.max(1,W/70);for(let i=0;i<8;i++){const a=i*Math.PI/4;g.drawImage(ink,m+Math.cos(a)*o,m+Math.sin(a)*o,z,z)}
+/* the ink is only an edge: rubbed out from under the picture, so glass and nets do not turn dark */
+if(!sil){g.globalCompositeOperation='destination-out';g.drawImage(art,m,m,z,z);g.globalCompositeOperation='destination-over';g.globalAlpha=.25;g.drawImage(ink,m,m,z,z);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 g.drawImage(sil?ink:art,m,m,z,z)}
 /* anything else with a model: make() builds it, turned as it should be seen, the first time only. Broad plain
    things take a softer light than petals, so their colour and shape are not washed out. */
