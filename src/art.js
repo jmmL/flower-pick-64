@@ -41,7 +41,7 @@ art('ring',()=>{const g=G();cyl(g,1,1.04,.08,0x86b04e,0,-.04,0,32);for(let i=0;i
 cyl(g,.05*s,.075*s,.22*s,0xfbf2dc,x,.11*s,z,10);const c=add(g,new T.SphereGeometry(.17*s,16,8,0,Math.PI*2,0,Math.PI*.5),L(0xd8483a),x,.2*s,z);c.scale.y=.8;
 for(let k=0;k<4;k++){const b=k*1.7+i;ball(g,.028*s,0xfff6e6,x+Math.sin(b)*.1*s,.305*s,z+Math.cos(b)*.1*s,1,.5,1)}}
 const sp=SPI.pansy,h=G();h.add(M(sp.sg,stemM));const hd=G();hd.add(M(sp.hg,sp.pm));hd.position.y=sp.hy;hd.rotation.x=sp.tilt;h.add(hd);h.scale.setScalar(1.1);g.add(h);return pose(g,.55,0)},.9);
-art('cat',()=>{catPose(0);return pose(copy(catG),.2,-.7)},1.05);
+art('cat',()=>{catPose(0);catEyes.scale.y=1;/* never caught mid-blink */return pose(copy(catG),.2,-.7)},1.05);
 art('fish',()=>{const was=fishA.visible,at=fishA.position.clone(),r=fishA.rotation.y;fishA.visible=true;fishA.position.set(0,.93,.12);fishA.rotation.y=1.25;const o=copy(fishG);fishA.visible=was;fishA.position.copy(at);fishA.rotation.y=r;return pose(o,.3,.35)},.9);
 
 /* --- garden visitors --- */
