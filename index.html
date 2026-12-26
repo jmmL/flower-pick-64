@@ -3149,10 +3149,8 @@ const note=(m,d,v=.1,inst='fl')=>{if(AC)INST[inst](m,at(d),.22,v,sfxBus,0)};
 /* a caption for the games here: the game's own hint line is hidden outside free play */
 const evBox=document.createElement('div');evBox.className='box';evBox.hidden=true;evBox.setAttribute('role','status');
 evBox.style.cssText='position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 112px);transform:translateX(-50%);width:min(340px,calc(100% - 24px));padding:7px 12px;text-align:center;font-size:17px;z-index:4;pointer-events:none';
-const evText=document.createElement('div'),evMeter=document.createElement('div'),evFill=document.createElement('div');
-evMeter.style.cssText='position:relative;height:18px;margin-top:6px;border:2px solid var(--cream);border-radius:7px;overflow:hidden;background:linear-gradient(90deg,#5a3c2c 80%,#b8402e 80%)';
-evFill.style.cssText='position:absolute;left:0;top:0;bottom:0;background:var(--honey)';evMeter.appendChild(evFill);evBox.append(evText,evMeter);document.body.appendChild(evBox);
-function caption(t,power){evBox.hidden=!t;if(evText.textContent!==t)evText.textContent=t;evBox.style.top=innerHeight<500?'max(8px,env(safe-area-inset-top))':'calc(max(10px,env(safe-area-inset-top)) + 112px)';evMeter.hidden=power==null;if(power!=null)evFill.style.width=Math.round(power*100)+'%'}
+const evText=document.createElement('div');evBox.appendChild(evText);document.body.appendChild(evBox);
+function caption(t){evBox.hidden=!t;if(evText.textContent!==t)evText.textContent=t;evBox.style.top=innerHeight<500?'max(8px,env(safe-area-inset-top))':'calc(max(10px,env(safe-area-inset-top)) + 112px)'}
 /* a bird or frog voice: one note that slides from f1 to f2 */
 function tweet(d,f1,f2,len,v=.09,type='sine'){if(!AC)return;const t=at(d),o=osc(type,f1,t),g=gn(.0001,t);o.frequency.exponentialRampToValueAtTime(f2,t+len);g.gain.linearRampToValueAtTime(v,t+len*.2);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+len+.02)}
 /* little music notes that float up from a singer */
@@ -3234,7 +3232,7 @@ paint()})}
 const foilG=(()=>{const g=new T.IcosahedronGeometry(.36,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=1+.09*Math.sin(x*41+y*23)+.07*Math.sin(z*37-x*17);p.setXYZ(i,x*f,y*f*1.25,z*f)}g.computeVertexNormals();return g})();
 const eggs=FOILC.map(col=>{const c=new T.Color(col),m=M(foilG,Ph(c,{shininess:140,specular:0xffffff,flatShading:true,emissive:c,emissiveIntensity:.18}));m.visible=false;m.castShadow=true;scene.add(m);return m});
 const clubs=[0,1,2].map(()=>{const g=new T.Group();prop(g,new T.CylinderGeometry(.035,.035,1.4,6),L(0x8b6b4c),0,.7,0);prop(g,new T.BoxGeometry(.34,.14,.14),Ph(0xbbbbcc),.13,.05,0);g.visible=false;g.rotation.order='YXZ';scene.add(g);return g});
-const arrow=new T.Group();const arrowM=B(0xfff6e6,{depthTest:false,transparent:true,opacity:.9});prop(arrow,new T.BoxGeometry(.26,.04,2),arrowM,0,0,1.7).renderOrder=4;prop(arrow,new T.ConeGeometry(.5,.8,3).rotateX(Math.PI/2),arrowM,0,0,3.1).renderOrder=4;arrow.visible=false;scene.add(arrow);
+const arrow=new T.Group();const arrowM=B(0xfff6e6,{depthTest:false,transparent:true,opacity:.9});const shaft=prop(arrow,new T.BoxGeometry(.26,.04,2),arrowM,0,0,1.7),head=prop(arrow,new T.ConeGeometry(.5,.8,3).rotateX(Math.PI/2),arrowM,0,0,3.1);shaft.renderOrder=head.renderOrder=4;arrow.visible=false;scene.add(arrow);
 /* course paces (x ahead, z across) to island places and back */
 const GOAL=32,START=0,TH=Math.atan2(FAR.z-TEE.z,FAR.x-TEE.x),FC=Math.cos(TH),FS=Math.sin(TH),
 toW=(x,z)=>({x:TEE.x+FC*x-FS*z,z:TEE.z+FS*x+FC*z}),toC=(x,z)=>({x:FC*(x-TEE.x)+FS*(z-TEE.z),z:-FS*(x-TEE.x)+FC*(z-TEE.z)});
@@ -3243,17 +3241,37 @@ let G=null;const golfCam={p:new T.Vector3(),l:new T.Vector3()};
 const course=new T.Group();course.visible=false;course.position.set(TEE.x,0,TEE.z);course.rotation.y=-TH;scene.add(course);
 [[START-1.2,0x86a85a],[GOAL,0xe0604c]].forEach(([x,col])=>{for(const z of x>0?[-6,6]:[-5]){const f=new T.Group();prop(f,new T.CylinderGeometry(.06,.06,2.6,6),L(0xfff6e6),0,1.3,0);prop(f,new T.BoxGeometry(.05,.6,1),L(col),0,2.25,.52);f.position.set(x,0,z);shad(f);course.add(f)}});
 for(let i=0;i<24;i++)for(let j=0;j<2;j++){const sq=prop(course,new T.PlaneGeometry(.5,.5).rotateX(-Math.PI/2),B((i+j)%2?0x3a241a:0xfff6e6),GOAL+j*.5,.05,-5.75+i*.5)}
-const golfLabel=()=>!G||G.turn?'':G.st==='aim'?'Swing':G.st==='power'?'Hit!':'';
+/* How hard to hit: three big buttons, up for as long as your turn lasts. Nothing swings or runs out; take all day. */
+const POW=[['Gentle',.25],['Firm',.65],['Whack!',1]],reach=p=>(5+p*19-.6)/Math.log(5);// paces the egg rolls on open grass
+const powBox=document.createElement('div');powBox.id='golfPow';powBox.className='box';powBox.hidden=true;powBox.setAttribute('role','group');powBox.setAttribute('aria-label','How hard to hit');
+document.head.appendChild(document.createElement('style')).textContent=`#golfPow{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 172px);width:min(360px,calc(100% - 16px));padding:6px 8px 8px;text-align:center;font-size:18px;z-index:4}
+#golfPow[hidden]{display:none}#golfPow div{display:flex;gap:6px;margin-top:5px}
+#golfPow button{flex:1;min-width:0;min-height:64px;padding:4px 2px;border:3px solid var(--l-ink);border-radius:12px;background:var(--l-paper);color:var(--l-ink);font:inherit;font-size:19px;line-height:1.15}
+#golfPow button small{display:block;font-size:14px}#golfPow button[aria-pressed=true]{background:var(--l-accent);color:#fff;box-shadow:0 0 0 3px var(--l-ink)}
+@media (max-height:660px) and (min-height:501px){#golfPow{bottom:calc(env(safe-area-inset-bottom) + 166px);font-size:16px;padding:4px 6px 6px}#golfPow div{margin-top:3px}#golfPow button{min-height:52px;font-size:18px}#golfPow button small{display:none}}
+@media (max-height:500px){#golfPow{left:max(8px,env(safe-area-inset-left));transform:none;bottom:max(8px,env(safe-area-inset-bottom));width:min(320px,calc(100% - 230px))}}`;
+powBox.append('How hard will you hit?',document.createElement('div'));document.body.appendChild(powBox);
+const powBtns=POW.map(([name],i)=>{const b=document.createElement('button'),s=document.createElement('small');s.textContent=['short roll','good roll','far, but cracks'][i];b.append(name,s);b.setAttribute('aria-pressed',false);
+b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});b.addEventListener('click',()=>golfPow(i));powBox.lastChild.appendChild(b);return b});
+const myAim=()=>!!G&&mode==='golf'&&!G.turn&&G.st==='aim';
+function golfPow(i){if(!myAim())return;i=clamp(i,0,POW.length-1);if(i===G.k)return;G.k=i;G.msg='';sfx.sel()}
+/* a stick or an arrow key up and down does the same, one step for each push */
+function golfNudge(d){if(!myAim())return;golfPow(G.k<0?1:G.k+d)}
+const golfLabel=()=>myAim()&&G.k>=0?'Hit!':'';
 const onGreen=()=>G&&mode==='golf';
 function golfStart(egg){const names=[HERO.name,MAG.name,PART.name];
-G={egg,names,b:names.map((n,i)=>({x:START,z:[0,-3.2,3.2][i],vx:0,vz:0,hits:0,bumps:0,a:Math.PI/2,stuck:0,px:START})),turn:0,st:'aim',t:0,a:Math.PI/2,p:0,quit:0,msg:''};
+G={egg,names,b:names.map((n,i)=>({x:START,z:[0,-3.2,3.2][i],vx:0,vz:0,hits:0,bumps:0,a:Math.PI/2,stuck:0,px:START})),turn:0,st:'aim',t:0,a:Math.PI/2,k:-1,up:0,quit:0,msg:''};
 mode='golf';tgt=null;holding=false;area='top';camOv=golfCam;course.visible=true;eggs.forEach(e=>e.visible=true);golfTurn();golfFrame(0);snapCam()}
-function golfTurn(){const b=G.b[G.turn];G.st='aim';G.t=0;G.a=Math.atan2(GOAL+3-b.x,-b.z*.5);if(G.turn){const stuck=b.hits&&b.x-b.px<3;b.stuck=stuck?b.stuck+1:0;G.aim=G.a+rand(-.3,.3)+(b.stuck%2?(Math.random()<.5?-1:1)*rand(.5,1.1):0);G.pw=rand(.42,.76)}b.px=b.x}
+/* where a hit would end up, rolled out in private: no sounds, no splashes */
+function golfTry(b,a,p){const v=5+p*19,q={x:b.x,z:b.z,vx:Math.sin(a)*v,vz:Math.cos(a)*v,bumps:0};for(let i=0;i<120&&Math.hypot(q.vx,q.vz)>=.6&&q.x<GOAL;i++)golfRoll(q,.05,true);golfRescue(q,true);return q}
+/* the others look before they swing: straight for the flag if the way is clear, otherwise the smallest turn that gets round whatever is there */
+function golfPlan(b,a,p){const want=.6*reach(p);let best=a,top=-1e9;for(const o of[0,-.4,.4,-.8,.8,-1.2,1.2,-1.7,1.7,-2.3,2.3]){const q=golfTry(b,a+o,p),got=Math.min(q.x,GOAL)-b.x-.15*(Math.abs(q.z)-Math.abs(b.z));if(got>=want)return a+o;if(got>top){top=got;best=a+o}}return best}
+function golfTurn(){const b=G.b[G.turn];G.st='aim';G.t=0;G.a=Math.atan2(GOAL+3-b.x,-b.z*.5);if(G.turn){const stuck=b.hits&&b.x-b.px<3;b.stuck=stuck?b.stuck+1:0;G.pw=rand(.42,.76);G.aim=golfPlan(b,G.a+rand(-.3,.3),G.pw)+(b.stuck%2?(Math.random()<.5?-1:1)*rand(.5,1.1):0)}b.px=b.x}
 function golfHit(a,p){const b=G.b[G.turn],v=5+p*19;b.a=a;b.vx=Math.sin(a)*v;b.vz=Math.cos(a)*v;b.hits++;if(p>.8)b.bumps++;G.st='roll';G.t=0;G.msg='';arrow.visible=false;
 if(AC){nz(at(0),.09,.3,'bandpass',1500,1,sfxBus);if(p>.8)nz(at(.02),.18,.2,'highpass',3000,1,sfxBus)}burst(b.x,.4,b.z,0xffffff,8,{spd:2,up:2,life:.4,sz:.7})}
-function golfA(){if(!G||G.turn)return;if(G.st==='aim'){G.st='power';G.t=0;sfx.sel()}else if(G.st==='power')golfHit(G.a,G.p)}
-function golfStop(){if(!G)return;if(!G.turn&&G.st==='power'){G.st='aim';sfx.close();return}if(G.quit>0){golfClear();hint('Egg golf put away for now.',3)}else{G.quit=2.5;sfx.sel()}}
-function golfClear(){G=null;camOv=null;mode='play';course.visible=false;eggs.forEach(e=>e.visible=false);clubs.forEach(c=>c.visible=false);arrow.visible=false;caption('');
+function golfA(){if(myAim()&&G.k>=0)golfHit(G.a,POW[G.k][1])}
+function golfStop(){if(!G)return;if(G.quit>0){golfClear();hint('Egg golf put away for now.',3)}else{G.quit=2.5;sfx.sel()}}
+function golfClear(){G=null;powBox.hidden=true;camOv=null;mode='play';course.visible=false;eggs.forEach(e=>e.visible=false);clubs.forEach(c=>c.visible=false);arrow.visible=false;caption('');
 NPCS().forEach(k=>{k.st='base';k.x=k.bx;k.z=k.bz;k.mv=0});pl.x=FRONT.x;pl.z=FRONT.z;pl.y=groundAt(pl.x,pl.z,0);snapCam()}
 function golfEnd(w){const me=G.b[0],egg=G.egg,hits=me.hits,dmg=me.hits+me.bumps,names=G.names;golfClear();const win=w===0,first=win&&daily('golfDay'),prize=first?40:5;
 S.coins+=prize;if(win){q4().golfWins=(q4().golfWins||0)+1;sfx.fanfare();confetti(pl.x,3,pl.z,50)}else sfx.coin();updHud();save(true);
@@ -3265,32 +3283,45 @@ turn:{drag:(dx,dy)=>{if(done){spin=false;turnEgg(egg,dx,dy);show()}}},
 tick:dt=>{if(done){const was=since;since+=dt;if(spin&&dmg)turnEgg(egg,dt*110,0);if(spin&&dmg||was<4)show();return}if(!opening)return;k=Math.max(0,k-dt*.8);show();drawFoil(mgx,FOILC[0],k);if(!k){done=true;sfx.magic();mgNote(`The ${HOST} gives it a long, careful sniff. ${verdict} You get ${prize} coins. Drag the egg to see all round.`);$('mgA').textContent=MG.al='Done'}}});
 function show(){mgx.clearRect(0,0,600,600);drawEgg(mgx,egg,dmg);if(done&&dmg)eggBits(mgx,egg,since)}
 mgx.clearRect(0,0,600,600);drawFoil(mgx,FOILC[0],1)}
-function golfRoll(b,dt){const n=Math.ceil(dt/.008);for(let i=0;i<n;i++){const d=dt/n;b.x+=b.vx*d;b.z+=b.vz*d;const k=Math.pow(.2,d);b.vx*=k;b.vz*=k;
+/* fences and the judging table stop an egg. Each is a line on the island: [x, z, x, z] */
+const WALLS=[];
+const wallsAt=(c,list)=>list.forEach(([ax,az,bx,bz])=>{const a=rvA(c.x,c.z,ax,az),b=rvA(c.x,c.z,bx,bz);WALLS.push([a.x,a.z,b.x,b.z])});
+wallsAt(GARDEN,[[-1.9,-1.9,1.9,-1.9],[-1.9,-1.9,-1.9,1.9],[1.9,-1.9,1.9,1.9],[-1.9,1.9,-.4,1.9],[.4,1.9,1.9,1.9]]);// Gus's picket fence, gate and all
+/* an egg that trickles in through the garden gate would be there all day, so it is lifted back out */
+function golfRescue(b,dry){const w=toW(b.x,b.z),r=rvA(0,0,1,0),o=rvA(0,0,0,1),dx=w.x-GARDEN.x,dz=w.z-GARDEN.z;if(Math.abs(dx*r.x+dz*r.z)>1.9||Math.abs(dx*o.x+dz*o.z)>1.9)return;
+const out=rvA(GARDEN.x,GARDEN.z,0,2.8),c=toC(out.x,out.z);b.x=c.x;b.z=c.z;if(!dry&&!G.turn)G.msg='Lifted out of the garden, by the gate.'}
+function golfRoll(b,dt,dry){const n=Math.ceil(dt/.008);for(let i=0;i<n;i++){const d=dt/n;b.x+=b.vx*d;b.z+=b.vz*d;const k=Math.pow(.2,d);b.vx*=k;b.vz*=k;
 /* bumps are with things on the island, so step out into island places for them */
 const c0=toW(b.x,b.z),w={x:c0.x,z:c0.z,vx:FC*b.vx-FS*b.vz,vz:FS*b.vx+FC*b.vz};
-for(const c of cols){if(c.pass||c.off||c.s)continue;const ox=w.x-c.x,oz=w.z-c.z,od=Math.hypot(ox,oz),r=c.r+.3;if(od<r&&od>0){const nx=ox/od,nz_=oz/od,v=w.vx*nx+w.vz*nz_;w.x=c.x+nx*r;w.z=c.z+nz_*r;if(v<0){w.vx-=1.7*v*nx;w.vz-=1.7*v*nz_;if(v<-7){b.bumps++;sfx.land();if(!G.turn)G.msg='Bonk! That will have cracked it.'}}}}
-if(Math.hypot(w.x-POND.x,w.z-POND.z)<POND.r){sfx.pop();burst(w.x,.3,w.z,0x9ad8ff,20,{spd:2,up:5});w.x=POND.x-1;w.z=POND.z-POND.r-1;w.vx=w.vz=0;if(!G.turn)G.msg='Splosh! Fished out onto the bank.'}
+/* bounce off something: (nx, nz) points away from it */
+const bounce=(nx,nz_)=>{const v=w.vx*nx+w.vz*nz_;if(v<0){w.vx-=1.7*v*nx;w.vz-=1.7*v*nz_;if(v<-7){b.bumps++;if(!dry){sfx.land();if(!G.turn)G.msg='Bonk! That will have cracked it.'}}}};
+for(const c of cols){if(c.pass||c.off||c.s)continue;const ox=w.x-c.x,oz=w.z-c.z,od=Math.hypot(ox,oz),r=c.r+.3;if(od<r&&od>0){const nx=ox/od,nz_=oz/od;w.x=c.x+nx*r;w.z=c.z+nz_*r;bounce(nx,nz_)}}
+if(Math.hypot(w.x-POND.x,w.z-POND.z)<POND.r){if(!dry){sfx.pop();burst(w.x,.3,w.z,0x9ad8ff,20,{spd:2,up:5});if(!G.turn)G.msg='Splosh! Fished out onto the bank.'}w.x=POND.x-1;w.z=POND.z-POND.r-1;w.vx=w.vz=0}
 const rr=Math.hypot(w.x,w.z),lim=coastR(Math.atan2(w.z,w.x))-1.5;if(rr>lim){const nx=w.x/rr,nz_=w.z/rr;w.x=nx*lim;w.z=nz_*lim;const v=w.vx*nx+w.vz*nz_;if(v>0){w.vx-=1.4*v*nx;w.vz-=1.4*v*nz_}}
+/* fences last, so that nothing else can nudge an egg through one */
+for(const[ax,az,bx,bz]of WALLS){const ex=bx-ax,ez=bz-az,t=clamp(((w.x-ax)*ex+(w.z-az)*ez)/(ex*ex+ez*ez),0,1),px=ax+ex*t,pz=az+ez*t,od=Math.hypot(w.x-px,w.z-pz);if(od<.34&&od>0){const nx=(w.x-px)/od,nz_=(w.z-pz)/od;w.x=px+nx*.34;w.z=pz+nz_*.34;bounce(nx,nz_)}}
 const back=toC(w.x,w.z);b.x=back.x;b.z=back.z;b.vx=FC*w.vx+FS*w.vz;b.vz=-FS*w.vx+FC*w.vz}}
 function golfFrame(dt){let b=G.b[G.turn];G.t+=dt;G.quit=Math.max(0,G.quit-dt);
-if(G.st==='aim'){if(!G.turn){const turnKey=(keys.arrowleft||keys.a?1:0)-(keys.arrowright||keys.d?1:0);G.a+=turnKey*dt*1.6}else{G.a=G.aim;if(G.t>.7)golfHit(G.aim,G.pw)}}
-if(G.st==='power')G.p=.5-.5*Math.cos(G.t*3);
+if(G.st==='aim'){if(!G.turn){const turnKey=(keys.arrowleft||keys.a?1:0)-(keys.arrowright||keys.d?1:0),up=(keys.arrowup||keys.w?1:0)-(keys.arrowdown||keys.s?1:0);G.a+=turnKey*dt*1.6;if(up&&up!==G.up)golfNudge(up);G.up=up}else{G.a=G.aim;if(G.t>.7)golfHit(G.aim,G.pw)}}
 if(G.st==='roll'){golfRoll(b,G.turn?dt*1.6:dt);
 if(b.x>=GOAL){golfEnd(G.turn);return}
-if(Math.hypot(b.vx,b.vz)<.6&&G.t>.3){b.vx=b.vz=0;G.turn=(G.turn+1)%3;golfTurn();b=G.b[G.turn]}}
+if(Math.hypot(b.vx,b.vz)<.6&&G.t>.3){b.vx=b.vz=0;golfRescue(b);G.turn=(G.turn+1)%3;golfTurn();b=G.b[G.turn]}}
 G.b.forEach((o,i)=>{const e=eggs[i],ow=toW(o.x,o.z),y=groundAt(ow.x,ow.z,0);e.position.set(ow.x,y+.4,ow.z);if(Math.hypot(o.vx,o.vz)>.3){e.rotation.x+=o.vz*dt*2;e.rotation.z-=o.vx*dt*2}
 /* each golfer walks along beside their egg with a club, and swings it on their turn */
 const up=i===G.turn&&G.st!=='roll',a=(up?G.a:o.a)-TH,side=i===G.turn?1.4:i===2?-1.6:1.6,spot_={x:ow.x-Math.sin(a)*(up?.2:.6)+Math.cos(a)*side,z:ow.z-Math.cos(a)*(up?.2:.6)-Math.sin(a)*side};
 /* golfers go round the rabbit, trees and walls, never through them */
-pushOut(spot_);const sx=spot_.x,sz=spot_.z,sy=groundAt(sx,sz,0),swing=up?(G.st==='power'?-G.p*1.4:0):i===G.turn&&G.t<.5?1.1*(1-G.t*2):0,cl=clubs[i];
+pushOut(spot_);const sx=spot_.x,sz=spot_.z,sy=groundAt(sx,sz,0),swing=up?(!i&&G.k>=0?-POW[G.k][1]*1.4:0):i===G.turn&&G.t<.5?1.1*(1-G.t*2):0,cl=clubs[i];
 cl.visible=true;cl.position.set(sx-Math.cos(a)*.5,sy+.05,sz+Math.sin(a)*.5);cl.rotation.set(swing,a,0);
 const k=[null,MAG,PART][i];if(k){const far=Math.hypot(sx-k.x,sz-k.z);if(far>9){k.x=sx;k.z=sz}k.st='cut';const step=Math.min(1,dt*(far>.3?5:12));k.x+=(sx-k.x)*step;k.z+=(sz-k.z)*step;pushOut(k);k.mv=far>.3?1:0;k.ph+=far>.3?dt*11:0;k.ang=a-Math.PI/2*(far>.3?0:1);k.g.visible=true;k.g.position.set(k.x,groundAt(k.x,k.z,0),k.z);k.g.rotation.y=k.ang}
 else{pl.x=sx;pl.z=sz;pl.y=sy;pl.ang=a-Math.PI/2;pl.vx=pl.vz=0;HERO.g.position.set(sx,sy,sz);HERO.g.rotation.y=pl.ang}});
 const bw=toW(b.x,b.z),y=groundAt(bw.x,bw.z,0),a=(G.st==='roll'?b.a:G.a)-TH,fx=Math.sin(a),fz=Math.cos(a);
-arrow.visible=!G.turn&&G.st!=='roll';arrow.position.set(bw.x,y+.14,bw.z);arrow.rotation.y=G.a-TH;arrow.scale.set(1,1,G.st==='power'?.5+G.p:1);
-golfCam.l.set(bw.x+fx*3.5,y+.3,bw.z+fz*3.5);golfCam.p.set(bw.x-fx*6,y+9.5,bw.z-fz*6);
+/* the arrow reaches as far as the chosen hit would roll, so the strengths can be seen as well as read */
+arrow.visible=myAim();arrow.position.set(bw.x,y+.14,bw.z);arrow.rotation.y=G.a-TH;{const far=G.k<0?3.5:reach(POW[G.k][1]);shaft.scale.z=(far-1.5)/2;shaft.position.z=.7+(far-1.5)/2;head.position.z=far-.4}
+powBox.hidden=!myAim();powBtns.forEach((b,i)=>b.setAttribute('aria-pressed',i===G.k));
+/* on an upright phone the view hangs back, so the egg sits above the strength buttons */
+const back=innerHeight>500?innerHeight<660?4.5:3.2:0;golfCam.l.set(bw.x+fx*(3.5-back),y+.3,bw.z+fz*(3.5-back));golfCam.p.set(bw.x-fx*(6+back),y+9.5,bw.z-fz*(6+back));
 const togo=Math.max(1,Math.round(GOAL-b.x));
-caption(G.quit>0?'Tap Stop again to give up the game.':G.turn?`${G.names[G.turn]} takes a swing...`:G.st==='aim'?(G.msg||`Hit ${b.hits+1}, ${togo} paces to go. Drag to aim, then Swing.`):G.st==='power'?(G.p>.8?'Whopper! That will crack the shell.':'Hit! when the bar is where you want it.'):(G.msg||'Wheee!'),!G.turn&&G.st==='power'?G.p:null)}
+caption(G.quit>0?'Tap Stop again to give up the game.':G.turn?`${G.names[G.turn]} takes a swing...`:G.st==='aim'?`${G.msg||`Hit ${b.hits+1}.`} ${togo} paces to go. ${G.k<0?'Choose how hard, then drag to aim.':'Drag to aim, then Hit!'}`:(G.msg||'Wheee!'))}
 perFrame.push(dt=>{if(onGreen())golfFrame(dt);else if(G){const m=mode;golfClear();mode=m}});
 {let drag=null;cv.addEventListener('pointerdown',e=>{if(onGreen()){drag=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});cv.addEventListener('pointermove',e=>{if(drag==null)return;if(onGreen()&&!G.turn&&G.st==='aim'){G.a-=(e.clientX-drag)/SW*2.4;G.msg=''}drag=e.clientX});const end=()=>drag=null;cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 onSeason.push(()=>{if(G)golfClear()});
@@ -3307,14 +3338,14 @@ const o=G?G.b[G.turn]:pl;let a=Math.atan2(o.x-RAB.x,o.z-RAB.z)-rabbit.rotation.y
 {const P=rvA(RAB.x,RAB.z,1.8,.8),g=new T.Group();prop(g,new T.BoxGeometry(1.8,.1,.8),L(0xb88a5a),0,.8,0);for(const x of[-.8,.8])prop(g,new T.BoxGeometry(.1,.8,.7),L(0x8b6b4c),x,.4,0);
 EGGCOL.slice(0,4).forEach((c,i)=>prop(g,Sph(.14,12,10),Ph(new T.Color(c).getHex(),{shininess:70}),-.6+i*.4,1.03,0).scale.y=1.3);
 const signT=ctex(256,64,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,256,64);c.strokeStyle='#3a241a';c.lineWidth=5;c.strokeRect(3,3,250,58);c.fillStyle='#c4523f';c.font='36px "Lilita One",sans-serif';c.textAlign='center';c.fillText('EGG GOLF',128,45,236)});
-prop(g,new T.PlaneGeometry(1.4,.35),L(0xffffff,{map:signT}),0,.55,.42);g.position.y=0;g.rotation.y=CYAW;solid(g,P.x,P.z,1,sprG);
+prop(g,new T.PlaneGeometry(1.4,.35),L(0xffffff,{map:signT}),0,.55,.42);g.position.y=0;g.rotation.y=CYAW;solid(g,P.x,P.z,1,sprG);wallsAt(P,[[-.9,0,.9,0]]);
 /* while the rabbit talks, the player steps out of the picture so the whole rabbit can be seen */
 let judging=null;perFrame.push(()=>{if(judging&&camOv===judging){HERO.g.visible=false;if(HERO===GUS)GUS.shadow.visible=false}});
 spot({x:FRONT.x,z:FRONT.z,r:1.9,label:'Egg golf',on:()=>spring()&&area==='top',act:async()=>{
 if(!kidsHere()){await say([[HOST,'Eggs are judged in daylight, my dear. Come back when everyone is up.']]);endTalk();return}
 judging={p:new T.Vector3(RAB.x-5.6,3.8,RAB.z-3),l:new T.Vector3(RAB.x,.2,RAB.z)};camOv=judging;
 const i=await ask(HOST,`Welcome to the Easter egg games! I am the ${HOST}, and I shall preside. Paint an egg, I wrap it in shiny foil, and you all whack it across the island.`,['Paint an egg','What are the rules?','Not now']);
-if(i===1){await say([[HOST,'Start at the green flag and get over the chequered line. You take turns.'],[HOST,'Every hit is a crack. Great big whacks and bonking into trees crack it even more.'],[HOST,'Your stencils are the flowers in your journal. I do admire a well-painted egg.']]);endTalk();judging=null;camOv=null;return}
+if(i===1){await say([[HOST,'Start at the green flag and get over the chequered line. You take turns.'],[HOST,'Every hit is a crack. Great big whacks and bonking into trees crack it even more.'],[HOST,'You choose how hard: gentle, firm or a great whack. There is no hurry at all.'],[HOST,'Your stencils are the flowers in your journal. I do admire a well-painted egg.']]);endTalk();judging=null;camOv=null;return}
 endTalk();judging=null;camOv=null;if(i===0){const egg=await paintEgg();if(egg)golfStart(egg)}}})}
 
 /* ===== the golf egg: a painted shell that can be turned over in the hand, and breaks all the way round ===== */
@@ -5608,7 +5639,7 @@ const quiet=()=>now>=answerAt;
 /* --- the owl, at night --- */
 let owlTurn=0,owlSpin=0;
 {const tree=TREES[TREES.length-4];
-spot({x:tree.x,z:tree.z,r:4.2,label:'Hoot',on:()=>area==='top'&&OWL.visible&&!owlMode&&quiet(),act:()=>{const n=again('owl'),o=OWL.position;answerAt=now+1.6;callOut(o.x,o.z);hootT=Math.max(hootT,9);
+spot({x:tree.x,z:tree.z,r:4.2,label:'Hoot',on:()=>area==='top'&&!S.ng&&OWL.visible&&!owlMode&&quiet(),act:()=>{const n=again('owl'),o=OWL.position;answerAt=now+1.6;callOut(o.x,o.z);hootT=Math.max(hootT,9);
 tweet(0,540,480,.22,.09,'triangle');tweet(.3,600,470,.32,.09,'triangle');sayAt('Hoo-hoo?',pl.x,pl.y+2.9,pl.z);
 owlTurn=3;after(1,()=>{if(!OWL.visible)return;sfx.hoot();sayAt(n>=3?'HOO-HOO-HOOOO!':'Hoo! Hoo!',o.x,o.y+1.9,o.z,'#e8c8ff');for(let i=0;i<3;i++)puffNote(o.x,o.y+1.4+i*.25,o.z);
 if(n>=3){owlSpin=1;after(.75,sfx.hoot);burst(o.x,o.y+1,o.z,[0xb89870,0xf0e4c8],14,{k:'petal',spd:1.2,up:1,life:2});asked.owl.n=0}})}})}
@@ -6660,7 +6691,7 @@ document.head.appendChild(document.createElement('style')).textContent=`
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:8,
+ VERSION:9,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -6728,6 +6759,8 @@ function makeCode(s,seasonNow){let bits='';
  num(CODE.VERSION-7);
  /* from version 8: whether this is a New Game+ journal, and if so its finds (ngplus.js) */
  if(group(s.ng))list(FINDS.map(f=>(s.notes||{})[f[0]]),7);
+ /* from version 9: studies with Professor Hoot (tutor.js) */
+ const t=q.tutor,fe=q.feathers||{};if(group(t)){const l=t.lessons||{};[t.met,l.perfect,l.guests,t.grad].forEach(y=>put(y?1:0,1));put(t.exam||0,2);put(t.quill||0,2);['robin','pigeon','duck','owl'].forEach(k=>put(fe[k]?1:0,1))}
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -6778,6 +6811,8 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   const v=version===7&&at<bits.length?7+num():version;
   if(v>CODE.VERSION)return 'This code is from a newer game. Refresh the page and try again.';
   if(v>=8&&get(1)){s.ng=1;s.erika=true;s.notes={};list(7).forEach(i=>{if(FINDS[i])s.notes[FINDS[i][0]]=s.day});for(const k of['feast','fp64'])if(s.notes[k])q[k]=1}
+  if(v>=9&&get(1)){const t=q.tutor={lessons:{},exam:0};if(get(1))t.met=1;for(const k of['perfect','guests'])if(get(1))t.lessons[k]=1;if(get(1))t.grad=1;t.exam=get(2);t.quill=get(2);
+   for(const k of['robin','pigeon','duck','owl'])if(get(1))(q.feathers||(q.feathers={}))[k]=1}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
@@ -7282,7 +7317,8 @@ perFrame.push(()=>{if(!S.ng){for(const id in eriHats)eriHats[id].visible=false;r
 /* --- the wider journal: everything that is not a flower. S.notes={id:day}. A find that has not happened yet
    shows only ???, so nothing is given away. The order is part of the save code: only ever ADD to the end --- */
 const GROUPS={sight:['Rare sights','Something you only see if you are lucky.'],guest:['Garden visitors','Somebody might come, if the garden suits them.'],
- game:['Games and wins','There is something to win, or finish, somewhere.'],hat:['Hats','There is a hat you do not have.'],secret:['Secrets','Something is tucked away.'],shell:['Shells','Look on the sea floor.'],console:["Magnús's games",'He is saving up. It helps if money is going round.']};
+ game:['Games and wins','There is something to win, or finish, somewhere.'],hat:['Hats','There is a hat you do not have.'],secret:['Secrets','Something is tucked away.'],shell:['Shells','Look on the sea floor.'],console:["Magnús's games",'He is saving up. It helps if money is going round.'],
+ feather:['Feathers','Birds leave things behind.'],study:['Studies','Somebody teaches after dark.']};
 const sawVis=k=>()=>S.stats.vis[k],hadGuest=id=>()=>S.q.guests&&S.q.guests[id],onTop=f=>()=>area==='top'&&f();
 const FINDS=[
  ['rainbow','sight','Rainbow','All the colours at once, after the rain.',onTop(()=>WX.bow>.4)],
@@ -7322,7 +7358,9 @@ const FINDS=[
  ...['g','p','v'].map(k=>['shell-'+k,'shell',SHELLS[k].name,SHELLS[k].desc,()=>S.q.shells&&S.q.shells[k],k]),
  ['germ','console','Germ Warfare','You are a white blood cell. Zap.',()=>S.q.handheld],
  ['feast','console','Hundred-Year Feast','A very long dinner.',()=>S.q.feast],
- ['fp64','console','Flower Pick 64','A gopher, looking for flowers. It seems familiar.',()=>S.q.fp64]];
+ ['fp64','console','Flower Pick 64','A gopher, looking for flowers. It seems familiar.',()=>S.q.fp64],
+ ...[['robin','Robin feather','From a red waistcoat.'],['pigeon','Pigeon feather','Grey, with a little green shine.'],['duck','Duck feather','Perfectly waterproof.'],['owl','Professor Hoot\u2019s feather','He has been saving it since his own graduation.']].map(([k,n,d])=>['feather-'+k,'feather',n,d,()=>S.q.feathers&&S.q.feathers[k],k]),
+ ['grad','study','Scholar of the Night','Three papers, three carnations.',()=>S.q.tutor&&S.q.tutor.grad]];
 {const before=picnic;picnic=async()=>{const out=await before();S.q.picnicked=1;save();return out}}
 const findName=f=>f[2]||(HAT_LIST.find(h=>h.id===f[5])||{n:f[5]==='captain'?"Captain's Hat":'Hat'}).n;
 const notes=()=>S.notes||(S.notes={});
@@ -7344,6 +7382,7 @@ function findIcon(c,f,have){const g=c.getContext('2d'),W=c.width;g.clearRect(0,0
  const fill=col=>{g.fillStyle=have?col:'#b7a893';g.fill();g.stroke()},circ=(x,y,r,col)=>{g.beginPath();g.arc(x,y,r,0,7);fill(col)};
  if(!have){circ(48,48,30,'');g.fillStyle='#fbefd6';g.font='800 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',48,51)}
  else if(f[1]==='sight'){g.beginPath();for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,r=i%2?17:38;g[i?'lineTo':'moveTo'](48+Math.cos(a)*r,50+Math.sin(a)*r)}g.closePath();fill('#f2c25c')}
+ else if(f[1]==='feather'){g.translate(48,48);g.rotate(.7);g.beginPath();g.moveTo(0,-38);g.bezierCurveTo(24,-18,18,16,0,26);g.bezierCurveTo(-18,16,-24,-18,0,-38);fill({robin:'#d8583a',pigeon:'#8a94a8',duck:'#f4f2ec',owl:'#9a7a5a'}[f[5]]);g.beginPath();g.moveTo(0,-26);g.lineTo(0,40);g.stroke()}
  else if(f[1]==='console'){g.beginPath();g.rect(22,14,52,32);fill('#3f6fb5');g.beginPath();g.rect(18,50,60,34);fill('#4a7cc4');g.fillStyle='#22242c';g.fillRect(31,20,34,20);g.fillRect(34,56,28,20);g.fillRect(22,64,9,3);g.fillRect(25,61,3,9);circ(70,66,3,'#e0564a')}
  else if(f[1]==='guest'){g.beginPath();g.ellipse(48,62,20,17,0,0,7);fill('#c98a5a');for(const[x,y]of[[22,42],[38,26],[58,26],[74,42]])circ(x,y,9,'#c98a5a')}
  else if(f[1]==='game'){g.beginPath();g.moveTo(28,18);g.lineTo(68,18);g.quadraticCurveTo(68,56,48,58);g.quadraticCurveTo(28,56,28,18);fill('#f2c25c');for(const s of[-1,1]){g.beginPath();g.arc(48+s*24,30,10,s>0?-1.5:4.64,s>0?1.7:1.44,s<0);g.stroke()}g.beginPath();g.rect(43,58,10,14);fill('#f2c25c');g.beginPath();g.rect(30,72,36,10);fill('#a9744c')}
@@ -7374,6 +7413,125 @@ const NGGAMES=[{k:'feast',at:500,say:[[SM,'Erika. Gus has been VERY generous lat
 async function ngGameMoment(g){await storyStart(BASE.x,BASE.z,[.2,2.7,5.2],[0,1,0],[[MAG,.1,.3,0],[ERI,-1.35,.1,.6],[GUS,1.5,.7,-1.2]],CYAW,[-1.6,1.2]);
  S.q[g.k]=1;dsShow=true;sfx.magic();MAG.hop=.6;await wait(.9);showHandheld(true);bleeps();await say(g.say);showHandheld(false);save(true);await storyEnd();dsShow=false}
 {const before=storyNext;storyNext=()=>{const n=before();if(n||!S.ng||!S.intro||!S.q.handheld)return n;const g=NGGAMES.find(g=>!S.q[g.k]&&S.earned>=g.at);return g?()=>ngGameMoment(g):null}}
+
+/* ===== New Game+: Professor Hoot takes Erika on as his student =====
+   After dark, at his tree: night school, three exams (a carnation each) and graduation.
+   S.q.tutor: met, lessons {perfect,guests}, exam (how many passed), grad, quill (the feather quest: 1 asked, 2 done).
+   S.q.feathers: robin, pigeon, duck, owl. */
+const CARNATION=['carnwhite','carnpink','carnred'];/* species ids; a paper is offered only once its carnation exists */
+{const tutoring=()=>!!S.ng,st=()=>S.q.tutor||(S.q.tutor={lessons:{},exam:0});
+const tree=TREES[TREES.length-4];
+const tell=async lines=>{sfx.hoot();await say(lines.map(l=>[SPH,l]))};
+
+/* --- the lessons. Clear about what to look for; the garden's recipes stay his little riddles --- */
+const LESSONS={
+perfect:{name:'Lesson: Perfect flowers',lines:['Tonight: perfection. How to know it, wait for it and keep it.',
+ 'To know it: a Perfect flower sparkles gold. Gold AND new to your journal, and it sparkles orange.',
+ 'To wait for it: a bud is only ever a bud. Let it open fully, and watch for the gold.',
+ 'Not every flower has it in her. About one common flower in eight, and one rare one in four. If yours stays dull once open, pick it, and let another come up.',
+ 'To keep it: plant it in the garden. What goes into the bed Perfect stays Perfect. Hoo.',
+ /* these two come with the carnations' release */
+ ...(SPI[CARNATION[0]]?['To foresee it: a bud with a Perfect flower in it gives small, slow glints of gold. Wait for that one.',
+  'To cultivate it: water a flower in your garden on three different days, and it will make itself Perfect.']:[])]},
+guests:{name:'Lesson: garden visitors',lines:['Tonight: company. A garden is an invitation, and what you plant decides who accepts.',
+ 'Those who flutter like a mixture. Those who buzz are fond of gold, and one gold flower is not enough for them.',
+ 'Some like wet feet. Some like seeds. Some only keep my hours.',
+ 'The sign by the garden will ask you about anyone you have yet to meet. Answer it with a trowel.']}};
+
+/* --- the exams: white for the first paper, pink for the middle one, red for the last --- */
+const WHERE=['White. There is a garden with a wall about it. What might wake there when the moon is perfectly round?',
+ 'Pink. Somewhere it is always night, and nobody need wait for dark.',
+ 'Red. Do any flowers grow where a student must hold her breath?'];
+const PAPERS=[
+ [['Which flower does an Opal Butterfly rest upon?','Cornflower','Buttercup','Foxglove'],['Which little white flower do robins love?','Snowdrop','Ox-eye Daisy','Christmas Rose']],
+ [['Where does a Truffle Lily come from?','Sparkling soil','The top of a tree','The sea'],['Which flower is called the stone-breaker?','Cliff Saxifrage','Sea Thrift','Hilltop Edelweiss']],
+ [['What gave the robin back his voice?','A Marsh Mallow','A blackberry','A spoonful of crumble'],['What might you find where a star has landed?','A Stardrop','A Moonbell','A Fairy Pansy']]];
+const shuffled=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+/* one question from her own journal: where did she find one of these? */
+function fromJournal(){const got=SP.filter(s=>S.journal[s.id]&&!s.common&&!CARNATION.includes(s.id));if(!got.length)return null;const s=pickOne(got);
+ const others=shuffled([...new Set(SP.map(x=>x.where).filter(w=>w!==s.where))]).slice(0,2);return[`Your own journal, now. Where does the ${s.name} grow?`,s.where,...others]}
+async function sit_(k){const paper=[...PAPERS[k]],own=fromJournal();if(own)paper.push(own);
+ await tell([['The first paper.','The middle paper.','The final paper.'][k]+' Eyes on your own acorns.']);
+ for(const[q,right,...wrong]of paper){const opts=shuffled([right,...wrong]),i=await ask(SPH,q,opts);
+  if(opts[i]!==right){await tell(['Hoo. Not quite. Have a think, and sit it again whenever you like.']);return false}
+  sfx.ok()}
+ st().exam=k+1;save(true);sfx.fanfare();confetti(pl.x,pl.y+2,pl.z,40);banner('Passed!',['First paper','Middle paper','Final paper'][k]);
+ await tell([['Hoo! A pass. Wear that white with pride.','Hoo-hoo! A pass. You are pinker than the flower.','Hoo... HOO! Full marks. I have something in my eye.'][k]]);return true}
+
+/* --- the quill: a one-time quest. Three birds drop a feather for somebody polite; the fourth is his own --- */
+const FEATHERS={robin:{col:0xd8583a,hint:'Somebody in a red waistcoat lives over the water. Have you said hello?'},
+ pigeon:{col:0x8a94a8,hint:'The wood pigeons like to be noticed. Can you answer one back, I wonder?'},
+ duck:{col:0xf4f2ec,hint:'There is one on the pond with very firm opinions. She likes to be greeted.'}};
+const have=k=>!!(S.q.feathers&&S.q.feathers[k]),wanted=k=>tutoring()&&!!S.q.tutor&&S.q.tutor.quill===1&&!have(k);
+const down={};
+for(const[k,f]of Object.entries(FEATHERS)){const g=new T.Group(),m=L(f.col,{emissive:f.col,emissiveIntensity:.25});
+ prop(g,Sph(.2,12,8),m,0,0,0).scale.set(.45,.12,1.5);prop(g,new T.CylinderGeometry(.012,.012,.78,5),L(0x5a3c2c),0,.02,.08).rotation.x=Math.PI/2;g.visible=false;scene.add(g);
+ const sp=spot({x:0,z:0,r:1.3,label:'Pick up',on:()=>wanted(k)&&area==='top'&&down[k].g.visible,act:()=>{(S.q.feathers||(S.q.feathers={}))[k]=1;g.visible=false;sfx.magic();burst(sp.x,.8,sp.z,[f.col,0xfff6d0],18,{spd:1.6,up:3});save(true);hint(`A ${k==='pigeon'?'pigeon':k} feather!`,3)}});
+ down[k]={g,sp,fall:0}}
+/* it drifts down from the bird and lands just beyond her, on the far side from it, so it is never in the water */
+function drop(k,x,y,z){const d=down[k];if(!wanted(k)||d.g.visible)return;const dx=pl.x-x,dz=pl.z-z,l=Math.hypot(dx,dz)||1,q={x:pl.x+dx/l*.9,z:pl.z+dz/l*.9};Object.assign(d,{from:[x,y,z],fall:1.6});d.sp.x=q.x;d.sp.z=q.z;d.g.visible=true;d.g.position.set(x,y,z)}
+perFrame.push(dt=>{for(const k in down){const d=down[k];if(!d.g.visible)continue;if(!wanted(k)){d.g.visible=false;continue}
+ d.fall=Math.max(0,d.fall-dt);const u=d.fall/1.6,[x,y,z]=d.from,gy=groundAt(d.sp.x,d.sp.z,99)+.35;
+ d.g.position.set(lerp(d.sp.x,x,u)+Math.sin(now*4)*.5*u,lerp(gy,y,u)+(u?0:Math.sin(now*2.5)*.08),lerp(d.sp.z,z,u));d.g.rotation.set(Math.sin(now*4)*.6*u,now*(u?3:.8),0);
+ if(!u&&Math.random()<dt*3)burst(d.sp.x+rand(-.3,.3),gy+.2,d.sp.z+rand(-.3,.3),0xfff6d0,1,{k:'shine',spd:.2,up:.8,life:.8,sz:.6})}});
+/* saying hello is what does it */
+const after_=(sp,f)=>{const act=sp.act;sp.act=(...a)=>{f();return act(...a)}};
+after_(duckSpot,()=>drop('duck',duck.x,1,duck.z));
+{const sp=SPOTS.find(s=>s.label==='Robin');after_(sp,()=>drop('robin',sp.x-1,2.8,sp.z+.3))}
+after_(SPOTS.find(s=>s.label==='Look'&&s.x===-21&&s.z===15),()=>drop('pigeon',-21,2.2,15));
+perFrame.push(()=>{if(cooing&&wanted('pigeon')){const b=cooing.list[0];drop('pigeon',b.x,groundAt(b.x,b.z,0)+1.6,b.z)}});
+
+async function quill(){const s=st();
+ if(!s.quill){s.quill=1;save();await tell(['As it happens, yes. I am writing your report, and my quill has given out.','A good report wants good company. One feather from the robin, one from a wood pigeon, one from the duck.','No plucking. They drop them for the polite.']);return}
+ const left=Object.keys(FEATHERS).filter(k=>!have(k));
+ if(left.length){await tell(left.map(k=>FEATHERS[k].hint));return}
+ await tell(['Three! And none of them plucked, I trust.','Yet a scholar\u2019s report wants a fourth.','Here. One of mine. I have been saving it since my own graduation.']);
+ S.q.feathers.owl=1;s.quill=2;S.coins+=100;updHud();save(true);sfx.fanfare();confetti(pl.x,pl.y+2,pl.z,40);banner('A full set!','Four feathers, and 100 coins')}
+
+/* --- mortarboards: one for Erika, and one for Gus, who insists he earned it too --- */
+const mortarboard=()=>{const h=new T.Group(),black=L(0x2a2430),gold=L(0xf2c25c);
+ prop(h,new T.CylinderGeometry(.19,.23,.11,18),black,0,0,0);prop(h,new T.BoxGeometry(.52,.045,.52),black,0,.075,0).rotation.y=.785;
+ prop(h,new T.CylinderGeometry(.012,.012,.22,5),gold,.27,-.03,.06);prop(h,Sph(.035,8,6),gold,.27,-.15,.06);h.visible=false;shad(h);return h};
+const capE=mortarboard(),capG=mortarboard();capE.position.y=.45;ERI.hd.add(capE);capG.position.y=.56;GUS.head.add(capG);
+perFrame.push(()=>{const on=tutoring()&&!!(S.q.tutor&&S.q.tutor.grad);capE.visible=on&&S.hat==='auto';capG.visible=on&&area!=='reef';
+ if(capG.visible)Object.values(GUS.hats).forEach(o=>o.visible=false)});
+
+async function graduation(){endTalk();const q=rvA(tree.x,tree.z,0,3.6),h=rvA(q.x,q.z,0,-.6);
+ const stump=new T.Group();prop(stump,new T.CylinderGeometry(.42,.5,.6,12),trunkM,0,.3,0);stump.position.set(h.x,0,h.z);shad(stump);scene.add(stump);
+ held=.7;/* sunset: dark enough for an owl, light enough to see the hats */
+ await storyStart(q.x,q.z,[0,3.6,7.4],[0,1.35,0],[[ERI,-1.25,.35,.35],[GUS,1.3,.45,-.4]]);
+ owlMode='fair';OWL.visible=true;OWL.position.set(h.x,.6,h.z);OWL.rotation.y=CYAW;
+ await tell(['Friends. Trees. Gopher.','Three papers, three carnations, and not one answer copied from a squirrel.']);
+ st().grad=1;save(true);sfx.fanfare();confetti(q.x,3.5,q.z,80);ERI.hop=1.5;banner('Graduation!','Erika, Scholar of the Night');await wait(1.6);
+ await say([[SPH,'Erika: Grand Naturalist, and now my finest scholar. Hoo.'],[SG,'And Gus.'],[SPH,'You did not sit a single paper.'],[SG,'I sold the pencils.'],[SPH,'...Hoo. Very well. One each.']]);
+ await storyEnd();owlMode='';scene.remove(stump)}
+
+/* --- while he is talking it stays night, however long the lesson --- */
+let held=null;
+perFrame.push(()=>{if(held!=null)tday=held});
+function lookAtHim(){const o=OWL.position,x=(o.x+pl.x)/2,z=(o.z+pl.z)/2,q=rvA(x,z,0,8.5);camOv={p:new T.Vector3(q.x,4.8,q.z),l:new T.Vector3(x,1.7,z)};pl.ang=Math.atan2(o.x-pl.x,o.z-pl.z)}
+
+/* --- an evening with the Professor --- */
+async function lesson(){sfx.hoot();openBox();held=tday;talkCam=false;lookAtHim();const s=st();
+ if(!s.met){s.met=1;save();await tell(['Ah. A Grand Naturalist, out after bedtime.','You have found a great many things. Now would you like to understand them?',
+  'Then you are my student. I teach after dark, under this tree. Hoo.'])}
+ for(;;){const o=Object.entries(LESSONS).map(([k,l])=>[l.name,async()=>{await tell(l.lines);s.lessons[k]=1;save()}]);
+  const k=s.exam;if(k<3&&SPI[CARNATION[k]])o.push([`Sit the ${['first','middle','final'][k]} exam`,async()=>{
+   if(!S.journal[CARNATION[k]]){await tell(['A candidate sits wearing a carnation. You have none for this paper.',WHERE[k]]);return}
+   if(await sit_(k)&&st().exam===3){await graduation();leave();return'exit'}}]);
+  if(s.quill!==2)o.push([s.quill?'About those feathers':'Can I help you, Professor?',quill]);
+  o.push(['Goodnight',null]);
+  const i=await ask(SPH,'What shall it be?',o.map(x=>x[0]));
+  if(!o[i][1]){await tell([pickOne(['Goodnight, student. Hoo.','Mind the roots on your way.','Sleep well. I shall not.'])]);break}
+  if(await o[i][1]()==='exit')return}
+ endTalk();leave()}
+const leave=()=>{held=null;camOv=null};
+spot({x:tree.x,z:tree.z,r:4.2,label:'Lesson',on:()=>tutoring()&&area==='top'&&OWL.visible&&!owlMode,act:()=>{lesson().catch(e=>{console.error(e);endTalk();owlMode='';leave()})}});
+
+/* the first night, he calls her over */
+let called=0;
+perFrame.push(()=>{if(!tutoring()||mode!=='play'||area!=='top'||!isNight()||(S.q.tutor&&S.q.tutor.met)||called===S.day)return;
+ called=S.day;sfx.bigHoot();hint('Professor Hoot is calling for you, from his tree.',6)})}
 
 /* ===== the New Game+ journal pages =====
    Finds opens on a contents page, one card a chapter with its own progress. A chapter is a spread: what has been
@@ -7514,7 +7672,8 @@ perFrame.push(dt=>{const s=padRead(),was=padWas,hit=i=>s.b[i]&&!was[i];padWas=s.
  padWalk=null;
  if(push&&mode==='play'&&top==='play'){const v=rv(s.x/s.m,s.y/s.m);tgt=null;padWalk={x:v.x,z:v.z,sp:Math.min(1,.3+.7*(s.m-PAD_DEAD)/(.9-PAD_DEAD))}}
  else if(push&&mode==='sit')standUp();
- else if(mode==='golf'&&G&&!G.turn&&G.st==='aim'&&Math.abs(s.x)>PAD_DEAD){G.a-=s.x*dt*1.6;G.msg=''}
+ else if(mode==='golf'&&myAim()){/* across aims; up and down chooses how hard, one step a push */
+  const v=Math.abs(s.y)>Math.abs(s.x)&&Math.abs(s.y)>.5?-Math.sign(s.y):0;if(v&&v!==G.padUp)golfNudge(v);G.padUp=v;if(!v&&Math.abs(s.x)>PAD_DEAD){G.a-=s.x*dt*1.6;G.msg=''}}
  /* menus: one step per push, then repeating while held */
  const dir=push&&(padRoot[top]||top==='sure'||top==='opts')?Math.abs(s.x)>Math.abs(s.y)?(s.x>0?'r':'l'):(s.y>0?'d':'u'):'';
  /* in a card game the stick is the pointer and the d-pad picks buttons */

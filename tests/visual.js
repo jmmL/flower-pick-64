@@ -55,6 +55,11 @@ function problems(insets) {
     }
     apart('#banner small', '#hint');
   }
+  if (box('#golfPow')) {
+    onScreen('#golfPow');
+    ['#bA', '#bB', '#bS', '#la', '#lb', '#dayl'].forEach(o => apart('#golfPow', o));
+    for (const b of document.querySelectorAll('#golfPow button')) if (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1) out.push(`golf button "${b.textContent}" is clipped`);
+  }
   if (box('#sell')) {
     ['#sell .jh', '#sell .jtabs', '#sDone'].forEach(onScreen);
     apart('#sgrid', '#sDone'); apart('#sgrid', '#sell .jtabs');
@@ -121,6 +126,7 @@ const GAMES = {
   spring: [
     ['egg-paint', `${AWAY};paintEgg()`],
     ['egg-wrap', `MG.a()`],
+    ['egg-golf', `MG.a()`],
   ],
   autumn: [
     ['apple-bob', `${AWAY};SPOTS.find(s=>s.label==='Bob').act()`],
