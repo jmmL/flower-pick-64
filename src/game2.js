@@ -80,7 +80,8 @@ else{if(b.t<=0){b.t=rand(2,5);const s=meadowSpot(0);if(s){b.tx=s[0];b.tz=s[1]}}t
 const dx=tx-b.x,dz=tz-b.z,d=Math.hypot(dx,dz);/* a bunny covers its ground in the air and barely any while its feet are down: the same speed, taken as hops */
 b.go=0;if(sp>0&&d>.25){b.ph+=dt*(sp>3?14:9);const k=.35+1.02*Math.abs(Math.sin(b.ph));b.x+=dx/d*sp*k*dt;b.z+=dz/d*sp*k*dt;b.go=1;b.ang=Math.atan2(dx,dz)}else if(b.st==='wait'){b.ph=now*5;b.go=.45}
 pushOut(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10))})}
-function updBee(dt){const b=bee;if(b.st==='off'){b.g.visible=false;buzz(0);b.t-=dt;if(b.t>0||mode!=='play'||area!=='top'||isNight())return;
+function updBee(dt){const b=bee;if(area!=='top'&&b.st!=='off'){b.st='off';b.t=rand(12,20)}/* it won't follow him underground or out to sea */
+if(b.st==='off'){b.g.visible=false;buzz(0);b.t-=dt;if(b.t>0||mode!=='play'||area!=='top'||isNight())return;
 const c=flowers.filter(f=>f.st==='idle'&&f.sp.r>=3&&!f.garden&&!inCaveXZ(f.x,f.z)&&Math.hypot(f.x-pl.x,f.z-pl.z)>6);if(!c.length){b.t=12;return}
 c.sort((p,q)=>(S.journal[p.sp.id]?1:0)-(S.journal[q.sp.id]?1:0)||Math.hypot(p.x-pl.x,p.z-pl.z)-Math.hypot(q.x-pl.x,q.z-pl.z));b.tgt=c[0];b.st='lead';b.x=pl.x+2;b.y=pl.y+2.6;b.z=pl.z+1;b.g.visible=true;
 if(!S.seen.bee){S.seen.bee=1;narrate('A bee! Bees always know where the best flowers are. Follow it!')}else hint('A bee! Follow it...',3);return}

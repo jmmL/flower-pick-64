@@ -2369,6 +2369,7 @@ if(S.q.crownAsk&&!S.q.crownDone)o.push(['Give Erika the crown flowers',giveCrown
 if(S.q.fairAsk&&!S.q.fairDone)o.push(['Give Magnús a perfect specimen',giveFair]);
 if(S.q.crownDone)o.push(['Maypole dance!',()=>maypoleDance(false)]);
 if(picnicFood())o.push(['Picnic at the well',picnic]);
+if(S.q.handheld)o.push(["Peek at Magnús's game",peekGame]);
 o.push(['Buy a hint (10 coins)',buyHint],["What's Erika wishing for?",askWish],['See you later!',null]);
 const i=await ask(SM,first?'What can we do for you?':'Anything else?',o.map(x=>x[0]));first=false;
 if(!o[i][1]){await say([[SE,pickOne(['Bye bye!','See you, Gus!','Bring pretty ones!','Bye Gussy!'])]]);endTalk();return}
@@ -2553,7 +2554,8 @@ else{if(b.t<=0){b.t=rand(2,5);const s=meadowSpot(0);if(s){b.tx=s[0];b.tz=s[1]}}t
 const dx=tx-b.x,dz=tz-b.z,d=Math.hypot(dx,dz);/* a bunny covers its ground in the air and barely any while its feet are down: the same speed, taken as hops */
 b.go=0;if(sp>0&&d>.25){b.ph+=dt*(sp>3?14:9);const k=.35+1.02*Math.abs(Math.sin(b.ph));b.x+=dx/d*sp*k*dt;b.z+=dz/d*sp*k*dt;b.go=1;b.ang=Math.atan2(dx,dz)}else if(b.st==='wait'){b.ph=now*5;b.go=.45}
 pushOut(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10))})}
-function updBee(dt){const b=bee;if(b.st==='off'){b.g.visible=false;buzz(0);b.t-=dt;if(b.t>0||mode!=='play'||area!=='top'||isNight())return;
+function updBee(dt){const b=bee;if(area!=='top'&&b.st!=='off'){b.st='off';b.t=rand(12,20)}/* it won't follow him underground or out to sea */
+if(b.st==='off'){b.g.visible=false;buzz(0);b.t-=dt;if(b.t>0||mode!=='play'||area!=='top'||isNight())return;
 const c=flowers.filter(f=>f.st==='idle'&&f.sp.r>=3&&!f.garden&&!inCaveXZ(f.x,f.z)&&Math.hypot(f.x-pl.x,f.z-pl.z)>6);if(!c.length){b.t=12;return}
 c.sort((p,q)=>(S.journal[p.sp.id]?1:0)-(S.journal[q.sp.id]?1:0)||Math.hypot(p.x-pl.x,p.z-pl.z)-Math.hypot(q.x-pl.x,q.z-pl.z));b.tgt=c[0];b.st='lead';b.x=pl.x+2;b.y=pl.y+2.6;b.z=pl.z+1;b.g.visible=true;
 if(!S.seen.bee){S.seen.bee=1;narrate('A bee! Bees always know where the best flowers are. Follow it!')}else hint('A bee! Follow it...',3);return}
@@ -2766,7 +2768,7 @@ if(mode==='play'){if(kx||kz){const kv=rv(kx,kz);dx=kv.x;dz=kv.z;tgt=null;sp=1}el
 else if(talkCam&&(mode==='dialog'||mode==='haggle')){dx=TALK.x-pl.x;dz=TALK.z-pl.z;const d=Math.hypot(dx,dz);sp=d>.1?Math.min(.6,d):0}
 const d=Math.hypot(dx,dz)||1,SPD=area==='reef'?3.8:pl.gr&&pl.y>1&&plat(pl.x,pl.z,LIP)?3.5:6.4;pl.vx+=(dx/d*SPD*sp-pl.vx)*Math.min(1,dt*11);pl.vz+=(dz/d*SPD*sp-pl.vz)*Math.min(1,dt*11);
 if(pl.pose==='dive'||pl.pose==='dig'||mode==='busy'&&pl.gr){pl.vx*=.8;pl.vz*=.8}
-const ox0=pl.x,oz0=pl.z;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pushOut(pl,pl.y);rockEdge(dt,ox0,oz0);rockHelp(dt);
+const ox0=pl.x,oz0=pl.z;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pushOut(pl,pl.y);if(area==='reef')reefSlide(pl,ox0,oz0);rockEdge(dt,ox0,oz0);rockHelp(dt);
 if(tgt&&!holding&&mode==='play'&&sp>.5){stuck=Math.hypot(pl.x-ox0,pl.z-oz0)<dt*1.5?stuck+dt:0;if(stuck>.35){tgt=null;stuck=0}}
 const g=groundAt(pl.x,pl.z,pl.y),prevY=pl.y;let landed=false;
 if(pl.pose==='dive'){pl.y-=dt*3.2;pl.vy=0}else{const fl=floating();pl.vy-=(fl&&pl.vy>0?17:28)*dt;if(fl&&pl.vy<-1.5)pl.vy=-1.5;pl.y+=pl.vy*dt;
@@ -3126,8 +3128,8 @@ const here=s=>()=>season===s&&area==='top';
 const prop=(parent,geo,mat,x,y,z)=>{const m=M(geo,mat);m.position.set(x,y,z);parent.add(m);return m};
 const solid=(g,x,z,r,parent)=>{g.position.set(x,0,z);shad(g);ao(g,0,0,r,r,.4);parent.add(g);return g};
 const mg=$('mgc'),mgx=mg.getContext('2d');
-const noTap=()=>{},MG={al:'',bl:'',a(){},b(){},x:null,tap:noTap,tick:null};
-function openMg(o){mode='mg';tgt=null;pl.vx=pl.vz=0;Object.assign(MG,{al:'OK',bl:'Back',a(){},b:closeMg,x:null,tap:noTap,tick:null},o);$('mgX').hidden=!MG.x;$('mg').hidden=false;$('hint').hidden=true;$('mgt').textContent=o.title;mgNote(o.note||'');$('mgo').innerHTML='';$('mgA').textContent=MG.al;$('mgB').textContent=MG.bl}
+const noTap=()=>{},MG={al:'',bl:'',a(){},b(){},x:null,tap:noTap,tick:null,turn:null};
+function openMg(o){mode='mg';tgt=null;pl.vx=pl.vz=0;Object.assign(MG,{al:'OK',bl:'Back',a(){},b:closeMg,x:null,tap:noTap,tick:null,turn:null},o);$('mgX').hidden=!MG.x;$('mg').hidden=false;$('hint').hidden=true;$('mgt').textContent=o.title;mgNote(o.note||'');$('mgo').innerHTML='';$('mgA').textContent=MG.al;$('mgB').textContent=MG.bl}
 function closeMg(){$('mg').hidden=true;MG.tick=null;mode='play'}
 const mgNote=t=>$('mgs').textContent=t;
 function mgChips(list,draw,pick){const box=$('mgo');box.innerHTML='';list.forEach((it,i)=>{const b=document.createElement('button'),c=document.createElement('canvas');c.width=c.height=96;draw(c.getContext('2d'),it);b.appendChild(c);b.setAttribute('aria-label',it.name||String(i+1));b.addEventListener('click',()=>{[...box.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');pick(it,i)});box.appendChild(b)});if(box.firstChild)box.firstChild.classList.add('sel')}
@@ -3206,67 +3208,6 @@ onSeason.push(()=>{if(game){stop();closeMg()}else reset()})}
 /* Where it all happens: the rabbit, the painting table and the tee. Move TEE and everything follows. */
 const TEE={x:-12,z:-19},FAR={x:-31,z:11},HOST='Egg Rolling Rabbit';
 const EGGCOL=['#f6b0c8','#9ad0f0','#fbe37a','#c0a8f0','#a8e0a0','#fff6e6'],PAINT=['#c8243c','#2f6fc0','#2f8a4c','#7a3ab0','#e07818','#fffaf0'],FOILC=['#e8c050','#70a8e8','#e87098'];
-function eggPath(c,x,y,r){c.beginPath();c.moveTo(x,y-r*1.3);c.bezierCurveTo(x+r*.7,y-r*1.3,x+r,y-r*.35,x+r,y+r*.2);c.bezierCurveTo(x+r,y+r*.8,x+r*.55,y+r*1.1,x,y+r*1.1);c.bezierCurveTo(x-r*.55,y+r*1.1,x-r,y+r*.8,x-r,y+r*.2);c.bezierCurveTo(x-r,y-r*.35,x-r*.7,y-r*1.3,x,y-r*1.3);c.closePath()}
-/* a flower stencil: the flower's shape, painted in one colour */
-const stencils={};
-function stencil(id,col){const key=id+col;if(!stencils[key]){const k=document.createElement('canvas');k.width=k.height=120;drawIcon(k,SPI[id],false);const c=k.getContext('2d');c.globalCompositeOperation='source-in';c.fillStyle=col;c.fillRect(0,0,120,120);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<60;i++){c.beginPath();c.arc((i*47)%120,(i*71)%120,1.6,0,7);c.fill()}stencils[key]=k}return stencils[key]}
-function drawShell(c,egg){c.save();eggPath(c,300,300,190);c.fillStyle=egg.col;c.fill();c.clip();
-egg.marks.forEach(m=>c.drawImage(stencil(m.id,m.col),m.x-60,m.y-60,120,120));
-const sh=c.createRadialGradient(230,190,20,300,320,300);sh.addColorStop(0,'rgba(255,255,255,.4)');sh.addColorStop(.5,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(60,30,20,.35)');c.fillStyle=sh;c.fillRect(0,0,600,600);
-c.restore()}
-const eggRim=c=>{eggPath(c,300,300,190);c.lineWidth=8;c.strokeStyle='#3a241a';c.stroke()};
-function drawEgg(c,egg,dmg=0){if(!dmg){drawShell(c,egg);eggRim(c);return}
-if(!egg.broke||egg.broke.dmg!==dmg)egg.broke={dmg,pic:breakEgg(egg,dmg)};c.drawImage(egg.broke.pic,0,0)}
-/* One hit, one break: the shell stars where it was struck, the pieces pull apart, and flecks drop out to show the skin under it.
-   A battered egg loses bigger pieces, and they lie about underneath. Where the hits land is fixed, so the same damage always looks the same. */
-const HITS=[[.2,-.4],[-.42,.2],[.36,.42],[-.2,-.7],[.66,.02],[-.6,-.3],[.02,.72],[-.04,-.04],[.44,-.62],[-.46,.58],[-.12,.36],[.4,-.08]];
-function breakEgg(egg,dmg){const can=()=>{const k=document.createElement('canvas');k.width=k.height=600;return k},pic=can(),c=pic.getContext('2d'),was=can(),wc=was.getContext('2d'),crumbs=[],holes_=[];
-drawShell(c,egg);let s=1;const R=()=>(s=s*16807%2147483647)/2147483647,J=v=>(R()-.5)*v;
-const path=(g,pts)=>{g.beginPath();pts.forEach(p=>g.lineTo(p[0],p[1]));g.closePath()};
-/* broken edges are never straight; the kink depends only on the two ends, so neighbouring pieces still fit */
-const rough=p=>p.flatMap((a,i)=>{const b=p[(i+1)%p.length],h=Math.sin((a[0]+b[0])*12.9+(a[1]+b[1])*78.2)*.16,sg=a[0]+a[1]*7<b[0]+b[1]*7?1:-1;return[a,[(a[0]+b[0])/2-(b[1]-a[1])*h*sg,(a[1]+b[1])/2+(b[0]-a[0])*h*sg]]});
-const mask=can(),mc=mask.getContext('2d'),lay=can(),lc=lay.getContext('2d');
-/* stamp the hole's shape in one colour; with cut, leave only the part that the shape moved by cut does not cover */
-const stamp=(col,dx,dy,cut)=>{lc.globalCompositeOperation='source-over';lc.clearRect(0,0,600,600);lc.drawImage(mask,0,0);if(cut){lc.globalCompositeOperation='destination-out';lc.drawImage(mask,cut[0],cut[1])}lc.globalCompositeOperation='source-in';lc.fillStyle=col;lc.fillRect(0,0,600,600);c.drawImage(lay,dx,dy)};
-/* the shell's white broken edge round it, then the thin skin inside, shaded under the upper edge */
-const hole=ps=>{if(!ps.length)return;mc.clearRect(0,0,600,600);mc.fillStyle=mc.strokeStyle='#000';mc.lineWidth=2;ps.forEach(p=>{path(mc,p);mc.fill();mc.stroke()});
-for(const[dx,dy]of[[-3,0],[3,0],[0,-2],[0,4],[2,3],[-2,3]])stamp('#fff6e2',dx,dy);
-stamp('#dfc096',0,0);stamp('rgba(95,58,34,.6)',0,0,[5,9]);stamp('rgba(255,245,220,.6)',0,0,[-2,-4])};
-const mid=pts=>pts.reduce((m,p)=>[m[0]+p[0]/pts.length,m[1]+p[1]/pts.length],[0,0]);
-/* a hairline crack wandering off, thinning as it goes, with a lit lip beside it */
-const crack=(x,y,a,len,w)=>{const n=Math.max(2,len/11|0);for(let i=0;i<n;i++){a+=J(1.1);const nx=x+Math.cos(a)*len/n,ny=y+Math.sin(a)*len/n;
-for(const[col,o]of[['rgba(255,255,245,.55)',1.6],['#4a2e20',0]]){c.strokeStyle=col;c.lineWidth=Math.max(.8,w*(1-i/n));c.beginPath();c.moveTo(x+o,y+o);c.lineTo(nx+o,ny+o);c.stroke()}
-x=nx;y=ny;if(i===1&&len>40)crack(x,y,a+(R()<.5?-.9:.9),len*.4,w*.7)}};
-c.save();eggPath(c,300,300,190);c.clip();c.lineCap=c.lineJoin='round';
-for(let i=0;i<dmg;i++){s=9173+i*7919;R();R();R();
-const h=HITS[i%HITS.length],x=300+h[0]*170+J(i<12?16:60),y=318+h[1]*190+J(i<12?16:60),n=7,big=Math.min(1.4,1+dmg*.04),turn=R()*6,ring=[],tip=[],half=[],far=[];
-for(let j=0;j<n;j++){const a=turn+(j+J(.5))*6.283/n,r=(27+R()*17)*big,q=r*(1.4+R()*.5);ring.push([x+Math.cos(a)*r,y+Math.sin(a)*r,a]);tip.push([x+Math.cos(a)*q,y+Math.sin(a)*q])}
-for(let j=0;j<n;j++){const k=(j+1)%n,m=mid([[x,y],ring[j]]);half.push([m[0]+J(9),m[1]+J(9)]);const o=mid([tip[j],tip[k]]),t=.78+R()*.3;far.push([x+(o[0]-x)*t,y+(o[1]-y)*t])}
-/* cells: slivers round the point of impact, and larger plates round those */
-const inner=ring.map((p,j)=>{const k=(j+1)%n;return rough([[x,y],half[j],p,ring[k],half[k]])}),outer=ring.map((p,j)=>{const k=(j+1)%n;return rough([p,tip[j],far[j],tip[k],ring[k]])});
-const lost=new Set(),first=R()*n|0,holes=dmg<2?0:dmg<4?2:3;
-for(let h=0;h<holes;h++)lost.add(inner[(first+h)%n]);if(dmg>=6&&(i%2===0||dmg>=9))lost.add(outer[(first+1)%n]);
-wc.clearRect(0,0,600,600);wc.drawImage(pic,0,0);
-const cells=dmg>=4?[...inner,...outer.filter((o,j)=>lost.has(o)||(j+first)%3===0)]:inner;
-/* the dark of the break, under everything that has come loose */
-c.fillStyle='#5e3d28';cells.forEach(p=>{path(c,p);c.fill()});
-/* pieces that fall out are noted here; neighbours leave one ragged hole, not several neat ones */
-lost.forEach(p=>holes_.push(p));lost.forEach(p=>{const m=mid(p);crumbs.push(p.map(q=>[q[0]-m[0],q[1]-m[1]]))});
-cells.filter(p=>!lost.has(p)).forEach(p=>{const m=mid(p);
-/* a loose piece: shoved outwards and tipped a little, showing the thickness of the shell along one edge */
-const dx=m[0]-x,dy=m[1]-y,d=Math.hypot(dx,dy)||1,push=4+R()*4+Math.min(dmg,8)*.3,shrink=.88+R()*.06,tilt=J(.24);
-const move=()=>{c.translate(m[0]+dx/d*push,m[1]+dy/d*push);c.rotate(tilt);c.scale(shrink,shrink);c.translate(-m[0],-m[1])};
-c.save();move();c.translate(2.5,4.5);path(c,p);c.fillStyle='#fff1d6';c.fill();c.restore();
-c.save();move();path(c,p);c.clip();c.drawImage(was,0,0);c.fillStyle=tilt>0?`rgba(255,255,255,${tilt*2.6})`:`rgba(60,30,20,${-tilt*2.6})`;c.fill();c.restore()});
-for(let j=0;j<n;j++){const a=ring[j][2];if(R()<.45)crack(tip[j][0],tip[j][1],a+J(.7),(12+R()*34)*big,2.2);if(R()<.6)crack(ring[j][0],ring[j][1],a,Math.hypot(tip[j][0]-ring[j][0],tip[j][1]-ring[j][1]),3);
-if(R()<.3){const k=(j+1)%n;c.strokeStyle='#4a2e20';c.lineWidth=1.6;c.beginPath();for(const p of[tip[j],far[j],tip[k]])c.lineTo(p[0],p[1]);c.stroke()}}}
-/* last of all, so that no later crack or loose piece runs across a gap */
-hole(holes_);c.restore();eggRim(c);
-/* the flecks that fell off */
-s=4447;R();R();R();crumbs.slice(-16).forEach((p,i)=>{const side=i%2?1:-1,x=300+side*(14+R()*150),y=522+R()*44;c.save();c.translate(x,y);
-c.fillStyle='rgba(58,36,26,.22)';c.beginPath();c.ellipse(2,9,17,6,0,0,7);c.fill();c.scale(1,.6);c.rotate(R()*6.283);
-const up=R()<.65;c.translate(0,3);path(c,p);c.fillStyle='#fff1d6';c.fill();c.lineWidth=2;c.strokeStyle='#3a241a';c.stroke();c.translate(0,-4);path(c,p);c.fillStyle=up?egg.col:'#dfc096';c.fill();c.stroke();c.restore()});
-return pic}
 /* crinkly foil over the egg: k runs from 0 (bare) to 1 (all wrapped) */
 function drawFoil(c,col,k){let s=11;const R=()=>(s=s*16807%2147483647)/2147483647,X=8,Y=10,pt=[];for(let j=0;j<=Y;j++)for(let i=0;i<=X;i++)pt.push([100+i*400/X+R()*36-18,45+j*470/Y+R()*36-18]);
 const tri=[];for(let j=0;j<Y;j++)for(let i=0;i<X;i++){const a=j*(X+1)+i;tri.push([a,a+1,a+X+2],[a,a+X+2,a+X+1])}
@@ -3276,8 +3217,8 @@ const crinkle=()=>{if(AC)for(let i=0;i<9;i++)nz(at(i*.09+Math.random()*.04),.05,
 function paintEgg(){return new Promise(done=>{const egg={col:EGGCOL[0],marks:[]},ids=Object.keys(S.journal);let st=ids[0],ink=PAINT[0];
 const draw=()=>{mgx.clearRect(0,0,600,600);drawEgg(mgx,egg)};
 function wrap(){let k=0;crinkle();openMg({title:'Wrap it up',note:'Scrunch, scrunch. Nobody peeks until the end!',al:'Tee off!',bl:'Back',a:()=>{closeMg();done(egg)},b:paint,tick:dt=>{if(k>=1)return;k=Math.min(1,k+dt*.8);draw();drawFoil(mgx,FOILC[0],k)}});draw()}
-function paint(){openMg({title:'Paint your egg',note:ids.length?'Pick a colour and a flower stencil, then tap the egg.':'No stencils yet! Collect flowers to stamp them. You can still colour your egg.',al:'Wrap it!',bl:'Egg colour',x:()=>{closeMg();done(null);hint(`No egg today. The ${HOST} will keep your place.`,3)},
-a:wrap,b:()=>{egg.col=EGGCOL[(EGGCOL.indexOf(egg.col)+1)%EGGCOL.length];draw()},tap:(x,y)=>{if(!st||Math.hypot(x-300,(y-290)/1.25)>200)return;egg.marks.push({id:st,col:ink,x,y});if(egg.marks.length>24)egg.marks.shift();sfx.ok();draw()}});
+function paint(){openMg({title:'Paint your egg',note:ids.length?'Tap the egg to stamp a flower. Drag to turn it and paint all round.':'No stencils yet! Collect flowers to stamp them. You can still colour your egg.',al:'Wrap it!',bl:'Egg colour',x:()=>{closeMg();done(null);hint(`No egg today. The ${HOST} will keep your place.`,3)},
+a:wrap,b:()=>{egg.col=EGGCOL[(EGGCOL.indexOf(egg.col)+1)%EGGCOL.length];draw()},turn:{drag:(dx,dy)=>{turnEgg(egg,dx,dy);draw()},tap:(x,y)=>{if(st&&stampEgg(egg,st,ink,x,y)){sfx.ok();draw()}}}});
 if(ids.length){mgChips(ids.map(id=>SPI[id]),(c,s)=>drawIcon({width:96,getContext:()=>c},s,false),s=>st=s.id);st=ids[0];
 const row=document.createElement('div');row.style.cssText='display:flex;gap:4px;width:100%;justify-content:center;padding:2px 0';PAINT.forEach((col,i)=>{const b=document.createElement('button');b.style.background=col;b.setAttribute('aria-label',['Red','Blue','Green','Purple','Orange','White'][i]+' paint');if(col===ink)b.className='sel';b.addEventListener('click',()=>{ink=col;[...row.children].forEach(x=>x.classList.toggle('sel',x===b))});row.appendChild(b)});$('mgo').prepend(row)}
 draw()}
@@ -3310,10 +3251,12 @@ NPCS().forEach(k=>{k.st='base';k.x=k.bx;k.z=k.bz;k.mv=0});pl.x=FRONT.x;pl.z=FRON
 function golfEnd(w){const me=G.b[0],egg=G.egg,hits=me.hits,dmg=me.hits+me.bumps,names=G.names;golfClear();const win=w===0,first=win&&daily('golfDay'),prize=first?40:5;
 S.coins+=prize;if(win){q4().golfWins=(q4().golfWins||0)+1;sfx.fanfare();confetti(pl.x,3,pl.z,50)}else sfx.coin();updHud();save(true);
 const verdict=dmg<=1?'Barely a scratch!':dmg<=3?'Just a few little cracks. Still a beautiful egg!':dmg<=5?'Quite a few cracks, but holding together.':dmg<=7?'Rather battered, but still an egg.':'Oh dear. More crack than egg.';
-let k=1,opening=false,done=false;
+let k=1,opening=false,done=false,spin=true,since=0;egg.R=null;egg.hard=me.bumps;egg.broke=null;
 openMg({title:win?'You win!':`${names[w]} wins!`,note:`The ${HOST} declares ${win?'you':names[w]} the winner. You hit your egg ${hits} time${hits===1?'':'s'}. Unwrap it to see how it survived.`,al:'Unwrap',bl:'Close',b:closeMg,
 a:()=>{if(done){closeMg();return}if(!opening){opening=true;crinkle()}},
-tick:dt=>{if(!opening||done)return;k=Math.max(0,k-dt*.8);mgx.clearRect(0,0,600,600);drawEgg(mgx,egg,dmg);drawFoil(mgx,FOILC[0],k);if(!k){done=true;sfx.magic();mgNote(`The ${HOST} gives it a long, careful sniff. ${verdict} You get ${prize} coins.`);$('mgA').textContent=MG.al='Done'}}});
+turn:{drag:(dx,dy)=>{if(done){spin=false;turnEgg(egg,dx,dy);show()}}},
+tick:dt=>{if(done){const was=since;since+=dt;if(spin&&dmg)turnEgg(egg,dt*110,0);if(spin&&dmg||was<4)show();return}if(!opening)return;k=Math.max(0,k-dt*.8);show();drawFoil(mgx,FOILC[0],k);if(!k){done=true;sfx.magic();mgNote(`The ${HOST} gives it a long, careful sniff. ${verdict} You get ${prize} coins. Drag the egg to see all round.`);$('mgA').textContent=MG.al='Done'}}});
+function show(){mgx.clearRect(0,0,600,600);drawEgg(mgx,egg,dmg);if(done&&dmg)eggBits(mgx,egg,since)}
 mgx.clearRect(0,0,600,600);drawFoil(mgx,FOILC[0],1)}
 function golfRoll(b,dt){const n=Math.ceil(dt/.008);for(let i=0;i<n;i++){const d=dt/n;b.x+=b.vx*d;b.z+=b.vz*d;const k=Math.pow(.2,d);b.vx*=k;b.vz*=k;
 /* bumps are with things on the island, so step out into island places for them */
@@ -3366,6 +3309,145 @@ judging={p:new T.Vector3(RAB.x-5.6,3.8,RAB.z-3),l:new T.Vector3(RAB.x,.2,RAB.z)}
 const i=await ask(HOST,`Welcome to the Easter egg games! I am the ${HOST}, and I shall preside. Paint an egg, I wrap it in shiny foil, and you all whack it across the island.`,['Paint an egg','What are the rules?','Not now']);
 if(i===1){await say([[HOST,'Start at the green flag and get over the chequered line. You take turns.'],[HOST,'Every hit is a crack. Great big whacks and bonking into trees crack it even more.'],[HOST,'Your stencils are the flowers in your journal. I do admire a well-painted egg.']]);endTalk();judging=null;camOv=null;return}
 endTalk();judging=null;camOv=null;if(i===0){const egg=await paintEgg();if(egg)golfStart(egg)}}})}
+
+/* ===== the golf egg: a painted shell that can be turned over in the hand, and breaks all the way round ===== */
+function eggPath(c,x,y,r){c.beginPath();c.moveTo(x,y-r*1.3);c.bezierCurveTo(x+r*.7,y-r*1.3,x+r,y-r*.35,x+r,y+r*.2);c.bezierCurveTo(x+r,y+r*.8,x+r*.55,y+r*1.1,x,y+r*1.1);c.bezierCurveTo(x-r*.55,y+r*1.1,x-r,y+r*.8,x-r,y+r*.2);c.bezierCurveTo(x-r,y-r*.35,x-r*.7,y-r*1.3,x,y-r*1.3);c.closePath()}
+/* a flower stencil: the flower's shape, painted in one colour */
+const stencils={};
+function stencil(id,col){const key=id+col;if(!stencils[key]){const k=document.createElement('canvas');k.width=k.height=120;drawIcon(k,SPI[id],false);const c=k.getContext('2d');c.globalCompositeOperation='source-in';c.fillStyle=col;c.fillRect(0,0,120,120);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<60;i++){c.beginPath();c.arc((i*47)%120,(i*71)%120,1.6,0,7);c.fill()}stencils[key]=k}return stencils[key]}
+/* The paint and the breaks live on the six faces of a cube round the egg, so that nothing is squashed or seamed wherever it lands.
+   Directions are x right, y down, z towards the player. egg.R turns the egg's own directions into the screen's. */
+const EF=384,EGG_K=190;/* texels along a face; flat pixels to one radian of shell */
+const eggFace=(x,y,z)=>{const X=Math.abs(x),Y=Math.abs(y),Z=Math.abs(z);return X>=Y&&X>=Z?(x>0?0:1):Y>=Z?(y>0?2:3):z>0?4:5};
+const eggUV=[(x,y,z)=>[y/x,z/x],(x,y,z)=>[y/-x,z/-x],(x,y,z)=>[x/y,z/y],(x,y,z)=>[x/-y,z/-y],(x,y,z)=>[x/z,y/z],(x,y,z)=>[x/-z,y/-z]];
+const eggDir=[(a,b)=>[1,a,b],(a,b)=>[-1,a,b],(a,b)=>[a,1,b],(a,b)=>[a,-1,b],(a,b)=>[a,b,1],(a,b)=>[a,b,-1]];
+const eggTexel=(skin,x,y,z)=>{const f=eggFace(x,y,z),[a,b]=eggUV[f](x,y,z),i=Math.min(EF-1,(a+1)*EF/2|0),j=Math.min(EF-1,(b+1)*EF/2|0);return skin[f][j*EF+i]};
+const unit=v=>{const l=Math.hypot(...v)||1;return v.map(a=>a/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+/* Lay a flat square of shell, size pixels across, on the egg at direction d (e points to its right), let draw paint on it, and press the changes back on. */
+let eggFlat=null;
+function onShell(skin,d,e,size,draw){if(!eggFlat){eggFlat=document.createElement('canvas')}eggFlat.width=eggFlat.height=size;const g=eggFlat.getContext('2d',{willReadFrequently:true}),h=size/2,f=cross(d,e);
+const img=g.createImageData(size,size),px=new Uint32Array(img.data.buffer);
+for(let y=0;y<size;y++){const b=(y+.5-h)/EGG_K;for(let x=0;x<size;x++){const a=(x+.5-h)/EGG_K;px[y*size+x]=eggTexel(skin,d[0]+e[0]*a+f[0]*b,d[1]+e[1]*a+f[1]*b,d[2]+e[2]*a+f[2]*b)}}
+g.putImageData(img,0,0);draw(g);const now_=new Uint32Array(g.getImageData(0,0,size,size).data.buffer);
+const B=16,far=Math.cos(Math.min(1.5,Math.atan(h*1.42/EGG_K)+.12));
+for(let s=0;s<6;s++)for(let bj=0;bj<EF;bj+=B)for(let bi=0;bi<EF;bi+=B){if(dot(unit(eggDir[s]((bi+B/2)*2/EF-1,(bj+B/2)*2/EF-1)),d)<far)continue;
+for(let j=bj;j<bj+B;j++)for(let i=bi;i<bi+B;i++){const v=eggDir[s]((i+.5)*2/EF-1,(j+.5)*2/EF-1),w=dot(v,d);if(w<=0)continue;const x=Math.floor(dot(v,e)/w*EGG_K+h),y=Math.floor(dot(v,f)/w*EGG_K+h);
+if(x<0||y<0||x>=size||y>=size)continue;const q=y*size+x;if(now_[q]!==px[q])skin[s][j*EF+i]=now_[q]}}}
+const eggStamp=(skin,m)=>onShell(skin,m.d,m.e,132,g=>g.drawImage(stencil(m.id,m.col),6,6,120,120));
+function eggPaint(egg){const key=egg.col+egg.n;if(egg.skin&&egg.key===key)return egg.skin;
+const n=parseInt(egg.col.slice(1),16),abgr=(0xff000000|(n&255)<<16|(n&0xff00)|n>>16)>>>0;
+if(!egg.skin||egg.base!==egg.col){egg.base=egg.col;egg.skin=Array.from({length:6},()=>new Uint32Array(EF*EF).fill(abgr));egg.marks.forEach(m=>eggStamp(egg.skin,m))}
+else eggStamp(egg.skin,egg.marks[egg.marks.length-1]);
+egg.key=key;return egg.skin}
+/* The picture: for each pixel inside the egg's outline, the point of the shell that shows there. */
+const EX=108,EY=51,EW=384,EH=462;let eggPts=null,eggCan=null,eggImg=null;
+function eggPoint(x,y,w){const sy=(y-281)/229,nx=(x-300)/w,r=Math.sqrt(Math.max(0,1-sy*sy));return[nx*r,sy,Math.sqrt(Math.max(0,1-nx*nx))*r]}
+/* half the outline's width at each height, read off the path itself */
+function eggWidths(){const k=document.createElement('canvas');k.width=k.height=600;const g=k.getContext('2d');eggPath(g,300,300,190);const w=[];
+for(let y=0;y<600;y++){let lo=0,hi=200;for(let i=0;i<12;i++){const m=(lo+hi)/2;if(g.isPointInPath(300+m,y+.5))lo=m;else hi=m}w.push(lo)}return w}
+function eggSetup(){if(eggPts)return;const w=eggWidths();eggPts={w,p:new Float32Array(EW*EH*3)};
+for(let j=0;j<EH;j++){const y=EY+j,half=Math.max(1,w[y]);for(let i=0;i<EW;i++){const x=EX+i;if(Math.abs(x+.5-300)<=half+2)eggPts.p.set(eggPoint(clamp(x+.5,300-half,300+half),clamp(y+.5,54,509),half),(j*EW+i)*3)}}
+eggCan=document.createElement('canvas');eggCan.width=EW;eggCan.height=EH;eggImg=eggCan.getContext('2d').createImageData(EW,EH)}
+const EGG_I=[1,0,0,0,1,0,0,0,1];
+function eggShow(c,egg,skin){eggSetup();const R=egg.R||EGG_I,p=eggPts.p,out=new Uint32Array(eggImg.data.buffer);
+for(let q=0,o=0;q<out.length;q++,o+=3){const sx=p[o],sy=p[o+1],sz=p[o+2];
+/* back to the egg's own direction: R transposed */
+const x=R[0]*sx+R[3]*sy+R[6]*sz,y=R[1]*sx+R[4]*sy+R[7]*sz,z=R[2]*sx+R[5]*sy+R[8]*sz,f=eggFace(x,y,z),X=Math.abs(x),Y=Math.abs(y),Z=Math.abs(z);
+const a=f<2?y/X:x/(f<4?Y:Z),b=f<4?z/(f<2?X:Y):y/Z,u=clamp((a+1)*EF/2-.5,0,EF-1.001),v=clamp((b+1)*EF/2-.5,0,EF-1.001),i=u|0,j=v|0,s=skin[f],t=j*EF+i,fx=(u-i)*256|0,fy=(v-j)*256|0;
+/* smoothed between four texels */
+const A=s[t],B=s[t+1],C=s[t+EF],D=s[t+EF+1];if(A===B&&A===C&&A===D){out[q]=A;continue}
+const mix=(m,n,k)=>(((m&0xff00ff)*(256-k)+(n&0xff00ff)*k>>>8&0xff00ff)|(((m>>>8&0xff00ff)*(256-k)+(n>>>8&0xff00ff)*k)&0xff00ff00))>>>0;
+out[q]=mix(mix(A,B,fx),mix(C,D,fx),fy)}
+eggCan.getContext('2d').putImageData(eggImg,0,0);
+c.save();eggPath(c,300,300,190);c.clip();c.drawImage(eggCan,EX,EY);
+/* the light stays put while the egg turns under it */
+const sh=c.createRadialGradient(230,190,20,300,320,300);sh.addColorStop(0,'rgba(255,255,255,.4)');sh.addColorStop(.5,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(60,30,20,.35)');c.fillStyle=sh;c.fillRect(0,0,600,600);c.restore();
+eggPath(c,300,300,190);c.lineWidth=8;c.strokeStyle='#3a241a';c.stroke()}
+/* roll the egg as a finger drags over it */
+function turnEgg(egg,dx,dy){const a=dx/EGG_K,b=dy/EGG_K,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),R=egg.R||EGG_I;
+const M_=[ca,0,sa,-sb*sa,cb,sb*ca,-cb*sa,-sb,cb*ca],out=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)out.push(M_[i*3]*R[j]+M_[i*3+1]*R[3+j]+M_[i*3+2]*R[6+j]);egg.R=out}
+/* a tap stamps the shell wherever it was touched, the right way up as seen */
+function stampEgg(egg,id,col,x,y){eggSetup();const w=eggPts.w[clamp(y|0,0,599)];if(Math.abs(x-300)>w-8||y<66||y>500)return false;
+const R=egg.R||EGG_I,own=v=>[0,1,2].map(i=>R[i]*v[0]+R[3+i]*v[1]+R[6+i]*v[2]),s=eggPoint(x,y,w),d=unit(own(s)),right=own([1,0,0]),k=dot(right,d),e=unit(right.map((a,i)=>a-d[i]*k));
+egg.marks.push({id,col,d,e});egg.n=(egg.n||0)+1;if(egg.marks.length>60){egg.marks.shift();egg.skin=null}return true}
+/* One hit, one break: the shell stars where it was struck, the pieces pull apart, and flecks drop out to show the skin under it.
+   A battered egg loses bigger pieces, and they lie about underneath. Where the hits land is fixed: the first faces the player, the rest are spread all round. */
+const HITS=(()=>{const F=1.618,v=[];for(const a of[-1,1])for(const b of[-F,F])v.push([0,a,b],[a,b,0],[b,0,a]);
+/* tipped so the first is just up and right of the middle, then each as far as can be from those before it */
+const to=unit([.22,-.3,.93]),all=v.map(unit),first=all.reduce((m,p)=>dot(p,to)>dot(m,to)?p:m),order=[first];
+while(order.length<all.length){const near=p=>Math.max(...order.map(q=>dot(p,q)));order.push(all.filter(p=>!order.includes(p)).reduce((m,p)=>near(p)<near(m)-1e-6?p:m))}return order})();
+function breakEgg(egg,dmg){const P=360,can=()=>{const k=document.createElement('canvas');k.width=k.height=P;return k},was=can(),wc=was.getContext('2d'),crumbs=[],holes_=[],skin=eggPaint(egg).map(f=>f.slice());
+let c,s=1;const R=()=>(s=s*16807%2147483647)/2147483647,J=v=>(R()-.5)*v;
+const path=(g,pts)=>{g.beginPath();pts.forEach(p=>g.lineTo(p[0],p[1]));g.closePath()};
+/* broken edges are never straight; the kink depends only on the two ends, so neighbouring pieces still fit */
+const rough=p=>p.flatMap((a,i)=>{const b=p[(i+1)%p.length],h=Math.sin((a[0]+b[0])*12.9+(a[1]+b[1])*78.2)*.16,sg=a[0]+a[1]*7<b[0]+b[1]*7?1:-1;return[a,[(a[0]+b[0])/2-(b[1]-a[1])*h*sg,(a[1]+b[1])/2+(b[0]-a[0])*h*sg]]});
+const mask=can(),mc=mask.getContext('2d'),lay=can(),lc=lay.getContext('2d');
+/* stamp the hole's shape in one colour; with cut, leave only the part that the shape moved by cut does not cover */
+const stamp=(col,dx,dy,cut)=>{lc.globalCompositeOperation='source-over';lc.clearRect(0,0,P,P);lc.drawImage(mask,0,0);if(cut){lc.globalCompositeOperation='destination-out';lc.drawImage(mask,cut[0],cut[1])}lc.globalCompositeOperation='source-in';lc.fillStyle=col;lc.fillRect(0,0,P,P);c.drawImage(lay,dx,dy)};
+/* the shell's white broken edge round it, then the thin skin inside, shaded under the upper edge */
+const hole=ps=>{if(!ps.length)return;mc.clearRect(0,0,P,P);mc.fillStyle=mc.strokeStyle='#000';mc.lineWidth=2;ps.forEach(p=>{path(mc,p);mc.fill();mc.stroke()});
+for(const[dx,dy]of[[-3,0],[3,0],[0,-2],[0,4],[2,3],[-2,3]])stamp('#c3a072',dx,dy);
+stamp('#fffdf6',0,0);stamp('rgba(110,105,130,.4)',0,0,[5,9]);stamp('rgba(255,255,255,.9)',0,0,[-2,-4])};
+const mid=pts=>pts.reduce((m,p)=>[m[0]+p[0]/pts.length,m[1]+p[1]/pts.length],[0,0]);
+/* a hairline crack wandering off, thinning as it goes, with a lit lip beside it */
+const crack=(x,y,a,len,w)=>{const n=Math.max(2,len/11|0);for(let i=0;i<n;i++){a+=J(1.1);const nx=x+Math.cos(a)*len/n,ny=y+Math.sin(a)*len/n;
+for(const[col,o]of[['rgba(255,255,245,.55)',1.6],['#4a2e20',0]]){c.strokeStyle=col;c.lineWidth=Math.max(.8,w*(1-i/n));c.beginPath();c.moveTo(x+o,y+o);c.lineTo(nx+o,ny+o);c.stroke()}
+x=nx;y=ny;if(i===1&&len>40)crack(x,y,a+(R()<.5?-.9:.9),len*.4,w*.7)}};
+const at_=i=>{const h=HITS[i%HITS.length],d=i<12?h:unit([h[0]+.35,h[1]-.3,h[2]+.25]),e=cross([0,1,0],d);return[d,unit(Math.hypot(...e)>.01?e:[1,0,0])]};
+for(let i=0;i<dmg;i++){const[d,e]=at_(i);onShell(skin,d,e,P,g=>{c=g;c.lineCap=c.lineJoin='round';s=9173+i*7919;R();R();R();
+const x=P/2,y=P/2,n=7,big=Math.min(1.4,1+dmg*.04),turn=R()*6,ring=[],tip=[],half=[],far=[];
+for(let j=0;j<n;j++){const a=turn+(j+J(.5))*6.283/n,r=(27+R()*17)*big,q=r*(1.4+R()*.5);ring.push([x+Math.cos(a)*r,y+Math.sin(a)*r,a]);tip.push([x+Math.cos(a)*q,y+Math.sin(a)*q])}
+for(let j=0;j<n;j++){const k=(j+1)%n,m=mid([[x,y],ring[j]]);half.push([m[0]+J(9),m[1]+J(9)]);const o=mid([tip[j],tip[k]]),t=.78+R()*.3;far.push([x+(o[0]-x)*t,y+(o[1]-y)*t])}
+/* cells: slivers round the point of impact, and larger plates round those */
+const inner=ring.map((p,j)=>{const k=(j+1)%n;return rough([[x,y],half[j],p,ring[k],half[k]])}),outer=ring.map((p,j)=>{const k=(j+1)%n;return rough([p,tip[j],far[j],tip[k],ring[k]])});
+const lost=new Set(),first=R()*n|0,holes=dmg<2?0:dmg<4?2:3;
+for(let h=0;h<holes;h++)lost.add(inner[(first+h)%n]);if(dmg>=6&&(i%2===0||dmg>=9))lost.add(outer[(first+1)%n]);
+wc.clearRect(0,0,P,P);wc.drawImage(g.canvas,0,0);
+const cells=dmg>=4?[...inner,...outer.filter((o,j)=>lost.has(o)||(j+first)%3===0)]:inner;
+/* the dark of the break, under everything that has come loose */
+c.fillStyle='#5e3d28';cells.forEach(p=>{path(c,p);c.fill()});
+/* pieces that fall out are noted here; neighbours leave one ragged hole, not several neat ones */
+holes_[i]=[...lost];lost.forEach(p=>{const m=mid(p);crumbs.push(p.map(q=>[q[0]-m[0],q[1]-m[1]]))});
+cells.filter(p=>!lost.has(p)).forEach(p=>{const m=mid(p);
+/* a loose piece: shoved outwards and tipped a little, showing the thickness of the shell along one edge */
+const dx=m[0]-x,dy=m[1]-y,d=Math.hypot(dx,dy)||1,push=4+R()*4+Math.min(dmg,8)*.3,shrink=.88+R()*.06,tilt=J(.24);
+const move=()=>{c.translate(m[0]+dx/d*push,m[1]+dy/d*push);c.rotate(tilt);c.scale(shrink,shrink);c.translate(-m[0],-m[1])};
+c.save();move();c.translate(2.5,4.5);path(c,p);c.fillStyle='#fff1d6';c.fill();c.restore();
+c.save();move();path(c,p);c.clip();c.drawImage(was,0,0);c.fillStyle=tilt>0?`rgba(255,255,255,${tilt*2.6})`:`rgba(60,30,20,${-tilt*2.6})`;c.fill();c.restore()});
+for(let j=0;j<n;j++){const a=ring[j][2];if(R()<.45)crack(tip[j][0],tip[j][1],a+J(.7),(12+R()*34)*big,2.2);if(R()<.6)crack(ring[j][0],ring[j][1],a,Math.hypot(tip[j][0]-ring[j][0],tip[j][1]-ring[j][1]),3);
+if(R()<.3){const k=(j+1)%n;c.strokeStyle='#4a2e20';c.lineWidth=1.6;c.beginPath();for(const p of[tip[j],far[j],tip[k]])c.lineTo(p[0],p[1]);c.stroke()}}})}
+/* last of all, so that no later crack or loose piece runs across a gap */
+/* a very hard hit also gouges a piece out of the white inside */
+holes_.forEach((ps,i)=>{const[d,e]=at_(i);onShell(skin,d,e,P,g=>{c=g;hole(ps);if(i<(egg.hard||0)&&ps.length){const m=mid(ps[0]);scoop(c,(m[0]+P/2)/2,(m[1]+P/2)/2,15)}})});
+return{dmg,skin,crumbs}}
+/* a ragged, rounded lump, and the hollow one leaves behind */
+function lump(c,x,y,r,turn){const p=[];for(let k=0;k<6;k++){const a=turn+k*1.047,q=r*(.75+((k*37)%11)/20);p.push([x+Math.cos(a)*q,y+Math.sin(a)*q])}
+const m=k=>[(p[k][0]+p[(k+1)%6][0])/2,(p[k][1]+p[(k+1)%6][1])/2];c.beginPath();c.moveTo(...m(5));p.forEach((q,k)=>c.quadraticCurveTo(q[0],q[1],...m(k)));c.closePath()}
+function scoop(c,x,y,r){lump(c,x,y,r,x);c.fillStyle='#e6e1d8';c.fill();c.save();c.clip();lump(c,x+3,y+6,r,x);c.fillStyle='#f7f4ec';c.fill();c.restore();c.lineWidth=2;c.strokeStyle='#b9b2a6';lump(c,x,y,r,x);c.stroke()}
+/* After very hard hits, lumps of the white tumble out once the foil is off: t is the seconds since then. Says whether any are still on the move. */
+function eggBits(c,egg,t){const n=Math.min(12,(egg.hard||0)*3),R_=EGG_I;let moving=false,s=8123;const R=()=>(s=s*16807%2147483647)/2147483647;R();R();R();
+/* they come out of the breaks that face the player as the foil comes off */
+const holes=HITS.slice(0,Math.min(12,egg.broke.dmg)).map(d=>[0,1,2].map(i=>R_[i*3]*d[0]+R_[i*3+1]*d[1]+R_[i*3+2]*d[2])).filter(p=>p[2]>.2);
+for(let i=0;i<n;i++){const h=holes[i%holes.length]||[0,0,1],x0=300+h[0]*170+R()*30-15,y0=285+h[1]*200+R()*20-10,floor=520+R()*52,side=i%2?1:-1,x1=300+side*(10+R()*165),r=11+R()*11,turn=R()*6,
+u=Math.max(0,t-i*.16),fall=Math.sqrt((floor-y0)/450),k=Math.min(1,u/fall);
+if(!t||u<=0){if(t!=null)moving=true;continue}
+const b=u-fall,hop=b>0&&b<.3?Math.sin(b/.3*Math.PI)*16:0,x=x0+(x1-x0)*k,y=k<1?y0+(floor-y0)*k*k:floor-hop;if(b<.3)moving=true;
+if(k>=1){c.fillStyle='rgba(58,36,26,.2)';c.beginPath();c.ellipse(x,floor+r*.6,r*1.1,r*.35,0,0,7);c.fill()}
+c.save();c.translate(x,y);c.rotate(turn+k*side*3);lump(c,0,0,r,turn);c.fillStyle='#fffdf6';c.fill();c.save();c.clip();lump(c,-3,-4,r,turn);c.rect(60,-60,-120,120);c.fillStyle='rgba(110,105,130,.28)';c.fill('evenodd');c.restore();lump(c,0,0,r,turn);c.lineWidth=2.5;c.lineJoin='round';c.strokeStyle='#8d7c6c';c.stroke();c.restore()}
+return moving}
+/* the flecks that fell off lie flat below the egg */
+function eggCrumbs(c,egg,crumbs){const path=(g,pts)=>{g.beginPath();pts.forEach(p=>g.lineTo(p[0],p[1]));g.closePath()};let s=4447;const R=()=>(s=s*16807%2147483647)/2147483647;R();R();R();c.save();c.lineJoin='round';
+crumbs.slice(-16).forEach((p,i)=>{const side=i%2?1:-1,x=300+side*(14+R()*150),y=522+R()*44;c.save();c.translate(x,y);
+c.fillStyle='rgba(58,36,26,.22)';c.beginPath();c.ellipse(2,9,17,6,0,0,7);c.fill();c.scale(1,.6);c.rotate(R()*6.283);
+const up=R()<.65;c.translate(0,3);path(c,p);c.fillStyle='#d9bd90';c.fill();c.lineWidth=2;c.strokeStyle='#3a241a';c.stroke();c.translate(0,-4);path(c,p);c.fillStyle=up?egg.col:'#fffdf6';c.fill();c.stroke();c.restore()});
+c.restore()}
+function drawEgg(c,egg,dmg=0){if(!dmg){eggShow(c,egg,eggPaint(egg));return}
+if(!egg.broke||egg.broke.dmg!==dmg)egg.broke=breakEgg(egg,dmg);eggShow(c,egg,egg.broke.skin);eggCrumbs(c,egg,egg.broke.crumbs)}
+/* dragging turns the egg; a touch that stays put is a tap */
+{let d=null;const at=e=>{const r=mg.getBoundingClientRect();return[(e.clientX-r.left)/r.width*600,(e.clientY-r.top)/r.height*600]};
+mg.addEventListener('pointerdown',e=>{if(mode!=='mg'||!MG.turn)return;const p=at(e);d={t:MG.turn,p,from:p,moved:false};try{mg.setPointerCapture(e.pointerId)}catch(_){}});
+mg.addEventListener('pointermove',e=>{if(!d||d.t!==MG.turn)return;const p=at(e);if(!d.moved&&Math.hypot(p[0]-d.from[0],p[1]-d.from[1])<18)return;d.moved=true;d.t.drag(p[0]-d.p[0],p[1]-d.p[1]);d.p=p});
+mg.addEventListener('pointerup',()=>{if(d&&!d.moved&&d.t===MG.turn&&d.t.tap)d.t.tap(...d.from);d=null});mg.addEventListener('pointercancel',()=>d=null)}
 
 /* ===== the stream, and the robin who lives on a branch over it ===== */
 /* Its course is STREAM in world.js. On rainy spring days a beaver's dam floods it, until someone pulls the dam apart. */
@@ -4542,11 +4624,31 @@ var urchins=[];{const um=[0x2e2036,0x4a2458,0x6a3020].map(c=>L(c)),thorn=[0x2e20
 [[-6.5,-1],[2,-7],[7.2,1.2],[-4,5.5]].forEach(([x,z],n)=>{const g=new T.Group();for(let k=0;k<6;k++){const a=k*2.4,r=.36*Math.sqrt(k),px=Math.cos(a)*r,pz=Math.sin(a)*r,s=.75+rnd()*.4,m=um[(n+k)%3];prop(g,Sph(.17*s,10,8),m,px,.14*s,pz).scale.y=.75;
 for(let i=0;i<34;i++){const v=1-i/34*1.25,h=Math.sqrt(Math.max(0,1-v*v)),t=i*2.4,sp=prop(g,spine,thorn[(n+k)%3],px,.14*s,pz);d.set(Math.cos(t)*h,v,Math.sin(t)*h);sp.quaternion.setFromUnitVectors(up,d);sp.scale.setScalar(s)}}put(g,x,0,z);urchins.push(rAt(x,z))})}
 decor.traverse(m=>{if(m.isMesh)m.receiveShadow=true});weld(decor);
+var reefSolid=decor;
 /* seagrass round the edges, swaying */
 const sway=L(0xffffff,{vertexColors:true,side:T.DoubleSide,opacity:0/* no ink line */});sway.onBeforeCompile=grassM.onBeforeCompile;
 const blade=new T.ConeGeometry(.16,1,3,3).translate(0,.5,0),all=[];
 for(let i=0;i<70;i++){const a=rnd()*Math.PI*2,r=10+rnd()*7,x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>7&&Math.abs(x)<6)continue;const q=rAt(x,z);for(let k=0;k<7;k++){const g=blade.clone().scale(1,.8+rnd()*1.3,.3).rotateY(rnd()*3).translate(q.x+(rnd()-.5),0,q.z+(rnd()-.5));all.push(tint(g,[0x5aa848,0x78bc40,0x409460][k%3]))}}
 const sg=M(merge(all),sway);sg.position.y=RF.floor;reefG.add(sg)}
+
+/* --- how high the rocks and corals stand, so that a swimmer goes over or round them, never through --- */
+const CELL=.2,GN=160,G0=CELL*GN/2,tops=new Float32Array(GN*GN).fill(RF.floor);
+{const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),mark=(x,y,z)=>{const i=Math.floor((x-RF.x+G0)/CELL),j=Math.floor((z-RF.z+G0)/CELL);if(i>=0&&j>=0&&i<GN&&j<GN&&y>tops[j*GN+i])tops[j*GN+i]=y};
+reefSolid.updateWorldMatrix(true,true);reefSolid.traverseVisible(m=>{if(!m.isMesh)return;const p=m.geometry.attributes.position,I=m.geometry.index,n=I?I.count:p.count;
+for(let t=0;t<n;t+=3){[a,b,c].forEach((v,k)=>v.fromBufferAttribute(p,I?I.getX(t+k):t+k).applyMatrix4(m.matrixWorld));const s=Math.max(1,Math.ceil(Math.max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a))/CELL));
+for(let i=0;i<=s;i++)for(let j=0;j<=s-i;j++){const u=i/s,v=j/s,w=1-u-v;mark(a.x*w+b.x*u+c.x*v,a.y*w+b.y*u+c.y*v,a.z*w+b.z*u+c.z*v)}}})}
+/* the swimmer as a few balls, measured on the standing figure: x, height, front, radius */
+const BULK=[[0,.55,0,.6],[0,1.05,0,.6],[0,1.55,.1,.55],[-.27,.12,-.3,.3],[.27,.12,-.3,.3],[-.62,1.25,.35,.22],[.62,1.25,.35,.22]];
+const SWIM_LIE=1.3,SWIM_Y=-.3,SWIM_Z=-.9,LIFT=.5;/* the most he rises over something before he has to go round it */
+/* how high he must be, above his usual floating height 0, to clear everything under him */
+function clearance(x,z,ang,lie){const cl=Math.cos(lie),sl=Math.sin(lie),ca=Math.cos(ang),sa=Math.sin(ang);let need=-9;
+for(const[bx,h,f,r]of BULK){const y=SWIM_Y+h*cl-f*sl,fw=SWIM_Z+h*sl+f*cl,wx=x+bx*ca+fw*sa,wz=z-bx*sa+fw*ca;
+const i0=Math.floor((wx-r-RF.x+G0)/CELL),i1=Math.floor((wx+r-RF.x+G0)/CELL),j0=Math.floor((wz-r-RF.z+G0)/CELL),j1=Math.floor((wz+r-RF.z+G0)/CELL);
+for(let j=Math.max(0,j0);j<=Math.min(GN-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(GN-1,i1);i++){const dx=RF.x-G0+(i+.5)*CELL-wx,dz=RF.z-G0+(j+.5)*CELL-wz,q=r*r-dx*dx-dz*dz;if(q>0)need=Math.max(need,tops[j*GN+i]+Math.sqrt(q)-y)}}
+return need}
+/* too tall to float over: slide along it, the way he would along a wall (never stopping him getting away) */
+function reefSlide(o,x0,z0){const at=(x,z)=>clearance(x,z,o.ang,SWIM_LIE),was=Math.max(LIFT,at(x0,z0))+.01,x=o.x,z=o.z;
+if(at(x,z)<=was)return;if(at(x,z0)<=was)o.z=z0;else if(at(x0,z)<=was)o.x=x0;else{o.x=x0;o.z=z0}}
 
 /* --- where the seaweeds grow: open patches of sand, so they stand out from the corals --- */
 [['padina',-5,4.5],['padina',1.5,3],['padina',6,3.6],['padina',-.5,-6.5],['wineglass',-6.2,-4.6],['wineglass',5.6,-5.4],['harpoon',.8,-8.9]].forEach(([id,x,z])=>{const q=rAt(x,z);hab(id,q.x,q.z,null,1,{y:RF.floor})});
@@ -4625,13 +4727,13 @@ g.position.set(0,y,z);g.scale.setScalar(s);g.visible=false;head.add(g);return g}
 const gogG=gear(GUS.head,.1,.53,1,[.55,0,0],[.08,-.27,.06]),gogE=gear(ERI.hd,.03,.45,.85);
 
 /* --- getting in and out --- */
-let deep=0,dive=null,ouch=0,named={};
+let deep=0,dive=null,ouch=0,named={},rideY=0;
 async function goSwim(toReef){mode='busy';tgt=null;pl.vx=pl.vz=0;sfx.splash();burst(pl.x,pl.y+.3,pl.z,[0x9ad8ff,0xffffff],24,{spd:2.5,up:4});await fadeOut();
 if(toReef){S.q.dived=1;area='reef';const q=rAt(0,8);pl.x=q.x;pl.z=q.z;pl.y=0;pl.ang=CYAW+Math.PI;named={};
 flowers.forEach(f=>{if(f.st!=='held'&&!f.sp.sea&&!f.garden){f.st='fade';f.t=0;if(f.hab)f.hab.t=5}});
 if(Math.random()<.05)after(rand(6,20),()=>{if(area==='reef')turtleVisit()})}
 else{area='top';pl.x=SHORE.x;pl.z=SHORE.z;pl.y=groundAt(pl.x,pl.z,0);tur=null;turtle.visible=false}
-deep=0;dive=null;pl.pose='';reefG.visible=area==='reef';snapCam();await fadeIn();mode='play';
+deep=0;rideY=0;dive=null;pl.pose='';reefG.visible=area==='reef';snapCam();await fadeIn();mode='play';
 if(toReef){banner('Coral Reef','Look, but leave the corals be');save()}}
 spot({x:SHORE.x,z:SHORE.z,r:2.4,label:'Look',on:()=>area==='top'&&!hasMask(),act:()=>{S.q.reefSeen=1;save();narrate(pickOne(['The water is very clear here. Something colourful is moving, deep down. If only you could look without getting water up your nose.','Was that a tail? Gophers can hold their breath, but not with their eyes open.']))}});
 spot({x:SHORE.x,z:SHORE.z,r:2.4,label:'Snorkel',on:()=>area==='top'&&hasMask(),act:()=>{if(isNight()){hint('Too dark to see anything down there. Come back in daylight.',4);return}goSwim(true)}});
@@ -4673,8 +4775,13 @@ deep+=(want-deep)*Math.min(1,dt*7);
 ouch-=dt;if(deep>.6&&ouch<=0&&urchins.some(u=>Math.hypot(u.x-pl.x,u.z-pl.z)<1.3)){ouch=3;sfx.hmph();hint('Ouch! Prickly!',2);if(dive)dive={t:dive.len*.75,len:dive.len}}
 if(HERO===GUS){gogG.visible=true;Object.values(GUS.hats).forEach(h=>h.visible=false)}else{gogE.visible=true;HERO.hat&&(HERO.hat.visible=false)}
 /* stretched out flat on the water, legs kicking */
-const A=HERO,mv=Math.hypot(pl.vx,pl.vz)/4,kick=now*(5+mv*7),b=A.b,lie=pl.pose==='show'?.75:1.3+deep*.35;
-b.rotation.x=lie;b.position.set(0,-.3+Math.sin(now*2)*.05,-.9);A.g.position.y=-deep*(dive&&dive.f?2.5:1.9);A.g.visible=true;
+const A=HERO,mv=Math.hypot(pl.vx,pl.vz)/4,kick=now*(5+mv*7),b=A.b,lie=pl.pose==='show'?.75:SWIM_LIE+deep*.35;
+b.rotation.x=lie;b.position.set(0,SWIM_Y+Math.sin(now*2)*.05,SWIM_Z);
+/* as deep as the dive asks, but no further than what lies under him; he lifts quickly and settles gently */
+let clear=clearance(pl.x,pl.z,pl.ang,lie);
+crabs.forEach(c=>{const q=c.g.position;if(Math.hypot(q.x-pl.x,q.z-pl.z)<1.3)clear=Math.max(clear,RF.floor+.7+.9)});
+if(tur&&Math.hypot(turtle.position.x-pl.x,turtle.position.z-pl.z)<1.8)clear=Math.max(clear,turtle.position.y+.6+.7);
+const ride=Math.max(clear,-deep*(dive&&dive.f?2.5:1.9));rideY+=(ride-rideY)*Math.min(1,dt*(ride>rideY?16:8));A.g.position.y=rideY;A.g.visible=true;
 if(A===GUS){A.feet[0].position.set(-.27,.02+Math.max(0,Math.sin(kick))*.1,-.25+Math.sin(kick)*.3);A.feet[1].position.set(.27,.02+Math.max(0,-Math.sin(kick))*.1,-.25-Math.sin(kick)*.3);
 if(pl.pose!=='show')A.arms.forEach((a,i)=>{const s=i?1:-1;a.position.set(s*(.62+Math.sin(now*3+i)*.08*mv),1.3+Math.sin(now*3+i*3)*.25,.35)});A.reachArms();A.head.rotation.x=-.45;A.bend();A.shadow.visible=false}
 else{A.legs[0].rotation.x=Math.sin(kick)*.6;A.legs[1].rotation.x=-Math.sin(kick)*.6;if(pl.pose!=='show')A.arms.forEach((a,j)=>{a.rotation.x=-2.3+Math.sin(now*3+j*3)*.4;a.rotation.z=(j?1:-1)*.5});A.hd.rotation.x=-.6;A.shadow.visible=false}
@@ -5736,7 +5843,8 @@ scene.fog.color.multiplyScalar(1-.24*nf);R.setClearColor(scene.fog.color);
 for(const k of KEYS)skyU[k].value.multiplyScalar(1-.24*nf);skyU.haze.value.copy(scene.fog.color)};
 
 /* ===== story moments: the hat stall opens, Magnús gets a goldfish, Erika gets a black cat =====
-   All three are kept in S.q: stall (day it opened), fish and cat (their names). */
+   All three are kept in S.q: stall (day it opened), fish and cat (their names).
+   A fourth, Magnús's handheld, is in handheld.js. */
 
 /* the maypole's ribbons (game2.js) follow the dancers' hands */
 perFrame.push(drawRibbons);
@@ -5746,6 +5854,7 @@ function storyNext(){if(!S.intro)return null;
 if(!S.q.cat&&season==='winter')return catMoment;
 /* saves from before this update that already used the stall get the opening straight away, and keep their hats */
 if(!S.q.stall&&(found()>=4||S.hats.length||S.seen.shop))return stallMoment;
+if(!S.q.handheld&&S.earned>=HANDHELD_AT)return handheldMoment;
 if(S.q.stall&&!S.q.fish&&found()>=7&&S.day>S.q.stall)return fishMoment;
 return null}
 function storyDue(){return!!storyNext()}
@@ -5880,6 +5989,101 @@ purr();burst(q.x,.9,q.z,0xff9ab0,12,{spd:.8,up:2,life:1});ERI.hop=1.5;
 await say([[SE,`${names[i]}! Hello, ${names[i]}. You live with me now. For ever.`],['','Purrrrrrr.']]);save(true);await storyEnd()}
 const catSpot=spot({x:0,z:0,r:1.25,label:'Stroke',on:()=>!!S.q.cat&&catG.visible&&HERO!==ERI&&area==='top',act:()=>{purr();cat.purr=1.8;burst(cat.x,.9,cat.z,0xff9ab0,6,{spd:.6,up:1.8,life:1});hint(pickOne([`${S.q.cat} purrs like a tiny engine.`,`${S.q.cat} bumps your paw with her head.`,`${S.q.cat} allows it. For now.`]),3)}});
 perFrame.push(()=>{catSpot.x=cat.x;catSpot.z=cat.z});
+
+/* ===== Magnús's handheld: once 250 coins have been earned, he buys a little folding console with two
+   screens and a copy of Germ Warfare. Kept in S.q.handheld. It has no name or maker's mark. */
+const HANDHELD_AT=250;
+/* every coin ever earned, spent or not, in S.earned. A save from before this was counted starts from
+   what it still has plus what it can be seen to have spent */
+let earnBook=null,earnSeen=0;
+function tallyCoins(){if(earnBook!==S){earnBook=S;earnSeen=S.coins;
+ if(S.earned===undefined)S.earned=S.coins+10*S.hintN+(S.q.snork?PRICE:0)+S.hats.reduce((t,id)=>t+((HAT_LIST.find(h=>h.id===id)||{}).p||0),0)}
+ S.earned+=Math.max(0,S.coins-earnSeen);earnSeen=S.coins}
+{const before=save;save=show=>{tallyCoins();before(show)}}
+perFrame.push(tallyCoins);
+
+/* --- the games he owns. To add one: push {id,name,has,draw} here, where draw(top,bottom,t) paints the two
+   GW by GH screens, and give it its own story moment and flag. The screens show the last one he has --- */
+const HANDHELD_GAMES=[{id:'germ',name:'Germ Warfare',has:()=>!!S.q.handheld,draw:drawGermWar}];
+function drawGame(t){const g=HANDHELD_GAMES.filter(g=>g.has()).pop()||HANDHELD_GAMES[0];g.draw(...gwScreens.map(c=>c.getContext('2d')),t)}
+
+/* --- Germ Warfare on its screens, in its own look: stained-slide pink, purple germs, a white blood cell --- */
+const GW=96,GH=72,gwScreens=[0,1].map(()=>{const c=document.createElement('canvas');c.width=GW;c.height=GH;return c});
+/* just the letters of the name, 5 wide and 5 tall, one number a row */
+const GWFONT={G:[15,16,19,17,15],E:[31,16,30,16,31],R:[30,17,30,18,17],M:[17,27,21,17,17],W:[17,17,21,27,17],A:[14,17,31,17,17],F:[31,16,30,16,16]};
+function gwWord(g,word,y){let x=(GW-word.length*7+2)>>1;for(const ch of word){GWFONT[ch].forEach((row,j)=>{for(let i=0;i<5;i++)if(row&(16>>i)){g.fillStyle='#e0518a';g.fillRect(x+i+1,y+j*2+1,1,2);g.fillStyle='#fff';g.fillRect(x+i,y+j*2,1,2)}});x+=7}}
+const gwDisc=(g,x,y,r,fill,edge)=>{for(const[rr,col]of[[r,edge],[r-1,fill]]){g.fillStyle=col;for(let j=-rr;j<=rr;j++){const w=Math.round(Math.sqrt(rr*rr-j*j+rr*.8));g.fillRect(Math.round(x)-w,Math.round(y)+j,w*2+1,1)}}};
+/* a short chain of cocci */
+function gwGerm(g,x,y,n,a){for(let i=0;i<n;i++){const px=x+Math.cos(a)*i*4,py=y+Math.sin(a)*i*4+(i&1);gwDisc(g,px,py,3,'#7b35b5','#35104f');g.fillStyle='#c48ae8';g.fillRect(Math.round(px)-1,Math.round(py)-1,1,1)}}
+function gwSlide(g,scroll){g.fillStyle='#c39aab';g.fillRect(0,0,GW,GH);g.fillStyle='#b88a9e';
+for(let j=-1;j<6;j++)for(let i=0;i<7;i++){const x=i*18+(j&1)*9-6,y=j*16+scroll%32;g.fillRect(x,y,14,1);g.fillRect(x,y,1,11);g.fillStyle='#a8748c';g.fillRect(x+6,y+5,3,3);g.fillStyle='#b88a9e'}}
+function drawGermWar(a,b,t){
+/* top screen: the name, and more germs on their way */
+gwSlide(a,t*9);for(let i=0;i<4;i++)gwGerm(a,(i*29+13+Math.sin(t*1.4+i*2)*5)%GW,(i*23+t*8)%(GH+16)-8,2+i%3,i*1.7+t*.6);
+a.fillStyle='rgba(30,16,48,.82)';a.fillRect(0,4,GW,36);gwWord(a,'GERM',9);gwWord(a,'WARFARE',25);
+/* bottom screen: a neutrophil holding them off */
+gwSlide(b,t*9);const hx=48+Math.sin(t*1.1)*26,hy=56;
+for(let i=0;i<3;i++){const k=(t*.55+i/3)%1,x=16+i*31+Math.sin(t*2+i)*4,y=k*40-4;if(k<.78)gwGerm(b,x,y,2+i%2,i*2+t);
+ else{b.fillStyle='#ffd24a';for(let j=0;j<8;j++){const q=j*.785,r=(k-.78)*55;b.fillRect(Math.round(x+Math.cos(q)*r),Math.round(y+Math.sin(q)*r),2,2)}}}
+for(let i=0;i<4;i++){const k=(t*2.2+i/4)%1;gwDisc(b,48+Math.sin((t-k*.45)*1.1)*26,hy-8-k*48,2,'#fff2a8','#d9791f')}
+gwDisc(b,hx,hy+Math.sin(t*5),8,'#f6dbe8','#a9467c');for(const[dx,dy]of[[-3,-1],[1,-3],[3,1],[-1,3]])gwDisc(b,hx+dx,hy+dy+Math.sin(t*5),3,'#6f78c8','#3c3f8c');
+b.fillStyle='rgba(30,16,48,.82)';b.fillRect(0,GH-7,GW,7);b.fillStyle='#e0518a';b.fillRect(3,GH-5,42,3);b.fillStyle='#ffd24a';for(let i=0;i<3;i++)b.fillRect(GW-6-i*6,GH-5,4,3)}
+drawGame(0);
+
+/* --- the handheld itself, small enough for his hands --- */
+const ds=new T.Group(),gwTex=gwScreens.map(c=>{const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;return t});
+{const shell=L(0x3f6fb5),dark=L(0x22242c),lid=new T.Group(),box=(p,w,h,d,m,x,y,z)=>prop(p,new T.BoxGeometry(w,h,d),m,x,y,z);
+const screen=(p,i,x,y,z,rx)=>{box(p,.29,.012,.22,dark,x,y,z).rotation.x=rx;const s=prop(p,new T.PlaneGeometry(.26,.195),B(0xffffff,{map:gwTex[i]}),x,y,z);s.rotation.x=rx-Math.PI/2;s.translateZ(.008)};
+/* the near half lies flat in his paws: screen, a cross on the left, four buttons on the right */
+box(ds,.54,.05,.3,shell,0,0,0);screen(ds,1,0,.022,0,0);
+box(ds,.07,.02,.025,dark,-.205,.03,.01);box(ds,.025,.02,.07,dark,-.205,.03,.01);
+for(const[x,z,c]of[[0,-.032,0x4fb06a],[0,.032,0xf2c25c],[-.032,0,0x5a8ae0],[.032,0,0xe0564a]])prop(ds,new T.CylinderGeometry(.017,.017,.02,10),L(c),.205+x,.03,.01+z);
+/* the far half stands up from the hinge and leans away from him */
+lid.position.set(0,.02,.165);lid.rotation.x=-1.27;box(lid,.54,.04,.3,shell,0,0,.15);
+box(lid,.29,.006,.22,dark,0,.021,.15);
+const s=prop(lid,new T.PlaneGeometry(.26,.195),B(0xffffff,{map:gwTex[0]}),0,.026,.15);s.rotation.set(-Math.PI/2,0,Math.PI);
+prop(lid,Sph(.012,8,6),B(0x8affb0),.19,-.022,.04);
+ds.add(lid);ds.scale.setScalar(1.15);shad(ds);ds.traverse(m=>{if(m.isMesh)m.receiveShadow=false})}
+
+/* He sits over it whenever he is at the club with nothing else to do */
+let dsShow=false;/* true while the scene brings it out */
+const dsWanted=()=>(dsShow||!!S.q.handheld&&MAG.st==='base'&&!isNight())&&!MAG.pose&&!(MAG.hop>0)&&MAG.hold.children.every(c=>c===ds);
+{const before=animKid;animKid=(k,dt)=>{if(k===MAG){const want=dsWanted();if(want!==(ds.parent===MAG.hold))want?MAG.hold.add(ds):MAG.hold.remove(ds)}
+before(k,dt);if(k===MAG&&ds.parent&&!(k.talk>0))k.hd.rotation.x=.3}}
+
+/* --- a close look, held up above the talk box --- */
+let dsBig=null,gwT=0,gwDrawn=0;
+document.head.appendChild(document.createElement('style')).textContent=`
+#ds{position:fixed;z-index:5;left:8px;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 8vh);bottom:calc(var(--lift,0px) + max(12px,env(safe-area-inset-bottom)) + 14px);display:flex;align-items:center;justify-content:center;pointer-events:none}
+#ds canvas{max-width:100%;max-height:100%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+@media(max-height:500px){#ds{top:8px}}`;
+function drawHandheld(){const g=dsBig.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,500,560);
+const panel=(x,y,w,h,r,fill)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fillStyle=fill;g.fill();g.lineWidth=5;g.strokeStyle='#22140e';g.stroke()};
+const dot=(x,y,r,fill)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=fill;g.fill();g.lineWidth=3;g.strokeStyle='#22140e';g.stroke()};
+panel(20,6,460,262,26,'#3f6fb5');panel(130,262,240,18,8,'#2c5590');panel(4,276,492,278,30,'#4a7cc4');
+panel(98,24,304,232,8,'#22242c');g.drawImage(gwScreens[0],106,32,288,216);
+panel(98,296,304,232,8,'#22242c');g.drawImage(gwScreens[1],106,304,288,216);
+panel(30,388,42,14,3,'#22242c');panel(44,374,14,42,3,'#22242c');g.fillStyle='#22242c';g.fillRect(33,391,36,8);
+for(const[x,y,c]of[[0,-22,'#4fb06a'],[0,22,'#f2c25c'],[-22,0,'#5a8ae0'],[22,0,'#e0564a']])dot(449+x,395+y,11,c);
+for(const x of[44,56,68])for(const y of[80,92,104,116]){dot(x,y,2,'#22242c');dot(500-x,y,2,'#22242c')}
+dot(456,252,5,'#8affb0')}
+function showHandheld(on){if(!on){if(dsBig)dsBig.parentNode.remove();dsBig=null;return}
+if(dsBig)return;const d=document.createElement('div');d.id='ds';dsBig=document.createElement('canvas');dsBig.width=500;dsBig.height=560;dsBig.setAttribute('role','img');dsBig.setAttribute('aria-label','A little two-screen console playing Germ Warfare');d.appendChild(dsBig);document.body.appendChild(d);drawHandheld()}
+/* redraw a dozen times a second, and only while someone can see it */
+perFrame.push(dt=>{gwT+=dt;if(dsBig&&mode==='title')showHandheld(false);
+if(gwT-gwDrawn<.08||!dsBig&&!(ds.parent&&area==='top'&&Math.hypot(pl.x-MAG.x,pl.z-MAG.z)<14))return;gwDrawn=gwT;
+drawGame(gwT);gwTex.forEach(t=>t.needsUpdate=true);if(dsBig)drawHandheld()});
+const bleeps=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tweet(i*.09,f,f,.08,.05,'square'));
+
+async function handheldMoment(){
+await storyStart(BASE.x,BASE.z,[.2,2.7,5.2],[0,1,0],[[MAG,.1,.3,0],[ERI,-1.35,.1,.6],[GUS,1.5,.7,-1.2]],CYAW,[-1.6,1.2]);
+await say([[SE,'Gus has had SO many coins off us. I did a sum.'],[SM,'So I counted mine. I have been saving since for ever.']]);
+dsShow=true;sfx.magic();burst(MAG.x,1.3,MAG.z,[0xfff6d0,0x9ad8ff,0xffc0d8],26,{spd:1.6,up:2.5});MAG.hop=.6;await wait(.9);
+showHandheld(true);bleeps();
+await say([[SM,'LOOK. It folds. It has two screens. TWO.'],[SM,'And I got a game. Germ Warfare! You are a white blood cell, and you zap germs.'],[SE,'Is that germ me? I had a cold.'],[SM,"It's very educational. I can say neutrophil now."],[SG,'What would you take for it?'],[SM,'NO.']]);
+showHandheld(false);S.q.handheld=1;save(true);await storyEnd();dsShow=false}
+async function peekGame(){showHandheld(true);bleeps();
+await say([[SM,pickOne(['No touching. You have soil on your paws.','I am on the lungs. It is extremely serious down there.','Watch this! Zap. ZAP. Did you see?','I nearly beat the big one. Then Mum said tea.'])]]);showHandheld(false)}
 
 /* ===== garden visitors: what is planted in Gus's Garden decides who turns up ===== */
 /* The game never lists the recipes. The sign asks questions, the journal keeps who has been, and finding out
@@ -6408,7 +6612,7 @@ document.head.appendChild(document.createElement('style')).textContent=`
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:7,
+ VERSION:8,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -6429,7 +6633,8 @@ const CODE={
   ['turtle',s=>s.q.turtle,s=>s.q.turtle=1],
   ...['crumbleKnown','frogsMet','jamPaid','key','firstRain'].map(k=>[k,s=>s.q4&&s.q4[k],s=>s.q4[k]=1]),
   ['opal',s=>s.stats.vis['Opal Butterfly'],s=>s.stats.vis['Opal Butterfly']=1],['robin',s=>s.stats.vis.Robin,s=>s.stats.vis.Robin=1],['nest',s=>s.q.nest,s=>s.q.nest=1],
-  ...['robinCured','robinPaid'].map(k=>[k,s=>s.q4&&s.q4[k],s=>s.q4[k]=1])]};
+  ...['robinCured','robinPaid'].map(k=>[k,s=>s.q4&&s.q4[k],s=>s.q4[k]=1]),
+  ['handheld',s=>s.q.handheld,s=>s.q.handheld=1]]};
 /* the check: extra letters on the end that catch any one wrong letter and any two neighbours swapped.
    New codes have two and start with an L, which version 1 never used; version 1 has three */
 const checker=(abc,mod,size)=>body=>{let sum=body.length,w=1;for(const ch of body){w=w*31%mod;sum=(sum+(abc.indexOf(ch)+1)*w)%mod}
@@ -6468,7 +6673,9 @@ function makeCode(s,seasonNow){let bits='';
  const tips=CODE.flowers.map(id=>(q.tips||[]).includes(id));if(group(tips.some(Boolean)))list(tips,6);
  /* from version 6: the urchin shells collected, green, pink and purple */
  if(group(q.shells))['g','p','v'].forEach(k=>num(q.shells[k]));
- /* from version 7: whether this is a New Game+ journal, and if so its finds (ngplus.js) */
+ /* from version 7: coins earned in all */
+ num(s.earned);
+ /* from version 8: whether this is a New Game+ journal, and if so its finds (ngplus.js) */
  if(group(s.ng))list(FINDS.map(f=>(s.notes||{})[f[0]]),7);
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
@@ -6515,7 +6722,8 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(version>=4&&get(1)){q.wishes=num();q.jars=[];for(let i=0,k=get(3);i<k;i++){const id=CODE.flowers[get(6)];if(SPI[id])q.jars.push(id)}}
   if(version>=5&&get(1))q.tips=list(6).map(i=>CODE.flowers[i]).filter(id=>SPI[id]);
   if(version>=6&&get(1)){q.shells={};['g','p','v'].forEach(k=>{const n=num();if(n)q.shells[k]=n})}
-  if(version>=7&&get(1)){s.ng=1;s.erika=true;s.notes={};list(7).forEach(i=>{if(FINDS[i])s.notes[FINDS[i][0]]=s.day})}
+  if(version>=7)s.earned=num();
+  if(version>=8&&get(1)){s.ng=1;s.erika=true;s.notes={};list(7).forEach(i=>{if(FINDS[i])s.notes[FINDS[i][0]]=s.day});for(const k of['feast','fp64'])if(s.notes[k])q[k]=1}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
@@ -6895,17 +7103,19 @@ const stallAt=(x,z)=>{const a=CYAW+.35;return{x:STALL.x+x*Math.cos(a)+z*Math.sin
 const STALLSPOT=stallAt(1.95,.35),STALLFRONT=stallAt(2.1,1.8);
 
 /* a new one: nothing found yet, but the hats come along, and Gus's stall is open from the first day */
-function freshPlus(){const a=readSave('')||{},s=fresh();s.ng=1;s.erika=true;s.hats=[...(a.hats||[])];s.hat=a.hat||'auto';s.q={stall:1};s.seen={shop:1,disc:1};return s}
+function freshPlus(){const a=readSave('')||{},s=fresh();s.ng=1;s.erika=true;s.hats=[...(a.hats||[])];s.hat=a.hat||'auto';s.q={stall:1};s.seen={shop:1,disc:1};s.earned=0;return s}
 function startPlus(){const go=()=>{setSlot('plus');if(load())begin(false);else begin(true)};
 askSure('Start New Game+?','You play as Erika, and Gus runs the stall. Your journal starts empty. Your hats come too. Your first game is kept, and you can switch back at any time.','Not yet','Start',go)}
 
 /* --- lines from the scenes both games share, put right for New Game+: [who,what] --- */
 const NGL={
- "Erika says she's never taking the crown off. Not even in the bath.":[SM,"You're never taking that crown off, are you? Not even in the bath."],
+ "Erika says she's never taking the crown off. Not even in the bath.":[SM,'Gus says he is not taking the crown off. Not even in the bath.'],
  "WE WON! Gus! Half this ribbon is yours!":[SM,'WE WON! Erika! Half this ribbon is yours!'],
  "I'll take my half in coins.":['Erika',"I'll take the top half."],
  "...You can't haggle over a RIBBON.":[SM,"...You can't cut a RIBBON in half."],
  "Thirty coins.":['Erika','Thirty coins, then.'],
+ "Gus has had SO many coins off us. I did a sum.":[SE,'How much have you saved up? I did a sum.'],
+ "No touching. You have soil on your paws.":[SM,'No touching. You have jam on your fingers.'],
  "I helped! I held the jar!":[SG,'I held the jar. No charge.'],
  "Partner.":['Erika','Partner.'],
  "Gus. Gus! Close your eyes. No peeking.":[SM,'Erika. Erika! Close your eyes. No peeking.'],
@@ -6939,8 +7149,10 @@ async function ngRank(r){const k=RANKS[r];await say([[SM,'Erika! Stand still. Th
  if(r===3){endTalk();await rollCredits();return'exit'}}
 async function ngCrown(){const need=CROWN[season],miss=need.filter(id=>!S.satchel.some(x=>x.id===id));
  if(miss.length){await say([[SM,`You still need a ${miss.map(id=>SPI[id].name).join(' and a ')}.`],[SM,'Bring them in your satchel. Any size is fine.']]);return}
- need.forEach(id=>S.satchel.splice(S.satchel.findIndex(x=>x.id===id),1));S.q.crownDone=1;save();
- await say([[SE,'I found them ALL!'],[SM,'Hold still, I need to tie them... there.'],[SM,'You look like a flower queen. Do not let it go to your head.'],[SE,"It's on my head. It's time for the MAYPOLE!"]]);await maypoleDance(true);return'exit'}
+ need.forEach(id=>S.satchel.splice(S.satchel.findIndex(x=>x.id===id),1));
+ await say([[SE,'I found them ALL!'],[SM,'Lovely. Sit still, then, and I will tie it on you.'],[SE,"It's not for me. Every May Day needs a May Queen."],[SE,'GUS!']]);
+ S.q.crownDone=1;applyLook();save(true);sfx.magic();burst(GUS.x,2.4,GUS.z,[0xfff6d0,0xffc0d8,0xf2c25c],30,{spd:1.6,up:2.5});
+ await say([[SG,'...I will need to charge for this.'],[SE,'You look SO pretty.'],[SG,'I do look very pretty. No charge. Do not tell anyone.'],[SE,"May Queen Gus! It's time for the MAYPOLE!"]]);await maypoleDance(true);return'exit'}
 async function ngTalkKids(){if(storyDue())return storyMoment();
  if(!S.intro)return ngIntro();
  while(rankDue()>S.rank){if(await ngRank(S.rank+1)==='exit')return}
@@ -7002,6 +7214,11 @@ function eriHat(id){if(!eriHats[id]&&GUS.hats[id]){const c=GUS.hats[id].clone();
  if(S.ng){GUS.toothM.color.setHex(0xfffbf2);GUS.toothM.emissive.setHex(0)}
  if(S.ng&&hat!=='auto')eriHat(hat);
  for(const id in eriHats)eriHats[id].visible=!!S.ng&&id===hat}}
+/* the May Queen: the crown Erika makes goes on Gus, not on her. It sits round his head, between his ears */
+let gusCrown=null;
+{const before=applyLook;applyLook=()=>{before();const queen=!!(S.ng&&S.q.crownDone);if(S.ng)ERI.crown.visible=false;
+ if(queen&&!gusCrown){gusCrown=ERI.crown.clone();gusCrown.position.set(0,.4,.02);gusCrown.rotation.set(-.12,0,0);gusCrown.scale.setScalar(1.05);GUS.head.add(gusCrown)}
+ if(gusCrown)gusCrown.visible=queen;if(queen)for(const k in GUS.hats)GUS.hats[k].visible=false}}
 /* the ones that move on his head move on hers, and nothing is worn over a swimming mask */
 perFrame.push(()=>{if(!S.ng){for(const id in eriHats)eriHats[id].visible=false;return}
  const c=eriHats[S.hat];if(!c)return;c.visible=area!=='reef';if(area!=='reef'&&ERI.hat)ERI.hat.visible=false;
@@ -7011,7 +7228,7 @@ perFrame.push(()=>{if(!S.ng){for(const id in eriHats)eriHats[id].visible=false;r
 /* --- the wider journal: everything that is not a flower. S.notes={id:day}. A find that has not happened yet
    shows only ???, so nothing is given away. The order is part of the save code: only ever ADD to the end --- */
 const GROUPS={sight:['Rare sights','Something you only see if you are lucky.'],guest:['Garden visitors','Somebody might come, if the garden suits them.'],
- game:['Games and wins','There is something to win, or finish, somewhere.'],hat:['Hats','There is a hat you do not have.'],secret:['Secrets','Something is tucked away.']};
+ game:['Games and wins','There is something to win, or finish, somewhere.'],hat:['Hats','There is a hat you do not have.'],secret:['Secrets','Something is tucked away.'],shell:['Shells','Look on the sea floor.'],console:["Magnús's games",'He is saving up. It helps if money is going round.']};
 const sawVis=k=>()=>S.stats.vis[k],hadGuest=id=>()=>S.q.guests&&S.q.guests[id],onTop=f=>()=>area==='top'&&f();
 const FINDS=[
  ['rainbow','sight','Rainbow','All the colours at once, after the rain.',onTop(()=>WX.bow>.4)],
@@ -7047,7 +7264,11 @@ const FINDS=[
  ['burrows','secret','Every burrow','You can get anywhere underground.',()=>TUN.every(t=>t.id==='cave'||holeKnown(t))],
  ['sue','secret','Sue, mended','Plump again.',()=>q4().sue&&q4().sue.done],
  ['painting','secret','A painting','The view, the way you saw it.',()=>(S.art||[]).length],
- ['spell','secret','A weather spell','Tomorrow, ordered in advance.',()=>S.q.spellDay]];
+ ['spell','secret','A weather spell','Tomorrow, ordered in advance.',()=>S.q.spellDay],
+ ...['g','p','v'].map(k=>['shell-'+k,'shell',SHELLS[k].name,SHELLS[k].desc,()=>S.q.shells&&S.q.shells[k],k]),
+ ['germ','console','Germ Warfare','You are a white blood cell. Zap.',()=>S.q.handheld],
+ ['feast','console','Hundred-Year Feast','A very long dinner.',()=>S.q.feast],
+ ['fp64','console','Flower Pick 64','A gopher, looking for flowers. It seems familiar.',()=>S.q.fp64]];
 {const before=picnic;picnic=async()=>{const out=await before();S.q.picnicked=1;save();return out}}
 const findName=f=>f[2]||(HAT_LIST.find(h=>h.id===f[5])||{n:f[5]==='captain'?"Captain's Hat":'Hat'}).n;
 const notes=()=>S.notes||(S.notes={});
@@ -7064,10 +7285,12 @@ perFrame.push(dt=>{if(!S.ng||mode==='title'){return}findT-=dt;
 /* small drawings for the cards */
 function findIcon(c,f,have){const g=c.getContext('2d'),W=c.width;g.clearRect(0,0,W,W);
  if(f[1]==='hat'&&have){drawHat(c,f[5]);return}
+ if(f[1]==='shell'&&have){drawShell(c,f[5]);return}
  g.save();g.scale(W/96,W/96);g.lineWidth=4;g.strokeStyle='#3a241a';g.lineJoin=g.lineCap='round';
  const fill=col=>{g.fillStyle=have?col:'#b7a893';g.fill();g.stroke()},circ=(x,y,r,col)=>{g.beginPath();g.arc(x,y,r,0,7);fill(col)};
  if(!have){circ(48,48,30,'');g.fillStyle='#fbefd6';g.font='800 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',48,51)}
  else if(f[1]==='sight'){g.beginPath();for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,r=i%2?17:38;g[i?'lineTo':'moveTo'](48+Math.cos(a)*r,50+Math.sin(a)*r)}g.closePath();fill('#f2c25c')}
+ else if(f[1]==='console'){g.beginPath();g.rect(22,14,52,32);fill('#3f6fb5');g.beginPath();g.rect(18,50,60,34);fill('#4a7cc4');g.fillStyle='#22242c';g.fillRect(31,20,34,20);g.fillRect(34,56,28,20);g.fillRect(22,64,9,3);g.fillRect(25,61,3,9);circ(70,66,3,'#e0564a')}
  else if(f[1]==='guest'){g.beginPath();g.ellipse(48,62,20,17,0,0,7);fill('#c98a5a');for(const[x,y]of[[22,42],[38,26],[58,26],[74,42]])circ(x,y,9,'#c98a5a')}
  else if(f[1]==='game'){g.beginPath();g.moveTo(28,18);g.lineTo(68,18);g.quadraticCurveTo(68,56,48,58);g.quadraticCurveTo(28,56,28,18);fill('#f2c25c');for(const s of[-1,1]){g.beginPath();g.arc(48+s*24,30,10,s>0?-1.5:4.64,s>0?1.7:1.44,s<0);g.stroke()}g.beginPath();g.rect(43,58,10,14);fill('#f2c25c');g.beginPath();g.rect(30,72,36,10);fill('#a9744c')}
  else{g.beginPath();g.arc(48,48,32,0,7);fill('#8fb3c4');g.beginPath();g.arc(48,39,9,0,7);g.moveTo(43,45);g.lineTo(39,66);g.lineTo(57,66);g.lineTo(53,45);g.closePath();g.fillStyle='#3a241a';g.fill()}
@@ -7090,6 +7313,20 @@ tFi.addEventListener('click',()=>{jTab='fi';jSel=0;renderJournal()});
 /* a badge for the game that came before */
 {const before=renderClub;renderClub=(grid,det)=>{before(grid,det);const list=grid.querySelector('.badges');if(!S.ng||!list)return;const d=document.createElement('div');d.className='bd';const i=document.createElement('i');i.style.background='#e8845f';d.append(i,'First journal finished');list.appendChild(d)}}
 document.head.appendChild(document.createElement('style')).textContent=`.fgroup{grid-column:1/-1;margin:6px 0 0;font-weight:800;font-size:16px;color:var(--l-heading)}`;
+
+/* --- in New Game+ Magnús buys two more games for his console (handheld.js), as the coins go round --- */
+function gameScreens(title,paint){return(a,b,t)=>{paint(a,b,t);a.fillStyle='rgba(30,16,48,.82)';a.fillRect(0,4,GW,36);a.fillStyle='#fff';a.textAlign='center';a.textBaseline='middle';a.font='bold 13px monospace';title.forEach((w,i)=>a.fillText(w,GW/2,14+i*16,GW-4))}}
+const drawFeast=gameScreens(['HUNDRED-YEAR','FEAST'],(a,b,t)=>{for(const g of[a,b]){g.fillStyle='#5a3550';g.fillRect(0,0,GW,GH);g.fillStyle='#8a5b3a';g.fillRect(0,48,GW,24);g.fillStyle='#fbefd6';g.fillRect(0,48,GW,4)}
+ for(let i=0;i<4;i++){const x=12+i*24;gwDisc(b,x,48,9,'#f4f0e8','#9a8a7a');gwDisc(b,x,44+(i&1),6,['#e8a040','#d85048','#8ab84a','#f2c25c'][i],'#4a2a1a');b.fillStyle='#ffe9a0';b.fillRect(x-1,14+Math.round(Math.sin(t*6+i*2)),3,5);b.fillStyle='#fbefd6';b.fillRect(x-1,20,3,14)}});
+const drawSelf=gameScreens(['FLOWER','PICK 64'],(a,b,t)=>{for(const g of[a,b]){g.fillStyle='#7ab8e8';g.fillRect(0,0,GW,GH);g.fillStyle='#86b04e';g.fillRect(0,44,GW,28)}
+ for(let i=0;i<6;i++){const x=8+i*17,y=52+(i%3)*7;for(const[dx,dy]of[[-3,0],[3,0],[0,-3],[0,3]])gwDisc(b,x+dx,y+dy,2,'#ffffff','#dddddd');gwDisc(b,x,y,2,'#ffc400','#a07000')}
+ const x=48+Math.sin(t*.9)*26,y=36-Math.abs(Math.sin(t*6))*2;gwDisc(b,x,y,11,'#c98a5a','#5a3020');gwDisc(b,x,y+4,6,'#f0d0a8','#c99a70');b.fillStyle='#22140e';b.fillRect(Math.round(x)-5,Math.round(y)-4,2,3);b.fillRect(Math.round(x)+3,Math.round(y)-4,2,3);b.fillStyle='#fff';b.fillRect(Math.round(x)-1,Math.round(y)+5,3,3)});
+HANDHELD_GAMES.push({id:'feast',name:'Hundred-Year Feast',has:()=>!!S.q.feast,draw:drawFeast},{id:'fp64',name:'Flower Pick 64',has:()=>!!S.q.fp64,draw:drawSelf});
+const NGGAMES=[{k:'feast',at:500,say:[[SM,'Erika. Gus has been VERY generous lately. By accident.'],[SM,'So I got another game. Hundred-Year Feast!'],[SE,'Is there cake?'],[SM,'It has been going for a hundred years. There is bound to be cake.']]},
+ {k:'fp64',at:1000,say:[[SM,'A thousand coins have gone round this island. So I bought a new one.'],[SM,'It is called Flower Pick 64. You walk about and pick flowers.'],[SE,'I DO that. Outside.'],[SM,'Yes, but in this one you are a gopher.'],[SG,'Sounds like a masterpiece.']]}];
+async function ngGameMoment(g){await storyStart(BASE.x,BASE.z,[.2,2.7,5.2],[0,1,0],[[MAG,.1,.3,0],[ERI,-1.35,.1,.6],[GUS,1.5,.7,-1.2]],CYAW,[-1.6,1.2]);
+ S.q[g.k]=1;dsShow=true;sfx.magic();MAG.hop=.6;await wait(.9);showHandheld(true);bleeps();await say(g.say);showHandheld(false);save(true);await storyEnd();dsShow=false}
+{const before=storyNext;storyNext=()=>{const n=before();if(n||!S.ng||!S.intro||!S.q.handheld)return n;const g=NGGAMES.find(g=>!S.q[g.k]&&S.earned>=g.at);return g?()=>ngGameMoment(g):null}}
 
 /* ===== game controller (Xbox, or any pad the browser knows) ===== */
 /* Left stick or d-pad walks, A acts, B jumps (hold it with the Propeller Cap), Menu or Y opens the journal.

@@ -1,5 +1,6 @@
 /* ===== story moments: the hat stall opens, Magnús gets a goldfish, Erika gets a black cat =====
-   All three are kept in S.q: stall (day it opened), fish and cat (their names). */
+   All three are kept in S.q: stall (day it opened), fish and cat (their names).
+   A fourth, Magnús's handheld, is in handheld.js. */
 
 /* the maypole's ribbons (game2.js) follow the dancers' hands */
 perFrame.push(drawRibbons);
@@ -9,6 +10,7 @@ function storyNext(){if(!S.intro)return null;
 if(!S.q.cat&&season==='winter')return catMoment;
 /* saves from before this update that already used the stall get the opening straight away, and keep their hats */
 if(!S.q.stall&&(found()>=4||S.hats.length||S.seen.shop))return stallMoment;
+if(!S.q.handheld&&S.earned>=HANDHELD_AT)return handheldMoment;
 if(S.q.stall&&!S.q.fish&&found()>=7&&S.day>S.q.stall)return fishMoment;
 return null}
 function storyDue(){return!!storyNext()}

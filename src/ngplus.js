@@ -7,17 +7,19 @@ const stallAt=(x,z)=>{const a=CYAW+.35;return{x:STALL.x+x*Math.cos(a)+z*Math.sin
 const STALLSPOT=stallAt(1.95,.35),STALLFRONT=stallAt(2.1,1.8);
 
 /* a new one: nothing found yet, but the hats come along, and Gus's stall is open from the first day */
-function freshPlus(){const a=readSave('')||{},s=fresh();s.ng=1;s.erika=true;s.hats=[...(a.hats||[])];s.hat=a.hat||'auto';s.q={stall:1};s.seen={shop:1,disc:1};return s}
+function freshPlus(){const a=readSave('')||{},s=fresh();s.ng=1;s.erika=true;s.hats=[...(a.hats||[])];s.hat=a.hat||'auto';s.q={stall:1};s.seen={shop:1,disc:1};s.earned=0;return s}
 function startPlus(){const go=()=>{setSlot('plus');if(load())begin(false);else begin(true)};
 askSure('Start New Game+?','You play as Erika, and Gus runs the stall. Your journal starts empty. Your hats come too. Your first game is kept, and you can switch back at any time.','Not yet','Start',go)}
 
 /* --- lines from the scenes both games share, put right for New Game+: [who,what] --- */
 const NGL={
- "Erika says she's never taking the crown off. Not even in the bath.":[SM,"You're never taking that crown off, are you? Not even in the bath."],
+ "Erika says she's never taking the crown off. Not even in the bath.":[SM,'Gus says he is not taking the crown off. Not even in the bath.'],
  "WE WON! Gus! Half this ribbon is yours!":[SM,'WE WON! Erika! Half this ribbon is yours!'],
  "I'll take my half in coins.":['Erika',"I'll take the top half."],
  "...You can't haggle over a RIBBON.":[SM,"...You can't cut a RIBBON in half."],
  "Thirty coins.":['Erika','Thirty coins, then.'],
+ "Gus has had SO many coins off us. I did a sum.":[SE,'How much have you saved up? I did a sum.'],
+ "No touching. You have soil on your paws.":[SM,'No touching. You have jam on your fingers.'],
  "I helped! I held the jar!":[SG,'I held the jar. No charge.'],
  "Partner.":['Erika','Partner.'],
  "Gus. Gus! Close your eyes. No peeking.":[SM,'Erika. Erika! Close your eyes. No peeking.'],
@@ -51,8 +53,10 @@ async function ngRank(r){const k=RANKS[r];await say([[SM,'Erika! Stand still. Th
  if(r===3){endTalk();await rollCredits();return'exit'}}
 async function ngCrown(){const need=CROWN[season],miss=need.filter(id=>!S.satchel.some(x=>x.id===id));
  if(miss.length){await say([[SM,`You still need a ${miss.map(id=>SPI[id].name).join(' and a ')}.`],[SM,'Bring them in your satchel. Any size is fine.']]);return}
- need.forEach(id=>S.satchel.splice(S.satchel.findIndex(x=>x.id===id),1));S.q.crownDone=1;save();
- await say([[SE,'I found them ALL!'],[SM,'Hold still, I need to tie them... there.'],[SM,'You look like a flower queen. Do not let it go to your head.'],[SE,"It's on my head. It's time for the MAYPOLE!"]]);await maypoleDance(true);return'exit'}
+ need.forEach(id=>S.satchel.splice(S.satchel.findIndex(x=>x.id===id),1));
+ await say([[SE,'I found them ALL!'],[SM,'Lovely. Sit still, then, and I will tie it on you.'],[SE,"It's not for me. Every May Day needs a May Queen."],[SE,'GUS!']]);
+ S.q.crownDone=1;applyLook();save(true);sfx.magic();burst(GUS.x,2.4,GUS.z,[0xfff6d0,0xffc0d8,0xf2c25c],30,{spd:1.6,up:2.5});
+ await say([[SG,'...I will need to charge for this.'],[SE,'You look SO pretty.'],[SG,'I do look very pretty. No charge. Do not tell anyone.'],[SE,"May Queen Gus! It's time for the MAYPOLE!"]]);await maypoleDance(true);return'exit'}
 async function ngTalkKids(){if(storyDue())return storyMoment();
  if(!S.intro)return ngIntro();
  while(rankDue()>S.rank){if(await ngRank(S.rank+1)==='exit')return}
@@ -114,6 +118,11 @@ function eriHat(id){if(!eriHats[id]&&GUS.hats[id]){const c=GUS.hats[id].clone();
  if(S.ng){GUS.toothM.color.setHex(0xfffbf2);GUS.toothM.emissive.setHex(0)}
  if(S.ng&&hat!=='auto')eriHat(hat);
  for(const id in eriHats)eriHats[id].visible=!!S.ng&&id===hat}}
+/* the May Queen: the crown Erika makes goes on Gus, not on her. It sits round his head, between his ears */
+let gusCrown=null;
+{const before=applyLook;applyLook=()=>{before();const queen=!!(S.ng&&S.q.crownDone);if(S.ng)ERI.crown.visible=false;
+ if(queen&&!gusCrown){gusCrown=ERI.crown.clone();gusCrown.position.set(0,.4,.02);gusCrown.rotation.set(-.12,0,0);gusCrown.scale.setScalar(1.05);GUS.head.add(gusCrown)}
+ if(gusCrown)gusCrown.visible=queen;if(queen)for(const k in GUS.hats)GUS.hats[k].visible=false}}
 /* the ones that move on his head move on hers, and nothing is worn over a swimming mask */
 perFrame.push(()=>{if(!S.ng){for(const id in eriHats)eriHats[id].visible=false;return}
  const c=eriHats[S.hat];if(!c)return;c.visible=area!=='reef';if(area!=='reef'&&ERI.hat)ERI.hat.visible=false;
@@ -123,7 +132,7 @@ perFrame.push(()=>{if(!S.ng){for(const id in eriHats)eriHats[id].visible=false;r
 /* --- the wider journal: everything that is not a flower. S.notes={id:day}. A find that has not happened yet
    shows only ???, so nothing is given away. The order is part of the save code: only ever ADD to the end --- */
 const GROUPS={sight:['Rare sights','Something you only see if you are lucky.'],guest:['Garden visitors','Somebody might come, if the garden suits them.'],
- game:['Games and wins','There is something to win, or finish, somewhere.'],hat:['Hats','There is a hat you do not have.'],secret:['Secrets','Something is tucked away.']};
+ game:['Games and wins','There is something to win, or finish, somewhere.'],hat:['Hats','There is a hat you do not have.'],secret:['Secrets','Something is tucked away.'],shell:['Shells','Look on the sea floor.'],console:["Magnús's games",'He is saving up. It helps if money is going round.']};
 const sawVis=k=>()=>S.stats.vis[k],hadGuest=id=>()=>S.q.guests&&S.q.guests[id],onTop=f=>()=>area==='top'&&f();
 const FINDS=[
  ['rainbow','sight','Rainbow','All the colours at once, after the rain.',onTop(()=>WX.bow>.4)],
@@ -159,7 +168,11 @@ const FINDS=[
  ['burrows','secret','Every burrow','You can get anywhere underground.',()=>TUN.every(t=>t.id==='cave'||holeKnown(t))],
  ['sue','secret','Sue, mended','Plump again.',()=>q4().sue&&q4().sue.done],
  ['painting','secret','A painting','The view, the way you saw it.',()=>(S.art||[]).length],
- ['spell','secret','A weather spell','Tomorrow, ordered in advance.',()=>S.q.spellDay]];
+ ['spell','secret','A weather spell','Tomorrow, ordered in advance.',()=>S.q.spellDay],
+ ...['g','p','v'].map(k=>['shell-'+k,'shell',SHELLS[k].name,SHELLS[k].desc,()=>S.q.shells&&S.q.shells[k],k]),
+ ['germ','console','Germ Warfare','You are a white blood cell. Zap.',()=>S.q.handheld],
+ ['feast','console','Hundred-Year Feast','A very long dinner.',()=>S.q.feast],
+ ['fp64','console','Flower Pick 64','A gopher, looking for flowers. It seems familiar.',()=>S.q.fp64]];
 {const before=picnic;picnic=async()=>{const out=await before();S.q.picnicked=1;save();return out}}
 const findName=f=>f[2]||(HAT_LIST.find(h=>h.id===f[5])||{n:f[5]==='captain'?"Captain's Hat":'Hat'}).n;
 const notes=()=>S.notes||(S.notes={});
@@ -176,10 +189,12 @@ perFrame.push(dt=>{if(!S.ng||mode==='title'){return}findT-=dt;
 /* small drawings for the cards */
 function findIcon(c,f,have){const g=c.getContext('2d'),W=c.width;g.clearRect(0,0,W,W);
  if(f[1]==='hat'&&have){drawHat(c,f[5]);return}
+ if(f[1]==='shell'&&have){drawShell(c,f[5]);return}
  g.save();g.scale(W/96,W/96);g.lineWidth=4;g.strokeStyle='#3a241a';g.lineJoin=g.lineCap='round';
  const fill=col=>{g.fillStyle=have?col:'#b7a893';g.fill();g.stroke()},circ=(x,y,r,col)=>{g.beginPath();g.arc(x,y,r,0,7);fill(col)};
  if(!have){circ(48,48,30,'');g.fillStyle='#fbefd6';g.font='800 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',48,51)}
  else if(f[1]==='sight'){g.beginPath();for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,r=i%2?17:38;g[i?'lineTo':'moveTo'](48+Math.cos(a)*r,50+Math.sin(a)*r)}g.closePath();fill('#f2c25c')}
+ else if(f[1]==='console'){g.beginPath();g.rect(22,14,52,32);fill('#3f6fb5');g.beginPath();g.rect(18,50,60,34);fill('#4a7cc4');g.fillStyle='#22242c';g.fillRect(31,20,34,20);g.fillRect(34,56,28,20);g.fillRect(22,64,9,3);g.fillRect(25,61,3,9);circ(70,66,3,'#e0564a')}
  else if(f[1]==='guest'){g.beginPath();g.ellipse(48,62,20,17,0,0,7);fill('#c98a5a');for(const[x,y]of[[22,42],[38,26],[58,26],[74,42]])circ(x,y,9,'#c98a5a')}
  else if(f[1]==='game'){g.beginPath();g.moveTo(28,18);g.lineTo(68,18);g.quadraticCurveTo(68,56,48,58);g.quadraticCurveTo(28,56,28,18);fill('#f2c25c');for(const s of[-1,1]){g.beginPath();g.arc(48+s*24,30,10,s>0?-1.5:4.64,s>0?1.7:1.44,s<0);g.stroke()}g.beginPath();g.rect(43,58,10,14);fill('#f2c25c');g.beginPath();g.rect(30,72,36,10);fill('#a9744c')}
  else{g.beginPath();g.arc(48,48,32,0,7);fill('#8fb3c4');g.beginPath();g.arc(48,39,9,0,7);g.moveTo(43,45);g.lineTo(39,66);g.lineTo(57,66);g.lineTo(53,45);g.closePath();g.fillStyle='#3a241a';g.fill()}
@@ -202,3 +217,17 @@ tFi.addEventListener('click',()=>{jTab='fi';jSel=0;renderJournal()});
 /* a badge for the game that came before */
 {const before=renderClub;renderClub=(grid,det)=>{before(grid,det);const list=grid.querySelector('.badges');if(!S.ng||!list)return;const d=document.createElement('div');d.className='bd';const i=document.createElement('i');i.style.background='#e8845f';d.append(i,'First journal finished');list.appendChild(d)}}
 document.head.appendChild(document.createElement('style')).textContent=`.fgroup{grid-column:1/-1;margin:6px 0 0;font-weight:800;font-size:16px;color:var(--l-heading)}`;
+
+/* --- in New Game+ Magnús buys two more games for his console (handheld.js), as the coins go round --- */
+function gameScreens(title,paint){return(a,b,t)=>{paint(a,b,t);a.fillStyle='rgba(30,16,48,.82)';a.fillRect(0,4,GW,36);a.fillStyle='#fff';a.textAlign='center';a.textBaseline='middle';a.font='bold 13px monospace';title.forEach((w,i)=>a.fillText(w,GW/2,14+i*16,GW-4))}}
+const drawFeast=gameScreens(['HUNDRED-YEAR','FEAST'],(a,b,t)=>{for(const g of[a,b]){g.fillStyle='#5a3550';g.fillRect(0,0,GW,GH);g.fillStyle='#8a5b3a';g.fillRect(0,48,GW,24);g.fillStyle='#fbefd6';g.fillRect(0,48,GW,4)}
+ for(let i=0;i<4;i++){const x=12+i*24;gwDisc(b,x,48,9,'#f4f0e8','#9a8a7a');gwDisc(b,x,44+(i&1),6,['#e8a040','#d85048','#8ab84a','#f2c25c'][i],'#4a2a1a');b.fillStyle='#ffe9a0';b.fillRect(x-1,14+Math.round(Math.sin(t*6+i*2)),3,5);b.fillStyle='#fbefd6';b.fillRect(x-1,20,3,14)}});
+const drawSelf=gameScreens(['FLOWER','PICK 64'],(a,b,t)=>{for(const g of[a,b]){g.fillStyle='#7ab8e8';g.fillRect(0,0,GW,GH);g.fillStyle='#86b04e';g.fillRect(0,44,GW,28)}
+ for(let i=0;i<6;i++){const x=8+i*17,y=52+(i%3)*7;for(const[dx,dy]of[[-3,0],[3,0],[0,-3],[0,3]])gwDisc(b,x+dx,y+dy,2,'#ffffff','#dddddd');gwDisc(b,x,y,2,'#ffc400','#a07000')}
+ const x=48+Math.sin(t*.9)*26,y=36-Math.abs(Math.sin(t*6))*2;gwDisc(b,x,y,11,'#c98a5a','#5a3020');gwDisc(b,x,y+4,6,'#f0d0a8','#c99a70');b.fillStyle='#22140e';b.fillRect(Math.round(x)-5,Math.round(y)-4,2,3);b.fillRect(Math.round(x)+3,Math.round(y)-4,2,3);b.fillStyle='#fff';b.fillRect(Math.round(x)-1,Math.round(y)+5,3,3)});
+HANDHELD_GAMES.push({id:'feast',name:'Hundred-Year Feast',has:()=>!!S.q.feast,draw:drawFeast},{id:'fp64',name:'Flower Pick 64',has:()=>!!S.q.fp64,draw:drawSelf});
+const NGGAMES=[{k:'feast',at:500,say:[[SM,'Erika. Gus has been VERY generous lately. By accident.'],[SM,'So I got another game. Hundred-Year Feast!'],[SE,'Is there cake?'],[SM,'It has been going for a hundred years. There is bound to be cake.']]},
+ {k:'fp64',at:1000,say:[[SM,'A thousand coins have gone round this island. So I bought a new one.'],[SM,'It is called Flower Pick 64. You walk about and pick flowers.'],[SE,'I DO that. Outside.'],[SM,'Yes, but in this one you are a gopher.'],[SG,'Sounds like a masterpiece.']]}];
+async function ngGameMoment(g){await storyStart(BASE.x,BASE.z,[.2,2.7,5.2],[0,1,0],[[MAG,.1,.3,0],[ERI,-1.35,.1,.6],[GUS,1.5,.7,-1.2]],CYAW,[-1.6,1.2]);
+ S.q[g.k]=1;dsShow=true;sfx.magic();MAG.hop=.6;await wait(.9);showHandheld(true);bleeps();await say(g.say);showHandheld(false);save(true);await storyEnd();dsShow=false}
+{const before=storyNext;storyNext=()=>{const n=before();if(n||!S.ng||!S.intro||!S.q.handheld)return n;const g=NGGAMES.find(g=>!S.q[g.k]&&S.earned>=g.at);return g?()=>ngGameMoment(g):null}}
