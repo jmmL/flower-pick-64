@@ -19,6 +19,7 @@ const TASTE={
  lavender:[1,'Soap! I am clean on the inside. Yuck.'],sunflower:[5,'SEEDS! Hundreds of seeds! Best day ever!'],
  padina:[3,'Wavy. Chewy. Tastes of holidays.'],wineglass:[4,'A little salty drink. Cheers!'],harpoon:[2,'Prickly. It argued with me.'],
  carnwhite:[4,'Crisp and clean. I feel very well dressed.'],carnpink:[3,'Frilly. It tickles all the way down.'],carnred:[5,'Salty AND fancy. Ten out of... oh. Five.'],
+ wine:[5,'OH. Oh my. Warm toes, fizzy beak, two of everything. HIC! I LOVE it. QUACK!'],grape:[4,'Ooh! They burst! Little juicy balloons. I really like these.'],
  apple:[4,'Crunch! Juicy! Some of it even went in my mouth.'],berry:[5,'Squish! Now my beak is purple. Worth it.'],crumble:[5,'HOT. CRUMBLY. FRUITY. I will never be the same duck.'],clover:[3,'Leafy. The bunnies can keep the rest.']};
 const duckNote=id=>{const n=S.q.duck&&S.q.duck[id];return n?` The duck gave it ${n} quack${n>1?'s':''} out of 5.`:''};
 
@@ -73,6 +74,8 @@ function duckFood(id){const g=new T.Group();
 if(SPI[id]){const s=SPI[id],h=M(s.hg,s.pm);h.rotation.x=.5;h.position.y=.08;g.add(h);g.scale.setScalar(.8)}
 else if(id==='apple'){prop(g,Sph(.17,14,10),Ph(0xd83a30,{shininess:80}),0,.13,0);prop(g,new T.CylinderGeometry(.015,.015,.09,5),L(0x5a3a1a),0,.31,0)}
 else if(id==='berry')[[0,.1,0],[.07,.08,.03],[-.06,.08,.04],[.01,.16,.02],[0,.08,-.07]].forEach(p=>prop(g,Sph(.065,8,6),Ph(0x3a1848,{shininess:90}),...p))
+else if(id==='wine'){const glass=Ph(0xe8f4ff,{shininess:140,transparent:true,opacity:.45,depthWrite:false});prop(g,new T.CylinderGeometry(.09,.09,.015,12),glass,0,.01,0);prop(g,new T.CylinderGeometry(.014,.014,.13,6),glass,0,.08,0);prop(g,new T.CylinderGeometry(.11,.06,.16,12),glass,0,.22,0);prop(g,new T.CylinderGeometry(.09,.055,.09,12),Ph(0x8a1030,{shininess:100}),0,.19,0)}
+else if(id==='grape')[[0,.22,0],[.07,.18,.02],[-.07,.18,-.02],[0,.17,.07],[.04,.11,-.03],[-.04,.11,.03],[0,.05,0]].forEach(p=>prop(g,Sph(.055,8,6),Ph(0x8a1f48,{shininess:90}),...p))
 else if(id==='crumble'){prop(g,new T.CylinderGeometry(.28,.22,.13,16),Ph(0x5a84b0,{shininess:70}),0,.07,0);const top=prop(g,lumpy(.25,2),L(0xd89a48),0,.13,0);top.scale.y=.45}
 else for(let i=0;i<3;i++){const a=i*2.09;prop(g,new T.CircleGeometry(.11,10).rotateX(-Math.PI/2),L(0x5fa04a),Math.cos(a)*.1,.06,Math.sin(a)*.1)}
 shad(g);scene.add(g);return g}
@@ -81,10 +84,13 @@ if(q4().crumble)out.push({id:'crumble',t:'Blackberry & apple crumble',r:'Still w
 if(stock().apples)out.push({id:'apple',t:'An apple',r:'You have '+stock().apples});
 if(stock().berries)out.push({id:'berry',t:'A blackberry',r:'You have '+stock().berries});
 if(clover)out.push({id:'clover',t:'Some clover',r:'You have '+clover});
+if(q4().wine)out.push({id:'wine',t:'A little glass of wine',r:'From Sue'});
+if(q4().grapes)out.push({id:'grape',t:'A bunch of grapes',r:'Red and ripe'});
 return out}
 /* why someone might be sorry to see this go, or nothing if it is easy to get another */
 function duckPrecious(it){const x=it.x;
 if(it.id==='crumble')return'You baked it for somebody.';
+if(it.id==='wine')return'Sue only pours one every five days.';
 if((it.id==='apple'||it.id==='berry')&&crumbly())return'You might want it for a crumble.';
 if(!x)return'';
 if(S.q.crownAsk&&!S.q.crownDone&&CROWN[season].includes(x.id))return S.ng?'It is one of the flowers for Gus\u2019s crown.':"It is one of the flowers for Erika's crown.";
@@ -97,11 +103,13 @@ function duckTake(it){
 if(it.x){const i=S.satchel.indexOf(it.x);if(i<0)return false;S.satchel.splice(i,1)}
 else if(it.id==='crumble'){if(!q4().crumble)return false;q4().crumble=0}
 else if(it.id==='clover'){if(!clover)return false;clover--}
+else if(it.id==='wine'||it.id==='grape'){const k=it.id==='wine'?'wine':'grapes';if(!q4()[k])return false;q4()[k]=0}
 else{const k=it.id==='apple'?'apples':'berries',carried=it.id==='apple'?'picked':'berries';if(q4()[carried]>0)q4()[carried]--;else if(larder()[k]>0)larder()[k]--;else return false}
 return true}
 function duckFeed(it){if(!duckTake(it))return;const[n,line]=TASTE[it.id]||[3,'Quack.'];(S.q.duck||(S.q.duck={}))[it.id]=n;updHud();save(true);
 mode='busy';tgt=null;pl.vx=pl.vz=0;duck.st='eat';duck.eat=1.7;duck.food=duckFood(it.id);duck.col=SPI[it.id]?SPI[it.id].col:0xfff6d0;duck.ang=Math.atan2(pl.x-duck.x,pl.z-duck.z)+.9;
 quack(2,.14);after(.45,()=>sfx.munch());after(1.05,()=>sfx.munch());
+if(it.id==='wine')after(1.6,()=>duck.tipsy=7);
 after(1.75,async()=>{if(n>3){confetti(duck.x,1.2,duck.z,n*7)}else if(n<2)burst(duck.x,1,duck.z,0x9ad8ff,14,{spd:2,up:3});
 quack(Math.max(1,n),.16);await say([['Duck',`${line} ${n} quack${n>1?'s':''} out of 5.`]]);endTalk();duck.st='swim';duck.t=0})}
 /* a flower you could pick is always what A does, however close the duck is */
@@ -111,7 +119,7 @@ const list=duckMenu();if(!list.length){await narrate('The duck peers hopefully a
 const opts=list.map(o=>({t:o.t,r:o.r,icon:o.icon}));opts.push('Never mind');
 const i=await ask('Duck','Quack? It is looking very hard at your satchel.',opts);endTalk();if(i>=list.length)return;
 const it=list[i],why=duckPrecious(it);if(!why){duckFeed(it);return}
-askSure(`Give away ${it.id==='apple'?'an apple':it.id==='berry'?'a blackberry':'your '+(it.x?SPI[it.id].name:'crumble')}?`,why+' Once it is eaten, it is gone.','Keep it','Give it to the duck',()=>duckFeed(it))}});
+askSure(`Give away ${it.id==='apple'?'an apple':it.id==='berry'?'a blackberry':it.id==='wine'?'the glass of wine':'your '+(it.x?SPI[it.id].name:'crumble')}?`,why+' Once it is eaten, it is gone.','Keep it','Give it to the duck',()=>duckFeed(it))}});
 
 /* on the frozen pond it keeps this far out from the middle, where the frost lotus grows */
 const ICE_IN=2.6,ICE_OUT=3.1;
@@ -121,6 +129,8 @@ weeds.forEach(w=>{if(duck.weed!==w)w.k=Math.min(1,w.k+dt/60);w.m.visible=!ice&&w
 quackWords.forEach(w=>{if(w.t<=0)return;w.t-=dt;w.s.position.y+=dt*.7;w.s.material.opacity=Math.min(1,w.t*3);if(w.t<=0)w.s.visible=false});
 for(let i=duck.queue.length;i--;){const q=duck.queue[i];q.t-=dt;if(q.t<=0){duck.queue.splice(i,1);quackNow(q.v)}}
 duck.open=Math.max(0,duck.open-dt);
+/* a drop of wine leaves it swaying for a little while */
+duck.tipsy=Math.max(0,(duck.tipsy||0)-dt);duckG.rotation.z=duck.tipsy?Math.sin(now*5)*.28*Math.min(1,duck.tipsy/2):0;
 const px=pl.x-POND.x,pz=pl.z-POND.z,pd=Math.hypot(px,pz),dp=Math.hypot(duck.x-pl.x,duck.z-pl.z),company=area==='top'&&pd<POND.r+3.2&&mode!=='title';
 /* chatter: often by day, sleepily at night, and quieter the further off you are */
 if((mode==='play'||mode==='sit')&&area==='top'){duck.call-=dt;if(duck.call<=0){const sleepy=isNight();duck.call=sleepy?rand(9,15):rand(1.6,4.5);const loud=.15*Math.pow(clamp(1-dp/22,0,1),1.6)*(sleepy?.5:1);
