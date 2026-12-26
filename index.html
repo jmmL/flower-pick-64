@@ -4552,6 +4552,8 @@ const word=(txt,col)=>{const sp=new T.Sprite(new T.SpriteMaterial({map:ctex(128,
 const auDisc=(c,x,y,r,fill,line=6)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=fill;c.fill();if(line){c.lineWidth=line;c.strokeStyle='#3a241a';c.stroke()}};
 const label=(c,t,x,y,size=32)=>{c.font=`${size}px "Lilita One",sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=8;c.strokeStyle='#3a241a';c.strokeText(t,x,y);c.fillStyle='#fbefd6';c.fillText(t,x,y)};
 
+/* while the barrel is in play, anyone who trails about keeps out of the picture */
+let bobbing=false;
 /* --- apple bobbing: dunk when an apple is underneath; some are wasby (Erika's word: there is a wasp in) --- */
 {const P={x:-24,z:13},g=new T.Group();
 /* bulging staves, two iron hoops and a rolled rim */
@@ -4564,31 +4566,78 @@ const stalkM=L(0x6a4428),leafM=L(0x6c9a44),fruit=[appleGeo(),appleGeo(true)];
 const ap=[0,1,2,3,4].map(i=>{const a=new T.Group();prop(a,fruit[i%2?0:1],VC(),0,0,0).scale.setScalar(.47);prop(a,new T.CylinderGeometry(.012,.014,.11,5),stalkM,0,.17,0).rotation.z=-.3;
 prop(a,Sph(.05,8,6),leafM,.07,.18,0).scale.set(1.5,.3,.8);a.position.y=.83;a.rotation.set(Math.sin(i*2)*.3,i*1.7,Math.cos(i*3)*.3);g.add(a);return a});
 g.scale.setScalar(1.2);solid(g,P.x,P.z,1.2,autG);weld(g,ap);
-perFrame.push(()=>{if(autumn())ap.forEach((a,i)=>{const t=now*.5+i*1.26;a.position.set(Math.cos(t)*.52,.83+Math.sin(now*3+i)*.05,Math.sin(t)*.52)})});
-function head(c,y){if(HERO===ERI){auDisc(c,300,y,66,'#f2cf5a');auDisc(c,300,y+14,48,'#f6cfa8');for(const s of[-1,1])auDisc(c,300+s*18,y+6,7,'#3a241a',0);auDisc(c,300,y+38,9,'#b8584a',0)}
-else{for(const s of[-1,1])auDisc(c,300+s*48,y-44,22,'#b67d4e');auDisc(c,300,y,64,'#b67d4e');c.beginPath();c.ellipse(300,y+22,38,28,0,0,7);c.fillStyle='#f4dfc0';c.fill();for(const s of[-1,1])auDisc(c,300+s*24,y-14,9,'#3a241a',0);auDisc(c,300,y+10,10,'#8a4a3a',0);c.fillStyle='#fffbf2';c.fillRect(287,y+34,26,24);c.lineWidth=4;c.strokeRect(287,y+34,26,24);c.beginPath();c.moveTo(300,y+34);c.lineTo(300,y+58);c.stroke()}}
-function bob(){let t=0,got=0,tries=5,msg='Ready...',dunk=0,bitten=true,held=null,over=false;const splash=[];
-const wasby=[1,0,Math.random()<.5,0,0].map(Boolean).sort(()=>Math.random()-.5),A=wasby.map((wasp,i)=>({x:i*136,wasp,red:i%2===0,gone:false}));
-/* a wasp: striped tail with its sting, round dark head and two blurred wings */
-const wasp=(c,x,y,k)=>{c.save();c.translate(x,y);c.scale(k,k);const flap=Math.sin(t*46)*.45;
-for(const s of[-1,1]){c.beginPath();c.ellipse(s*9,-20,9,19,s*(.55+flap*.6),0,7);c.fillStyle='rgba(232,246,255,.8)';c.fill();c.lineWidth=3;c.strokeStyle='#3a241a';c.stroke()}
-const tail=()=>{c.beginPath();c.ellipse(13,2,21,14,.25,0,7)};tail();c.fillStyle='#ffcc20';c.fill();c.save();tail();c.clip();c.fillStyle='#2a1a10';for(const dx of[8,22])c.fillRect(dx,-20,7,44);c.restore();tail();c.lineWidth=4;c.stroke();
-c.fillStyle='#2a1a10';c.beginPath();c.moveTo(31,4);c.lineTo(45,11);c.lineTo(30,12);c.fill();
-auDisc(c,-13,-3,13,'#2a1a10',0);for(const s of[-1,1])auDisc(c,-16+s*5,-6,3.2,'#ffe680',0);c.lineWidth=3;for(const s of[-1,1]){c.beginPath();c.moveTo(-16+s*4,-14);c.lineTo(-20+s*10,-27);c.stroke()}c.restore()};
+/* A wasp, nothing like the bee: smooth and glossy, a pinched waist, a pointed tail in hard yellow and black
+   bands, narrow swept wings and long dangling legs. Faces +z. */
+function mkWasp(){const g=new T.Group(),Y=0xf8c418,K=0x231a14,gloss=c=>Ph(c,{shininess:90,specular:0x99896a}),black=gloss(K),yellow=gloss(Y);
+const band=[[.001,0,K],[.035,.02,K],[.08,.05,K],[.08,.05,Y],[.112,.11,Y],[.112,.11,K],[.114,.145,K],[.114,.145,Y],[.1,.205,Y],[.1,.205,K],[.088,.235,K],[.088,.235,Y],[.058,.29,Y],[.058,.29,K],[.001,.37,K]];
+const tail=prop(g,turnedGeo(band,{seg:24}),VC({shininess:90,specular:0x99896a}),0,0,-.075);tail.rotation.x=-1.9;
+prop(g,new T.CylinderGeometry(.014,.014,.09,6).rotateX(Math.PI/2),black,0,0,-.045);
+prop(g,Sph(.075,14,10),black,0,.012,.045).scale.set(.95,.9,1.15);
+for(const s of[-1,1])prop(g,Sph(.022,8,6),yellow,s*.04,.068,.03).scale.set(1,.5,1.6);
+prop(g,Sph(.07,14,10),yellow,0,.018,.165).scale.set(1.1,1,.82);prop(g,Sph(.05,10,8),black,0,.062,.155).scale.set(.9,.6,.8);
+for(const s of[-1,1]){prop(g,Sph(.036,10,8),black,s*.056,.028,.19).scale.set(.75,1.35,.9);
+prop(g,tubeGeo([[s*.022,.07,.205],[s*.07,.17,.25],[s*.12,.15,.34]],.009,8),black,0,0,0);
+for(const[z,kz]of[[.09,.1],[.045,-.01],[0,-.14]])prop(g,tubeGeo([[s*.035,-.03,z],[s*.125,-.055,z+kz*.6],[s*.14,-.17,z+kz]],.01,8),yellow,0,0,0)}
+const shape=new T.Shape();shape.moveTo(0,0);shape.bezierCurveTo(.07,.045,.24,.085,.33,.05);shape.bezierCurveTo(.36,.01,.2,-.04,0,0);
+const wingG=new T.ShapeGeometry(shape,10).rotateX(Math.PI/2),wingM=B(0xd8ecf6,{transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false});
+const wings=[-1,1].map(s=>{const w=new T.Group();w.position.set(s*.035,.085,.05);const m=prop(w,wingG,wingM,0,0,0);m.scale.x=s;m.rotation.y=s*.8;g.add(w);return w});
+wings.forEach((w,i)=>w.name='wing'+i);weld(g,wings);g.scale.setScalar(1.15);g.visible=false;scene.add(g);
+return waspFlap(g)}
+const waspFlap=g=>{const a=g.getObjectByName('wing0'),b=g.getObjectByName('wing1');return{g,flap(){const k=.35+Math.sin(now*70)*.45;a.rotation.z=-k;b.rotation.z=k}}};
+const waspCopy=w=>{const g=w.g.clone();scene.add(g);return waspFlap(g)};
+/* the game is played at the barrel itself: whoever you are leans in from the far side and the apples go round */
+const RING=.62,AY=.83,holeM=B(0x2a160a),rotM=L(0x7a4a20);
+/* the wasps and the holes are only made once somebody plays, and their shapes are let go of afterwards: phones
+   have little graphics memory to spare. The three wasps share one set of shapes. */
+let wasps=null,holes=null;
+const dress=()=>{if(wasps)return;const W=mkWasp();wasps=[W,waspCopy(W),waspCopy(W)];const disc=new T.CircleGeometry(.052,14),rim=new T.TorusGeometry(.056,.016,6,16);
+holes=ap.map(a=>{const h=new T.Group();prop(h,disc,holeM,0,0,.004);prop(h,rim,rotM,0,0,0);h.position.set(0,.135,.13);h.rotation.x=-.85;h.visible=false;a.add(h);return h})};
+const undress=()=>[...wasps.map(w=>w.g),...holes].forEach(o=>o.traverse(m=>{if(m.geometry)m.geometry.dispose()}));
+const at3=(x,y,z)=>{const q=rvA(P.x,P.z,x,z);return new T.Vector3(q.x,y,q.z)},view={p:at3(0,4.5,4.3),l:at3(0,.75,-.55)},wide={p:at3(0,4.9,5),l:at3(0,1.75,-.8)};/* sideways, the caption needs the top, so the barrel sits lower */
+let game=null;
 const bzz=()=>{if(!AC)return;const o=osc('sawtooth',190,at(0)),g=gn(.0001,at(0)),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;
 for(let i=1;i<=10;i++)o.frequency.linearRampToValueAtTime(i%2?232:184,at(i*.06));g.gain.linearRampToValueAtTime(.07,at(.05));g.gain.linearRampToValueAtTime(.05,at(.45));g.gain.linearRampToValueAtTime(.0001,at(.65));o.connect(lp);lp.connect(g);g.connect(sfxBus);o.start(at(0));o.stop(at(.7))};
-const apple=(c,a,x,y,r)=>{auDisc(c,x,y,r,a.red?'#d83a30':'#9ac840');c.beginPath();c.ellipse(x-r*.35,y-r*.35,r*.2,r*.32,-.6,0,7);c.fillStyle='rgba(255,255,255,.45)';c.fill();c.lineWidth=6;c.strokeStyle='#5a3a1a';c.beginPath();c.moveTo(x,y-r*.92);c.lineTo(x+8,y-r*1.4);c.stroke();if(a.wasp)auDisc(c,x+r*.4,y+r*.1,r*.17,'#4a2a16',0)};
-const draw=()=>{const c=mgx;c.clearRect(0,0,600,600);c.fillStyle='#8a5b3a';c.strokeStyle='#3a241a';c.lineWidth=7;c.beginPath();c.moveTo(6,230);c.lineTo(594,230);c.lineTo(550,590);c.lineTo(50,590);c.closePath();c.fill();c.stroke();c.lineWidth=16;c.strokeStyle='#55463a';for(const y of[470,560]){c.beginPath();c.moveTo(30,y);c.lineTo(570,y);c.stroke()}
-c.fillStyle='#6aa8c8';c.fillRect(18,238,564,180);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=4;for(let i=0;i<9;i++){const x=40+i*62,y=262+(i%3)*62+Math.sin(t*2+i)*6;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+20,y-10,x+40,y);c.stroke()}
-const hy=92+Math.sin(dunk*Math.PI)*182;head(c,hy);if(held){apple(c,held,300,hy+84,38);if(held.wasp)wasp(c,356+Math.sin(t*11)*16,hy+66+Math.cos(t*14)*13,1.25)}
-A.forEach((a,i)=>{if(a.gone)return;const y=336+Math.sin(t*4+i*1.7)*12;apple(c,a,a.x,y,48);if(a.wasp&&Math.sin(t*2.6+i*2)>.2)wasp(c,a.x+28+Math.sin(t*13+i)*5,y-30+Math.cos(t*17+i)*5,.85)});
-splash.forEach(d=>auDisc(c,d.x,d.y,d.r,'#d8f0fa',0));label(c,msg,300,460,34);label(c,`Bites ${'●'.repeat(tries)}${'○'.repeat(5-tries)}`,300,524,30)};
-const finish=()=>{over=true;msg=got?`${got} good apple${got===1?'':'s'}!`:'Not one! Try again?';MG.al='Again';MG.bl='Done';$('mgA').textContent='Again';$('mgB').textContent='Done';mgNote(crumbly()?'Munch! Crumble apples are a different thing: pick those from the tree in summer.':'Munch! Nothing beats an apple straight from the barrel.');if(got>2)sfx.fanfare()};
-const resolve=()=>{bitten=true;const a=A.find(a=>!a.gone&&Math.abs(a.x-300)<62);for(let i=0;i<14;i++)splash.push({x:300+rand(-60,60),y:300,vx:rand(-130,130),vy:rand(-330,-90),r:rand(4,10)});
-if(!a){msg='Splash! Only water.';sfx.hmph();return}a.gone=true;held=a;sfx.pop();if(a.wasp){msg='Bzzz! A wasby apple!';bzz();sfx.hmph()}else{got++;q4().apples++;msg='Crunch! A good one.';sfx.munch();save()}};
-const bite=()=>{if(over||dunk>0||!tries)return;tries--;dunk=.001;bitten=false;held=null;msg='';sfx.jump()};
-openMg({title:'Apple bobbing',note:`Tap to dunk when an apple is underneath. A dark hole means a wasby apple, ${HERO===ERI?'your':'Erika\u2019s'} name for one with a wasp in!`,al:'Dunk!',bl:'Stop',a:()=>over?bob():bite(),tap:bite,tick:dt=>{t+=dt;if(dunk>0){dunk+=dt*1.7;if(!bitten&&dunk>=.5)resolve();if(dunk>=1){dunk=0;held=null;if(!tries)finish()}}
-A.forEach(a=>{a.x+=135*dt;if(a.x>640)a.x-=680});for(let i=splash.length;i--;){const d=splash[i];d.vy+=800*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.y>330)splash.splice(i,1)}draw()}});draw()}
+/* where the mouth is on each of them, and so how far to lean and how far back to stand to reach the water */
+const reachOf=()=>{const kid=HERO!==GUS,h=kid?1.46:1.18,d=kid?.4:.62,lean=kid?.8:.6;return{h,d,lean,back:RING*1.2+h*Math.sin(lean)+d*Math.cos(lean)}};
+const say_=(m,g=game)=>caption(`${m}\nBites ${'●'.repeat(g.tries)}${'○'.repeat(5-g.tries)}`);
+const button=(a,b)=>{MG.al=a;MG.bl=b;$('mgA').textContent=a;$('mgB').textContent=b};
+const rest=()=>{ap.forEach(a=>{a.visible=true;a.scale.setScalar(1);a.rotation.set(.1,a.rotation.y,0)});holes.forEach(h=>h.visible=false);wasps.forEach(w=>w.g.visible=false)};
+const stop=()=>{if(!game)return;game=null;bobbing=false;camOv=null;caption('');evText.style.whiteSpace='';rest();HERO.b.rotation.x=0;undress();snapCam()};
+function quit(){stop();closeMg()}
+function bob(){stop();dress();const wasby=[1,0,Math.random()<.5,0,0].map(Boolean).sort(()=>Math.random()-.5);
+flowers.forEach(f=>{if(!f.hab&&!f.garden&&f.st!=='held'&&Math.hypot(f.x-P.x,f.z-P.z)<6){f.st='fade';f.t=0}});
+bobbing=true;game={spin:0,got:0,tries:5,dunk:0,bitten:true,held:-1,after:0,over:false,wasby,gone:[]};rest();wasby.forEach((w,i)=>holes[i].visible=w);
+openMg({title:'',al:'Dunk!',bl:'Stop',a:()=>game&&game.over?bob():bite(),b:quit});$('mg').hidden=true;$('mgt').textContent='Apple bobbing';camOv=innerWidth>innerHeight?wide:view;snapCam();evText.style.whiteSpace='pre-line';
+say_(`Dunk when an apple is by ${HERO===ERI?'you':HERO.name}. A dark hole means wasby!`)}
+function bite(){const G0=game;if(!G0||G0.over||G0.dunk>0||G0.after>0||!G0.tries)return;G0.tries--;G0.dunk=.001;G0.bitten=false;G0.held=-1;say_('Splish...');sfx.jump()}
+cv.addEventListener('pointerdown',()=>{if(game&&mode==='mg')bite()});
+const angle=i=>game.spin+i*Math.PI*.4;
+function resolve(){const G0=game;G0.bitten=true;const i=ap.findIndex((a,i)=>!G0.gone[i]&&Math.abs(Math.atan2(Math.sin(angle(i)+Math.PI/2),Math.cos(angle(i)+Math.PI/2)))<.58);
+const q=at3(0,0,-RING*1.2);burst(q.x,1,q.z,0xbfe4f6,18,{spd:1.6,up:2.6,life:.6,sz:.8});ripple(q.x,.96,q.z,.8);
+if(i<0){say_('Splash! Only water.');sfx.hmph();return}G0.gone[i]=true;G0.held=i;sfx.pop();
+if(G0.wasby[i]){say_('Bzzz! A wasby apple!');bzz();sfx.hmph()}else{G0.got++;q4().apples++;say_('Crunch! A good one.');sfx.munch();save()}}
+function finish(){const G0=game;G0.over=true;button('Again','Done');if(G0.got>2)sfx.fanfare();
+caption(`${G0.got?`${G0.got} good apple${G0.got===1?'':'s'}!`:'Not one! Try again?'}\n${crumbly()?'Crumble apples are different: pick those from the tree in summer.':'Nothing beats an apple straight from the barrel.'}`)}
+const mouth=new T.Vector3();
+perFrame.push(dt=>{const G0=game;if(!G0){if(autumn())ap.forEach((a,i)=>{const t=now*.5+i*1.26;a.position.set(Math.cos(t)*.52,AY+Math.sin(now*3+i)*.05,Math.sin(t)*.52)});return}
+if(mode!=='mg'){stop();return}
+G0.spin+=dt*1.26;
+if(G0.dunk>0){G0.dunk+=dt*1.5;if(!G0.bitten&&G0.dunk>=.5)resolve();if(G0.dunk>=1){G0.dunk=0;if(G0.held>=0)G0.after=G0.wasby[G0.held]?1.4:.6;else if(!G0.tries)finish()}}
+/* lean in */
+const R0=reachOf(),k=Math.sin(Math.min(1,G0.dunk)*Math.PI),sting=G0.after>0&&G0.wasby[G0.held];
+const q=at3(0,0,-R0.back);HERO.g.position.set(q.x,groundAt(q.x,q.z,0),q.z);HERO.g.rotation.y=CYAW+(sting?Math.sin(now*22)*.16:0);HERO.b.position.y=0;HERO.b.rotation.x=R0.lean*k;
+if(HERO===GUS)GUS.shadow.position.set(q.x,groundAt(q.x,q.z,0)+.05,q.z);
+HERO.g.updateMatrixWorld(true);mouth.set(0,R0.h-.17,R0.d+.06);HERO.b.localToWorld(mouth);
+/* the apples go round, except the one in your teeth */
+ap.forEach((a,i)=>{if(i===G0.held){a.position.copy(mouth).sub(g.position).divideScalar(1.2);return}
+a.visible=!G0.gone[i];const w=rv(Math.cos(angle(i))*RING,Math.sin(angle(i))*RING);a.position.set(w.x,AY+Math.sin(now*3+i)*.04,w.z);a.rotation.set(.1,CYAW,0)});
+if(G0.after>0){G0.after-=dt;const a=ap[G0.held];if(!G0.wasby[G0.held])a.scale.setScalar(clamp(G0.after/.6,.01,1));
+if(G0.after<=0){a.visible=false;a.scale.setScalar(1);holes[G0.held].visible=false;G0.held=-1;if(!G0.tries)finish()}}
+/* wasps crawl out, have a look about and go back in; a bitten one comes after you */
+let n=0;G0.wasby.forEach((w,i)=>{if(!w)return;const W=wasps[n++],angry=i===G0.held,out=angry||!G0.gone[i]&&Math.sin(now*2.2+i*2)>-.3;W.g.visible=out;if(!out)return;W.flap();
+if(angry){const t=now*9;W.g.position.set(mouth.x+Math.cos(t)*.55,mouth.y+.35+Math.sin(t*1.7)*.2,mouth.z+Math.sin(t)*.55);W.g.rotation.y=-t}
+else{ap[i].getWorldPosition(W.g.position);W.g.position.x+=Math.sin(now*5+i)*.08;W.g.position.y+=.45+Math.sin(now*7+i)*.07;W.g.position.z+=Math.cos(now*4+i)*.08;W.g.rotation.y=CYAW+1.25+Math.sin(now*1.7+i)*.6}})});
+onSeason.push(()=>{if(game)quit()});
 spot({x:P.x,z:P.z+1.2,r:1.9,label:'Bob',on:here('autumn'),act:bob})}
 
 /* --- squirrels bury acorns and grow very round. One has a smart red jacket. --- */
@@ -7356,7 +7405,7 @@ function catClear(o){pushOut(o,99);const keep=(x,z,r)=>{const dx=o.x-x,dz=o.z-z,
 [GUS,MAG].forEach(k=>{if(k.g.visible)keep(k.x,k.z,.95)});if(fishG.visible)keep(FP.x,FP.z,1.15);return o}
 perFrame.push(dt=>{const s=cat.scene;
 if(s){cat.x=s.x;cat.z=s.z;cat.ang=s.ang;cat.walk=0;cat.on=false}
-else{if(!S.q.cat||!ERI.g.visible||(ERI!==HERO&&area!=='top')||area==='reef'||mode==='title'){catG.visible=false;cat.on=false;return}
+else{if(!S.q.cat||!ERI.g.visible||(ERI!==HERO&&area!=='top')||area==='reef'||mode==='title'||bobbing){catG.visible=false;cat.on=false;return}
 const hero=ERI===HERO,ex=hero?pl.x:ERI.x,ez=hero?pl.z:ERI.z,moving=hero?Math.hypot(pl.vx,pl.vz)>.6:(ERI.mv||0)>0;
 let tx,tz;if(moving){tx=ex-Math.sin(ERI.ang)*.95;tz=ez-Math.cos(ERI.ang)*.95}else{const q=rvA(ex,ez,.82,.3);tx=q.x;tz=q.z}
 ({x:tx,z:tz}=catClear({x:tx,z:tz}));
