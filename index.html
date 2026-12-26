@@ -1233,6 +1233,127 @@ function dressKid(k,F){const girl=k.girl,skin=0xf7d6bc,worn=[];
  for(const g of worn){shad(g);weld(g)}
  k.worn=worn}
 
+/* ===== Gus's hats: one built-up model each =====
+   The journal and the stall show pictures of these very models (see drawHat). Each keeps the height, width and
+   seat of the hat it replaced, so his ears still fit it (see EARS in actors.js). All are welded into a piece or
+   two, so detail here costs the phone very little. */
+const VC=o=>L(0xffffff,Object.assign({vertexColors:true,side:T.DoubleSide},o||{}));
+/* A shape turned on a lathe. prof is [radius, height, colour] from the underside round to the top; a point given
+   twice with two colours makes a crisp edge. o.a0/a1 turn only part of the way, o.twist winds it as it rises, and
+   o.warp(x,y,z,angle,i) moves each point. */
+function turnedGeo(prof,o={}){const full=o.a0===undefined,a0=o.a0||0,a1=full?Math.PI*2:o.a1,n=o.seg||48,cols=full?n:n+1,pos=[],col=[],idx=[],C=new T.Color();
+prof.forEach(([r,y,c],i)=>{for(let j=0;j<cols;j++){const a=a0+(a1-a0)*j/n,t=a+(o.twist||0)*y;let p=[Math.sin(t)*r,y,Math.cos(t)*r];if(o.warp)p=o.warp(...p,t,i);
+pos.push(...p);C.set(o.col?o.col(c,t,i):c);col.push(C.r,C.g,C.b)}});
+for(let i=0;i<prof.length-1;i++)for(let j=0;j<n;j++){const a=i*cols+j,b=i*cols+(j+1)%cols,d=a+cols,e=b+cols;idx.push(a,b,d,b,e,d)}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g}
+const shade=(c,k)=>new T.Color(c).multiplyScalar(k).getHex();
+/* a flat shape with a little thickness, facing +z: star or crescent */
+function starGeo(r,d=.014,n=5,inner=.45){const s=new T.Shape();for(let i=0;i<=n*2;i++){const a=i/(n*2)*Math.PI*2+Math.PI/2,q=i%2?r*inner:r;s[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false})}
+function moonGeo(r,d=.014){const s=new T.Shape();s.absarc(0,0,r,.6,Math.PI*2-.6,false);s.absarc(r*.55,0,r*.72,Math.PI*2-1,1,true);return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:10})}
+/* stand a flat thing on a turned surface, looking outwards at angle a */
+function pin(h,geo,mat,a,r,y,lean=0){const m=M(geo,mat);m.position.set(Math.sin(a)*r,y,Math.cos(a)*r);m.rotation.set(lean,a,0,'YXZ');h.add(m);return m}
+/* a fluffy ball of tufts */
+function pompom(r,c,n=42){const gs=[tint(Sph(r*.82,12,9),shade(c,.9))];for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,q=Math.sqrt(1-y*y),a=i*2.39996;gs.push(tint(new T.IcosahedronGeometry(r*.3,0).translate(Math.cos(a)*q*r*.86,y*r*.86,Math.sin(a)*q*r*.86),i%3?c:shade(c,.93)))}return merge(gs)}
+const tubeGeo=(pts,r,seg=16)=>new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),seg,r,7);
+const hoop=(r,t,y,c)=>tint(new T.TorusGeometry(r,t,6,48).rotateX(Math.PI/2).translate(0,y,0),c);
+/* plaited straw: rings of two tones, each a little proud of the next */
+const plait=(from,to,n,light,dark)=>{const out=[];for(let i=0;i<n;i++){const at=k=>[lerp(from[0],to[0],k),lerp(from[1],to[1],k)];
+out.push([...at(i/n),dark],[...at((i+.3)/n),light],[...at((i+1)/n),light])}return out};
+const weaveCol=(c,a)=>shade(c,1+.045*Math.sign(Math.sin(a*36)));
+
+const HAT_MODELS={
+/* a wide plaited sun hat with a wavy brim, a red ribbon with two tails and a daisy tucked in */
+straw(){const h=new T.Group(),s=0xf0d48c,d=0xd2a85c;h.position.set(0,.34,-.02);h.rotation.z=.1;
+const prof=[...plait([.37,-.03],[.66,-.045],4,shade(s,.92),shade(d,.9)),[.695,-.02,d],[.7,0,d],[.685,.022,s],...plait([.66,.035],[.45,.03],4,s,d),
+...plait([.445,.035],[.4,.31],5,s,d),[.36,.37,s],[.27,.4,d],[.25,.4,s],[.13,.385,s],[.001,.375,d]];
+const brim=(x,y,z)=>{const r=Math.hypot(x,z),k=clamp((r-.45)/.25,0,1),a=Math.atan2(x,z);return[x,y+k*k*(.04*Math.sin(a*3+.6)-.012),z]};
+h.add(M(turnedGeo(prof,{seg:72,warp:brim,col:weaveCol}),VC()));
+h.add(M(turnedGeo([[.446,.04,0xa84840],[.455,.05,0xd8645c],[.448,.135,0xd8645c],[.436,.145,0xa84840]],{seg:48}),VC()));
+for(const[dx,rz]of[[-.05,-.35],[.07,.28]]){const t=M(new T.BoxGeometry(.085,.3,.02),L(0xc9554e));t.position.set(dx-.12,-.01,-.555);t.rotation.set(.7,-.2,rz);h.add(t)}
+for(const q of[-1,1]){const b=M(Sph(.07,10,8),L(0xc9554e));b.position.set(-.12+q*.07,.09,-.44);b.scale.set(1.3,.75,.55);h.add(b)}
+const f=new T.Group();f.position.set(.38,.13,.27);f.rotation.set(-.25,.95,0,'YXZ');h.add(f);
+for(let i=0;i<9;i++){const a=i/9*Math.PI*2,p=M(Sph(.065,8,6),L(i%2?0xfff8f0:0xf6b8cc));p.position.set(Math.cos(a)*.085,Math.sin(a)*.085,.012);p.scale.set(1.5,.7,.35);p.rotation.z=a;f.add(p)}
+const c=M(Sph(.055,10,8),L(0xf4b420));c.scale.z=.6;c.position.z=.04;f.add(c);
+for(const[a,rz]of[[1.25,.5],[.65,-.6]]){const l=M(Sph(.075,8,6),L(0x6c9a44));l.scale.set(1.5,.6,.25);pin(h,l.geometry,l.material,a,.46,.09).scale.copy(l.scale);h.children[h.children.length-1].rotation.z=rz}
+return h},
+/* a ribbed knitted beanie with a turned-up cuff and a fat bobble */
+beanie(){const h=new T.Group(),red=0xd2524a,white=0xfbf6ee;h.position.y=.18;
+const rib=(k,n)=>(x,y,z,a)=>{const q=1+k*(Math.abs(Math.sin(a*n/2))-.6);return[x*q,y,z*q]};
+const prof=[];for(let i=0;i<=14;i++){const t=i/14*Math.PI/2;const c=i===8||i===9?white:red;prof.push([Math.max(.001,Math.cos(t)*.475),Math.sin(t)*.475,c])}
+h.add(M(turnedGeo(prof,{seg:120,warp:rib(.05,30),col:(c,a)=>shade(c,.86+.14*Math.abs(Math.sin(a*15)))}),VC()));
+h.add(M(turnedGeo([[.46,-.06,white],[.515,-.065,white],[.54,-.03,white],[.54,.05,white],[.515,.085,white],[.47,.09,white]],{seg:120,warp:rib(.045,30),col:(c,a)=>shade(c,.84+.16*Math.abs(Math.sin(a*15)))}),VC()));
+const p=M(pompom(.15,white),VC());p.position.y=.56;h.add(p);return h},
+/* a tall silk hat: a flared crown, a brim curled up at the sides, a red band with a brass buckle */
+top(){const h=new T.Group(),silk=0x342c40,sheen=0x54486a;h.position.y=.36;h.rotation.z=-.08;
+const prof=[[.3,-.028,silk],[.5,-.03,silk],[.55,-.014,silk],[.56,.008,sheen],[.545,.028,sheen],[.5,.03,silk],[.37,.028,silk],[.352,.06,silk],[.34,.24,silk],[.352,.42,silk],[.385,.57,silk],[.394,.6,sheen],[.375,.62,sheen],[.3,.628,silk],[.001,.635,silk]];
+const curl=(x,y,z)=>{const r=Math.hypot(x,z),k=clamp((r-.38)/.18,0,1);return[x,y+k*k*(.085*(x*x/(r*r||1))-.02),z]};
+h.add(M(turnedGeo(prof,{seg:48,warp:curl,col:(c,a)=>shade(c,1+.22*Math.pow(Math.max(0,Math.cos(a+.7)),12))}),VC()));
+h.add(M(turnedGeo([[.352,.055,0x8c2c28],[.368,.062,0xcc4c42],[.362,.175,0xcc4c42],[.345,.185,0x8c2c28]],{seg:48}),VC()));
+const gold=L(0xf2c25c);for(const[w,hh,x,y]of[[.15,.028,0,.065],[.15,.028,0,-.065],[.028,.15,-.065,0],[.028,.15,.065,0],[.012,.14,0,0]]){const b=M(new T.BoxGeometry(w,hh,.022),gold);b.position.set(x,.12+y,.371);h.add(b)}
+return h},
+/* an explorer's helmet: six stitched panels, a drooping peak all round, a leather band and a brass badge */
+pith(){const h=new T.Group(),k=0xcdb67c,dk=0x8c7648;h.position.y=.31;
+const prof=[[.44,-.02,dk],[.64,-.055,dk],[.69,-.05,dk],[.695,-.032,k],[.68,-.015,k],[.58,.012,k],[.49,.045,k],[.465,.06,k]];
+for(let i=1;i<=10;i++){const t=i/10*Math.PI/2;prof.push([Math.max(.001,Math.cos(t)*.465),.06+Math.sin(t)*.36,k])}
+const long=(x,y,z)=>{const r=Math.hypot(x,z),w=clamp((r-.47)/.22,0,1);return[x*(1-.02*w),y-w*.035*Math.max(0,-z/(r||1)),z*(1+.07*w)]};
+h.add(M(turnedGeo(prof,{seg:48,warp:long}),VC()));
+for(let i=0;i<6;i++){const a=i/6*Math.PI*2+Math.PI/6,pts=[];for(let j=0;j<=6;j++){const t=j/6*Math.PI/2;pts.push([Math.sin(a)*Math.cos(t)*.468,.065+Math.sin(t)*.362,Math.cos(a)*Math.cos(t)*.468])}h.add(M(tubeGeo(pts,.012,12),L(0xa89058)))}
+h.add(M(turnedGeo([[.468,.055,0x6a4a2a],[.482,.068,0x8a6038],[.472,.14,0x8a6038],[.455,.15,0x6a4a2a]],{seg:48}),VC()));
+const n=M(Sph(.055,10,8),L(dk));n.position.y=.425;n.scale.y=.6;h.add(n);
+pin(h,new T.CylinderGeometry(.075,.075,.025,16).rotateX(Math.PI/2),Ph(0xf2c25c,{shininess:90,specular:0xffffff}),0,.478,.115,-.2);
+pin(h,starGeo(.048),L(0x8a5a2a),0,.486,.115,-.2);return h},
+/* a soft puffy beret slouched to one side, on a leather rim, with its little stalk */
+beret(){const h=new T.Group(),p=0x955174,d=0x6e3656;h.position.set(.04,.41,0);h.rotation.z=-.22;
+const prof=[[.3,-.11,0x4a2a38],[.41,-.1,0x4a2a38],[.425,-.075,0x6a4030],[.415,-.05,0x6a4030],[.43,-.045,d],[.52,-.02,d],[.55,.035,p],[.52,.095,p],[.42,.14,p],[.28,.163,p],[.13,.17,p],[.001,.17,p]];
+const slouch=(x,y,z)=>{const r=Math.hypot(x,z),k=clamp((r-.4)/.15,0,1),side=x/(r||1);return[x*(1+.1*k*Math.max(0,side)),y-k*.05*Math.max(0,side),z]};
+h.add(M(turnedGeo(prof,{seg:56,warp:slouch}),VC()));
+for(let i=0;i<8;i++){const a=i/8*Math.PI*2,at=(r,y)=>[Math.sin(a)*r,y,Math.cos(a)*r];h.add(M(tubeGeo([at(.06,.172),at(.28,.166),at(.43,.14),at(.525,.094)],.006,8),L(0x7e4262)))}
+h.add(M(tubeGeo([[0,.16,0],[0,.215,0],[.025,.255,0],[.065,.265,0]],.024,8),L(d)));return h},
+/* a school cap in four colours with a button, a peak and a twirling propeller */
+prop(A){const h=new T.Group(),cs=[0xe05050,0xf2c25c,0x4a78d4,0x3f9a5c,0xf2c25c,0x4a78d4];h.position.y=.2;
+const dome=[];for(let i=0;i<=10;i++){const t=i/10*Math.PI/2;dome.push([Math.max(.02,Math.cos(t)*.485),Math.sin(t)*.47,0xffffff])}
+const sector=Math.PI*2/6;for(let i=0;i<6;i++){h.add(M(turnedGeo(dome,{a0:i*sector,a1:(i+1)*sector,seg:8,col:()=>cs[i]}),VC()));
+const pts=dome.map(([r,y])=>[Math.sin(i*sector)*(r+.004),y+.004,Math.cos(i*sector)*(r+.004)]);h.add(M(tubeGeo(pts,.008,12),L(0x3a2a22)))}
+h.add(M(hoop(.485,.026,.012,0x4a2e20),VC()));
+h.add(M(turnedGeo([[.47,.02,0x2f58a8],[.73,-.005,0x2f58a8],[.75,.012,0x6a98ec],[.73,.028,0x4a78d4],[.47,.05,0x4a78d4]],{a0:-.95,a1:.95,seg:20,warp:(x,y,z,a,i)=>{const e=1-Math.pow(Math.abs(a)/.95,4),r=Math.hypot(x,z),q=.47+(r-.47)*Math.max(.04,e);return[x/r*q,y,z/r*q]}}),VC()));
+const b=M(Sph(.07,12,8),L(0xe05050));b.position.y=.475;b.scale.y=.7;h.add(b);
+const pr=new T.Group();pr.position.y=.6;const ax=M(new T.CylinderGeometry(.022,.022,.13,8),L(0x9a9aa4));ax.position.y=-.06;pr.add(ax);
+[0xf2c25c,0xe05050,0x4a78d4].forEach((c,i)=>{const arm=new T.Group();arm.rotation.y=i/3*Math.PI*2;const bl=M(Sph(.17,14,8),L(c));bl.position.x=.21;bl.scale.set(1.25,.1,.44);bl.rotation.x=.45;arm.add(bl);pr.add(arm)});
+const nut=M(Sph(.045,10,8),Ph(0xf2c25c,{shininess:90}));nut.position.y=.02;pr.add(nut);h.add(pr);if(A)A.prop=pr;return h},
+/* a tall crooked wizard's hat with a wavy brim, a buckled band, gold stars and a moon */
+wizard(){const h=new T.Group(),b=0x4f5cbc,d=0x37408e;h.position.y=.32;h.rotation.z=-.1;
+const prof=[[.4,-.028,d],[.62,-.035,d],[.66,-.018,d],[.665,.004,0x7884dc],[.645,.022,b],[.5,.032,b],[.45,.045,b]];
+const R_=y=>.445*Math.pow(1-clamp((y-.04)/1.18,0,1),1.05)+.004;for(let i=0;i<=20;i++){const y=.05+i/20*1.17;prof.push([R_(y),y,b])}
+const bend=y=>{const k=clamp((y-.55)/.67,0,1);return[k*k*.3,-k*k*k*.2,-k*k*.08]};
+const warp=(x,y,z,a)=>{const r=Math.hypot(x,z),w=clamp((r-.46)/.2,0,1),[dx,dy,dz]=bend(y),crease=y>.42&&y<.75?Math.max(0,Math.sin((y-.42)*19))*.022*Math.max(0,Math.cos(a-1.4)):0;
+return[x*(1-crease/(r||1)*2)+dx,y+dy+w*w*.045*Math.sin(a*3-.5),z+dz]};
+h.add(M(turnedGeo(prof,{seg:56,warp}),VC()));
+h.add(M(turnedGeo([[.448,.052,0x8a6a2a],[.458,.062,0xe0b04c],[.41,.16,0xe0b04c],[.392,.168,0x8a6a2a]],{seg:56}),VC()));
+const gold=B(0xffe27a);for(const[a,y,s]of[[.45,.34,.085],[-.75,.5,.06],[.9,.68,.052],[-.3,.82,.045],[2.4,.4,.07],[-2.2,.62,.06]]){const[dx,dy,dz]=bend(y),m=pin(h,starGeo(s),gold,a,R_(y)+.004,y,-.34);m.position.x+=dx;m.position.y+=dy;m.position.z+=dz}
+pin(h,moonGeo(.085),gold,-.3,R_(.46)+.004,.46,-.34);
+for(const[w,hh,x,y]of[[.14,.026,0,.06],[.14,.026,0,-.06],[.026,.14,-.058,0],[.026,.14,.058,0]]){const q=M(new T.BoxGeometry(w,hh,.022),L(0xfbf2d0));q.position.set(x,.108+y,.438);q.rotation.x=-.34;h.add(q)}
+const t=M(starGeo(.075,.03),B(0xffe27a)),[dx,dy,dz]=bend(1.22);t.position.set(dx,1.22+dy,dz-.015);h.add(t);return h},
+/* a party cone wound with stripes, with a frill round the bottom and a fluffy top */
+party(){const h=new T.Group(),cs=[0xf2c25c,0xe8667a,0xf2c25c,0x5a86dc];h.position.set(-.02,.455,0);h.rotation.z=.16;
+const cone=[];for(let i=0;i<=12;i++){const t=i/12;cone.push([Math.max(.006,.23*(1-t)),t*.64,0xffffff])}
+const sector=Math.PI*2/8;for(let i=0;i<8;i++)h.add(M(turnedGeo(cone,{a0:i*sector,a1:(i+1)*sector,seg:5,twist:4.2,col:()=>cs[i%4]}),VC()));
+for(let i=0;i<12;i++){const y=.07+(i%5)*.095,a=i*2.39996,d=M(Sph(.021,8,6),L(0xfff6e6));d.position.set(Math.sin(a)*.228*(1-y/.64),y,Math.cos(a)*.228*(1-y/.64));h.add(d)}
+h.add(M(turnedGeo([[.2,-.012,0x3f9a5c],[.285,-.02,0x5cc07c],[.265,.022,0x5cc07c],[.222,.04,0x3f9a5c]],{seg:96,warp:(x,y,z,a)=>{const k=1+.11*Math.abs(Math.sin(a*7)),r=Math.hypot(x,z),q=r>.23?k:1;return[x*q,y,z*q]}}),VC()));
+const p=M(pompom(.09,0xfff6e6,28),VC());p.position.y=.66;h.add(p);return h},
+/* a gold crown: curved points with balls, chased rims, jewels in settings and a red velvet cap */
+crown(){const h=new T.Group(),gold=Ph(0xf2c25c,{shininess:120,specular:0xffffff,emissive:0x664400,emissiveIntensity:.3,side:T.DoubleSide});h.position.y=.54;
+const n=96,pts=6,pos=[],idx=[];for(let j=0;j<=n;j++){const a=j/n*Math.PI*2,u=(a*pts/(Math.PI*2))%1,peak=.1+.19*Math.pow(1-Math.abs(u*2-1),1.7);
+for(const[r,y]of[[.275,-.115],[.3,.04],[.3+(peak-.1)*.22,peak]])pos.push(Math.sin(a)*r,y,Math.cos(a)*r);
+if(j<n){const q=j*3;for(let i=0;i<2;i++)idx.push(q+i,q+i+3,q+i+1,q+i+3,q+i+4,q+i+1)}}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();h.add(M(g,gold));
+for(const[r,t,y]of[[.278,.026,-.11],[.296,.014,.02]]){const m=M(new T.TorusGeometry(r,t,8,48),gold);m.rotation.x=Math.PI/2;m.position.y=y;h.add(m)}
+for(let i=0;i<pts;i++){const a=(i+.5)/pts*Math.PI*2,b=M(Sph(.045,10,8),gold);b.position.set(Math.sin(a)*.342,.315,Math.cos(a)*.342);h.add(b)}
+for(let i=0;i<pts;i++){const c=[0xe0344c,0x3a68d4,0x2f9a5c][i%3],a=i/pts*Math.PI*2,j=M(new T.OctahedronGeometry(.062,0),Ph(c,{shininess:120,specular:0xffffff,flatShading:true,emissive:shade(c,.25)}));
+j.position.set(Math.sin(a)*.296,-.046,Math.cos(a)*.296);j.rotation.y=a;j.scale.set(.85,1.05,.55);h.add(j);pin(h,new T.TorusGeometry(.055,.011,6,14),gold,a,.3,-.046);
+const s=M(Sph(.022,8,6),L(0xfff8ee));s.position.set(Math.sin(a+Math.PI/pts)*.305,-.046,Math.cos(a+Math.PI/pts)*.305);h.add(s)}
+h.add(M(turnedGeo([[.268,-.09,0x9a2038],[.262,.04,0xb82c48],[.22,.13,0xc23450],[.12,.19,0xc23450],[.001,.2,0xc23450]],{seg:48,warp:(x,y,z,a)=>{const k=1+.05*Math.abs(Math.sin(a*3))*clamp(y/.2,0,1);return[x*k,y,z*k]}}),VC()));
+const k=M(Sph(.05,10,8),gold);k.position.y=.22;h.add(k);return h}};
+
 /* ===== actors ===== */
 const furM=L(0xb67d4e),furL=L(0xc8925e),creamM=L(0xf4dfc0),eyeM=Ph(0x2a1c16,{shininess:100,specular:0xffffff});
 const HAT_LIST=[{id:'party',n:'Party Hat',p:25,d:'For celebrating. Who else likes a party?'},{id:'beret',n:'Beret',p:40,d:'Very artistic. When did you last look at a view?'},{id:'pith',n:'Explorer Helmet',p:60,d:'Great-Uncle Digby swore it used to hum.'},{id:'prop',n:'Propeller Cap',p:80,d:'It spins when you run. Only when you run?'},{id:'top',n:'Top Hat',p:120,d:'For serious negotiations.'},{id:'wizard',n:'Wizard Hat',p:150,d:'Pointy. It has opinions about tomorrow.'},{id:'crown',n:'Bargain Crown',p:300,d:'For the king of haggling.'},{id:'bee',n:"Beekeeper's Hat",p:100,d:'Someone small and stripy might approve.'}];
@@ -1294,16 +1415,7 @@ for(const s of[-1,1])for(const[y,end,tip]of[[-.075,-.05,.6],[-.125,-.17,.57]]){c
 stroke([from,V(s*.4,lerp(y,end,.35)+.02,from.z+.02),V(s*tip,end,from.z-.06)],.0048,whM)}
 for(const s of[-1,1]){const pk=new T.Group(),ei=add(pk,Sph(.066,10,8),L(0xe9a49a),s*.35,.35,.072);ei.scale.z=.4;head.add(pk);pinks.push(pk)}
 A.hats={};const hatAdd=(id,o)=>{o.visible=false;head.add(o);A.hats[id]=o};
-{const h=new T.Group();h.position.set(0,.34,-.02);h.rotation.z=.1;h.add(M(new T.CylinderGeometry(.68,.68,.07,24),L(0xecd08a)));const cr=M(new T.CylinderGeometry(.39,.44,.36,18),L(0xecd08a));cr.position.y=.19;h.add(cr);const bd=M(new T.CylinderGeometry(.445,.45,.1,18),L(0xc9675e));bd.position.y=.07;h.add(bd);const hf=M(Sph(.11,10,8),L(0xe9a0bd));hf.position.set(.4,.14,.19);h.add(hf);hatAdd('straw',h)}
-{const h=new T.Group();h.position.y=.18;h.add(M(new T.SphereGeometry(.47,20,12,0,Math.PI*2,0,Math.PI*.5),L(0xcf5148)));const bb=M(new T.CylinderGeometry(.5,.5,.14,24),L(0xfbf8f2));bb.position.y=.02;h.add(bb);const pp=M(Sph(.14,12,8),L(0xfbf8f2));pp.position.y=.5;h.add(pp);hatAdd('beanie',h)}
-{const h=new T.Group(),bl=L(0x2a2430);h.position.y=.36;h.add(M(new T.CylinderGeometry(.52,.52,.05,24),bl));const c=M(new T.CylinderGeometry(.36,.36,.6,20),bl);c.position.y=.3;h.add(c);const bd=M(new T.CylinderGeometry(.365,.365,.1,20),L(0xc4523f));bd.position.y=.08;h.add(bd);h.rotation.z=-.08;hatAdd('top',h)}
-{const h=new T.Group(),k=L(0xd8c89a);h.position.y=.31;const d=M(new T.SphereGeometry(.46,20,12,0,Math.PI*2,0,Math.PI*.5),k);d.scale.y=.88;h.add(d);const br=M(new T.CylinderGeometry(.68,.68,.04,24),k);br.position.y=.02;h.add(br);const bd=M(new T.CylinderGeometry(.462,.465,.08,20),L(0x8a6a44));bd.position.y=.06;h.add(bd);hatAdd('pith',h)}
-{const h=new T.Group();h.position.set(.04,.41,0);h.rotation.z=-.22;const d=M(Sph(.47,20,12),L(0x8a4a6a));d.scale.y=.32;h.add(d);const st=M(new T.CylinderGeometry(.03,.03,.1,6),L(0x8a4a6a));st.position.y=.17;h.add(st);hatAdd('beret',h)}
-{const h=new T.Group();h.position.y=.2;const sT=ctex(64,16,c=>{['#e05050','#f2c25c','#4a78d4','#3f9a5c'].forEach((col,i)=>{c.fillStyle=col;c.fillRect(i*16,0,16,16)})});h.add(M(new T.SphereGeometry(.48,20,12,0,Math.PI*2,0,Math.PI*.5),L(0xffffff,{map:sT})));const vis=M(new T.CylinderGeometry(.3,.3,.03,16,1,false,0,Math.PI),L(0x4a78d4));vis.position.set(0,.02,.32);vis.rotation.y=-Math.PI/2;h.add(vis);
-const pr=new T.Group();pr.position.y=.56;const bl=M(new T.BoxGeometry(.7,.02,.1),L(0xf2c25c));pr.add(bl);const bl2=bl.clone();bl2.rotation.y=Math.PI/2;pr.add(bl2);const ax=M(new T.CylinderGeometry(.025,.025,.12,6),L(0x888888));ax.position.y=-.06;pr.add(ax);h.add(pr);A.prop=pr;hatAdd('prop',h)}
-{const h=new T.Group(),bl=L(0x4a5ab0);h.position.y=.32;h.add(M(new T.CylinderGeometry(.64,.64,.04,24),bl));const c=M(new T.ConeGeometry(.45,1.14,20),bl);c.position.y=.57;h.add(c);for(let i=0;i<6;i++){const s=M(new T.OctahedronGeometry(.05,0),B(0xffe080));const y=.2+i*.12,r=.45*(1-y/1.14)+.008;s.position.set(Math.cos(i*1.1)*r,y,Math.sin(i*1.1)*r);h.add(s)}h.rotation.z=-.1;hatAdd('wizard',h)}
-{const h=new T.Group();h.position.set(-.02,.455,0);h.rotation.z=.16;const t=stripeT(['#f2c25c','#e8845f','#6f94d6']);const c=M(new T.ConeGeometry(.21,.62,20),L(0xffffff,{map:t}));c.position.y=.31;h.add(c);const pp=M(Sph(.08,10,8),L(0xfff6e6));pp.position.y=.64;h.add(pp);hatAdd('party',h)}
-{const h=new T.Group(),gold=Ph(0xf2c25c,{shininess:120,specular:0xffffff,emissive:0x664400,emissiveIntensity:.3});h.position.y=.54;const c=M(new T.CylinderGeometry(.3,.275,.22,20,1,true),gold);c.material.side=T.DoubleSide;h.add(c);for(let i=0;i<6;i++){const a=i/6*Math.PI*2,p=M(new T.ConeGeometry(.07,.18,6),gold);p.position.set(Math.cos(a)*.29,.19,Math.sin(a)*.29);h.add(p);const gm=M(Sph(.045,8,6),Ph([0xe04050,0x4a78d4,0x3f9a5c][i%3],{shininess:120,specular:0xffffff}));gm.position.set(Math.cos(a)*.295,0,Math.sin(a)*.295);h.add(gm)}hatAdd('crown',h)}
+for(const id of['straw','beanie','top','pith','beret','prop','wizard','party','crown'])hatAdd(id,HAT_MODELS[id](A));
 const scarf=wi(M(new T.TorusGeometry(.44,.11,10,24),L(0x4f8a62)));scarf.rotation.x=Math.PI/2;scarf.position.y=1.05;b.add(scarf);
 const stail=wi(M(new T.BoxGeometry(.18,.45,.08),L(0x4f8a62)));stail.position.set(.22,.82,.42);stail.rotation.z=.2;b.add(stail);A.stail=stail;
 A.arms=[];A.feet=[];
@@ -1719,11 +1831,16 @@ ghost(){const c=(u)=>mix(0xa8ffd0,0xfaffff,u*1.6),w=(az,up,len,wid)=>petal(len,w
 const tail=(sg)=>{const pts=[[sg*.04,-.08,.04],[sg*.17,-.16,.07],[sg*.2,-.31,.08],[sg*.11,-.43,.08],[sg*.16,-.52,.08]];return stalk(pts,.022,0xd8ffe8)};
 return{hy:.74,face:1,head:[w(0,1.57,.3,.13),w(0,.35,.34,.1),w(0,2.79,.34,.1),w(0,-.5,.22,.09),w(0,3.64,.22,.09),petal(.18,.26,c,{shape:'broad',cup:.3}).rotateX(Math.PI/2).rotateZ(-Math.PI/2).translate(0,0,.05),...tail(1),...tail(-1),ball(.045,0xf8ffc0,0,0,.07,1,1)],
 stem:[...stalk([[0,0,0],[.09,.3,-.04],[-.06,.55,-.05],[0,.74,-.02]],.013,[1.8,2,2]),...ring(5,()=>merge(stalk([[0,.03,0],[.14,.06,0],[.27,.01,0]],.014,[2.4,2.2,2.2])))]}},
-/* autumn: tall velvety spires set with wide pale-pink cups, each with a plum-dark centre */
-mallow(){const bloom=(x,y,z,s,l)=>place([...ring(5,i=>petal(.21,.19,(u)=>u<.3?0x8a1860:mix(0xf0609c,0xffc4e0,(u-.3)*1.5),{shape:'heart',cup:.3,lift:.06+i%2*.02,nu:5}).translate(.02,i%2*.01,0)),...stalk([[0,0,0],[0,.11,0]],.014,0xf8d0e8),ball(.032,0xfff0c0,0,.12,0,1,1)],x,y,z,0,s);
-const spire=(x,h,z)=>stalk([[0,0,0],[x*.6,h*.55,z*.6],[x,h,z]],.02,LEAF);
-return{hy:.62,tilt:.7,face:1,head:[...bloom(0,.14,.03,1.2),...bloom(-.24,-.04,.05,.95),...bloom(.23,.0,.02,1),ball(.045,0xd05890,-.09,.27,-.03,1.3),ball(.035,0xd05890,.12,.25,-.03,1.3)],
-stem:[...spire(0,.74,0),...spire(-.23,.57,.04),...spire(.22,.6,.02),...[[.08,.3],[.2,2.5],[.3,4.4],[.42,1.2],[.5,3.5]].map(([y,a])=>leaf(.27,.2,PALE,0,y,0,a,.35,{shape:'heart',tooth:.02}))]}},
+/* autumn: tall velvety spires set with wide pale-pink cups: five veined, notched petals round a column of pollen */
+mallow(){const vein=(u,v)=>u<.24?0x8a1456:Math.abs(v)<.08&&u<.8?0xc23c80:Math.abs(Math.abs(v)-.45)<.09&&u<.62?0xd0508e:mix(0xe8609e,0xffd0e6,(u-.24)*1.35);
+const bloom=(x,y,z,s,turn=0)=>place([...ring(5,i=>petal(.23,.2,vein,{shape:'heart',cup:.34,lift:.075,curl:-.012,frill:.006,nu:8}).translate(.018,i%2*.012,0),turn),
+...ring(5,()=>petal(.1,.05,0x6a8a4a,{shape:'point',lift:.01,nu:3}).translate(.01,-.03,0),turn+.5),
+...stalk([[0,0,0],[.008,.075,0],[0,.14,0]],.016,0xfbe4f2),...ring(7,i=>ball(.016,i%2?0xfff4c8:0xf8e0a0,.03,.06+i%3*.022,0)),...ring(5,()=>ball(.012,0x9a2466,.03,.155,0),.3),...stalk([[0,.13,0],[.028,.155,0]],.005,0xfbe4f2)],x,y,z,0,s);
+const bud=(x,y,z,s)=>[ball(.04*s,0xd05890,x,y+.012,z,1.45),...ring(5,()=>petal(.075*s,.045*s,0x7a9450,{shape:'point',cup:.6,nu:3}).rotateZ(1.2).translate(.024*s,-.035*s,0)).map(g=>g.translate(x,y,z))];
+const spire=(x,h,z)=>stalk([[0,0,0],[x*.6,h*.55,z*.6],[x,h,z]],.022,LEAF);
+return{hy:.62,tilt:.72,face:1,head:[...bloom(0,.15,.05,1.22,.1),...bloom(-.27,-.05,.04,.98,.45),...bloom(.26,.0,.02,1.04,.8),...bud(-.11,.31,-.04,1.15),...bud(.13,.28,-.04,.95),...bud(.05,.38,-.06,.75)],
+stem:[...spire(0,.74,0),...spire(-.23,.57,.04),...spire(.22,.6,.02),...[[.08,.3],[.2,2.5],[.3,4.4],[.42,1.2],[.5,3.5]].flatMap(([y,a],i)=>[leaf(.29-i*.018,.22-i*.014,i%2?[1.05,1.02,1.15]:[1.3,1.26,1.3],0,y,0,a,.32,{shape:'heart',tooth:.028,nu:7,frill:.012}),
+ ...stalk([[0,y,0],[Math.cos(a)*.2,y+.075,-Math.sin(a)*.2]],.007,[1.7,1.6,1.6])])]}},
 /* summer: a sheaf of thin grey stalks, each topped with a stacked spike of violet-blue */
 lavender(){const head=[];[[-.24,.5,.02],[-.11,.66,-.06],[.02,.76,.02],[.13,.62,.06],[.25,.52,-.02],[0,.54,.12]].forEach(([x,y,z],k)=>{head.push(...stalk([[x*.15,-.1,z*.15],[x,y,z]],.009,0x8aa078));
 for(let j=0;j<6;j++){const t=1-j*.07,px=x*(.15+.85*t),py=-.1+(y+.1)*t,pz=z*(.15+.85*t);for(let i=0;i<3;i++){const a=i*2.1+j+k;head.push(ball(.028,j===0?0xb8a8ff:(i+j)%2?0x6a58d8:0x8a70f0,px+Math.cos(a)*.028,py,pz+Math.sin(a)*.028,1.35))}}});
@@ -1735,15 +1852,33 @@ for(let i=0;i<34;i++){const a=i*2.4,r=.205*Math.sqrt((i+.5)/34);head.push(ball(.
 return{hy:1.5,tilt:1.15,face:1,head,stem:[...stem(1.5,.06),...[[.24,0],[.46,3.1],[.7,.4],[.94,2.8],[1.14,.1]].map(([y,a])=>leaf(.46-y*.1,.3-y*.07,LEAF,0,y,0,a,.2,{shape:'heart',curl:-.14}))]}}
 ,
 /* seaweeds: a clump of banded fans, a little stand of green parasols, and feathery pink tufts */
-padina(){/* each fan is a stack of arcs, pale and brown in turn, leaning back so you see its face */
-const fan=(x,z,s,yaw,lean)=>[[0,.13,0x7a5a28],[.13,.22,0xf6e8b0],[.22,.3,0xa87830],[.3,.39,0xfff4c8],[.39,.45,0xb88c40],[.45,.5,0xfffbe4]].map(([r0,r1,c])=>paint(new T.RingGeometry(r0,r1,14,1,Math.PI*.14,Math.PI*.72),c).rotateX(-lean).rotateY(yaw).scale(s,s,s).translate(x,0,z));
-return{hy:.06,face:1,head:[...fan(0,-.16,1.25,0,.35),...fan(-.27,.04,.95,.35,.6),...fan(.27,.05,1,-.3,.55),...fan(.02,.2,.8,.05,.85)],stem:stem(.08,.05,PALE)}},
-wineglass(){const head=[];[[0,.62,0,1.15],[-.24,.44,.08,.95],[.23,.5,.04,1],[.07,.34,.22,.8],[-.1,.3,-.18,.75]].forEach(([x,y,z,s])=>{head.push(...stalk([[x*.3,0,z*.3],[x,y,z]],.018,0xf4fff4));
-head.push(paint(new T.CylinderGeometry(.17*s,.03*s,.07*s,14),0x62e0a4).translate(x,y+.02,z),...ring(10,()=>ball(.022*s,0x5ac8a0,.15*s,.04*s,0,.6)).map(g=>g.translate(x,y,z)),ball(.03*s,0x3a9a78,x,y+.06*s,z,.6))});
-return{hy:.05,head,stem:stem(.05,.06,PALE)}},
-harpoon(){const head=[];[[0,.85,0],[-.3,.6,.1],[.32,.68,-.05],[.1,.45,.28],[-.14,.5,-.26]].forEach(([x,y,z],n)=>{head.push(...stalk([[0,0,0],[x*.5,y*.6,z*.5],[x,y,z]],.022,0xb82a60));
-for(let i=2;i<11;i++){const t=i/10,px=x*t,py=y*t,pz=z*t;for(const s of[-1,1])head.push(ball(.04+t*.015,i%3?0xff5a98:0xffb0cc,px+s*.07*(1.2-t*.6),py+.02,pz,.8))}head.push(ball(.06,0xffb0cc,x,y+.03,z))});
-return{hy:.05,head,stem:stem(.05,.06,DARK)}}
+padina(){/* each fan is one curved sheet, ruffled and striped, its pale rim rolled over, leaning back to show its face */
+const fan=(x,z,s,yaw,lean,ph)=>{const nr=24,na=34,pos=[],col=[],idx=[],C=new T.Color(),R0=.5;
+for(let i=0;i<=nr;i++){const u=i/nr;for(let j=0;j<=na;j++){const v=j/na,a=Math.PI*(.11+.78*v),edge=1+.045*Math.sin(v*19+ph)+.025*Math.sin(v*43+ph*2),r=u*R0*edge,
+ roll=Math.max(0,u-.88)*1.6,zz=.11*(1-Math.sin(Math.PI*v))*u-.055*u*u+Math.sin(v*16+ph)*.022*u+roll*roll*1.6;
+ pos.push(Math.cos(a)*r,Math.sin(a)*r-roll*.12,zz);
+ const band=Math.floor(u*9.5+Math.sin(v*11+ph)*.18),base=u>.93?0xfffaf0:u<.12?0x6a4a20:[0xb8863c,0xf4dea4,0x9a6e2c,0xe8c878][((band%4)+4)%4];
+ C.set(base);if(u<.93&&u>.12&&Math.floor(v*na)%3===0)C.multiplyScalar(.86);col.push(C.r,C.g,C.b)}}
+for(let i=0;i<nr;i++)for(let j=0;j<na;j++){const a=i*(na+1)+j,b=a+na+1;idx.push(a,b,a+1,a+1,b,b+1)}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+return g.rotateX(-lean).rotateY(yaw).scale(s,s,s).translate(x,.02,z)};
+return{hy:.06,face:1,head:[fan(-.04,-.17,1.3,.05,.3,0),fan(-.31,.04,.95,.5,.5,2),fan(.31,.02,1.04,-.45,.48,4),fan(.04,.2,.78,.08,.72,1)],stem:[...stem(.08,.055,PALE),ball(.11,[1.3,1,.7],0,.01,0,.5,1)]}},
+wineglass(){const head=[];/* each cup is a fluted parasol of many fused spokes on a thread of a stalk, tipped to show its face */
+const cup=(s)=>{const n=44,rows=[[.012,-.075,0x3a9a78],[.04,-.05,0x4ab48a],[.1,-.012,0x6cd4a8],[.165,.018,0x8ae8bc],[.182,.026,0xe4fff0]],pos=[],col=[],idx=[],C=new T.Color();
+rows.forEach(([r,y,c],i)=>{for(let j=0;j<n;j++){const a=j/n*Math.PI*2,rib=j%2,q=r*(i===4&&rib?1.07:1);pos.push(Math.cos(a)*q*s,(y+(rib?.011:-.004)*(i/4))*s,Math.sin(a)*q*s);C.set(c);if(rib&&i<4)C.multiplyScalar(.78);col.push(C.r,C.g,C.b)}});
+for(let i=0;i<rows.length-1;i++)for(let j=0;j<n;j++){const a=i*n+j,b=i*n+(j+1)%n;idx.push(a,a+n,b,b,a+n,b+n)}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g};
+[[0,.66,0,1.2,0,.55],[-.27,.47,.08,1,.32,.6],[.27,.54,.03,1.08,-.3,.5],[.1,.33,.22,.88,-.18,.75],[-.13,.27,-.06,.72,.4,.6]].forEach(([x,y,z,s,rz,rx])=>{head.push(...stalk([[x*.15,0,z*.15],[x*.6,y*.55,z*.7],[x,y-.05*s,z]],.016,0xc8eccc));
+head.push(...[cup(s),...ring(8,()=>ball(.011*s,0x2a7a5c,.045*s,.0,0)),ball(.03*s,0x2a8a68,0,-.022*s,0,.7)].map(g=>g.rotateX(rx).rotateZ(rz).translate(x,y,z)))});
+return{hy:.05,head,stem:[...stem(.05,.06,PALE),ball(.1,[1.1,1.1,1.1],0,0,0,.45,1)]}},
+harpoon(){const head=[];/* soft plumes made of fine threads, and the bare barbed runners it is named for */
+const thread=(px,py,pz,dx,dy,dz,len,c)=>{const g=petal(len,.026,(u)=>mix(c,0xffc4da,u),{shape:'point',nu:3});g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(1,0,0),new T.Vector3(dx,dy,dz).normalize())));return g.translate(px,py,pz)};
+[[0,.9,0],[-.33,.66,.08],[.35,.72,-.04],[.14,.5,.27],[-.17,.54,-.2]].forEach(([x,y,z],n)=>{head.push(...stalk([[0,0,0],[x*.4,y*.55,z*.4],[x,y,z]],.018,0xa81e54));
+for(let i=1;i<=13;i++){const t=.12+i/13*.88,k=t<.55?t/.55:1,px=x*(.4*k+.6*t*t),py=y*t,pz=z*(.4*k+.6*t*t),len=.19*(1.08-t)+.055;
+ for(let j=0;j<6;j++){const a=j*1.047+i*.7+n;head.push(thread(px,py,pz,Math.cos(a),.55,Math.sin(a),len,(i+j)%3?0xf0407e:0xd42a68))}}
+ head.push(ball(.03,0xffc4da,x,y+.01,z))});
+for(const s of[-1,1]){head.push(...stalk([[0,.08,0],[s*.26,.24,.08],[s*.45,.22,.1]],.012,0xc83a6c));for(const [t,u] of [[.3,.23],[.37,.232],[.45,.22]])head.push(...stalk([[s*t,u,.1],[s*(t-.05),u-.06,.11]],.008,0xd85a86))}
+return{hy:.05,head,stem:[...stem(.05,.06,DARK),ball(.09,DARK,0,0,0,.5,1)]}}
 };
 function ring3(f,len,wid,c,y){return[0,2.1,4.2].flatMap(a=>[-.5,0,.5].map(d=>f(len-Math.abs(d)*.1,wid*.6,c,0,y,0,a+d,.35,{tooth:.04})))}
 
@@ -1755,19 +1890,28 @@ s.pm.emissive.setHex(s.col).multiplyScalar(.08)}
 /* Icons are pictures of the real models, so the journal always matches what grows outside.
    An unfound flower shows the same outline filled flat. */
 const iconCache={};
-function iconArt(s){if(iconCache[s.id])return iconCache[s.id];const N=256,sc=new T.Scene(),g=new T.Group(),hd=new T.Group();
-g.add(M(s.sg,L(0x4e7f3c,{vertexColors:true,side:T.DoubleSide})));hd.add(M(s.hg,s.pm));hd.position.y=s.hy;hd.rotation.x=s.tilt;g.add(hd);sc.add(g);
-sc.add(new T.HemisphereLight(0xfff4e0,0x8a8468,.95));const d=new T.DirectionalLight(0xffe8c8,.55);d.position.set(-2,3,4);sc.add(d);
-g.rotation.x=.42;sc.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g),c=bb.getCenter(new T.Vector3()),sz=bb.getSize(new T.Vector3()),h=Math.max(sz.x,sz.y)*.54;
-const cm=new T.OrthographicCamera(-h,h,h,-h,.1,20);cm.position.set(c.x,c.y,8);
-const rt=new T.WebGLRenderTarget(N,N),px=new Uint8Array(N*N*4),was=s.pm.emissive.getHex(),a=R.getClearAlpha();s.pm.emissive.setHex(s.col).multiplyScalar(.12);
-R.setClearAlpha(0);R.setRenderTarget(rt);R.clear();R.render(sc,cm);R.readRenderTargetPixels(rt,0,0,N,N,px);R.setRenderTarget(null);R.setClearAlpha(a);rt.dispose();s.pm.emissive.setHex(was);
-const cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),im=x.createImageData(N,N);for(let y=0;y<N;y++)im.data.set(px.subarray((N-1-y)*N*4,(N-y)*N*4),y*N*4);x.putImageData(im,0,0);return iconCache[s.id]=cv}
-function drawIcon(cv,s,sil){const g=cv.getContext('2d'),W=cv.width,art=iconArt(s),m=W*.05,z=W-m*2;g.clearRect(0,0,W,W);
+/* a portrait of any model on a clear ground, framed to fit */
+function portrait3d(g,light=1){const N=256,sc=new T.Scene();sc.add(g);
+sc.add(new T.HemisphereLight(0xfff4e0,0x8a8468,.95*light));const d=new T.DirectionalLight(0xffe8c8,.55*light);d.position.set(-2,3,4);sc.add(d);
+sc.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g),c=bb.getCenter(new T.Vector3()),sz=bb.getSize(new T.Vector3()),h=Math.max(sz.x,sz.y)*.54;
+const cm=new T.OrthographicCamera(-h,h,h,-h,.1,40);cm.position.set(c.x,c.y,bb.max.z+8);
+const rt=new T.WebGLRenderTarget(N,N),px=new Uint8Array(N*N*4),a=R.getClearAlpha();
+R.setClearAlpha(0);R.setRenderTarget(rt);R.clear();R.render(sc,cm);R.readRenderTargetPixels(rt,0,0,N,N,px);R.setRenderTarget(null);R.setClearAlpha(a);rt.dispose();
+const cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),im=x.createImageData(N,N);for(let y=0;y<N;y++)im.data.set(px.subarray((N-1-y)*N*4,(N-y)*N*4),y*N*4);x.putImageData(im,0,0);return cv}
+/* paste a portrait into a journal picture, inked round the edge; sil fills it flat, glow puts a halo behind */
+function inked(cv,art,sil,glow){const g=cv.getContext('2d'),W=cv.width,m=W*.05,z=W-m*2;g.clearRect(0,0,W,W);
 const flat=c=>{const t=document.createElement('canvas');t.width=t.height=art.width;const x=t.getContext('2d');x.drawImage(art,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,t.width,t.height);return t};
-if(!sil&&s.glow){const r=g.createRadialGradient(W/2,W*.45,W*.05,W/2,W*.45,W*.48);r.addColorStop(0,hex(s.col)+'99');r.addColorStop(1,hex(s.col)+'00');g.fillStyle=r;g.fillRect(0,0,W,W)}
+if(!sil&&glow!==undefined){const r=g.createRadialGradient(W/2,W*.45,W*.05,W/2,W*.45,W*.48);r.addColorStop(0,hex(glow)+'99');r.addColorStop(1,hex(glow)+'00');g.fillStyle=r;g.fillRect(0,0,W,W)}
 const ink=flat(sil?'#5a4434':'#2a1810'),o=Math.max(1,W/70);for(let i=0;i<8;i++){const a=i*Math.PI/4;g.drawImage(ink,m+Math.cos(a)*o,m+Math.sin(a)*o,z,z)}
 g.drawImage(sil?ink:art,m,m,z,z)}
+/* anything else with a model: make() builds it, turned as it should be seen, the first time only. Broad plain
+   things take a softer light than petals, so their colour and shape are not washed out. */
+function drawModel(cv,key,make,sil,light=.84){inked(cv,iconCache[key]||(iconCache[key]=portrait3d(make(),light)),sil)}
+function iconArt(s){if(iconCache[s.id])return iconCache[s.id];const g=new T.Group(),hd=new T.Group();
+g.add(M(s.sg,L(0x4e7f3c,{vertexColors:true,side:T.DoubleSide})));hd.add(M(s.hg,s.pm));hd.position.y=s.hy;hd.rotation.x=s.tilt;g.add(hd);
+g.rotation.x=s.iconTilt===undefined?.42:s.iconTilt;const was=s.pm.emissive.getHex();s.pm.emissive.setHex(s.col).multiplyScalar(.12);
+const cv=portrait3d(g);s.pm.emissive.setHex(was);return iconCache[s.id]=cv}
+function drawIcon(cv,s,sil){inked(cv,iconArt(s),sil,s.glow?s.col:undefined)}
 
 /* ===== species ===== */
 const SP=[
@@ -1841,16 +1985,11 @@ const dynHab={};// event habitats, positioned at runtime
 ['puddle','rainbow','mist','stardrop','snowstar','harebell'].forEach(id=>{dynHab[id]=[]});
 const selHab=hab('selene',HILL.x+1.3,HILL.z-.9,()=>isNight()&&WX.type==='fullmoon');
 
-function drawHat(cv,id){const g=cv.getContext('2d'),W=cv.width;g.clearRect(0,0,W,W);g.save();g.scale(W/96,W/96);g.translate(48,56);g.lineJoin='round';g.strokeStyle='#3a241a';g.lineWidth=3;const P=f=>{g.fillStyle=f;g.fill();g.stroke()};
-switch(id){case 'party':g.beginPath();g.moveTo(-18,14);g.lineTo(0,-34);g.lineTo(18,14);g.closePath();P('#f2c25c');g.beginPath();g.arc(0,-36,6,0,7);P('#fff6e6');break;
-case 'beret':g.beginPath();g.ellipse(0,0,32,12,-.15,0,7);P('#8a4a6a');g.beginPath();g.rect(-2,-16,4,6);P('#8a4a6a');break;
-case 'pith':g.beginPath();g.ellipse(0,8,36,8,0,0,7);P('#d8c89a');g.beginPath();g.arc(0,6,24,Math.PI,0);g.closePath();P('#d8c89a');break;
-case 'prop':g.beginPath();g.arc(0,8,24,Math.PI,0);g.closePath();P('#e05050');g.beginPath();g.rect(-26,-24,52,5);P('#f2c25c');break;
-case 'top':g.beginPath();g.ellipse(0,12,32,7,0,0,7);P('#2a2430');g.beginPath();g.rect(-18,-30,36,42);P('#2a2430');g.beginPath();g.rect(-18,2,36,7);P('#c4523f');break;
-case 'wizard':g.beginPath();g.ellipse(0,12,34,7,0,0,7);P('#4a5ab0');g.beginPath();g.moveTo(-20,10);g.lineTo(6,-40);g.lineTo(20,10);g.closePath();P('#4a5ab0');g.fillStyle='#ffe080';g.fillRect(-4,-10,5,5);break;
-case 'crown':g.beginPath();g.moveTo(-24,12);g.lineTo(-24,-14);g.lineTo(-12,-2);g.lineTo(0,-22);g.lineTo(12,-2);g.lineTo(24,-14);g.lineTo(24,12);g.closePath();P('#f2c25c');g.beginPath();g.arc(0,2,4,0,7);P('#e04050');break;
-case 'straw':g.beginPath();g.ellipse(0,8,36,8,0,0,7);P('#ecd08a');g.beginPath();g.arc(0,6,20,Math.PI,0);g.closePath();P('#ecd08a');break}
-g.restore()}
+/* a hat's picture is a portrait of the very model he wears */
+const HAT_TURN={straw:[.42,-.5],beanie:[.3,0],top:[.3,-.35],pith:[.4,-.55],beret:[.55,-.2],prop:[.4,-.55],wizard:[.28,.1],party:[.3,0],crown:[.3,.25],bee:[.3,-.3],captain:[.27,-.1]};
+function drawHat(cv,id){drawModel(cv,'hat:'+id,()=>{const h=GUS.hats[id].clone(),g=new T.Group(),turned=new T.Group(),[tx,ty]=HAT_TURN[id]||[.35,-.4];
+h.visible=true;h.position.set(0,0,0);h.rotation.set(0,0,h.rotation.z);
+h.traverse(m=>{if(m.userData.veil)m.material=L(0xffffff,{side:T.DoubleSide,map:ctex(32,32,c=>{c.fillStyle='#e9dcc0';c.fillRect(0,0,32,32);c.strokeStyle='#a89474';c.lineWidth=2.5;c.strokeRect(0,0,32,32)},34,8)})});turned.add(h);turned.rotation.y=ty;g.add(turned);g.rotation.x=tx;return g})}
 
 /* ===== audio ===== */
 const MUSIC_LEVEL=.7;
@@ -3777,11 +3916,25 @@ show();
 /* --- the old chest: a spring flood digs it out of the beach, and the rusty key opens it.
    q4().chest: nothing = still buried, 1 = uncovered and locked, 2 = opened. Either of key or chest can come first. --- */
 {const HAT={id:'captain',n:"Captain's Hat",p:0,d:'Found in a chest from the sea.'};
-{const h=new T.Group(),felt=L(0x243258,{side:T.DoubleSide}),gold=Ph(0xf2c25c,{shininess:110,specular:0xffffff,emissive:0x553300,emissiveIntensity:.4});h.position.y=.34;
-prop(h,new T.CylinderGeometry(.74,.74,.07,3),felt,0,.02,0);for(let i=0;i<3;i++){const a=i/3*Math.PI*2+Math.PI/3,f=prop(h,new T.BoxGeometry(.9,.3,.06),felt,Math.sin(a)*.38,.15,Math.cos(a)*.38);f.rotation.set(-.3,a,0,'YXZ');const t=prop(h,new T.BoxGeometry(.9,.05,.08),gold,Math.sin(a)*.43,.3,Math.cos(a)*.43);t.rotation.y=a}
-prop(h,new T.SphereGeometry(.4,18,10,0,Math.PI*2,0,Math.PI*.5),felt,0,.03,0);prop(h,Sph(.08,10,8),gold,0,.3,.38);
-const plume=prop(h,Sph(.12,10,8),L(0xd8483a),-.28,.46,.05);plume.scale.set(.6,2,.6);plume.rotation.z=.5;h.visible=false;shad(h);GUS.head.add(h);weld(h);GUS.hats.captain=h}
-{const before=drawHat;drawHat=(cv,id)=>{if(id!=='captain')return before(cv,id);const g=cv.getContext('2d'),W=cv.width;g.clearRect(0,0,W,W);g.save();g.scale(W/96,W/96);g.fillStyle='#243258';g.strokeStyle='#3a241a';g.lineWidth=3;g.beginPath();g.moveTo(8,66);g.quadraticCurveTo(24,18,48,26);g.quadraticCurveTo(72,18,88,66);g.quadraticCurveTo(48,52,8,66);g.fill();g.stroke();g.fillStyle='#f2c25c';g.beginPath();g.arc(48,42,8,0,7);g.fill();g.stroke();g.restore()}}
+{const h=new T.Group(),blue=0x2c3c6a,deep=0x1c2646,gold=Ph(0xf2c25c,{shininess:110,specular:0xffffff,emissive:0x553300,emissiveIntensity:.4});h.position.y=.34;
+/* a tricorn: the brim stands up in three places and runs out to a point between them */
+const up=a=>Math.pow((1-Math.cos(a*3))/2,.8),edge=a=>{const k=up(a),r=lerp(.78,.55,k);return[Math.sin(a)*r,lerp(.0,.3,k),Math.cos(a)*r]};
+const brim=(x,y,z,a,i)=>{const k=[0,.55,1,1,.55,0][i],e=edge(a),r=lerp(.41,Math.hypot(e[0],e[2]),k);return[Math.sin(a)*r,y+e[1]*k*k,Math.cos(a)*r]};
+h.add(M(turnedGeo([[.41,-.02,deep],[.41,-.02,deep],[.41,-.02,blue],[.41,.025,blue],[.41,.025,blue],[.41,.02,blue]],{seg:96,warp:brim}),VC()));
+h.add(M(turnedGeo([[.43,0,blue],[.425,.1,blue],[.39,.2,blue],[.3,.27,blue],[.15,.305,blue],[.001,.31,blue]],{seg:48}),VC()));
+const rim=[];for(let i=0;i<72;i++){const e=edge(i/72*Math.PI*2);rim.push(new T.Vector3(e[0],e[1]+.012,e[2]))}
+h.add(M(new T.TubeGeometry(new T.CatmullRomCurve3(rim,true),144,.026,7,true),gold));
+h.add(M(hoop(.428,.022,.085,0xf2c25c),VC()));
+/* a cockade on the front flap, a gold star in it, and a red plume curling back */
+const fx=Math.sin(Math.PI/3),fz=Math.cos(Math.PI/3);
+for(const[r,c,o]of[[.105,0xd8483a,0],[.072,0xfbf4e4,.012]])pin(h,new T.CylinderGeometry(r,r,.025,20).rotateX(Math.PI/2),L(c),Math.PI/3,.585+o,.205,-.22);
+pin(h,starGeo(.062),gold,Math.PI/3,.607,.205,-.22);
+const spine=new T.CatmullRomCurve3([[.42,.24,.36],[.36,.48,.2],[.14,.62,.02],[-.14,.6,-.18],[-.36,.46,-.3]].map(p=>new T.Vector3(...p)));
+h.add(M(new T.TubeGeometry(spine,24,.012,6),L(0xfbf4e4)));
+const barb=petal(1,.34,(u,v)=>u>.72?0xf4806a:Math.abs(v)<.2?0xb8382c:0xde4e3c,{shape:'point',curl:-.12,nu:5}),featherM=L(0xffffff,{vertexColors:true,side:T.DoubleSide});
+for(let i=0;i<17;i++){const t=i/17,p=spine.getPoint(t),d=spine.getTangent(t),len=.11+.11*Math.sin(Math.PI*(t*.8+.12)),across=new T.Vector3().crossVectors(d,new T.Vector3(0,1,0)).normalize();
+for(const side of[-1,0,1]){if(!side&&i%2)continue;const to=d.clone().multiplyScalar(.85).addScaledVector(across,side*.55);to.y+=side?-.12:.2;const q=M(barb,featherM);q.position.copy(p);q.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),to.normalize());q.scale.set(len,len,len);h.add(q)}}
+h.visible=false;shad(h);GUS.head.add(h);weld(h);GUS.hats.captain=h}
 /* it is never for sale: it only joins Erika's list once it has been found */
 const list=()=>{const i=HAT_LIST.indexOf(HAT),has=q4().chest===2||S.hats.includes('captain');if(has&&i<0)HAT_LIST.push(HAT);else if(!has&&i>=0)HAT_LIST.splice(i,1)};
 
@@ -4848,13 +5001,24 @@ const SHELLS={
 const SHELL_SPOTS=[[-3.2,1.2],[3.8,-2.2],[-1,6],[-5.8,3.2],[1.2,-4.4],[4.6,6],[-2.6,-6],[.2,-1.4],[-6.4,-6.6],[6.6,-2]];
 const shellKind=r=>r<SHELLS.v.chance?'v':r<SHELLS.v.chance+SHELLS.p.chance?'p':'g';
 
-/* a flattened dome in ten stripes, each wide one with two rows of little beads, and a hole on top */
-function shellGeo(k){const s=SHELLS[k],R_=.4,H=.6,g=new T.SphereGeometry(R_,40,16,0,Math.PI*2,0,Math.PI*.58).scale(1,H,1),p=g.attributes.position,col=[],C=new T.Color();
-for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i));C.set(Math.floor((a/(Math.PI*2)+1)*20+.5)%4===0?s.dark:s.col);col.push(C.r,C.g,C.b)}
-g.setAttribute('color',new T.Float32BufferAttribute(col,3));
-const parts=[g,tint(new T.CircleGeometry(.085,12).rotateX(-Math.PI/2).translate(0,R_*H+.004,0),0x3a2a22),tint(new T.TorusGeometry(.09,.022,5,14).rotateX(Math.PI/2).translate(0,R_*H-.004,0),s.bead)];
-for(let m=0;m<10;m++)for(const side of[-.11,.11])for(let j=1;j<6;j++){const a=m/10*Math.PI*2+side+.31,t=.2+j*.25,r=Math.sin(t)*R_;
-parts.push(tint(Sph(.022+.008*Math.sin(t),5,4).translate(Math.cos(a)*r,Math.cos(t)*R_*H,Math.sin(a)*r),s.bead))}
+/* A bare test: a flattened dome, a little five-sided, in ten sections. The five wide ones carry two rows of round
+   knobs with a zigzag seam between them, the five narrow ones a darker band pricked with pores, and on top is the
+   star of plates round the hole. */
+function shellGeo(k){const s=SHELLS[k],R_=.4,H=.64,TAU=Math.PI*2,sec=TAU/5,pale=new T.Color(s.col).lerp(new T.Color(s.bead),.45).getHex();
+/* radius and height at angle a round it, t down from the top */
+const at=(a,t,out=0)=>{const five=1+.035*Math.cos(5*a)*Math.sin(t),furrow=1-.018*Math.pow(Math.max(0,-Math.cos(5*a)),4)*Math.sin(t),r=R_*five*furrow+out;return[Math.cos(a)*Math.sin(t)*r,Math.cos(t)*(R_*H+out*.7),Math.sin(a)*Math.sin(t)*r]};
+const g=new T.SphereGeometry(1,100,30,0,TAU,0,Math.PI*.6),p=g.attributes.position,col=[],C=new T.Color();
+for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),t=Math.acos(clamp(y,-1,1)),a=Math.atan2(z,x),q=((a%sec)+sec)%sec/sec,off=Math.min(q,1-q)*2/* 0 on a wide section's middle */,narrow=off>.62;
+C.set(narrow?(Math.abs(off-.81)<.07?s.bead:s.dark):off<.09?pale:s.col);if(!narrow&&Math.abs(off-.5)<.05)C.set(s.dark);if(t>1.6)C.multiplyScalar(.85);col.push(C.r,C.g,C.b);p.setXYZ(i,...at(a,t))}
+g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
+const parts=[g],up=new T.Vector3(0,1,0),m=new T.Matrix4(),q=new T.Quaternion(),one=new T.Vector3(1,1,1);
+const knob=(a,t,r,c)=>{const [x,y,z]=at(a,t,.002),n=new T.Vector3(x,y/(H*H),z).normalize();parts.push(tint(Sph(r,7,5),c).scale(1,.6,1).applyMatrix4(m.compose(new T.Vector3(x,y,z),q.setFromUnitVectors(up,n),one)))};
+for(let i=0;i<5;i++){const a=i*sec;
+for(const side of[-1,1])for(let j=0;j<7;j++){const t=.38+j*.2+(side>0?.06:0),w=Math.sin(Math.min(t,1.5));knob(a+side*.21,t,.012+.019*w,s.bead);if(j>1&&j<6)knob(a+side*.075,t+.1,.01,pale)}
+for(let j=0;j<9;j++)knob(a+sec/2+(j%2?.055:-.055),.36+j*.17,.011,s.bead)
+/* a plate of the star on top, and the little ring at its tip */
+;const star=at(a+sec/2,.24);parts.push(tint(Sph(.04,8,6),pale).scale(1,.4,1).translate(star[0],star[1],star[2]));knob(a,.3,.022,s.dark)}
+const top=R_*H;parts.push(tint(new T.CircleGeometry(.06,16).rotateX(-Math.PI/2).translate(0,top+.006,0),0x3a2a22),tint(new T.TorusGeometry(.068,.018,6,20).rotateX(Math.PI/2).translate(0,top+.002,0),s.bead));
 return merge(parts)}
 /* one of each kind ready at every place a shell can lie in a day, and they are only shown and hidden */
 const SHELL_M=L(0xffffff,{vertexColors:true}),SHELL_G={};
@@ -4870,13 +5034,8 @@ function showShells(){shellSlots.forEach((o,i)=>{const e=shellsHere()[i];o.g.vis
 const s=SHELL_SPOTS[e[0]],q=rAt(s[0],s[1]);o.g.position.set(q.x,RF.floor+.05,q.z);o.g.rotation.set(.12,e[0]*2.1,.08);for(const k in o.m)o.m[k].visible=k===e[1]})}
 {let was=false;perFrame.push(()=>{const on=area==='reef';if(on&&!was){washUpShells();showShells();save()}was=on})}
 
-/* --- the picture for the card and the journal --- */
-function drawShell(c,k){const s=SHELLS[k],g=c.getContext('2d'),w=c.width;g.setTransform(w/100,0,0,w/100,0,0);g.clearRect(0,0,100,100);
-g.lineWidth=3;g.strokeStyle='#4a2e20';g.fillStyle=s.col;g.beginPath();g.ellipse(50,54,40,33,0,0,Math.PI*2);g.fill();g.save();g.clip();
-for(let m=-2;m<=2;m++){g.strokeStyle=s.dark;g.lineWidth=5-Math.abs(m);g.beginPath();g.moveTo(50,32);g.quadraticCurveTo(50+m*25,42,50+m*19,90);g.stroke();
-g.fillStyle=s.bead;for(let j=1;j<6;j++){const t=j/6,u=1-t;for(const d of[-5,5]){const x=u*u*50+2*u*t*(50+m*25)+t*t*(50+m*19)+d*(.3+t*(1-Math.abs(m)*.2)),y=u*u*32+2*u*t*42+t*t*90;g.beginPath();g.arc(x,y,2,0,7);g.fill()}}}
-g.restore();g.strokeStyle='#4a2e20';g.lineWidth=3;g.beginPath();g.ellipse(50,54,40,33,0,0,Math.PI*2);g.stroke();
-g.fillStyle='#3a2a22';g.strokeStyle=s.bead;g.beginPath();g.ellipse(50,30,8,4.5,0,0,Math.PI*2);g.fill();g.stroke()}
+/* --- the picture for the card and the journal: the shell itself, tipped to show its top --- */
+function drawShell(c,k){drawModel(c,'shell:'+k,()=>{const g=new T.Group(),o=M(SHELL_G[k],L(0xffffff,{vertexColors:true}));o.rotation.y=.33;g.add(o);g.rotation.x=.82;return g},false,.82)}
 
 /* --- picking one up: he ducks for it as he does for a seaweed --- */
 let shellDive=null,shellHeld=null;
@@ -5387,17 +5546,21 @@ const hatOn=id=>(HERO===GUS||!!S.ng)&&S.hat===id;
 
 /* --- the beekeeper's hat: a wide straw brim with a veil of fine net hanging from it --- */
 const beeHat=new T.Group();
-{const straw=L(0xf0dca6),band=L(0x3a241a),gold=L(0xf4c438);
-const part=(geo,m,y)=>{const o=M(geo,m);o.position.y=y;beeHat.add(o);return o};
-part(new T.CylinderGeometry(.8,.8,.06,28),straw,.43);part(new T.SphereGeometry(.47,22,12,0,Math.PI*2,0,Math.PI*.5),straw,.44).scale.y=.8;
-part(new T.CylinderGeometry(.475,.475,.09,22),gold,.5);for(const y of[.475,.525])part(new T.CylinderGeometry(.48,.48,.018,22),band,y);
-const net=ctex(32,32,g=>{g.clearRect(0,0,32,32);g.fillStyle='rgba(255,250,235,.08)';g.fillRect(0,0,32,32);g.strokeStyle='rgba(74,58,48,.6)';g.lineWidth=1.5;g.strokeRect(0,0,32,32)},30,7);
-const veil=part(new T.CylinderGeometry(.73,.75,.78,32,1,true),new T.MeshBasicMaterial({map:net,transparent:true,depthWrite:false,side:T.DoubleSide}),.03);veil.userData.veil=1;
+{const s=0xf2dea4,d=0xcfae68;
+const add=(geo,m)=>{const o=M(geo,m);beeHat.add(o);return o};
+add(turnedGeo([...plait([.42,.4],[.79,.395],5,s,d),[.815,.43,d],[.79,.462,s],...plait([.76,.466],[.475,.47],4,s,d),...plait([.47,.475],[.44,.66],3,s,d),
+ [.38,.75,s],[.26,.805,d],[.25,.805,s],[.12,.815,s],[.001,.815,d]],{seg:72,col:weaveCol}),VC());
+add(turnedGeo([[.472,.475,0x3a241a],[.488,.487,0x3a241a],[.488,.5,0xf4c438],[.478,.565,0xf4c438],[.466,.575,0x3a241a],[.462,.59,0x3a241a]],{seg:48}),VC());
+/* a little enamel bee pinned to the band */
+{const b=new T.Group();b.position.set(.2,.535,.455);b.rotation.y=.42;beeHat.add(b);
+for(const[x,c]of[[-.045,0xf4c438],[0,0x3a241a],[.045,0xf4c438]]){const q=M(Sph(.052,10,8),L(c));q.position.x=x;q.scale.set(.6,1,.7);b.add(q)}
+for(const x of[-.025,.04]){const w=M(Sph(.045,8,6),L(0xeaf6ff));w.position.set(x,.06,0);w.scale.set(.7,1.2,.3);w.rotation.z=x<0?.5:-.5;b.add(w)}}
+const net=ctex(32,32,g=>{g.clearRect(0,0,32,32);g.fillStyle='rgba(255,250,235,.1)';g.fillRect(0,0,32,32);g.strokeStyle='rgba(120,100,82,.5)';g.lineWidth=1.3;g.strokeRect(0,0,32,32)},30,7);
+/* the veil falls in soft folds to a weighted hem */
+const folds=(x,y,z,a)=>{const q=1+Math.sin(a*11)*.035*clamp((.4-y)/.5,0,1);return[x*q,y,z*q]};
+const veilG=new T.CylinderGeometry(.73,.75,.78,88,6,true),vp=veilG.attributes.position;for(let i=0;i<vp.count;i++){const x=vp.getX(i),z=vp.getZ(i),a=Math.atan2(x,z),q=folds(x,vp.getY(i)+.03,z,a);vp.setXYZ(i,q[0],q[1]-.03,q[2])}veilG.computeVertexNormals();
+const veil=add(veilG,new T.MeshBasicMaterial({map:net,transparent:true,depthWrite:false,side:T.DoubleSide}));veil.position.y=.03;veil.userData.veil=1;
 beeHat.visible=false;GUS.head.add(beeHat);shad(beeHat);veil.castShadow=false;weld(beeHat,[veil]);GUS.hats.bee=beeHat}
-{const before=drawHat;drawHat=(cv,id)=>{if(id!=='bee')return before(cv,id);const g=cv.getContext('2d'),W=cv.width;g.clearRect(0,0,W,W);g.save();g.scale(W/96,W/96);g.strokeStyle='#3a241a';g.lineWidth=3;g.lineJoin='round';
-g.fillStyle='rgba(120,100,90,.28)';g.beginPath();g.rect(20,50,56,30);g.fill();g.stroke();g.lineWidth=1;for(let x=28;x<76;x+=8){g.beginPath();g.moveTo(x,50);g.lineTo(x,80);g.stroke()}for(let y=58;y<80;y+=8){g.beginPath();g.moveTo(20,y);g.lineTo(76,y);g.stroke()}
-g.lineWidth=3;g.fillStyle='#f0dca6';g.beginPath();g.arc(48,46,23,Math.PI,0);g.closePath();g.fill();g.stroke();g.beginPath();g.ellipse(48,50,38,8,0,0,7);g.fill();g.stroke();g.fillStyle='#f4c438';g.fillRect(27,36,42,7);g.restore()}}
-
 /* two little bees that keep the wearer company, out in the daytime */
 const palBees=[0,1].map(()=>{const g=bee.g.clone();g.visible=false;g.scale.setScalar(.7);scene.add(g);return{g,wing:g.children.slice(-2),x:0,y:2,z:0}});
 perFrame.push(dt=>{const on=hatOn('bee')&&season!=='winter'&&!isNight()&&area==='top'&&mode!=='title'&&WX.rain<.3;
@@ -7542,6 +7705,16 @@ spot({x:tree.x,z:tree.z,r:4.2,label:'Lesson',on:()=>tutoring()&&area==='top'&&OW
 let called=0;
 perFrame.push(()=>{if(!tutoring()||mode!=='play'||area!=='top'||!isNight()||(S.q.tutor&&S.q.tutor.met)||called===S.day)return;
  called=S.day;sfx.bigHoot();hint('Professor Hoot is calling for you, from his tree.',6)})}
+
+/* ===== journal pictures of things that are not flowers, hats or shells =====
+   drawArt(canvas, id, have) draws the picture for id and returns true; where there is none yet it returns false
+   and the caller draws its own. have=false gives the flat outline of something not yet found.
+   ids: those in FINDS (ngplus.js); 'fish:'+a slug of the fish's name, e.g. 'fish:ornate-wrasse' (reef.js);
+   'feather'. Flowers, carnations included, stay with drawIcon; hats with drawHat; shells with drawShell.
+   ART holds id -> [make(), light]: make builds the model, turned as it should be seen. */
+const ART={};
+function drawArt(cv,id,have=true){const a=ART[id];if(!a)return false;drawModel(cv,'art:'+id,a[0],!have,a[1]);return true}
+{const before=findIcon;findIcon=(c,f,have)=>{if(!drawArt(c,f[0],have))before(c,f,have)}}
 
 /* ===== game controller (Xbox, or any pad the browser knows) ===== */
 /* Left stick or d-pad walks, A acts, B jumps (hold it with the Propeller Cap), Menu or Y opens the journal.
