@@ -7614,7 +7614,6 @@ perFrame.push(dt=>{if(!S.ng||mode==='title'){return}findT-=dt;
 function findIcon(c,f,have){const g=c.getContext('2d'),W=c.width;g.clearRect(0,0,W,W);
  if(f[1]==='hat'&&have){drawHat(c,f[5]);return}
  if(f[1]==='shell'&&have){drawShell(c,f[5]);return}
- if(f[1]==='fish'&&typeof drawArt==='function'&&drawArt(c,f[0],have))return;
  g.save();g.scale(W/96,W/96);g.lineWidth=4;g.strokeStyle='#3a241a';g.lineJoin=g.lineCap='round';
  const fill=col=>{g.fillStyle=have?col:'#b7a893';g.fill();g.stroke()},circ=(x,y,r,col)=>{g.beginPath();g.arc(x,y,r,0,7);fill(col)};
  if(!have){circ(48,48,30,'');g.fillStyle='#fbefd6';g.font='800 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',48,51)}
