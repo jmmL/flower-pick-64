@@ -34,17 +34,8 @@ const daily=key=>{if(q4()[key]===S.day)return false;q4()[key]=S.day;return true}
 {const P={x:23.5,z:-14},g=new T.Group(),speckle=(base,dot,n,r)=>ctex(64,64,c=>{c.fillStyle=base;c.fillRect(0,0,64,64);for(let i=0;i<n;i++){c.fillStyle=dot[i%dot.length];c.beginPath();c.arc(rnd()*64,rnd()*64,1+rnd()*r,0,7);c.fill()}});
 const logM=L(0xffffff,{map:speckle('#8a6444',['#5a3c28','#5a3c28','#d8c090'],70,2.5)});prop(g,new T.CylinderGeometry(.38,.42,3,14),logM,0,.4,0).rotation.z=Math.PI/2;
 for(const s of[-1,1])prop(g,new T.CircleGeometry(.39,16),L(0xd0a870),s*1.51,.4,0).rotation.y=s*Math.PI/2;
-const fm=L(0xffffff,{map:speckle('#7ab848',['#3f7a30'],26,2.5)}),belly=L(0xf2e8b0),mouthM=B(0x7a2a30);
 /* the log lies across the screen, facing the camera: local x is screen right, local z is towards you */
-/* one skin each: body, eye mounds and all four legs */
-const frogGeo=(()=>{const{ball,limb}=clay,G=0x7ab848,P=[ball([0,.21,0],[.3,.25,.31],G)];
-for(const s of[-1,1])P.push(ball([s*.14,.44,.1],[.115,.115,.11],G,{k:.05}),ball([s*.26,.08,-.05],[.12,.09,.18],G,{k:.035}),limb([s*.16,.17,.2],[s*.22,.035,.31],.065,.04,G,{k:.035}),ball([s*.23,.028,.34],[.075,.028,.06],G,{k:.025}),ball([s*.31,.028,.11],[.075,.028,.1],G,{k:.025}));
-const dark=new T.Color(0x3f7a30),spots=[[.12,.42,-.12,.08],[-.16,.33,-.2,.07],[.24,.24,-.1,.06],[-.26,.2,.02,.055],[0,.3,-.29,.07],[.05,.45,-.03,.045]];
-return clay.mesh(P,{cell:.018,paint:(c,x,y,z)=>{for(const[a,b,d,r]of spots)c.lerp(dark,clay.ss(1.1,.8,Math.hypot(x-a,y-b,z-d)/r))}})})();
-const frogs=[-.95,0,.95].map((x,i)=>{const f=new T.Group();prop(f,frogGeo,clay.skin,0,0,0);
-for(const s of[-1,1]){prop(f,Sph(.072,12,10),B(0xffffff),s*.14,.48,.17);prop(f,Sph(.042,10,8),eyeM,s*.14,.485,.232)}
-const throat=prop(f,Sph(.17,10,8),belly,0,.12,.16);throat.scale.set(1,.7,.7);const mouth=prop(f,Sph(.1,10,8),mouthM,0,.27,.285);mouth.scale.set(1.3,.14,.4);
-f.position.set(x,.74,0);g.add(f);return{f,x,i,throat,mouth,in:0,t:0,croak:0}});
+const frogs=[-.95,0,.95].map((x,i)=>{const{g:f,throat,mouth}=frogModel();f.position.set(x,.74,0);f.scale.setScalar(1.1);g.add(f);return{f,x,i,throat,mouth,in:0,t:0,croak:0}});
 const bug=new T.Group();prop(bug,Sph(.11,10,8),Ph(0x3a241a,{shininess:80}),0,0,0).scale.z=1.3;for(const s of[-1,1])prop(bug,Sph(.09,8,6),B(0xeaf6ff,{transparent:true,opacity:.8}),s*.11,.09,0).scale.y=.25;bug.visible=false;g.add(bug);
 prop(g,new T.CircleGeometry(1.35,28).rotateX(-Math.PI/2),Ph(0x5f96ac,{shininess:80}),0,.05,1.75);
 prop(g,new T.TorusGeometry(1.4,.12,8,36).rotateX(Math.PI/2),L(0xb9ab8f),0,.06,1.75).scale.y=.6;
