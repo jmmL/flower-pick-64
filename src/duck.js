@@ -72,7 +72,7 @@ function duckPrecious(it){const x=it.x;
 if(it.id==='crumble')return'You baked it for somebody.';
 if((it.id==='apple'||it.id==='berry')&&crumbly())return'You might want it for a crumble.';
 if(!x)return'';
-if(S.q.crownAsk&&!S.q.crownDone&&CROWN[season].includes(x.id))return S.ng?'It is one of the flowers for your crown.':"It is one of the flowers for Erika's crown.";
+if(S.q.crownAsk&&!S.q.crownDone&&CROWN[season].includes(x.id))return S.ng?'It is one of the flowers for Gus\u2019s crown.':"It is one of the flowers for Erika's crown.";
 if(x.id===S.wish&&!S.ng)return'Erika is wishing for one.';
 if(x.vis)return'It has a visitor, so it is worth double.';
 if(x.g==='S')return'It is a Perfect specimen.';
