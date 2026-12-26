@@ -63,12 +63,12 @@ const g=new T.Group();g.add(o);o.traverse(m=>{if(m.isMesh)m.geometry=m.geometry.
 art('golf',()=>{const g=G();cyl(g,.75,.8,.1,0x6fae52,0,-.05,0,32);const e=ball(g,.24,0xfff4dc,-.22,.27,.1,1,1.3,1);e.rotation.z=.12;
 for(const[a,y,c]of[[0,.3,0xe8667a],[.7,.42,0x4a78d4],[-.65,.2,0xf2a63c],[.35,.14,0x5cb06c]])ball(g,.05,c,-.22+Math.sin(a)*.22,y,.1+Math.cos(a)*.22,1,1,.45);
 cyl(g,.022,.022,1,0xfbf6ee,.34,.5,-.12,8);const f=new T.Shape();f.moveTo(0,0);f.lineTo(.42,-.13);f.lineTo(0,-.28);flat(g,new T.ShapeGeometry(f),0x3f9a5c,.35,.99,-.12);return pose(g,.3,-.2)},.9);
-const appleShape=()=>turnedGeo([[.001,-.3,0xc22c2c],[.16,-.36,0xc22c2c],[.34,-.24,0xd83a30],[.42,0,0xe04a38],[.39,.2,0xee6a48],[.27,.32,0xf08a50],[.1,.31,0xe0583c],[.001,.25,0xc23830]],{seg:40,warp:(x,y,z,a)=>{const k=1+.035*Math.cos(a*5);return[x*k,y,z*k]}});
+const appleShape=()=>appleGeo();
 const leafOn=(g,x,y,z,s,rz,c=0x6c9a44)=>{const l=ball(g,.12*s,c,x,y,z,1.7,.55,.3);l.rotation.z=rz;return l};
 art('apples',()=>{const g=G();add(g,appleShape(),VC());tube(g,[[0,.25,0],[.02,.4,0],[.08,.48,0]],.025,0x6a4428);leafOn(g,.2,.42,0,1,.4);ball(g,.07,0xfff4e8,-.2,.12,.36,1,1.5,.3).rotation.z=-.5;
 for(const[x,s]of[[-.58,.13],[.56,.1],[.66,.06]])ball(g,s,0x7ac0e8,x,-.3+s,.1);return pose(g,.2,-.2)},.9);
-art('pumpkin',()=>{const g=G(),o=0xf28a1c;add(g,turnedGeo([[.001,-.34,o],[.3,-.38,o],[.52,-.2,o],[.55,.06,o],[.46,.3,o],[.22,.38,o],[.001,.32,o]],{seg:80,warp:(x,y,z,a)=>{const k=1+.1*(Math.pow(Math.abs(Math.sin(a*4.5)),.6)-.7);return[x*k,y,z*k]},col:(c,a)=>shade(c,.82+.18*Math.pow(Math.abs(Math.sin(a*4.5)),.5))}),VC());
-tube(g,[[0,.32,0],[.01,.48,0],[.1,.56,0]],.055,0x6c7a34);const face=(pts,c)=>{const s=new T.Shape();pts.forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x,y));const m=add(g,new T.ShapeGeometry(s),B(c,{side:T.DoubleSide}));const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,Math.sqrt(Math.max(0,.6*.6-x*x-y*y*.6))+.005)}};
+art('pumpkin',()=>{const g=G();add(g,pumpkinGeo(),VC());
+const face=(pts,c)=>{const s=new T.Shape();pts.forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x,y));const m=add(g,new T.ShapeGeometry(s),B(c,{side:T.DoubleSide}));const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,Math.sqrt(Math.max(0,.6*.6-x*x-y*y*.6))+.005)}};
 for(const s of[-1,1])face([[s*.09,.05],[s*.2,.2],[s*.31,.05]],0xffe27a);face([[-.3,-.08],[-.15,-.13],[-.08,-.08],[0,-.14],[.08,-.08],[.15,-.13],[.3,-.08],[.17,-.25],[0,-.29],[-.17,-.25]],0xffe27a);return pose(g,.2,-.15)},.9);
 art('frogs',()=>{const g=G();[[-.5,0,.9,.5],[0,.24,1.05,0],[.5,0,.9,-.5]].forEach(([x,y,s,r])=>{const f=copy(guest('frog').g);f.scale.setScalar(s);f.position.set(x*1.1,y,y?-.3:0);f.rotation.y=r;g.add(f)});
 for(const[x,y]of[[-.55,.85],[.6,.9]]){ball(g,.07,0x4a3a2c,x,y,0,1.25,.95,.7);cyl(g,.015,.015,.3,0x4a3a2c,x+.075,y+.15,0,6);const t=ball(g,.05,0x4a3a2c,x+.12,y+.27,0,1.4,.7,.5);t.rotation.z=-.5}return pose(g,.3,0)});

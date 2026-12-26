@@ -18,8 +18,17 @@ const auDisc=(c,x,y,r,fill,line=6)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=
 const label=(c,t,x,y,size=32)=>{c.font=`${size}px "Lilita One",sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=8;c.strokeStyle='#3a241a';c.strokeText(t,x,y);c.fillStyle='#fbefd6';c.fillText(t,x,y)};
 
 /* --- apple bobbing: dunk when an apple is underneath; some have worms --- */
-{const P={x:-24,z:13},g=new T.Group();prop(g,new T.CylinderGeometry(.85,.7,.9,18,1,true),L(0x9a6c44,{side:T.DoubleSide}),0,.45,0);for(const y of[.2,.75])prop(g,new T.TorusGeometry(y<.5?.74:.83,.05,6,24).rotateX(Math.PI/2),L(0x55463a),0,y,0);
-prop(g,new T.CircleGeometry(.82,24).rotateX(-Math.PI/2),Ph(0x6aa0c0,{shininess:120}),0,.78,0);const ap=[0,1,2,3,4].map(i=>prop(g,Sph(.19,12,10),Ph(i%2?0xd83a30:0x9ac840,{shininess:80}),0,.83,0));g.scale.setScalar(1.2);solid(g,P.x,P.z,1.2,autG);weld(g,ap);
+{const P={x:-24,z:13},g=new T.Group();
+/* bulging staves, two iron hoops and a rolled rim */
+const seam=a=>Math.pow(Math.abs(Math.sin(a*8)),.25),stave=(c,a)=>shade(c,(.7+.3*seam(a))*(Math.floor(a*8/Math.PI)%2?.9:1.05)),wood=0x9a6c44;
+prop(g,turnedGeo([[.001,.03,wood],[.7,0,wood],[.82,.22,wood],[.87,.46,wood],[.85,.68,wood],[.8,.92,wood],[.76,.92,0x6a4830],[.79,.74,0x6a4830]],{seg:96,col:stave}),VC(),0,0,0);
+const iron=Ph(0x55463a,{shininess:50});for(const[y,r]of[[.14,.8],[.28,.845],[.72,.855],[.86,.825]])prop(g,new T.TorusGeometry(r,.028,5,40).rotateX(Math.PI/2),iron,0,y,0);
+prop(g,new T.CircleGeometry(.79,32).rotateX(-Math.PI/2),Ph(0x6aa0c0,{shininess:120}),0,.79,0);
+for(const r of[.3,.62])prop(g,new T.TorusGeometry(r,.008,3,32,2.4).rotateX(Math.PI/2),B(0xcfeaf6),0,.795,0).rotation.y=r*7;
+const stalkM=L(0x6a4428),leafM=L(0x6c9a44),fruit=[appleGeo(),appleGeo(true)];
+const ap=[0,1,2,3,4].map(i=>{const a=new T.Group();prop(a,fruit[i%2?0:1],VC(),0,0,0).scale.setScalar(.47);prop(a,new T.CylinderGeometry(.012,.014,.11,5),stalkM,0,.17,0).rotation.z=-.3;
+prop(a,Sph(.05,8,6),leafM,.07,.18,0).scale.set(1.5,.3,.8);a.position.y=.83;a.rotation.set(Math.sin(i*2)*.3,i*1.7,Math.cos(i*3)*.3);g.add(a);return a});
+g.scale.setScalar(1.2);solid(g,P.x,P.z,1.2,autG);weld(g,ap);
 perFrame.push(()=>{if(autumn())ap.forEach((a,i)=>{const t=now*.5+i*1.26;a.position.set(Math.cos(t)*.52,.83+Math.sin(now*3+i)*.05,Math.sin(t)*.52)})});
 function head(c,y){if(HERO===ERI){auDisc(c,300,y,66,'#f2cf5a');auDisc(c,300,y+14,48,'#f6cfa8');for(const s of[-1,1])auDisc(c,300+s*18,y+6,7,'#3a241a',0);auDisc(c,300,y+38,9,'#b8584a',0)}
 else{for(const s of[-1,1])auDisc(c,300+s*48,y-44,22,'#b67d4e');auDisc(c,300,y,64,'#b67d4e');c.beginPath();c.ellipse(300,y+22,38,28,0,0,7);c.fillStyle='#f4dfc0';c.fill();for(const s of[-1,1])auDisc(c,300+s*24,y-14,9,'#3a241a',0);auDisc(c,300,y+10,10,'#8a4a3a',0);c.fillStyle='#fffbf2';c.fillRect(287,y+34,26,24);c.lineWidth=4;c.strokeRect(287,y+34,26,24);c.beginPath();c.moveTo(300,y+34);c.lineTo(300,y+58);c.stroke()}}
@@ -305,8 +314,8 @@ const CARVE=[
  {name:'Gopher',d:c=>{for(const s of[-1,1]){c.moveTo(s*45+16,-30);c.arc(s*45,-30,16,0,7)}c.moveTo(22,8);c.ellipse(0,8,22,15,0,0,7);c.rect(-32,45,28,45);c.rect(4,45,28,45)}}];
 function carveTri(c,x,y,r){c.moveTo(x,y-r);c.lineTo(x+r,y+r*.7);c.lineTo(x-r,y+r*.7);c.closePath()}
 function facePath(c,i,x,y,k){c.save();c.translate(x,y);c.scale(k,k);c.beginPath();CARVE[i].d(c);c.fillStyle='#ffe27a';c.strokeStyle='#8a3a0a';c.lineWidth=7;c.stroke();c.fill();c.restore()}
-{const pmat=L(0xe8782a),pg=lumpy(.55,2),stalk=new T.CylinderGeometry(.06,.1,.3,6);
-const pk=(x,z,s)=>{const g=new T.Group();prop(g,pg,pmat,0,.42,0).scale.y=.78;prop(g,stalk,L(0x6a6a2a),0,.92,0);g.scale.setScalar(s);g.position.set(x,0,z);shad(g);ao(g,0,0,.7,.7,.4);autG.add(g);weld(g);return g};
+{const pm=VC(),pg=pumpkinGeo();
+const pk=(x,z,s)=>{const g=new T.Group();prop(g,pg,pm,0,.4,0);g.scale.setScalar(s);g.position.set(x,0,z);shad(g);ao(g,0,0,.7,.7,.4);autG.add(g);weld(g);return g};
 [[-29,19,.9],[-31,20,.7],[-29.5,22,1.15],[-32,22,.65]].forEach(a=>pk(...a));
 /* your three newest sit on the cottage doorstep, faces curved round the pumpkin */
 const faceG=new T.PlaneGeometry(.82,.76,14,14);{const q=faceG.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i)/.82;q.setZ(i,Math.sqrt(Math.max(0,.36-x*x-y*y))+.045)}}
