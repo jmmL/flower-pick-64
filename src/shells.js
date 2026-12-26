@@ -10,13 +10,24 @@ const SHELLS={
 const SHELL_SPOTS=[[-3.2,1.2],[3.8,-2.2],[-1,6],[-5.8,3.2],[1.2,-4.4],[4.6,6],[-2.6,-6],[.2,-1.4],[-6.4,-6.6],[6.6,-2]];
 const shellKind=r=>r<SHELLS.v.chance?'v':r<SHELLS.v.chance+SHELLS.p.chance?'p':'g';
 
-/* a flattened dome in ten stripes, each wide one with two rows of little beads, and a hole on top */
-function shellGeo(k){const s=SHELLS[k],R_=.4,H=.6,g=new T.SphereGeometry(R_,40,16,0,Math.PI*2,0,Math.PI*.58).scale(1,H,1),p=g.attributes.position,col=[],C=new T.Color();
-for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i));C.set(Math.floor((a/(Math.PI*2)+1)*20+.5)%4===0?s.dark:s.col);col.push(C.r,C.g,C.b)}
-g.setAttribute('color',new T.Float32BufferAttribute(col,3));
-const parts=[g,tint(new T.CircleGeometry(.085,12).rotateX(-Math.PI/2).translate(0,R_*H+.004,0),0x3a2a22),tint(new T.TorusGeometry(.09,.022,5,14).rotateX(Math.PI/2).translate(0,R_*H-.004,0),s.bead)];
-for(let m=0;m<10;m++)for(const side of[-.11,.11])for(let j=1;j<6;j++){const a=m/10*Math.PI*2+side+.31,t=.2+j*.25,r=Math.sin(t)*R_;
-parts.push(tint(Sph(.022+.008*Math.sin(t),5,4).translate(Math.cos(a)*r,Math.cos(t)*R_*H,Math.sin(a)*r),s.bead))}
+/* A bare test: a flattened dome, a little five-sided, in ten sections. The five wide ones carry two rows of round
+   knobs with a zigzag seam between them, the five narrow ones a darker band pricked with pores, and on top is the
+   star of plates round the hole. */
+function shellGeo(k){const s=SHELLS[k],R_=.4,H=.64,TAU=Math.PI*2,sec=TAU/5,pale=new T.Color(s.col).lerp(new T.Color(s.bead),.45).getHex();
+/* radius and height at angle a round it, t down from the top */
+const at=(a,t,out=0)=>{const five=1+.035*Math.cos(5*a)*Math.sin(t),furrow=1-.018*Math.pow(Math.max(0,-Math.cos(5*a)),4)*Math.sin(t),r=R_*five*furrow+out;return[Math.cos(a)*Math.sin(t)*r,Math.cos(t)*(R_*H+out*.7),Math.sin(a)*Math.sin(t)*r]};
+const g=new T.SphereGeometry(1,100,30,0,TAU,0,Math.PI*.6),p=g.attributes.position,col=[],C=new T.Color();
+for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),t=Math.acos(clamp(y,-1,1)),a=Math.atan2(z,x),q=((a%sec)+sec)%sec/sec,off=Math.min(q,1-q)*2/* 0 on a wide section's middle */,narrow=off>.62;
+C.set(narrow?(Math.abs(off-.81)<.07?s.bead:s.dark):off<.09?pale:s.col);if(!narrow&&Math.abs(off-.5)<.05)C.set(s.dark);if(t>1.6)C.multiplyScalar(.85);col.push(C.r,C.g,C.b);p.setXYZ(i,...at(a,t))}
+g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
+const parts=[g],up=new T.Vector3(0,1,0),m=new T.Matrix4(),q=new T.Quaternion(),one=new T.Vector3(1,1,1);
+const knob=(a,t,r,c)=>{const [x,y,z]=at(a,t,.002),n=new T.Vector3(x,y/(H*H),z).normalize();parts.push(tint(Sph(r,7,5),c).scale(1,.6,1).applyMatrix4(m.compose(new T.Vector3(x,y,z),q.setFromUnitVectors(up,n),one)))};
+for(let i=0;i<5;i++){const a=i*sec;
+for(const side of[-1,1])for(let j=0;j<7;j++){const t=.38+j*.2+(side>0?.06:0),w=Math.sin(Math.min(t,1.5));knob(a+side*.21,t,.012+.019*w,s.bead);if(j>1&&j<6)knob(a+side*.075,t+.1,.01,pale)}
+for(let j=0;j<9;j++)knob(a+sec/2+(j%2?.055:-.055),.36+j*.17,.011,s.bead)
+/* a plate of the star on top, and the little ring at its tip */
+;const star=at(a+sec/2,.24);parts.push(tint(Sph(.04,8,6),pale).scale(1,.4,1).translate(star[0],star[1],star[2]));knob(a,.3,.022,s.dark)}
+const top=R_*H;parts.push(tint(new T.CircleGeometry(.06,16).rotateX(-Math.PI/2).translate(0,top+.006,0),0x3a2a22),tint(new T.TorusGeometry(.068,.018,6,20).rotateX(Math.PI/2).translate(0,top+.002,0),s.bead));
 return merge(parts)}
 /* one of each kind ready at every place a shell can lie in a day, and they are only shown and hidden */
 const SHELL_M=L(0xffffff,{vertexColors:true}),SHELL_G={};
@@ -32,13 +43,8 @@ function showShells(){shellSlots.forEach((o,i)=>{const e=shellsHere()[i];o.g.vis
 const s=SHELL_SPOTS[e[0]],q=rAt(s[0],s[1]);o.g.position.set(q.x,RF.floor+.05,q.z);o.g.rotation.set(.12,e[0]*2.1,.08);for(const k in o.m)o.m[k].visible=k===e[1]})}
 {let was=false;perFrame.push(()=>{const on=area==='reef';if(on&&!was){washUpShells();showShells();save()}was=on})}
 
-/* --- the picture for the card and the journal --- */
-function drawShell(c,k){const s=SHELLS[k],g=c.getContext('2d'),w=c.width;g.setTransform(w/100,0,0,w/100,0,0);g.clearRect(0,0,100,100);
-g.lineWidth=3;g.strokeStyle='#4a2e20';g.fillStyle=s.col;g.beginPath();g.ellipse(50,54,40,33,0,0,Math.PI*2);g.fill();g.save();g.clip();
-for(let m=-2;m<=2;m++){g.strokeStyle=s.dark;g.lineWidth=5-Math.abs(m);g.beginPath();g.moveTo(50,32);g.quadraticCurveTo(50+m*25,42,50+m*19,90);g.stroke();
-g.fillStyle=s.bead;for(let j=1;j<6;j++){const t=j/6,u=1-t;for(const d of[-5,5]){const x=u*u*50+2*u*t*(50+m*25)+t*t*(50+m*19)+d*(.3+t*(1-Math.abs(m)*.2)),y=u*u*32+2*u*t*42+t*t*90;g.beginPath();g.arc(x,y,2,0,7);g.fill()}}}
-g.restore();g.strokeStyle='#4a2e20';g.lineWidth=3;g.beginPath();g.ellipse(50,54,40,33,0,0,Math.PI*2);g.stroke();
-g.fillStyle='#3a2a22';g.strokeStyle=s.bead;g.beginPath();g.ellipse(50,30,8,4.5,0,0,Math.PI*2);g.fill();g.stroke()}
+/* --- the picture for the card and the journal: the shell itself, tipped to show its top --- */
+function drawShell(c,k){drawModel(c,'shell:'+k,()=>{const g=new T.Group(),o=M(SHELL_G[k],L(0xffffff,{vertexColors:true}));o.rotation.y=.33;g.add(o);g.rotation.x=.82;return g},false,.82)}
 
 /* --- picking one up: he ducks for it as he does for a seaweed --- */
 let shellDive=null,shellHeld=null;

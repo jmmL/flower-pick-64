@@ -49,16 +49,18 @@ $('tFi').addEventListener('click',()=>{if(findPage){findPage=null;renderJournal(
 /* the heading: whose journal it is, and how far along. Club keeps only what no chapter shows */
 {const before=renderJournal;renderJournal=()=>{before();document.querySelector('.jh h2').textContent=S.ng?"Erika's Journal":'Flora Journal';
  $('jour').classList.toggle('ng',!!S.ng);const grid=$('jgrid');if(jTab!=='fi')delete grid.dataset.view;if(!S.ng)return;
- const extra=$('jperfect'),count=$('jcount');count.textContent='';
+ const extra=$('jperfect'),flowers=flowerList().length,count=$('jcount');count.textContent='';
  const meter=(name,n,of)=>{const m=el('span','jm');m.append(el('span','',`${name} ${n}/${of}`),bar(n,of));return m};
- count.append(meter('Flowers',found(),SP.length),meter('Finds',findsGot(),FINDS.length),el('span','jd',`Day ${S.day} · ${S.coins} coins`));if(extra)count.appendChild(extra);
+ count.append(meter('Flowers',found(),flowers),meter('Finds',findsGot(),FINDS.length),el('span','jd',`Day ${S.day} · ${S.coins} coins`));/* perfect.js counts them: shown here as a third meter, in gold */
+ if(extra){const m=meter('★ Perfect',perfectCount(),flowers);m.id='jperfect';count.insertBefore(m,count.querySelector('.jd'))}
  if(jTab==='cl'){const w=grid.querySelector('.club');if(!w)return;
   for(const h of[...w.querySelectorAll('h3')])if(h.textContent==='Garden visitors'||h.textContent==='Shell collection'){h.nextElementSibling.remove();h.remove()}}}}
 
 document.head.appendChild(document.createElement('style')).textContent=`
 .jbar{display:block;height:7px;border-radius:9px;background:rgba(58,36,26,.14);overflow:hidden}.jbar b{display:block;height:100%;border-radius:9px;background:var(--l-accent)}
 #jour.ng #jcount{display:flex;flex:1 1 100%;flex-wrap:wrap;align-items:flex-end;gap:2px 14px;line-height:1.05}
-.jm{display:flex;flex-direction:column;gap:2px;min-width:92px}.jd{margin-left:auto}
+.jm{display:flex;flex-direction:column;gap:2px;min-width:86px}#jperfect .jbar b{background:#e8b030}
+#jdet .pfline{margin:2px 0;font-weight:700;color:var(--l-small)}.jd{margin-left:auto}
 #jgrid[data-tab=fi]{gap:14px 10px;align-content:start}
 #jgrid .chap{gap:3px;padding:8px 8px 9px;min-height:0}
 #jgrid .chap canvas{width:60px;height:60px}
@@ -78,7 +80,7 @@ document.head.appendChild(document.createElement('style')).textContent=`
 .stamp{position:absolute;right:-3px;top:4px;padding:0 6px;border:2px solid var(--l-accent);border-radius:6px;background:var(--l-paper);color:var(--l-heading);font-size:14px;transform:rotate(9deg)}
 /* two chapters across on a phone, and finds three across */
 @media(max-width:600px){#jgrid[data-view=index]{grid-template-columns:repeat(2,minmax(0,1fr));min-height:272px}}
-@media(max-width:360px){#jgrid .chap canvas{width:48px;height:48px}#jgrid .chap .nm{font-size:18px}.jm{min-width:76px}}
+@media(max-width:360px){#jgrid .chap canvas{width:48px;height:48px}#jgrid .chap .nm{font-size:18px}.jm{min-width:0}#jour.ng #jcount{gap:2px 9px}}
 @media(max-height:600px) and (orientation:portrait){#jgrid[data-view=index]{min-height:232px}#jgrid .chap canvas{width:40px;height:40px}}
 @media(orientation:landscape) and (max-height:500px){#jgrid[data-view=index]{grid-area:3/1/4/3;grid-template-columns:repeat(4,minmax(0,1fr))}.jp:has(#jgrid[data-view=index]) .jf{grid-column:1/-1}
 #jgrid .chap canvas{width:40px;height:40px}#jgrid .chap{padding:6px}#jgrid .chap .nm{font-size:18px}

@@ -88,17 +88,23 @@ let catBend;
 {const fur=Ph(0x2e2a36,{shininess:25,specular:0x555a70}),pink=L(0xe89aa8),{ball,limb}=clay,K=0x2e2a36;catG.add(catB);
 const P=[ball([0,.26,-.06],[.19,.19,.27],K),ball([0,.3,.15],[.16,.17,.15],K,{k:.09}),limb([0,.32,.18],[0,.45,.25],.11,.095,K,{k:.07})];
 for(const s of[-1,1])P.push(ball([s*.12,.17,-.2],[.1,.14,.14],K,{k:.035}),limb([s*.08,.28,.19],[s*.09,.055,.25],.07,.052,K,{k:.04}),ball([s*.09,.048,.27],[.065,.048,.08],K,{k:.03}),ball([s*.14,.048,-.11],[.065,.048,.11],K,{k:.03}));
+P.push(ball([0,.335,.245],[.07,.085,.05],K,{k:.035}));
 const geo_=clay.mesh(P,{cell:.015});catB.add(M(geo_,fur));
 /* the four legs bend out of the one skin */
 const leg=(s,front)=>({at:front?[s*.085,.25,.18]:[s*.11,.19,-.19],w:(x,y,z)=>x*s>0?(front?clay.ss(.29,.13,y)*clay.ss(.08,.16,z):clay.ss(.2,.09,y)*clay.ss(.12,.02,z)):0});
 catBend=clay.rig(geo_,{fl:leg(-1,1),fr:leg(1,1),hl:leg(-1,0),hr:leg(1,0)});
 catHead.position.set(0,.47,.27);catB.add(catHead);
 const H=[ball([0,0,0],[.187,.162,.162],K),ball([0,-.045,.09],[.11,.075,.085],K,{k:.05})];for(const s of[-1,1])H.push(limb([s*.095,.095,-.005],[s*.135,.235,-.005],.072,.012,K,{k:.035}));
+/* tufts of fur at the cheeks */
+for(const s of[-1,1])for(const[y,x]of[[-.035,.235],[-.085,.215]])H.push(limb([s*.13,y+.012,.01],[s*x,y,.005],.043,.004,K,{k:.022}));
 catHead.add(M(clay.mesh(H,{cell:.012}),fur));
 for(const s of[-1,1]){const inn=prop(catHead,new T.ConeGeometry(.033,.08,8),pink,s*.115,.155,.038);inn.rotation.z=-s*.28;
-prop(catEyes,Sph(.047,12,10),B(0xc8f040),s*.072,0,.14).scale.z=.5;prop(catEyes,Sph(.022,8,6),B(0x140c08),s*.072,0,.166).scale.set(.55,1.5,.5);
+prop(catEyes,Sph(.047,12,10),B(0xc8f040),s*.072,0,.14).scale.z=.5;prop(catEyes,Sph(.022,8,6),B(0x140c08),s*.072,0,.166).scale.set(.55,1.5,.5);prop(catEyes,Sph(.011,6,5),B(0xffffff),s*.072-.016,.019,.171);
 for(const k of[-.02,.02]){const w=prop(catHead,new T.CylinderGeometry(.0035,.0035,.16,3),B(0xd8d8e8),s*.17,-.045+k,.12);w.rotation.z=Math.PI/2+s*k*7;w.material.depthWrite=false}}
-prop(catHead,Sph(.022,8,6),pink,0,-.032,.178);
+/* a soft muzzle, a small nose and a mouth */
+{const soft=L(0x4a4458);for(const s of[-1,1])prop(catHead,Sph(1,12,9),soft,s*.031,-.058,.157).scale.set(.037,.028,.022);
+prop(catHead,Sph(1,10,8),pink,0,-.031,.182).scale.set(.024,.017,.014);
+for(const s of[-1,1])prop(catHead,new T.TubeGeometry(new T.CatmullRomCurve3([[0,-.045,.183],[s*.018,-.067,.181],[s*.043,-.062,.174]].map(p=>new T.Vector3(...p))),8,.0038,4,false),B(0x100a10),0,0,0)}
 prop(catB,new T.TorusGeometry(.128,.024,8,28),L(0xd8343c),0,.385,.228).rotation.x=Math.PI/2+.55;prop(catB,Sph(.034,8,6),Ph(0xf2c25c,{shininess:120,specular:0xffffff}),0,.31,.36);
 /* the tail is one tube, re-shaped as it swishes */
 const geo=new T.CylinderGeometry(1,1,1,10,12,true);catTail.push(M(geo,fur),prop(catB,Sph(.042,10,8),fur,0,0,0));catTail[0].frustumCulled=false;catB.add(catTail[0]);
