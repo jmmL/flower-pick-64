@@ -6404,12 +6404,17 @@ perFrame.push(()=>{if(!winter()||area!=='top')return;const tw=Math.floor(now*2);
 /* --- picnics: while Gus has fruit about him, the children ask him to share it at the well --- */
 const picnicFood=()=>{if(HERO!==GUS&&!S.ng)return null;const{apples:a,berries:b}=stock();return a||b?(a>=b?'apples':'berries'):null};
 let picnicMenu=false;
-{const before=kidsMenu;kidsMenu=async first=>{const food=picnicFood();if(first&&food&&q4().picnicAsked!==S.day){q4().picnicAsked=S.day;save();
+/* Erika asks once. After that she only asks at the first chat of each summer when there is an apple; the talk menu always offers it */
+const picnicHad=()=>q4().picnicAsked!==undefined||!!S.q.picnicked;
+const picnicWish=()=>{const food=picnicFood();if(!food||!picnicHad())return food;return season==='summer'&&!q4().askedSummer&&stock().apples?'apples':null};
+perFrame.push(()=>{if(mode==='play'&&season!=='summer'&&(q4().askedSummer||q4().hintedSummer)){delete q4().askedSummer;delete q4().hintedSummer}});
+{const before=kidsMenu;kidsMenu=async first=>{const food=first&&picnicWish();if(food){q4().picnicAsked=S.day;if(season==='summer')q4().askedSummer=1;save();
 const i=await ask(SE,food==='apples'?'Gus! You have got an APPLE. Picnic at the well? Please please please?':'Gus! Your paws are all purple. Blackberries! Picnic at the well?',['Yes, picnic!','Not now']);
-if(i===0)return picnic();await say([[SM,'Later, then. We will be listening for munching.']])}
+if(i===0)return picnic(food);await say([[SM,'Later, then. We will be listening for munching.']])}
 return before(first)}}
-perFrame.push(()=>{if(mode!=='play'||area!=='top'||!S.intro||q4().picnicHint===S.day||!kidsHere()||!picnicFood()||Math.hypot(pl.x-MAG.x,pl.z-MAG.z)>7)return;q4().picnicHint=S.day;save();hint('Erika: "Is that something to eat? Gus! Come and talk to us!"',4.5)});
-async function picnic(){const food=picnicFood();if(!food){endTalk();return'exit'}endTalk();await cutStart();want='day';area='top';
+perFrame.push(()=>{if(mode!=='play'||area!=='top'||!S.intro||!kidsHere()||!picnicWish()||Math.hypot(pl.x-MAG.x,pl.z-MAG.z)>7)return;
+if(picnicHad()?q4().hintedSummer:q4().picnicHint!==undefined)return;q4().picnicHint=S.day;if(season==='summer')q4().hintedSummer=1;save();hint('Erika: "Is that something to eat? Gus! Come and talk to us!"',4.5)});
+async function picnic(food=picnicFood()){if(!food){endTalk();return'exit'}endTalk();await cutStart();want='day';area='top';
 flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-WELL.x,f.z-WELL.z)<6.5){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
 /* a place on the bench at angle `a` round the well, facing the table */
 const seat=a=>({x:WELL.x+Math.cos(a+WELL_TURN)*1.86,z:WELL.z-Math.sin(a+WELL_TURN)*1.86,ang:Math.atan2(-Math.cos(a+WELL_TURN),Math.sin(a+WELL_TURN))});
@@ -6421,7 +6426,7 @@ for(const[x,z]of[[-1,.05],[0,1],[1,.05]])if(food==='apples')prop(bits,Sph(.1,10,
 wellFood.add(bits);wellFood.visible=true;
 /* seen from the meadow side, clear of the cottage */
 camOv={p:new T.Vector3(WELL.x-3.5,3,WELL.z+4.7),l:new T.Vector3(WELL.x+.15,1.3,WELL.z-.2)};
-snapCam();await fadeIn();banner('Picnic at the well',winter()?'Wrapped up warm':'');
+snapCam();S.q.picnicked=1;await fadeIn();banner('Picnic at the well',winter()?'Wrapped up warm':'');
 if(food==='apples')useFruit('apples','picked',1);else useFruit('berries','berries',1);save(true);
 const line={spring:[SE,'The blossom keeps landing in my lemonade.'],summer:[SE,'This is the best table in the whole world.'],autumn:[SM,'A leaf landed on my plate. I am counting it as salad.'],winter:[SE,'The lights make it taste better.']}[season];
 sfx.munch();await say([[SM,food==='apples'?'One apple, cut three ways. I measured.':'Blackberries! One, two, three... Gus, you can have the squashed one.'],line,[SG,'No charge. This once.'],[SM,pickOne(['Write that down, Erika. Gus gave something away.','Mum is never going to believe this.'])]]);sfx.munch();endTalk();
@@ -8010,7 +8015,6 @@ const FINDS=[
  ...[['Ornate wrasse','Green, with a red head scribbled in blue.'],['Damselfish','Dark little fish that hang about in a cloud.'],['Young damselfish','Electric blue, until they grow up.'],
   ['Salema','A silver shoal with golden stripes.'],['Saddled seabream','It wears a black spot by its tail.'],['Two-banded seabream','A black collar and a black band.'],
   ['Red mullet','It noses along the sand for its supper.'],['Bogue','A slim silver fish with big eyes, always in company.'],['Crab','Sideways, and in no mood to chat.']].map(([n,d])=>['fish:'+seaId(n),'fish',n,d,()=>S.q.sea&&S.q.sea[seaId(n)]])];
-{const before=picnic;picnic=async()=>{const out=await before();S.q.picnicked=1;save();return out}}
 const findName=f=>f[2]||(HAT_LIST.find(h=>h.id===f[5])||{n:f[5]==='captain'?"Captain's Hat":'Hat'}).n;
 const notes=()=>S.notes||(S.notes={});
 const findsGot=()=>FINDS.filter(f=>notes()[f[0]]).length;
