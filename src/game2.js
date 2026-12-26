@@ -22,7 +22,7 @@ const item={id:s.id,g,cm:f.size};let vname='';if(vOn){vname=season==='winter'?'R
 S.satchel.push(item);
 drawIcon($('cic'),s,false);$('cnew').hidden=!first;$('cname').textContent=s.name;$('clat').textContent=s.lat;$('cstars').textContent='★'.repeat(s.r)+'☆'.repeat(4-s.r);
 $('cgrade').textContent=`${GR[g][0]} specimen · ${f.size} cm`;$('cnote').textContent=vOn?`★ With a ${vname} resting on it! Worth double.`:s.r>=3?'Found: '+s.where.toLowerCase():(s.id===S.wish&&!S.ng?"Erika's wish!":'');
-$('card').hidden=false;sfx.get(Math.max(1,s.r),first);burst(pl.x,pl.y+2.6,pl.z,[s.col,0xfff6d0],18,{spd:2.5,up:4});updHud();save(true)}
+$('card').hidden=false;sfx.get(Math.max(1,s.r),first,s.sea?'sea':'flower');burst(pl.x,pl.y+2.6,pl.z,[s.col,0xfff6d0],18,{spd:2.5,up:4});updHud();save(true)}
 function closeCard(){$('card').hidden=true;if(cardF){cardF.g.parent&&cardF.g.parent.remove(cardF.g);flowers=flowers.filter(f=>f!==cardF);cardF=null}mode='play';pl.pose='';
 if(pending()&&found()>=3&&!S.seen['p'+found()]){S.seen['p'+found()]=1;hint(found()===flowerList().length?'Every species found! Go and see Magnús and Erika!':S.ng?'Magnús wants to see you!':'Magnús and Erika want to see you!',5)}}
 function placeDig(d){for(let k=0;k<20;k++){const s=meadowSpot(30,46);/* out of sight, so it is not seen arriving */if(s){d.x=s[0];d.z=s[1];d.g.position.set(d.x,0,d.z);d.g.visible=true;d.on=true;return}}}
@@ -176,7 +176,7 @@ else if(A.kind==='gus'){A.arms[0].getWorldPosition(handA);A.arms[1].getWorldPosi
 else{A.hands[0].getWorldPosition(handA);A.hands[1].getWorldPosition(handB)}
 return near(handA)<near(handB)?handA:handB}
 function drawRibbons(){if(!ribbons[0].visible)return;dancers.forEach((d,i)=>{setRibbon(ribbons[i],new T.Vector3(MP.x+Math.cos(d.th)*.18,4.98,MP.z+Math.sin(d.th)*.18),holding_(d),.07)})}
-async function scienceFair(it){const s=SPI[it.id];await cutStart();want='day';area='top';fair.visible=true;const fm=mkFlowerModel(s);fm.position.y=0;fm.scale.setScalar(.55);fair.userData.slot.add(fm);
+async function scienceFair(it){const s=SPI[it.id];await cutStart();want='fair';area='top';fair.visible=true;const fm=mkFlowerModel(s);fm.position.y=0;fm.scale.setScalar(.55);fair.userData.slot.add(fm);
 const fx=fair.position.x,fz=fair.position.z;flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-fx,f.z-fz)<9){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});OWL.visible=true;{const q=rvA(fx,fz,2.4,.3);OWL.position.set(q.x,.6,q.z)}OWL.rotation.y=-.6+CYAW;owlMode='fair';
 [[MAG,-.7,-1],[PART,.4,-1]].forEach(([k,x,z])=>{const q=rvA(fx,fz,x,z);k.st='cut';k.x=q.x;k.z=q.z;k.ang=CYAW;k.pose=''});heroCut=true;{const q=rvA(fx,fz,-2.1,1.3);pl.x=q.x;pl.z=q.z}pl.ang=Math.atan2(2.1,-1.8)+CYAW;
 if(S.q.cat){const q=rvA(fx,fz,1,1.75);cat.scene={x:q.x,z:q.z,ang:Math.atan2(fx-q.x,fz-q.z)}}

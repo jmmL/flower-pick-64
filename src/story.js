@@ -128,7 +128,7 @@ function catClear(o){pushOut(o,99);const keep=(x,z,r)=>{const dx=o.x-x,dz=o.z-z,
 [GUS,MAG].forEach(k=>{if(k.g.visible)keep(k.x,k.z,.95)});if(fishG.visible)keep(FP.x,FP.z,1.15);return o}
 perFrame.push(dt=>{const s=cat.scene;
 if(s){cat.x=s.x;cat.z=s.z;cat.ang=s.ang;cat.walk=0;cat.on=false}
-else{if(!S.q.cat||!ERI.g.visible||(ERI!==HERO&&area!=='top')||area==='reef'||mode==='title'){catG.visible=false;cat.on=false;return}
+else{if(!S.q.cat||!ERI.g.visible||(ERI!==HERO&&area!=='top')||area==='reef'||mode==='title'||bobbing){catG.visible=false;cat.on=false;return}
 const hero=ERI===HERO,ex=hero?pl.x:ERI.x,ez=hero?pl.z:ERI.z,moving=hero?Math.hypot(pl.vx,pl.vz)>.6:(ERI.mv||0)>0;
 let tx,tz;if(moving){tx=ex-Math.sin(ERI.ang)*.95;tz=ez-Math.cos(ERI.ang)*.95}else{const q=rvA(ex,ez,.82,.3);tx=q.x;tz=q.z}
 ({x:tx,z:tz}=catClear({x:tx,z:tz}));

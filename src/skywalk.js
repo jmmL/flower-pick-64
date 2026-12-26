@@ -161,17 +161,20 @@ perFrame.push(()=>{if(mode!=='play'||!starNight()||area!=='top'||!S.intro||(S.q.
 
 /* ---------- the hive by the cottage ---------- */
 const HIVEAT=cot(-3.6,3.6),hiveG=new T.Group(),hiveCol={x:HIVEAT.x,z:HIVEAT.z,r:.55,off:true};cols.push(hiveCol);
-{const straw=[0xd9ab55,0xc99a48].map(c=>L(c)),wood=L(0x7a5838),dark=L(0x3a241a);
+hiveG.visible=false;
+/* built the first time it is wanted, so that nothing is held for it before the hat is bought */
+let hiveBuilt=false;
+function buildHive(){hiveBuilt=true;const straw=[0xd9ab55,0xc99a48].map(c=>L(c)),wood=L(0x7a5838),dark=L(0x3a241a);
  prop(hiveG,new T.BoxGeometry(1.1,.09,.9),wood,0,.45,0);for(const x of[-.42,.42])for(const z of[-.32,.32])prop(hiveG,new T.BoxGeometry(.1,.45,.1),wood,x,.22,z);
  [.43,.45,.43,.38,.3,.19].forEach((r,i)=>{prop(hiveG,new T.TorusGeometry(Math.max(.05,r-.1),.11,8,22).rotateX(Math.PI/2),straw[i%2],0,.6+i*.14,0)});
  prop(hiveG,new T.CylinderGeometry(.3,.34,.7,14),straw[0],0,.86,0);prop(hiveG,Sph(.13,10,8),straw[1],0,1.39,0).scale.y=.7;
  const door=prop(hiveG,new T.CircleGeometry(.1,12,0,Math.PI),dark,0,.58,.47);door.renderOrder=1;
- hiveG.position.set(HIVEAT.x,0,HIVEAT.z);hiveG.rotation.y=CYAW;shad(hiveG,true);ao(hiveG,0,0,.8,.7,.4);scene.add(hiveG);weld(hiveG);hiveG.visible=false}
+ hiveG.position.set(HIVEAT.x,0,HIVEAT.z);hiveG.rotation.y=CYAW;shad(hiveG,true);ao(hiveG,0,0,.8,.7,.4);scene.add(hiveG);weld(hiveG)}
 const hiveBees=Array.from({length:BEES_WANTED},()=>{const g=bee.g.clone();g.scale.setScalar(.6);g.visible=false;scene.add(g);return{g,wing:g.children.slice(-2)}});
 {const before=clearOf;clearOf=(x,z,pad)=>(hiveCol.off||Math.hypot(x-HIVEAT.x,z-HIVEAT.z)>pad+1.8)&&before(x,z,pad)}
 const hiveOwned=()=>S.hats.includes('bee');
 let hiveSeen=false;
-perFrame.push(()=>{const on=hiveOwned();hiveG.visible=on&&area==='top';hiveCol.off=!on;
+perFrame.push(()=>{const on=hiveOwned();if(on&&!hiveBuilt)buildHive();hiveG.visible=on&&area==='top';hiveCol.off=!on;
  if(on!==hiveSeen){hiveSeen=on;if(on)flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-HIVEAT.x,f.z-HIVEAT.z)<1.8){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}})}
  const n=on&&S.q.torch&&!isNight()&&season!=='winter'&&WX.rain<.3?S.q.torch.b:0;
  hiveBees.forEach((b,i)=>{b.g.visible=i<n&&area==='top';if(!b.g.visible)return;const a=now*(1.6+i*.4)+i*2.1;b.g.position.set(HIVEAT.x+Math.cos(a)*(.8+i*.15),1.2+Math.sin(now*3+i*2)*.25,HIVEAT.z+Math.sin(a)*(.8+i*.15));
