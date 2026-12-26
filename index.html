@@ -5218,12 +5218,13 @@ const TASTE={
  mallow:[4,'Ooh, smooth. Listen: QUAAACK. What a voice!'],
  lavender:[1,'Soap! I am clean on the inside. Yuck.'],sunflower:[5,'SEEDS! Hundreds of seeds! Best day ever!'],
  padina:[3,'Wavy. Chewy. Tastes of holidays.'],wineglass:[4,'A little salty drink. Cheers!'],harpoon:[2,'Prickly. It argued with me.'],
+ carnwhite:[4,'Crisp and clean. I feel very well dressed.'],carnpink:[3,'Frilly. It tickles all the way down.'],carnred:[5,'Salty AND fancy. Ten out of... oh. Five.'],
  apple:[4,'Crunch! Juicy! Some of it even went in my mouth.'],berry:[5,'Squish! Now my beak is purple. Worth it.'],crumble:[5,'HOT. CRUMBLY. FRUITY. I will never be the same duck.'],clover:[3,'Leafy. The bunnies can keep the rest.']};
 const duckNote=id=>{const n=S.q.duck&&S.q.duck[id];return n?` The duck gave it ${n} quack${n>1?'s':''} out of 5.`:''};
 
 /* --- the model: one skin from tail to crown, with a hinged bill --- */
 /* every flower and what the duck made of it, for the New Game+ journal: n is 0 until it has had one */
-const duckVerdicts=()=>SP.map(s=>{const n=(S.q.duck||{})[s.id]||0;return{id:s.id,name:s.name,n,line:n?(TASTE[s.id]||[3,'Quack.'])[1]:''}});
+function duckVerdicts(){return SP.map(s=>{const n=(S.q.duck||{})[s.id]||0;return{id:s.id,name:s.name,n,line:n?(TASTE[s.id]||[3,'Quack.'])[1]:''}})}
 
 const duckG=new T.Group(),duckB=new T.Group(),duckNeck=new T.Group(),duckJaw=new T.Group(),duckFeet=new T.Group();
 let duckBend;
@@ -6981,7 +6982,7 @@ document.head.appendChild(document.createElement('style')).textContent=`
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:10,
+ VERSION:11,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -7051,7 +7052,7 @@ function makeCode(s,seasonNow){let bits='';
  if(group(s.ng))list(FINDS.map(f=>(s.notes||{})[f[0]]),7);
  /* from version 9: studies with Professor Hoot (tutor.js) */
  const t=q.tutor,fe=q.feathers||{};if(group(t)){const l=t.lessons||{};[t.met,l.perfect,l.guests,t.grad].forEach(y=>put(y?1:0,1));put(t.exam||0,2);put(t.quill||0,2);['robin','pigeon','duck','owl'].forEach(k=>put(fe[k]?1:0,1))}
- /* from version 10: which flowers the duck has tasted (what it thought of each is always the same) */
+ /* from version 11: which flowers the duck has tasted (what it thought of each is always the same) */
  const tasted=CODE.flowers.map(id=>q.duck&&q.duck[id]);if(group(tasted.some(Boolean)))list(tasted,6);
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
@@ -7105,7 +7106,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(v>=8&&get(1)){s.ng=1;s.erika=true;s.notes={};list(7).forEach(i=>{if(FINDS[i])s.notes[FINDS[i][0]]=s.day});for(const k of['feast','fp64'])if(s.notes[k])q[k]=1}
   if(v>=9&&get(1)){const t=q.tutor={lessons:{},exam:0};if(get(1))t.met=1;for(const k of['perfect','guests'])if(get(1))t.lessons[k]=1;if(get(1))t.grad=1;t.exam=get(2);t.quill=get(2);
    for(const k of['robin','pigeon','duck','owl'])if(get(1))(q.feathers||(q.feathers={}))[k]=1}
-  if(v>=10&&get(1)){q.duck={};list(6).forEach(i=>{const id=CODE.flowers[i];if(SPI[id])q.duck[id]=(TASTE[id]||[3])[0]})}
+  if(v>=11&&get(1)){q.duck={};list(6).forEach(i=>{const id=CODE.flowers[i];if(SPI[id])q.duck[id]=(TASTE[id]||[3])[0]})}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
