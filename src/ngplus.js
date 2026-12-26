@@ -176,7 +176,7 @@ const FINDS=[
  ['fp64','console','Flower Pick 64','A gopher, looking for flowers. It seems familiar.',()=>S.q.fp64],
  ...[['Ornate wrasse','Green, with a red head scribbled in blue.'],['Damselfish','Dark little fish that hang about in a cloud.'],['Young damselfish','Electric blue, until they grow up.'],
   ['Salema','A silver shoal with golden stripes.'],['Saddled seabream','It wears a black spot by its tail.'],['Two-banded seabream','A black collar and a black band.'],
-  ['Red mullet','It noses along the sand for its supper.'],['Crab','Sideways, and in no mood to chat.']].map(([n,d])=>['fish:'+seaId(n),'fish',n,d,()=>S.q.sea&&S.q.sea[seaId(n)]])];
+  ['Red mullet','It noses along the sand for its supper.'],['Bogue','A slim silver fish with big eyes, always in company.'],['Crab','Sideways, and in no mood to chat.']].map(([n,d])=>['fish:'+seaId(n),'fish',n,d,()=>S.q.sea&&S.q.sea[seaId(n)]])];
 {const before=picnic;picnic=async()=>{const out=await before();S.q.picnicked=1;save();return out}}
 const findName=f=>f[2]||(HAT_LIST.find(h=>h.id===f[5])||{n:f[5]==='captain'?"Captain's Hat":'Hat'}).n;
 const notes=()=>S.notes||(S.notes={});
