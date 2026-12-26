@@ -3,7 +3,7 @@
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:13,
+ VERSION:14,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -79,6 +79,8 @@ function makeCode(s,seasonNow){let bits='';
  if(group(q.cap)){put(q.cap.v,3);put(q.cap.f,3)}
  /* from version 13: Erika's hamster, and whether the grumpy rabbit is coming along (pets.js) */
  const h=q.ham;if(group(h)){put(HAMNAMES.indexOf(h.n),2);put(h.s,2);put(h.c,2);num(h.d)}put(q.lop?1:0,1);
+ /* from version 14: how many of Magnús's birthdays have been played, which decides race or water fight (birthday.js) */
+ if(group(q.bday&&q.bday.n))num(q.bday.n);
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -134,6 +136,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(v>=11&&get(1)){q.duck={};list(6).forEach(i=>{const id=CODE.flowers[i];if(SPI[id])q.duck[id]=(TASTE[id]||[3])[0]})}
   if(v>=12&&get(1))q.cap={v:get(3),f:get(3)};
   if(v>=13){if(get(1))q.ham={n:HAMNAMES[get(2)]||HAMNAMES[0],s:get(2),c:get(2),d:num()};if(get(1))q.lop=1}
+  if(v>=14&&get(1))q.bday={n:num()};
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
