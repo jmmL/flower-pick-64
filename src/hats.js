@@ -79,7 +79,7 @@ if(dance){const a=pl.ang+Math.PI+(i-(n-1)/2)*Math.min(.8,4.6/n);x=pl.x+Math.sin(
 else{let want=1.7+i*1.25,px=pl.x,pz=pl.z;for(const p of party.trail){const d=Math.hypot(p.x-px,p.z-pz);if(d>=want){px+=(p.x-px)/d*want;pz+=(p.z-pz)/d*want;want=0;break}want-=d;px=p.x;pz=p.z}x=px;z=pz}
 const d=Math.hypot(x-o.x,z-o.z);return{x,z,d,dance:dance&&d<.5,sp:Math.min(8.5,d*3.5)}}
 const partyGuests=()=>[duck,...buns,...SQUIRRELS];
-const canJoin=o=>o===duck?duck.st!=='eat':buns.includes(o)?o.st==='wander':o.g.visible&&o.st!=='tree';
+const canJoin=o=>o===duck?duck.st!=='eat':buns.includes(o)?!o.lop&&o.st==='wander':o.g.visible&&o.st!=='tree';
 perFrame.push(dt=>{const t=party.trail,on=hatOn('party')&&area==='top'&&!inCut&&mode!=='title';
 if(!on){party.on.length=0;t.length=0;party.still=0}
 else{party.still=Math.hypot(pl.vx,pl.vz)<.5?party.still+dt:0;if(!t.length||Math.hypot(t[0].x-pl.x,t[0].z-pl.z)>.35){t.unshift({x:pl.x,z:pl.z});if(t.length>60)t.pop()}
