@@ -2299,13 +2299,15 @@ function setRoles(){if(playAs==='erika'&&!S.erika)playAs='gus';HERO=playAs==='er
 const NPCS=()=>[MAG,PART];
 const fresh=()=>({coins:0,journal:{},satchel:[],wish:null,intro:false,hintN:0,day:1,tday:.08,hat:'auto',hats:[],garden:[],q:{},rank:0,badges:{},stats:{sold:0,best:0,vis:{}},wx:'clear',firstSnow:false,credits:false,erika:false,seen:{}});
 let S=fresh();
-/* two journals are kept side by side: the first game, and New Game+ (ngplus.js). slot says which is being played */
+/* two journals are kept side by side: the first game, and New Game+ (ngplus.js). slot says which to open.
+   A journal is always saved back where it belongs (S.ng), never by slot: switching reloads the page, and the
+   save made as it goes away must not land on the other journal */
 let slot='';try{slot=localStorage.getItem('fp64slot')||''}catch(e){}
-const keyOf=s=>s==='plus'?'fp64plus':'fp64save',saveKey=()=>keyOf(slot),readSave=s=>{try{return JSON.parse(localStorage.getItem(keyOf(s))||'null')}catch(e){return null}};
+const keyOf=s=>s==='plus'?'fp64plus':'fp64save',readSave=s=>{try{return JSON.parse(localStorage.getItem(keyOf(s))||'null')}catch(e){return null}};
 function setSlot(s){slot=s;try{localStorage.setItem('fp64slot',s)}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(saveKey())||'null');if(!d)return false;S=Object.assign(fresh(),d);S.q=S.q||{};S.badges=S.badges||{};S.stats=Object.assign({sold:0,best:0,vis:{}},S.stats);S.seen=S.seen||{};return true}catch(e){return false}}
-let savedT=0;function save(show){try{localStorage.setItem(saveKey(),JSON.stringify(S));if(show){$('saved').classList.add('on');savedT=1.6}}catch(e){}}
-const hasSave=()=>{try{return!!localStorage.getItem(saveKey())}catch(e){return false}};
+function load(){try{const d=JSON.parse(localStorage.getItem(keyOf(slot))||'null');if(!d)return false;S=Object.assign(fresh(),d);S.q=S.q||{};S.badges=S.badges||{};S.stats=Object.assign({sold:0,best:0,vis:{}},S.stats);S.seen=S.seen||{};return true}catch(e){return false}}
+let savedT=0;function save(show){try{localStorage.setItem(keyOf(S.ng?'plus':''),JSON.stringify(S));if(show){$('saved').classList.add('on');savedT=1.6}}catch(e){}}
+const hasSave=()=>{try{return!!localStorage.getItem(keyOf(slot))}catch(e){return false}};
 const RANKS=[{n:'Young Naturalist',c:0x86a85a,at:0},{n:'Senior Naturalist',c:0xc8ccd8,at:8},{n:'Master Naturalist',c:0xf2c25c,at:16},{n:'Grand Naturalist',c:0xe98aa0,at:27}];
 const found=()=>Object.keys(S.journal).length;
 const rankDue=()=>{let r=0;RANKS.forEach((k,i)=>{if(found()>=k.at)r=i});return r};
@@ -3035,7 +3037,7 @@ function renderTitle(){const m=$('tmenu');m.innerHTML='';tOpts.forEach((o,i)=>{c
 function titleA(){initAudio();if(AC&&AC.state==='suspended')AC.resume();musicOn=true;want=SEASON_SONG[season];
 if($('tmenu').hidden){$('press').hidden=true;$('tmenu').hidden=false;sfx.ok();tSel=0;tOpts=[];const sv=hasSave();const first=readSave('')||{},unlocked=!!(first.erika||first.credits),plus=slot==='plus',hasPlus=!!readSave('plus');
 if(sv)tOpts.push({t:()=>'Continue',f:()=>begin(false)});tOpts.push({t:()=>sv?'New journal':'Start',f:()=>sv?askSure('Start a new journal?',plus?'Your New Game+ journal will be erased for good. Your first game is not touched.':'Your flowers, coins, hats, paintings and garden will be erased for good.','Keep my journal','Erase it',()=>begin(true)):begin(true)});
-if(hasPlus||plus)tOpts.push({t:()=>'Game: '+(slot==='plus'?'New Game+':'First'),f:()=>{setSlot(slot==='plus'?'':'plus');$('tmenu').hidden=true;titleA();tSel=tOpts.findIndex(o=>o.t().startsWith('Game:'));renderTitle()}});
+if(hasPlus||plus)tOpts.push({t:()=>'Game: '+(slot==='plus'?'NG+':'First'),f:()=>{setSlot(slot==='plus'?'':'plus');$('tmenu').hidden=true;titleA();tSel=tOpts.findIndex(o=>o.t().startsWith('Game:'));renderTitle()}});
 else if(unlocked)tOpts.push({t:()=>'New Game+',f:startPlus});tOpts.push({t:()=>'Season: '+SNAME[season],f:()=>{applySeason(nextSeason());want=SEASON_SONG[season];renderTitle()}});
 if(unlocked&&!plus)tOpts.push({t:()=>'Play as: '+(playAs==='erika'?'Erika':'Gus'),f:()=>{playAs=playAs==='erika'?'gus':'erika';try{localStorage.setItem('fp64as',playAs)}catch(e){}renderTitle()}});
 tOpts.push({t:()=>'Enter code',f:enterCode});
@@ -6697,7 +6699,7 @@ function makeCode(s,seasonNow){let bits='';
  /* most journals have not got to everything: one bit says a whole group is there at all */
  const group=there=>{put(there?1:0,1);return there};
  const q=s.q,f=s.q4||{},sue=f.sue||{};
- put(CODE.VERSION,3);put(SORDER.indexOf(seasonNow),2);num(s.day);num(s.coins);put(s.rank,2);
+ put(Math.min(CODE.VERSION,7),3);put(SORDER.indexOf(seasonNow),2);num(s.day);num(s.coins);put(s.rank,2);
  list(CODE.flags.map(([,get])=>get(s)),5);
  /* flowers: which are found (unless it is every one that far), then whether a Perfect one has been taken */
  const got=CODE.flowers.map(id=>s.journal[id]);let last=0;got.forEach((j,i)=>{if(j)last=i+1});
@@ -6721,6 +6723,9 @@ function makeCode(s,seasonNow){let bits='';
  if(group(q.shells))['g','p','v'].forEach(k=>num(q.shells[k]));
  /* from version 7: coins earned in all */
  num(s.earned);
+ /* the version at the front has only three bits, so from 8 on the rest of it is written here. Add new fields
+    at the end, read with v */
+ num(CODE.VERSION-7);
  /* from version 8: whether this is a New Game+ journal, and if so its finds (ngplus.js) */
  if(group(s.ng))list(FINDS.map(f=>(s.notes||{})[f[0]]),7);
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
@@ -6741,7 +6746,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
  const bits=toBig(body,abc).toString(2).slice(1);let at=0;
  const get=k=>{if(at+k>bits.length)throw 0;const v=parseInt(bits.slice(at,at+k),2)||0;at+=k;return v};
  const num=()=>{let v=0,m=1,more=1;while(more){more=get(1);v+=get(4)*m;m*=16;if(m>1e9)throw 0}return v};
- try{const version=get(old?4:3);if(version>CODE.VERSION)return 'This code is from a newer game. Refresh the page and try again.';if(old?version!==1:version<2)throw 0;
+ try{const version=get(old?4:3);if(old?version!==1:version<2)throw 0;
   const season=SORDER[get(2)],s=fresh(),q=s.q,f=s.q4={apples:0,berries:0,crumbles:0,acorns:0};
   const list=n=>{const out=[];for(let i=0,k=get(n);i<k;i++)if(get(1))out.push(i);return out},group=()=>old||get(1);
   const flower=(id,perfect)=>{if(SPI[id])s.journal[id]={n:1,best:perfect?'S':'B',cm:SPI[id].cm,day:1}};
@@ -6769,7 +6774,10 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(version>=5&&get(1))q.tips=list(6).map(i=>CODE.flowers[i]).filter(id=>SPI[id]);
   if(version>=6&&get(1)){q.shells={};['g','p','v'].forEach(k=>{const n=num();if(n)q.shells[k]=n})}
   if(version>=7)s.earned=num();
-  if(version>=8&&get(1)){s.ng=1;s.erika=true;s.notes={};list(7).forEach(i=>{if(FINDS[i])s.notes[FINDS[i][0]]=s.day});for(const k of['feast','fp64'])if(s.notes[k])q[k]=1}
+  /* a code made at version 7 ends here */
+  const v=version===7&&at<bits.length?7+num():version;
+  if(v>CODE.VERSION)return 'This code is from a newer game. Refresh the page and try again.';
+  if(v>=8&&get(1)){s.ng=1;s.erika=true;s.notes={};list(7).forEach(i=>{if(FINDS[i])s.notes[FINDS[i][0]]=s.day});for(const k of['feast','fp64'])if(s.notes[k])q[k]=1}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
@@ -7358,7 +7366,10 @@ tFi.addEventListener('click',()=>{jTab='fi';jSel=0;renderJournal()});
   if(jTab==='fi')renderFinds($('jgrid'),$('jdet'))}}}
 /* a badge for the game that came before */
 {const before=renderClub;renderClub=(grid,det)=>{before(grid,det);const list=grid.querySelector('.badges');if(!S.ng||!list)return;const d=document.createElement('div');d.className='bd';const i=document.createElement('i');i.style.background='#e8845f';d.append(i,'First journal finished');list.appendChild(d)}}
-document.head.appendChild(document.createElement('style')).textContent=`.fgroup{grid-column:1/-1;margin:6px 0 0;font-weight:800;font-size:16px;color:var(--l-heading)}`;
+document.head.appendChild(document.createElement('style')).textContent=`.fgroup{grid-column:1/-1;margin:6px 0 0;font-weight:800;font-size:16px;color:var(--l-heading)}
+/* a sixth tab and a longer menu on the narrowest phones */
+@media(max-width:359px){.jtabs{gap:3px}.jtabs button{font-size:13px;padding-left:1px;padding-right:1px}}
+@media(max-width:700px) and (max-height:600px){#tmenu button{font-size:15px;padding-left:22px;padding-right:4px}}`;
 
 /* --- in New Game+ Magnús buys two more games for his console (handheld.js), as the coins go round --- */
 function gameScreens(title,paint){return(a,b,t)=>{paint(a,b,t);a.fillStyle='rgba(30,16,48,.82)';a.fillRect(0,4,GW,36);a.fillStyle='#fff';a.textAlign='center';a.textBaseline='middle';a.font='bold 13px monospace';title.forEach((w,i)=>a.fillText(w,GW/2,14+i*16,GW-4))}}

@@ -353,7 +353,7 @@ function renderTitle(){const m=$('tmenu');m.innerHTML='';tOpts.forEach((o,i)=>{c
 function titleA(){initAudio();if(AC&&AC.state==='suspended')AC.resume();musicOn=true;want=SEASON_SONG[season];
 if($('tmenu').hidden){$('press').hidden=true;$('tmenu').hidden=false;sfx.ok();tSel=0;tOpts=[];const sv=hasSave();const first=readSave('')||{},unlocked=!!(first.erika||first.credits),plus=slot==='plus',hasPlus=!!readSave('plus');
 if(sv)tOpts.push({t:()=>'Continue',f:()=>begin(false)});tOpts.push({t:()=>sv?'New journal':'Start',f:()=>sv?askSure('Start a new journal?',plus?'Your New Game+ journal will be erased for good. Your first game is not touched.':'Your flowers, coins, hats, paintings and garden will be erased for good.','Keep my journal','Erase it',()=>begin(true)):begin(true)});
-if(hasPlus||plus)tOpts.push({t:()=>'Game: '+(slot==='plus'?'New Game+':'First'),f:()=>{setSlot(slot==='plus'?'':'plus');$('tmenu').hidden=true;titleA();tSel=tOpts.findIndex(o=>o.t().startsWith('Game:'));renderTitle()}});
+if(hasPlus||plus)tOpts.push({t:()=>'Game: '+(slot==='plus'?'NG+':'First'),f:()=>{setSlot(slot==='plus'?'':'plus');$('tmenu').hidden=true;titleA();tSel=tOpts.findIndex(o=>o.t().startsWith('Game:'));renderTitle()}});
 else if(unlocked)tOpts.push({t:()=>'New Game+',f:startPlus});tOpts.push({t:()=>'Season: '+SNAME[season],f:()=>{applySeason(nextSeason());want=SEASON_SONG[season];renderTitle()}});
 if(unlocked&&!plus)tOpts.push({t:()=>'Play as: '+(playAs==='erika'?'Erika':'Gus'),f:()=>{playAs=playAs==='erika'?'gus':'erika';try{localStorage.setItem('fp64as',playAs)}catch(e){}renderTitle()}});
 tOpts.push({t:()=>'Enter code',f:enterCode});

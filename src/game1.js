@@ -9,13 +9,15 @@ function setRoles(){if(playAs==='erika'&&!S.erika)playAs='gus';HERO=playAs==='er
 const NPCS=()=>[MAG,PART];
 const fresh=()=>({coins:0,journal:{},satchel:[],wish:null,intro:false,hintN:0,day:1,tday:.08,hat:'auto',hats:[],garden:[],q:{},rank:0,badges:{},stats:{sold:0,best:0,vis:{}},wx:'clear',firstSnow:false,credits:false,erika:false,seen:{}});
 let S=fresh();
-/* two journals are kept side by side: the first game, and New Game+ (ngplus.js). slot says which is being played */
+/* two journals are kept side by side: the first game, and New Game+ (ngplus.js). slot says which to open.
+   A journal is always saved back where it belongs (S.ng), never by slot: switching reloads the page, and the
+   save made as it goes away must not land on the other journal */
 let slot='';try{slot=localStorage.getItem('fp64slot')||''}catch(e){}
-const keyOf=s=>s==='plus'?'fp64plus':'fp64save',saveKey=()=>keyOf(slot),readSave=s=>{try{return JSON.parse(localStorage.getItem(keyOf(s))||'null')}catch(e){return null}};
+const keyOf=s=>s==='plus'?'fp64plus':'fp64save',readSave=s=>{try{return JSON.parse(localStorage.getItem(keyOf(s))||'null')}catch(e){return null}};
 function setSlot(s){slot=s;try{localStorage.setItem('fp64slot',s)}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(saveKey())||'null');if(!d)return false;S=Object.assign(fresh(),d);S.q=S.q||{};S.badges=S.badges||{};S.stats=Object.assign({sold:0,best:0,vis:{}},S.stats);S.seen=S.seen||{};return true}catch(e){return false}}
-let savedT=0;function save(show){try{localStorage.setItem(saveKey(),JSON.stringify(S));if(show){$('saved').classList.add('on');savedT=1.6}}catch(e){}}
-const hasSave=()=>{try{return!!localStorage.getItem(saveKey())}catch(e){return false}};
+function load(){try{const d=JSON.parse(localStorage.getItem(keyOf(slot))||'null');if(!d)return false;S=Object.assign(fresh(),d);S.q=S.q||{};S.badges=S.badges||{};S.stats=Object.assign({sold:0,best:0,vis:{}},S.stats);S.seen=S.seen||{};return true}catch(e){return false}}
+let savedT=0;function save(show){try{localStorage.setItem(keyOf(S.ng?'plus':''),JSON.stringify(S));if(show){$('saved').classList.add('on');savedT=1.6}}catch(e){}}
+const hasSave=()=>{try{return!!localStorage.getItem(keyOf(slot))}catch(e){return false}};
 const RANKS=[{n:'Young Naturalist',c:0x86a85a,at:0},{n:'Senior Naturalist',c:0xc8ccd8,at:8},{n:'Master Naturalist',c:0xf2c25c,at:16},{n:'Grand Naturalist',c:0xe98aa0,at:27}];
 const found=()=>Object.keys(S.journal).length;
 const rankDue=()=>{let r=0;RANKS.forEach((k,i)=>{if(found()>=k.at)r=i});return r};
