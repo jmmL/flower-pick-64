@@ -244,7 +244,7 @@ function findIcon(c,f,have){const g=c.getContext('2d'),W=c.width;g.clearRect(0,0
 const tFi=document.createElement('button');tFi.id='tFi';tFi.textContent='Finds';$('tCl').before(tFi);
 tFi.addEventListener('click',()=>{jTab='fi';jSel=0;renderJournal()});
 {const before=renderJournal;renderJournal=()=>{tFi.hidden=!S.ng;if(jTab==='fi'&&!S.ng)jTab='fl';tFi.setAttribute('aria-pressed',jTab==='fi');
- before();if(S.ng){$('jcount').textContent=`New Game+ · ${found()} of ${flowerList().length} species · ${findsGot()} of ${FINDS.length} finds · ${S.coins} coins · Day ${S.day}`;
+ before();if(S.ng){$('jcount').textContent=`New Game+ · ${found()} of ${flowerList().length} species · ${findsGot()} of ${findList().length} finds · ${S.coins} coins · Day ${S.day}`;
   if(jTab==='fi')renderFinds($('jgrid'),$('jdet'))}}}
 /* a badge for the game that came before */
 {const before=renderClub;renderClub=(grid,det)=>{before(grid,det);const list=grid.querySelector('.badges');if(!S.ng||!list)return;const d=document.createElement('div');d.className='bd';const i=document.createElement('i');i.style.background='#e8845f';d.append(i,'First journal finished');list.appendChild(d)}}
