@@ -3,7 +3,7 @@
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:12,
+ VERSION:13,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -77,6 +77,9 @@ function makeCode(s,seasonNow){let bits='';
  const tasted=CODE.flowers.map(id=>q.duck&&q.duck[id]);if(group(tasted.some(Boolean)))list(tasted,6);
  /* from version 12: the velvet and feather of the Merchant's Cap (cap.js) */
  if(group(q.cap)){put(q.cap.v,3);put(q.cap.f,3)}
+ /* from version 13: Sue's secret garden (vineyard.js): weeds pulled, how far the vines are, days until the
+    next glass, and whether the duck has had wine or grapes */
+ const vn=q.vine;if(group(vn)){put(vn.w,8);put(vn.v,2);put(Math.max(0,5-(s.day-(vn.d||-9))),3);['wine','grape'].forEach(k=>put(q.duck&&q.duck[k]?1:0,1))}
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -131,6 +134,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
    for(const k of['robin','pigeon','duck','owl'])if(get(1))(q.feathers||(q.feathers={}))[k]=1}
   if(v>=11&&get(1)){q.duck={};list(6).forEach(i=>{const id=CODE.flowers[i];if(SPI[id])q.duck[id]=(TASTE[id]||[3])[0]})}
   if(v>=12&&get(1))q.cap={v:get(3),f:get(3)};
+  if(v>=13&&get(1)){q.vine={w:get(8),v:get(2)};const left=get(3);if(left)q.vine.d=s.day-5+left;for(const k of['wine','grape'])if(get(1))(q.duck||(q.duck={}))[k]=TASTE[k][0]}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 

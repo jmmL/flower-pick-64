@@ -131,6 +131,7 @@ perFrame.push(()=>{talk.x=R.x;talk.z=R.z});
 
 /* --- Sue, a much-loved panda with hardly any fur left --- */
 let sueModel; /* a mended copy, for her journal picture */
+const SUE={};/* what vineyard.js needs once she has somewhere to lie */
 {const g=new T.Group(),w=L(0xe6dccb),k=L(0x302a2a),patch=L(0xbfa880),thread=L(0x8a7a62);
 prop(g,Sph(.34,16,12),w,0,.38,0).scale.y=1.05;const hd=new T.Group();hd.position.y=.93;g.add(hd);prop(hd,Sph(.3,16,12),w,0,0,0);
 for(const s of[-1,1]){prop(hd,Sph(.11,10,8),k,s*.23,.25,0);prop(hd,Sph(.095,10,8),k,s*.11,.03,.24).scale.z=.55;prop(g,Sph(.14,10,8),k,s*.2,.1,.24).scale.z=1.4}
@@ -164,7 +165,8 @@ onSeason.push(show);
 sueModel=()=>{look(true,true);const c=g.clone(true);c.children.forEach(o=>{if(o.type==='Group'&&!o.position.x)o.rotation.set(0,0,0)});show();return c};
 let glint=0;perFrame.push(dt=>{if(!autumn())return;const done=st().done;hd.rotation.z=done?Math.sin(now*4)*.08:.2+Math.sin(now*1.3)*.1;g.position.y=done?Math.abs(Math.sin(now*4))*.14:0;glint-=dt;if(glint<0){glint=.7;if(eye.visible)burst(E.x,.5,E.z,0xfff6d0,2,{spd:.3,up:1,life:.8,sz:.7})}});
 const count=n=>[1,2,4].filter(b=>n&b).length,giver=()=>HERO===ERI?SM:SE;
-spot({x:P.x,z:P.z+1.1,r:1.8,label:'Sue',on:here('autumn'),act:async()=>{const s=st();
+Object.assign(SUE,{g,show,P,home:autG,col:cols[cols.length-1],away:()=>false});
+spot({x:P.x,z:P.z+1.1,r:1.8,label:'Sue',on:()=>autumn()&&area==='top'&&!SUE.away(),act:async()=>{const s=st();
 if(s.done){await tell(pickOne(['"Look at me! Hardly a draught anywhere," says Sue.','Sue gives you a very soft, very careful hug.','"Being loved is hard on the fur," says Sue. "Worth it."']));return}
 if(!s.ask){s.ask=1;show();save();await say([['Sue','Oh, hello. Don\'t mind me. I\'m Sue. I\'ve been cuddled nearly bald.'],['Sue','I\'ve lost an eye, my stuffing is thin, and my arms are hanging on by a thread.'],['Sue',`My eye rolled off somewhere. Three puffs of thistledown would make lovely stuffing. And I shall need some red thread.`]]);endTalk();return}
 if(s.eye&&s.fluff===7&&s.thread){s.done=1;S.coins+=30;updHud();show();save(true);sfx.magic();confetti(P.x,2,P.z,30);burst(P.x,1.4,P.z,[0xfff6d0,0xffc0d0],36,{spd:2,up:4});await say([['',`Stitch, stuff, stitch. ${HERO===ERI?'Small fingers':'Gopher paws'} are very good with a needle.`],['Sue','I feel plump! I feel splendid! Here, I was sitting on these. Thirty coins.']]);endTalk();return}

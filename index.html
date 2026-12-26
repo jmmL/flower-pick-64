@@ -4519,6 +4519,7 @@ perFrame.push(()=>{talk.x=R.x;talk.z=R.z});
 
 /* --- Sue, a much-loved panda with hardly any fur left --- */
 let sueModel; /* a mended copy, for her journal picture */
+const SUE={};/* what vineyard.js needs once she has somewhere to lie */
 {const g=new T.Group(),w=L(0xe6dccb),k=L(0x302a2a),patch=L(0xbfa880),thread=L(0x8a7a62);
 prop(g,Sph(.34,16,12),w,0,.38,0).scale.y=1.05;const hd=new T.Group();hd.position.y=.93;g.add(hd);prop(hd,Sph(.3,16,12),w,0,0,0);
 for(const s of[-1,1]){prop(hd,Sph(.11,10,8),k,s*.23,.25,0);prop(hd,Sph(.095,10,8),k,s*.11,.03,.24).scale.z=.55;prop(g,Sph(.14,10,8),k,s*.2,.1,.24).scale.z=1.4}
@@ -4552,7 +4553,8 @@ onSeason.push(show);
 sueModel=()=>{look(true,true);const c=g.clone(true);c.children.forEach(o=>{if(o.type==='Group'&&!o.position.x)o.rotation.set(0,0,0)});show();return c};
 let glint=0;perFrame.push(dt=>{if(!autumn())return;const done=st().done;hd.rotation.z=done?Math.sin(now*4)*.08:.2+Math.sin(now*1.3)*.1;g.position.y=done?Math.abs(Math.sin(now*4))*.14:0;glint-=dt;if(glint<0){glint=.7;if(eye.visible)burst(E.x,.5,E.z,0xfff6d0,2,{spd:.3,up:1,life:.8,sz:.7})}});
 const count=n=>[1,2,4].filter(b=>n&b).length,giver=()=>HERO===ERI?SM:SE;
-spot({x:P.x,z:P.z+1.1,r:1.8,label:'Sue',on:here('autumn'),act:async()=>{const s=st();
+Object.assign(SUE,{g,show,P,home:autG,col:cols[cols.length-1],away:()=>false});
+spot({x:P.x,z:P.z+1.1,r:1.8,label:'Sue',on:()=>autumn()&&area==='top'&&!SUE.away(),act:async()=>{const s=st();
 if(s.done){await tell(pickOne(['"Look at me! Hardly a draught anywhere," says Sue.','Sue gives you a very soft, very careful hug.','"Being loved is hard on the fur," says Sue. "Worth it."']));return}
 if(!s.ask){s.ask=1;show();save();await say([['Sue','Oh, hello. Don\'t mind me. I\'m Sue. I\'ve been cuddled nearly bald.'],['Sue','I\'ve lost an eye, my stuffing is thin, and my arms are hanging on by a thread.'],['Sue',`My eye rolled off somewhere. Three puffs of thistledown would make lovely stuffing. And I shall need some red thread.`]]);endTalk();return}
 if(s.eye&&s.fluff===7&&s.thread){s.done=1;S.coins+=30;updHud();show();save(true);sfx.magic();confetti(P.x,2,P.z,30);burst(P.x,1.4,P.z,[0xfff6d0,0xffc0d0],36,{spd:2,up:4});await say([['',`Stitch, stuff, stitch. ${HERO===ERI?'Small fingers':'Gopher paws'} are very good with a needle.`],['Sue','I feel plump! I feel splendid! Here, I was sitting on these. Thirty coins.']]);endTalk();return}
@@ -5563,6 +5565,7 @@ const TASTE={
  lavender:[1,'Soap! I am clean on the inside. Yuck.'],sunflower:[5,'SEEDS! Hundreds of seeds! Best day ever!'],
  padina:[3,'Wavy. Chewy. Tastes of holidays.'],wineglass:[4,'A little salty drink. Cheers!'],harpoon:[2,'Prickly. It argued with me.'],
  carnwhite:[4,'Crisp and clean. I feel very well dressed.'],carnpink:[3,'Frilly. It tickles all the way down.'],carnred:[5,'Salty AND fancy. Ten out of... oh. Five.'],
+ wine:[5,'OH. Oh my. Warm toes, fizzy beak, two of everything. HIC! I LOVE it. QUACK!'],grape:[4,'Ooh! They burst! Little juicy balloons. I really like these.'],
  apple:[4,'Crunch! Juicy! Some of it even went in my mouth.'],berry:[5,'Squish! Now my beak is purple. Worth it.'],crumble:[5,'HOT. CRUMBLY. FRUITY. I will never be the same duck.'],clover:[3,'Leafy. The bunnies can keep the rest.']};
 const duckNote=id=>{const n=S.q.duck&&S.q.duck[id];return n?` The duck gave it ${n} quack${n>1?'s':''} out of 5.`:''};
 
@@ -5617,6 +5620,8 @@ function duckFood(id){const g=new T.Group();
 if(SPI[id]){const s=SPI[id],h=M(s.hg,s.pm);h.rotation.x=.5;h.position.y=.08;g.add(h);g.scale.setScalar(.8)}
 else if(id==='apple'){prop(g,Sph(.17,14,10),Ph(0xd83a30,{shininess:80}),0,.13,0);prop(g,new T.CylinderGeometry(.015,.015,.09,5),L(0x5a3a1a),0,.31,0)}
 else if(id==='berry')[[0,.1,0],[.07,.08,.03],[-.06,.08,.04],[.01,.16,.02],[0,.08,-.07]].forEach(p=>prop(g,Sph(.065,8,6),Ph(0x3a1848,{shininess:90}),...p))
+else if(id==='wine'){const glass=Ph(0xe8f4ff,{shininess:140,transparent:true,opacity:.45,depthWrite:false});prop(g,new T.CylinderGeometry(.09,.09,.015,12),glass,0,.01,0);prop(g,new T.CylinderGeometry(.014,.014,.13,6),glass,0,.08,0);prop(g,new T.CylinderGeometry(.11,.06,.16,12),glass,0,.22,0);prop(g,new T.CylinderGeometry(.09,.055,.09,12),Ph(0x8a1030,{shininess:100}),0,.19,0)}
+else if(id==='grape')[[0,.22,0],[.07,.18,.02],[-.07,.18,-.02],[0,.17,.07],[.04,.11,-.03],[-.04,.11,.03],[0,.05,0]].forEach(p=>prop(g,Sph(.055,8,6),Ph(0x8a1f48,{shininess:90}),...p))
 else if(id==='crumble'){prop(g,new T.CylinderGeometry(.28,.22,.13,16),Ph(0x5a84b0,{shininess:70}),0,.07,0);const top=prop(g,lumpy(.25,2),L(0xd89a48),0,.13,0);top.scale.y=.45}
 else for(let i=0;i<3;i++){const a=i*2.09;prop(g,new T.CircleGeometry(.11,10).rotateX(-Math.PI/2),L(0x5fa04a),Math.cos(a)*.1,.06,Math.sin(a)*.1)}
 shad(g);scene.add(g);return g}
@@ -5625,10 +5630,13 @@ if(q4().crumble)out.push({id:'crumble',t:'Blackberry & apple crumble',r:'Still w
 if(stock().apples)out.push({id:'apple',t:'An apple',r:'You have '+stock().apples});
 if(stock().berries)out.push({id:'berry',t:'A blackberry',r:'You have '+stock().berries});
 if(clover)out.push({id:'clover',t:'Some clover',r:'You have '+clover});
+if(q4().wine)out.push({id:'wine',t:'A little glass of wine',r:'From Sue'});
+if(q4().grapes)out.push({id:'grape',t:'A bunch of grapes',r:'Red and ripe'});
 return out}
 /* why someone might be sorry to see this go, or nothing if it is easy to get another */
 function duckPrecious(it){const x=it.x;
 if(it.id==='crumble')return'You baked it for somebody.';
+if(it.id==='wine')return'Sue only pours one every five days.';
 if((it.id==='apple'||it.id==='berry')&&crumbly())return'You might want it for a crumble.';
 if(!x)return'';
 if(S.q.crownAsk&&!S.q.crownDone&&CROWN[season].includes(x.id))return S.ng?'It is one of the flowers for Gus\u2019s crown.':"It is one of the flowers for Erika's crown.";
@@ -5641,11 +5649,13 @@ function duckTake(it){
 if(it.x){const i=S.satchel.indexOf(it.x);if(i<0)return false;S.satchel.splice(i,1)}
 else if(it.id==='crumble'){if(!q4().crumble)return false;q4().crumble=0}
 else if(it.id==='clover'){if(!clover)return false;clover--}
+else if(it.id==='wine'||it.id==='grape'){const k=it.id==='wine'?'wine':'grapes';if(!q4()[k])return false;q4()[k]=0}
 else{const k=it.id==='apple'?'apples':'berries',carried=it.id==='apple'?'picked':'berries';if(q4()[carried]>0)q4()[carried]--;else if(larder()[k]>0)larder()[k]--;else return false}
 return true}
 function duckFeed(it){if(!duckTake(it))return;const[n,line]=TASTE[it.id]||[3,'Quack.'];(S.q.duck||(S.q.duck={}))[it.id]=n;updHud();save(true);
 mode='busy';tgt=null;pl.vx=pl.vz=0;duck.st='eat';duck.eat=1.7;duck.food=duckFood(it.id);duck.col=SPI[it.id]?SPI[it.id].col:0xfff6d0;duck.ang=Math.atan2(pl.x-duck.x,pl.z-duck.z)+.9;
 quack(2,.14);after(.45,()=>sfx.munch());after(1.05,()=>sfx.munch());
+if(it.id==='wine')after(1.6,()=>duck.tipsy=7);
 after(1.75,async()=>{if(n>3){confetti(duck.x,1.2,duck.z,n*7)}else if(n<2)burst(duck.x,1,duck.z,0x9ad8ff,14,{spd:2,up:3});
 quack(Math.max(1,n),.16);await say([['Duck',`${line} ${n} quack${n>1?'s':''} out of 5.`]]);endTalk();duck.st='swim';duck.t=0})}
 /* a flower you could pick is always what A does, however close the duck is */
@@ -5655,7 +5665,7 @@ const list=duckMenu();if(!list.length){await narrate('The duck peers hopefully a
 const opts=list.map(o=>({t:o.t,r:o.r,icon:o.icon}));opts.push('Never mind');
 const i=await ask('Duck','Quack? It is looking very hard at your satchel.',opts);endTalk();if(i>=list.length)return;
 const it=list[i],why=duckPrecious(it);if(!why){duckFeed(it);return}
-askSure(`Give away ${it.id==='apple'?'an apple':it.id==='berry'?'a blackberry':'your '+(it.x?SPI[it.id].name:'crumble')}?`,why+' Once it is eaten, it is gone.','Keep it','Give it to the duck',()=>duckFeed(it))}});
+askSure(`Give away ${it.id==='apple'?'an apple':it.id==='berry'?'a blackberry':it.id==='wine'?'the glass of wine':'your '+(it.x?SPI[it.id].name:'crumble')}?`,why+' Once it is eaten, it is gone.','Keep it','Give it to the duck',()=>duckFeed(it))}});
 
 /* on the frozen pond it keeps this far out from the middle, where the frost lotus grows */
 const ICE_IN=2.6,ICE_OUT=3.1;
@@ -5665,6 +5675,8 @@ weeds.forEach(w=>{if(duck.weed!==w)w.k=Math.min(1,w.k+dt/60);w.m.visible=!ice&&w
 quackWords.forEach(w=>{if(w.t<=0)return;w.t-=dt;w.s.position.y+=dt*.7;w.s.material.opacity=Math.min(1,w.t*3);if(w.t<=0)w.s.visible=false});
 for(let i=duck.queue.length;i--;){const q=duck.queue[i];q.t-=dt;if(q.t<=0){duck.queue.splice(i,1);quackNow(q.v)}}
 duck.open=Math.max(0,duck.open-dt);
+/* a drop of wine leaves it swaying for a little while */
+duck.tipsy=Math.max(0,(duck.tipsy||0)-dt);duckG.rotation.z=duck.tipsy?Math.sin(now*5)*.28*Math.min(1,duck.tipsy/2):0;
 const px=pl.x-POND.x,pz=pl.z-POND.z,pd=Math.hypot(px,pz),dp=Math.hypot(duck.x-pl.x,duck.z-pl.z),company=area==='top'&&pd<POND.r+3.2&&mode!=='title';
 /* chatter: often by day, sleepily at night, and quieter the further off you are */
 if((mode==='play'||mode==='sit')&&area==='top'){duck.call-=dt;if(duck.call<=0){const sleepy=isNight();duck.call=sleepy?rand(9,15):rand(1.6,4.5);const loud=.15*Math.pow(clamp(1-dp/22,0,1),1.6)*(sleepy?.5:1);
@@ -5703,6 +5715,132 @@ duckB.rotation.z=moving?Math.sin(now*(ice?9:5))*(ice?.14:.04):0;duckB.rotation.x
 const a=duckNeck.rotation.x+(dip+(moving?Math.sin(now*6)*.08:0)-duckNeck.rotation.x)*Math.min(1,dt*9);duckNeck.rotation.x=a;duckBend({head:[a,0,0]});
 duckJaw.rotation.x=duck.open>0?Math.sin(duck.open/.18*Math.PI)*.55:duck.st!=='swim'?Math.abs(Math.sin(now*14))*.3:0;
 duckSpot.x=duck.x;duckSpot.z=duck.z});
+
+/* ===== the secret garden, cleared: weeds to pull, Sue's Greek amphora and red grape vines, a little glass of
+   wine, and a hammock in the garden and another under the big oak =====
+   S.q.vine: w is which weeds are pulled (one bit each), v is how far the vines are (0 none yet, 1 fruiting for
+   the first summer, 2 there has been a harvest so there is wine), d is the day of the last glass. */
+{const vn=()=>S.q.vine||{w:0,v:0},vine=()=>S.q.vine||(S.q.vine={w:0,v:0});
+const WEEDS=[[-12.6,-26.2],[-9,-25.6],[-7.2,-27],[-7.4,-30.6],[-9.6,-31],[-11.8,-29],[-14.4,-28.8],[-11,-34.4]],ALL=(1<<WEEDS.length)-1;
+const cleared=()=>vn().w===ALL,left=()=>WEEDS.filter((w,i)=>!(vn().w&1<<i)).length;
+const V=(x,y,z)=>new T.Vector3(x,y,z),tube=(g,pts,r,mat,n=14)=>prop(g,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>V(...p))),n,r,5,false),mat,0,0,0);
+
+/* --- the weeds: tall, dull and scruffy, so they are plainly not flowers --- */
+const olive=L(0x6b6a30),brown=L(0x7c5a2e),dock=L(0x55602a,{side:T.DoubleSide}),thistle=L(0x8a7690);
+const weeds=WEEDS.map(([x,z],i)=>{const g=new T.Group();
+for(let k=0;k<5;k++){const a=k*1.26+i,h=.55+(k*37%10)/22,o=[Math.cos(a)*.32,h,Math.sin(a)*.32];tube(g,[[0,0,0],[o[0]*.35,h*.75,o[2]*.35],o],.024,k%2?olive:brown,8);
+ if(k%2)prop(g,new T.DodecahedronGeometry(.085,0),k===1?thistle:brown,...o);else for(let j=1;j<4;j++){const t=prop(g,new T.ConeGeometry(.04,.2,4),olive,o[0]*j/4,h*j/3.6,o[2]*j/4);t.rotation.set(j*1.3,a,1.1)}}
+for(let k=0;k<6;k++){const a=k*1.05+i*2,f=prop(g,Sph(1,8,5),dock,Math.cos(a)*.3,.14,Math.sin(a)*.3);f.scale.set(.3,.025,.11);f.rotation.set(0,-a,.45,'YXZ')}
+g.position.set(x,0,z);shad(g);scene.add(g);weld(g);return g});
+
+/* --- the amphora: terracotta, black bands, two ears --- */
+const AMP={x:-7.3,z:-27.7},pot=new T.Group(),clayM=Ph(0xc4602e,{shininess:40}),black=Ph(0x24140e,{shininess:60}),stoneM=L(0xa29d8e);
+{const lathe=(pts,mat)=>prop(pot,new T.LatheGeometry(pts.map(p=>new T.Vector2(...p)),20),mat,0,0,0);
+prop(pot,new T.CylinderGeometry(.42,.48,.14,12),stoneM,0,.07,0);
+lathe([[.2,.14],[.14,.24],[.22,.32],[.4,.6],[.47,.9],[.43,1.14],[.26,1.3],[.15,1.42],[.15,1.62],[.24,1.7],[.2,1.72],[.11,1.66]],clayM);
+for(const[y,r,h]of[[.56,.385,.07],[1.0,.47,.2],[1.24,.33,.04],[1.69,.245,.05]])prop(pot,new T.CylinderGeometry(r,r*(y>1?1.07:.94),h,20,1,true),black,0,y,0);
+/* little figures dancing round the band */
+for(let i=0;i<14;i++){const a=i/14*6.283,m=prop(pot,Sph(.05,6,5),clayM,Math.cos(a)*.482,1.0,Math.sin(a)*.482);m.scale.set(.6,1.5,.6)}
+for(const s of[-1,1])tube(pot,[[0,1.56,s*.15],[0,1.6,s*.36],[0,1.4,s*.44],[0,1.14,s*.4]],.04,black,12);
+pot.position.set(AMP.x,0,AMP.z);shad(pot);ao(pot,0,0,.8,.8,.4);scene.add(pot);weld(pot)}
+const potCol={x:AMP.x,z:AMP.z,r:.55};cols.push(potCol);
+
+/* --- the vines: up and over a wooden frame behind the pot, and round its foot --- */
+const frame=new T.Group(),stems=new T.Group(),leavesG=new T.Group(),grapes=new T.Group();
+const wood=L(0x8a6a44),stemM2=L(0x6e4e30),leafM=L(0x5e9a3a,{side:T.DoubleSide}),grapeM=[Ph(0x8e1f42,{shininess:90}),Ph(0x6a1636,{shininess:90})];
+recolours(leafM);
+{const X=.55;for(const z of[-1.3,1.3])prop(frame,new T.CylinderGeometry(.055,.065,2.5,7),wood,X,1.25,z);
+for(const y of[1.55,2.4])prop(frame,new T.CylinderGeometry(.04,.04,2.8,6),wood,X,y,0).rotation.x=Math.PI/2;
+tube(stems,[[X,0,-1.3],[X-.14,.8,-1.2],[X+.02,1.6,-1.34],[X-.1,2.36,-1],[X,2.46,-.2],[X-.1,2.34,.5],[X,2.44,1.1]],.05,stemM2,30);
+tube(stems,[[X,0,1.3],[X-.12,.9,1.4],[X,1.5,1.2],[X-.1,1.62,.5],[X,1.5,-.3],[X-.08,1.6,-.9]],.04,stemM2,24);
+const curl=[];for(let i=0;i<=30;i++){const t=i/30,a=t*11+2,r=.62-.32*t;curl.push([Math.cos(a)*r,.04+t*.55,Math.sin(a)*r])}tube(stems,curl,.022,stemM2,50);
+const g=ivyGeo(),spots=[];for(let i=0;i<34;i++){const t=i/33;spots.push([X-.14-(i%3)*.05,2.4+Math.sin(i*2.7)*.14,-1.3+t*2.6])}
+for(let i=0;i<22;i++)spots.push([X-.12,.35+(i%11)*.19,(i<11?-1.27:1.3)+Math.sin(i*2.1)*.17]);
+for(let i=0;i<14;i++)spots.push([X-.12,1.56+Math.sin(i*3)*.1,-1+i*.15]);
+for(let i=10;i<=30;i+=2)spots.push(curl[i]);
+spots.forEach((p,i)=>{const m=prop(leavesG,g,leafM,...p);m.scale.setScalar(.95+(i*7%10)/22);m.rotation.set((i%5-2)*.3,-Math.PI/2+(i%7-3)*.22,i*1.9)});
+for(const[x,y,z]of[[X-.22,2.14,-.95],[X-.24,2.1,-.3],[X-.2,2.16,.35],[X-.22,2.08,.95],[X-.2,1.3,-1.2],[X-.2,1.28,1.24],[X-.22,1.34,.7],[-.56,.3,.34]])
+ [[0,0,0],[0,-.01,.1],[0,-.02,-.1],[-.07,-.06,.04],[0,-.11,.06],[0,-.12,-.05],[-.05,-.19,0],[0,-.27,.01]].forEach((d,k)=>prop(grapes,Sph(.072,8,6),grapeM[k%2],x+d[0],y+d[1],z+d[2]));
+for(const q of[frame,stems,leavesG,grapes]){q.position.set(AMP.x,0,AMP.z);shad(q);scene.add(q);weld(q)}}
+
+/* --- the hammocks --- */
+const ropeM=L(0xd8c8a0),cloth=L(0xffffff,{vertexColors:true,side:T.DoubleSide}),LEN=2.8,sag=t=>1.25-.68*Math.sin(Math.PI*t);
+const hammock=(x,z,a)=>{const g=new T.Group(),dx=Math.sin(a),dz=Math.cos(a),post=[];
+for(const s of[-1,1]){const p=prop(g,new T.CylinderGeometry(.08,.11,1.75,8),wood,0,.84,s*1.85);p.rotation.x=s*.12;prop(g,Sph(.11,8,6),wood,0,1.72,s*1.96);
+ for(const e of[-.5,0,.5])tube(g,[[0,1.55,s*1.93],[e*.5,(1.55+sag(0))/2,s*1.66],[e,sag(0)+Math.abs(e)*.3,s*LEN/2]],.016,ropeM,6);
+ post.push({x:x+dx*s*1.9,z:z+dz*s*1.9,r:.2})}
+const geo=new T.PlaneGeometry(1,1,24,10),P=geo.attributes.position,col=[],c=new T.Color();
+for(let i=0;i<P.count;i++){const u=P.getX(i)+.5,w=P.getY(i)*2,pinch=.75+.25*Math.sin(Math.PI*u),half=.62*pinch;P.setXYZ(i,w*half,sag(u)+w*w*.3,(u-.5)*LEN);
+ c.setHex([0xd8584a,0xf4e6c8,0xd8584a,0xf4e6c8,0x4a8a9a][Math.min(4,Math.floor(Math.abs(w)*4.99))]);col.push(c.r,c.g,c.b)}
+geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.computeVertexNormals();prop(g,geo,cloth,0,0,0);
+g.position.set(x,0,z);g.rotation.y=a;shad(g,true);ao(g,0,0,.8,1.6,.35);scene.add(g);weld(g);post.forEach(p=>cols.push(p));return{g,x,z,post}};
+const beds=[hammock(-9.8,-31,0),hammock(3.6,16.4,.5)];
+/* no flowers come up underneath the one by the oak */
+{const before=clearOf,o=beds[1];clearOf=(x,z,pad)=>Math.hypot(x-o.x,z-o.z)>2.3+pad&&before(x,z,pad)}
+
+/* --- where Sue is --- */
+let bed=0,shown='',visiting=false;
+const around=()=>season!=='winter';
+/* she stays at her autumn spot until she has been mended */
+const lounging=()=>cleared()&&around()&&!(season==='autumn'&&!(S.q4&&S.q4.sue&&S.q4.sue.done));
+SUE.away=()=>lounging();
+const shadow=SUE.g.children.find(c=>c.userData.ao);
+/* mornings in one hammock and afternoons in the other, turn about */
+const due=()=>(S.day+(tday>.45?1:0))%2;
+const place=()=>{const lie=visiting||lounging(),g=SUE.g;
+if(lie){const b=beds[bed];if(g.parent!==scene){scene.add(g)}SUE.show();g.position.set(b.x+.12,.3,b.z);g.rotation.set(-.5,CYAW,0,'YXZ');shadow.visible=false;SUE.col.off=true}
+else if(g.parent!==SUE.home){SUE.home.add(g);g.position.set(SUE.P.x,0,SUE.P.z);g.rotation.set(0,CYAW,0);shadow.visible=true;SUE.col.off=false;SUE.show()}};
+/* and nothing is in the way before there is anything to see */
+const dress=()=>{const s=vn(),done=cleared(),v=done?s.v:0,key=[s.w,v,season].join();if(key===shown)return;shown=key;
+weeds.forEach((g,i)=>g.visible=!(s.w&1<<i));
+pot.visible=done;potCol.off=!done;
+frame.visible=stems.visible=v>0;leavesG.visible=v>0&&season!=='winter';grapes.visible=v>0&&season==='summer';
+leafM.color.setHex(season==='autumn'?0xb8382c:season==='spring'?0x9cc455:0x5e9a3a);
+beds.forEach(b=>{b.g.visible=done;b.post.forEach(c=>c.off=!done)})};
+
+perFrame.push(()=>{if(mode==='play'&&cleared()){const s=vine(),was=s.v;
+ if(season==='summer'){if(!s.v)s.v=1}else if(s.v===1)s.v=2;
+ if(s.v!==was)save()}
+dress();
+/* she only changes hammocks when nobody is there to see */
+const d=due();if(d!==bed&&!visiting&&(area!=='top'||mode==='title'||beds.every(b=>Math.hypot(b.x-pl.x,b.z-pl.z)>17)))bed=d;
+place()});
+
+/* --- pulling --- */
+const thank=async()=>{const s=vine(),first=!(S.q4&&S.q4.sue&&S.q4.sue.ask),me=HERO===ERI?'Erika':'Gus';
+visiting=true;bed=0;place();const b=beds[0];burst(b.x,1.2,b.z,[0xfff6d0,0xffc0d0],30,{spd:2,up:4});sfx.fanfare();
+await say([...(first?[['Sue',`Oh! Hello. I'm Sue. I didn't think anybody else knew about this garden.`]]:[]),
+ ['Sue',`${me}, you cleared it! Every last weed! This was my favourite place, before it got all prickly.`],
+ ['Sue',`I've been saving for something. A real Greek amphora. Very old. Very handsome. Like me.`],
+ ['Sue',season==='summer'?`And grape vines to grow round it. Look, they like the sun already.`:`Come summer, I shall plant grape vines all round it. Red ones.`],
+ ['Sue',`And a hammock here, and another under the big oak. A panda needs to lie down.`]]);
+endTalk();visiting=false;place();save(true)};
+WEEDS.forEach(([x,z],i)=>spot({x,z,r:1.15,label:'Pull',on:()=>area==='top'&&!(vn().w&1<<i),act:()=>{const s=vine();s.w|=1<<i;const n=left();
+save();sfx.dig();burst(x,.2,z,[0x8a6a40,0x6b6a30],18,{k:'petal',spd:2,up:4,life:1});dress();
+if(n){hint(n===WEEDS.length-1?'Out it comes, roots and all. Somebody used to love this garden...':`${n} weed${n>1?'s':''} left`,3.5);return}
+mode='busy';tgt=null;pl.vx=pl.vz=0;after(.7,thank)}}));
+
+/* --- grapes off the vine --- */
+spot({x:AMP.x-.7,z:AMP.z+1.2,r:1.3,label:'Pick grapes',on:()=>area==='top'&&season==='summer'&&cleared()&&vn().v>0&&!q4().grapes,act:()=>{q4().grapes=1;save();sfx.pop();
+burst(AMP.x,1.6,AMP.z+1,0x8e1f42,14,{spd:1.4,up:3});hint('A bunch of red grapes. Somebody round here would love these...',4)}});
+
+/* --- and Sue, lying down --- */
+const wineTime=()=>vn().v>=2&&(season==='spring'||season==='summer');
+const talk=async()=>{const s=vine(),eri=HERO===ERI;tgt=null;pl.vx=pl.vz=0;
+const tell=async t=>{await say([['Sue',t]]);endTalk()};
+if(wineTime()){const wait=5-(S.day-(s.d||-9));
+ if(q4().wine){await tell('You still have your little glass. Mind you don\u2019t spill it.');return}
+ if(wait>0){await tell(`The next glass is ${wait===1?'tomorrow':`in ${wait} days`}. Good things are slow.`);return}
+ s.d=S.day;q4().wine=1;save(true);sfx.magic();
+ if(eri){await say([['Sue','I made this from my own grapes. It is wine, so it is NOT for you.'],['Sue','But you may carry it very carefully to somebody who quacks.']]);endTalk();return}
+ await say([['Sue','From my own grapes. Just a small glass, mind.']]);
+ const i=await ask('Sue','There you are.',['Sip it now','Save it for later']);
+ if(!i){q4().wine=0;save(true);await tell('Plummy, sunny and a bit strong. Your whiskers tingle.')}else endTalk();return}
+const done=q4().sue&&q4().sue.done;
+await tell(pickOne(season==='summer'?['Look at those grapes! Give them until they\u2019ve had a summer, and they\u2019ll be something in a glass.','I am not asleep. I am guarding the amphora with my eyes closed.','Help yourself to the grapes. I hear the duck is fond of them.']
+ :season==='autumn'?['Red leaves, red scarf. I match.','The grapes are all in. Now we wait.',done?'"Being loved is hard on the fur," says Sue. "Worth it."':'This hammock is very kind to loose arms.']
+ :[s.v?'Little green leaves! Summer is on its way.':'Come summer, I\u2019d like something growing round my pot.','Swing me gently. My stuffing shifts.']))};
+spot({x:0,z:0,r:2.1,label:'Sue',on:function(){const b=beds[bed];this.x=b.x;this.z=b.z;return area==='top'&&lounging()},act:talk})}
 
 /* ===== autumn leaves: every broad-leaved crown turns to mixed browns, thins out and sheds ===== */
 {const PAL=[0x3f2a18,0x533420,0x673b22,0x6f4a28,0x825c34,0x8e7044,0x9e865a].map(c=>new T.Color(c));
@@ -7322,7 +7460,7 @@ document.head.appendChild(document.createElement('style')).textContent=`
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:12,
+ VERSION:13,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -7396,6 +7534,9 @@ function makeCode(s,seasonNow){let bits='';
  const tasted=CODE.flowers.map(id=>q.duck&&q.duck[id]);if(group(tasted.some(Boolean)))list(tasted,6);
  /* from version 12: the velvet and feather of the Merchant's Cap (cap.js) */
  if(group(q.cap)){put(q.cap.v,3);put(q.cap.f,3)}
+ /* from version 13: Sue's secret garden (vineyard.js): weeds pulled, how far the vines are, days until the
+    next glass, and whether the duck has had wine or grapes */
+ const vn=q.vine;if(group(vn)){put(vn.w,8);put(vn.v,2);put(Math.max(0,5-(s.day-(vn.d||-9))),3);['wine','grape'].forEach(k=>put(q.duck&&q.duck[k]?1:0,1))}
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -7450,6 +7591,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
    for(const k of['robin','pigeon','duck','owl'])if(get(1))(q.feathers||(q.feathers={}))[k]=1}
   if(v>=11&&get(1)){q.duck={};list(6).forEach(i=>{const id=CODE.flowers[i];if(SPI[id])q.duck[id]=(TASTE[id]||[3])[0]})}
   if(v>=12&&get(1))q.cap={v:get(3),f:get(3)};
+  if(v>=13&&get(1)){q.vine={w:get(8),v:get(2)};const left=get(3);if(left)q.vine.d=s.day-5+left;for(const k of['wine','grape'])if(get(1))(q.duck||(q.duck={}))[k]=TASTE[k][0]}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
