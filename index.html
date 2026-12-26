@@ -2295,13 +2295,19 @@ const keys={};
 let playAs='gus';try{playAs=localStorage.getItem('fp64as')||'gus'}catch(e){}
 let HERO=GUS,PART=ERI;
 function setRoles(){if(playAs==='erika'&&!S.erika)playAs='gus';HERO=playAs==='erika'?ERI:GUS;PART=playAs==='erika'?GUS:ERI;
-{const q=rvA(BASE.x,BASE.z,.5,.4);Object.assign(PART,{bx:q.x,bz:q.z,x:q.x,z:q.z,st:'base'})}GUS.shadow.visible=true;GUS.g.scale.setScalar(1)}
+{const q=S.ng?STALLSPOT:rvA(BASE.x,BASE.z,.5,.4);Object.assign(PART,{bx:q.x,bz:q.z,x:q.x,z:q.z,st:'base'})}GUS.shadow.visible=true;GUS.g.scale.setScalar(1)}
 const NPCS=()=>[MAG,PART];
 const fresh=()=>({coins:0,journal:{},satchel:[],wish:null,intro:false,hintN:0,day:1,tday:.08,hat:'auto',hats:[],garden:[],q:{},rank:0,badges:{},stats:{sold:0,best:0,vis:{}},wx:'clear',firstSnow:false,credits:false,erika:false,seen:{}});
 let S=fresh();
-function load(){try{const d=JSON.parse(localStorage.getItem('fp64save')||'null');if(!d)return false;S=Object.assign(fresh(),d);S.q=S.q||{};S.badges=S.badges||{};S.stats=Object.assign({sold:0,best:0,vis:{}},S.stats);S.seen=S.seen||{};return true}catch(e){return false}}
-let savedT=0;function save(show){try{localStorage.setItem('fp64save',JSON.stringify(S));if(show){$('saved').classList.add('on');savedT=1.6}}catch(e){}}
-const hasSave=()=>{try{return!!localStorage.getItem('fp64save')}catch(e){return false}};
+/* two journals are kept side by side: the first game, and New Game+ (ngplus.js). slot says which to open.
+   A journal is always saved back where it belongs (S.ng), never by slot: switching reloads the page, and the
+   save made as it goes away must not land on the other journal */
+let slot='';try{slot=localStorage.getItem('fp64slot')||''}catch(e){}
+const keyOf=s=>s==='plus'?'fp64plus':'fp64save',readSave=s=>{try{return JSON.parse(localStorage.getItem(keyOf(s))||'null')}catch(e){return null}};
+function setSlot(s){slot=s;try{localStorage.setItem('fp64slot',s)}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(keyOf(slot))||'null');if(!d)return false;S=Object.assign(fresh(),d);S.q=S.q||{};S.badges=S.badges||{};S.stats=Object.assign({sold:0,best:0,vis:{}},S.stats);S.seen=S.seen||{};return true}catch(e){return false}}
+let savedT=0;function save(show){try{localStorage.setItem(keyOf(S.ng?'plus':''),JSON.stringify(S));if(show){$('saved').classList.add('on');savedT=1.6}}catch(e){}}
+const hasSave=()=>{try{return!!localStorage.getItem(keyOf(slot))}catch(e){return false}};
 const RANKS=[{n:'Young Naturalist',c:0x86a85a,at:0},{n:'Senior Naturalist',c:0xc8ccd8,at:8},{n:'Master Naturalist',c:0xf2c25c,at:16},{n:'Grand Naturalist',c:0xe98aa0,at:27}];
 const found=()=>Object.keys(S.journal).length;
 const rankDue=()=>{let r=0;RANKS.forEach((k,i)=>{if(found()>=k.at)r=i});return r};
@@ -2424,7 +2430,7 @@ const GBUYL=["I'll give you three coins and a compliment.",'Hmm. You\'ve been pr
 /* what a sample is worth to whoever is buying */
 const worth=x=>Math.round(VAL[SPI[x.id].r]*GR[x.g][1]*(x.id===S.wish&&playAs!=='erika'?1.6:1)*(x.vis?2:1));
 function haggle(i){return new Promise(r=>{hagRes=r;const x=S.satchel[i],s=SPI[x.id],isW=x.id===S.wish&&playAs!=='erika',gb=playAs==='erika';const V=worth(x);
-H={i,V,offer:Math.max(1,Math.round(V*(gb?.55:.75))),max:Math.round(V*(gb?1.5:2.3)),hearts:3,zw:gb?.28:.4,zc:.5,pos:0,dir:1,sp:gb?.9:.7,lock:0,end:0,streak:0,walk:false,isW,gb};newZone();
+H={i,V,offer:Math.max(1,Math.round(V*(gb?.55:.75))),max:Math.round(V*(gb&&!S.ng?1.5:2.3)),hearts:3,zw:gb?.28:.4,zc:.5,pos:0,dir:1,sp:gb?.9:.7,lock:0,end:0,streak:0,walk:false,isW,gb};newZone();
 mode='haggle';want='haggle';$('dlg').hidden=false;$('dopts').hidden=true;$('hag').hidden=false;renderHag();liftPad();
 if(gb)showLine(SG,`A ${s.name}. Hmm. I'll give you ${H.offer} coins. Generous, frankly.`);
 else showLine(SM,isW?`A ${s.name}?! Erika, look! Okay, okay... ${H.offer} coins.`:`A ${s.name}, ${GR[x.g][0].toLowerCase()} one. I'll give you ${H.offer} coins.`);
@@ -2450,7 +2456,7 @@ showLine(SG,pickOne(["Well. I suppose I'll take it elsewhere.","Gus sighs, and s
 after(1.15,()=>{if(!H)return;H.offer=Math.min(H.max,H.offer+Math.round(H.V*.25));sfx.coin();NPCS().forEach(k=>k.hop=.5);showLine(SM,pickOne([`WAIT! Come back! ${H.offer} coins!`,`Okay okay okay! ${H.offer}! Don't go!`]));renderHag()})}
 async function deal(){if(!H||H.done)return;H.done=1;H.end=1;const x=S.satchel.splice(H.i,1)[0],s=SPI[x.id];S.coins+=H.offer;S.stats.sold++;sfx.deal();updHud();
 const ratio=H.offer/H.V;if(ratio>S.stats.best)S.stats.best=+ratio.toFixed(2);const wasW=H.isW,gb=H.gb,amt=H.offer,V=H.V;if(wasW){keepWish(x.id);S.wish=wishFor()}save(true);
-NPCS().forEach(k=>k.hop=1.2);const f=mkFlowerModel(s);const holder=gb?MAG.hold:ERI.hold;holder.add(f);after(4,()=>holder.remove(f));
+NPCS().forEach(k=>k.hop=1.2);const f=mkFlowerModel(s);const holder=S.ng?GUS.held:gb?MAG.hold:ERI.hold;holder.add(f);after(4,()=>holder.remove(f));
 H=null;$('hag').hidden=true;mode='dialog';want=autoSong();
 if(gb)await say([[SG,`${amt} coins. Pleasure doing business. Mostly mine.`],[SM,'Erika, you did really well!']]);
 else{await say([[SM,amt>=V*2?`${amt} coins. That's... more than double what it's worth.`:amt>V*1.3?`${amt} coins. You drive a hard bargain, Gus!`:pickOne([`Deal! ${amt} coins.`,`Pleasure doing business! ${amt} coins.`])],[SE,wasW?`My ${s.name}! I'm going to keep it forever, in a jam jar by the cottage!`:pickOne(['Yaaay! Flowers!','Thank you, Mr Gopher!','I love it!'])]]);
@@ -2496,10 +2502,10 @@ const j=S.journal[s.id]||{n:0,best:'C',cm:0,day:S.day};j.n++;if('CBAS'.indexOf(g
 const item={id:s.id,g,cm:f.size};let vname='';if(vOn){vname=season==='winter'?'Robin':'Opal Butterfly';item.vis=1;S.stats.vis[vname]=1;vis.st='out';vis.t=0}
 S.satchel.push(item);
 drawIcon($('cic'),s,false);$('cnew').hidden=!first;$('cname').textContent=s.name;$('clat').textContent=s.lat;$('cstars').textContent='★'.repeat(s.r)+'☆'.repeat(4-s.r);
-$('cgrade').textContent=`${GR[g][0]} specimen · ${f.size} cm`;$('cnote').textContent=vOn?`★ With a ${vname} resting on it! Worth double.`:s.r>=3?'Found: '+s.where.toLowerCase():(s.id===S.wish?"Erika's wish!":'');
+$('cgrade').textContent=`${GR[g][0]} specimen · ${f.size} cm`;$('cnote').textContent=vOn?`★ With a ${vname} resting on it! Worth double.`:s.r>=3?'Found: '+s.where.toLowerCase():(s.id===S.wish&&!S.ng?"Erika's wish!":'');
 $('card').hidden=false;sfx.get(Math.max(1,s.r),first);burst(pl.x,pl.y+2.6,pl.z,[s.col,0xfff6d0],18,{spd:2.5,up:4});updHud();save(true)}
 function closeCard(){$('card').hidden=true;if(cardF){cardF.g.parent&&cardF.g.parent.remove(cardF.g);flowers=flowers.filter(f=>f!==cardF);cardF=null}mode='play';pl.pose='';
-if(pending()&&found()>=3&&!S.seen['p'+found()]){S.seen['p'+found()]=1;hint(found()===SP.length?'Every species found! Go and see Magnús and Erika!':'Magnús and Erika want to see you!',5)}}
+if(pending()&&found()>=3&&!S.seen['p'+found()]){S.seen['p'+found()]=1;hint(found()===SP.length?'Every species found! Go and see Magnús and Erika!':S.ng?'Magnús wants to see you!':'Magnús and Erika want to see you!',5)}}
 function placeDig(d){for(let k=0;k<20;k++){const s=meadowSpot(30,46);/* out of sight, so it is not seen arriving */if(s){d.x=s[0];d.z=s[1];d.g.position.set(d.x,0,d.z);d.g.visible=true;d.on=true;return}}}
 const digM=L(0x9a7050),digs=[];
 for(let i=0;i<3;i++){const g=new T.Group(),m=M(new T.SphereGeometry(.55,16,8,0,Math.PI*2,0,Math.PI/2),digM);m.scale.y=.6;g.add(m);for(let k=0;k<4;k++){const c=M(Sph(.12,6,4),digM);c.position.set(Math.cos(k*1.7)*.6,.05,Math.sin(k*1.7)*.6);g.add(c)}shad(g,true);scene.add(g);g.visible=false;digs.push({g,x:0,z:0,on:false,t:i*8+3})}
@@ -2668,12 +2674,12 @@ heroCut=false;await cutEnd();fair.visible=false;fair.userData.slot.remove(fm);OW
 let owlMode='',creditsRes=null,creditsT=0;
 async function rollCredits(){await cutStart();mode='credits';want='credits';area='top';camOv={orbit:{x:-16,z:-4},r:30,h:15,ly:0,sp:.12};snapCam();
 const cr=$('croll');cr.innerHTML='';const add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;cr.appendChild(e)};
-add('div','Flower Pick 64','big');add('h4','Starring');add('div','Gus the Gopher');add('h4','Co-starring');add('div','Magnús');add('div','Erika');add('h4','Special guest judge');add('div','Professor Hoot');
+add('div','Flower Pick 64','big');add('h4','Starring');add('div',S.ng?'Erika':'Gus the Gopher');add('h4','Co-starring');add('div','Magnús');add('div',S.ng?'Gus the Gopher':'Erika');add('h4','Special guest judge');add('div','Professor Hoot');
 add('h4','Featuring');['The Bunnies','A Very Helpful Bee','An Opal Butterfly','A Robin','Three Snails'].forEach(t=>add('div',t));add('h4','The Flora');SP.forEach(s=>add('div',s.name));
-add('h4','Haggling consultant');add('div','Gus');add('h4','Hats');add('div','Erika (mostly glue)');add('h4','Thank you for playing!');add('div','Your Flora Journal is complete.');add('div','THE END?','big');
+add('h4','Haggling consultant');add('div','Gus');add('h4','Hats');add('div',S.ng?'Gus (sold at a profit)':'Erika (mostly glue)');add('h4','Thank you for playing!');add('div','Your Flora Journal is complete.');add('div','THE END?','big');
 $('credits').hidden=false;$('croll').style.animation='none';void $('croll').offsetWidth;$('croll').style.animation='';await fadeIn();creditsT=0;
 await new Promise(r=>{creditsRes=r;after(46,()=>{if(creditsRes){creditsRes=null;r()}})});
-$('credits').hidden=true;S.credits=1;S.erika=1;save(true);await cutEnd();banner('Erika unlocked!','Play as her from the title screen')}
+$('credits').hidden=true;S.credits=1;S.erika=1;save(true);await cutEnd();if(S.ng)banner('New Game+ complete!','Both journals are full of stories');else banner('Erika unlocked!','New Game+ is on the title screen')}
 function skipCredits(){if(mode==='credits'&&creditsT>4&&creditsRes){const r=creditsRes;creditsRes=null;r()}}
 
 /* ===== seasons & time ===== */
@@ -2885,7 +2891,7 @@ gardenSpots.forEach((s,i)=>add(S.garden.some(g=>g.i===i)?'tend':'plant',Math.hyp
 for(const cl of clovers)if(cl.on)add('clover',Math.hypot(cl.x-pl.x,cl.z-pl.z),1.1,{cl});
 if(clover>0)for(const b of buns)if(b.st!=='lead'&&b.st!=='wait'&&b.st!=='munch'&&b.st!=='cut')add('feed',Math.hypot(b.x-pl.x,b.z-pl.z),1.8,{b});
 for(const sp of SPOTS)if(sp.on())add('spot',Math.hypot(sp.x-pl.x,sp.z-pl.z),sp.r,{sp});
-if(kidsHere())add('talk',Math.min(Math.hypot(MAG.x-pl.x,MAG.z-pl.z),Math.hypot(PART.x-pl.x,PART.z-pl.z)),2.4,{});
+if(kidsHere())add('talk',Math.min(Math.hypot(MAG.x-pl.x,MAG.z-pl.z),S.ng?99:Math.hypot(PART.x-pl.x,PART.z-pl.z)),2.4,{});
 c.sort((a,b)=>a.s-b.s);near=c[0]||hatAct();setLabels()}
 let labA='',labB='',labS='';
 function setLabels(){let a='',b='',s='';
@@ -2937,7 +2943,7 @@ pollen.visible=season!=='winter'&&nf<.5&&WX.rain<.3&&area==='top';if(pollen.visi
 if(area==='cave'){caveCrys.forEach((c,i)=>{c.position.y=Math.sin(now*1.3+i)*.05;c.rotation.y+=dt*.1});caveShrooms.forEach((s,i)=>s.children[1].scale.y=1+Math.sin(now*2+i)*.08);caveL1.intensity=.16+Math.sin(now*1.7)*.03;caveL2.intensity=.14+Math.sin(now*1.3+1)*.03;if(AC&&Math.random()<dt*.8)INST.glock(pickOne([96,98,103,105]),at(0),.1,.008,sfxBus,rand(-.8,.8))}
 if(owlMode!=='fair'){const nt=TREES[TREES.length-4];OWL.visible=isNight()&&area==='top'&&mode!=='title';if(OWL.visible){{const q=rvA(nt.x,nt.z,.2,.6);OWL.position.set(q.x,3.75,q.z)}OWL.rotation.y=CYAW+Math.sin(now*.4)*.6;hootT-=dt;if(hootT<=0){hootT=rand(9,18);if(Math.hypot(pl.x-nt.x,pl.z-nt.z)<14)sfx.hoot()}}}
 if(OWL.visible)HOOT.live(dt,hootSpeaking())
-bubble.visible=pending()&&kidsHere()&&mode==='play'&&playAs!=='erika';if(bubble.visible)bubble.position.set(MAG.x,3.1+Math.abs(Math.sin(now*4))*.15,MAG.z);
+bubble.visible=pending()&&kidsHere()&&mode==='play'&&(playAs!=='erika'||S.ng);if(bubble.visible)bubble.position.set(MAG.x,3.1+Math.abs(Math.sin(now*4))*.15,MAG.z);
 clovers.forEach(c=>{if(c.on)c.m.rotation.y=Math.sin(now+c.x)*.2});
 {const cx=cam.position.x,cz=cam.position.z,vx=look.x-cx,vz=look.z-cz,vl=Math.hypot(vx,vz)||1,on=area==='top'&&mode!=='title';for(const o of OCC){const qx=o.x-cx,qz=o.z-cz,t=(qx*vx+qz*vz)/vl,p=Math.abs(qx*vz-qz*vx)/vl,near=on&&Math.hypot(qx,qz)<o.r+2.5,hide=on&&t>-1&&t<vl-.6&&p<o.r+1,tg=near?0:hide?(mode==='sit'?0:.22):1;if(Math.abs(o.o-tg)>.005){o.o=Math.abs(o.o-tg)<.02?tg:lerp(o.o,tg,Math.min(1,dt*8));o.g.traverse(m=>{if(m.userData.src){m.material.transparent=o.o<.99;m.material.opacity=o.o;m.material.depthWrite=o.o>=.99;m.material.colorWrite=o.o>.03}else if(m.userData.ao)m.visible=o.o>.03})}}}}
 let ambT=0;
@@ -2963,16 +2969,16 @@ const ss=document.createElement('div');ss.className='ss';ss.textContent=jTab==='
 d.addEventListener('click',()=>{jSel=i;renderJournal()});grid.appendChild(d)});grid.scrollTop=at;/* choosing a flower leaves the page where it was */
 const it=list[jSel];if(!it)return;
 const pic=document.createElement('canvas');pic.className='art';pic.width=pic.height=192;drawIcon(pic,it.s,jTab==='fl'&&!it.j);det.appendChild(pic);det.scrollTop=0;
-if(jTab==='fl'&&!it.j){const tip=toldTip(it.s.id),b=document.createElement('b');b.textContent=tip?it.s.name:'???';det.appendChild(b);det.appendChild(document.createElement('br'));det.append(tip?`Not yet found. The robin says: "${tipText(it.s)}"`:`Not yet found. ${seasonNote(it.s)} Magnús and Erika sell hints.`);return}
+if(jTab==='fl'&&!it.j){const tip=toldTip(it.s.id),b=document.createElement('b');b.textContent=tip?it.s.name:'???';det.appendChild(b);det.appendChild(document.createElement('br'));det.append(tip?`Not yet found. The robin says: "${tipText(it.s)}"`:`Not yet found. ${seasonNote(it.s)} ${S.ng?'Gus sells':'Magnús and Erika sell'} hints.`);return}
 const b=document.createElement('b');b.textContent=it.s.name+' ';det.appendChild(b);const la=document.createElement('i');la.textContent=it.s.lat;det.appendChild(la);det.appendChild(document.createElement('br'));
 det.append(it.s.desc+' Habitat: '+it.s.where+'.'+(it.j?` Samples taken: ${it.j.n}. Best: ${GR[it.j.best][0]}. Largest: ${it.j.cm} cm.`:'')+duckNote(it.s.id))}
 function renderClub(grid,det){const w=document.createElement('div');w.className='club';const r=RANKS[S.rank],nx=RANKS[S.rank+1];
-const h=document.createElement('h3');h.textContent=r.n;w.appendChild(h);const p=document.createElement('div');p.textContent=nx?`${found()} species found. ${nx.n} at ${nx.at}${rankDue()>S.rank?' — go and see Magnús and Erika!':'.'}`:'The highest rank there is. Well done, Grand Naturalist.';w.appendChild(p);
+const h=document.createElement('h3');h.textContent=r.n;w.appendChild(h);const p=document.createElement('div');p.textContent=nx?`${found()} species found. ${nx.n} at ${nx.at}${rankDue()>S.rank?' — go and see '+(S.ng?'Magnús':'Magnús and Erika')+'!':'.'}`:'The highest rank there is. Well done, Grand Naturalist.';w.appendChild(p);
 const bs=document.createElement('div');bs.className='badges';const badge=(name,have,col)=>{const d=document.createElement('div');d.className='bd'+(have?'':' no');const i=document.createElement('i');i.style.background=col;d.appendChild(i);d.append(have?name:'???');bs.appendChild(d)};
 RANKS.forEach((k,i)=>badge(k.n,S.rank>=i,hex(k.c)));badge('Golden Tooth',!!S.badges.tooth,'#f2c25c');badge('Science Fair Partner',!!S.q.fairDone,'#4a78d4');badge('Sea Turtle',!!S.q.turtle,'#a85a2c');badge('Flower Crown',!!S.q.crownDone,'#eea0b8');badge('Opal Butterfly card',!!S.stats.vis['Opal Butterfly'],'#9ad8ff');badge('Robin card',!!S.stats.vis.Robin,'#d8583a');
 const bh=document.createElement('h3');bh.textContent='Badges';w.appendChild(bh);w.appendChild(bs);
 const sh=document.createElement('h3');sh.textContent='Records';w.appendChild(sh);const st=document.createElement('div');st.textContent=`Samples sold: ${S.stats.sold}. Best bargain: ${S.stats.best?S.stats.best.toFixed(2)+'× what it was worth':'none yet'}. Hats owned: ${S.hats.length} of ${HAT_LIST.length}. Garden: ${S.garden.length} of 9 beds planted.`;w.appendChild(st);
-grid.appendChild(w);det.textContent=S.q.crownAsk&&!S.q.crownDone?`Erika's crown needs: ${CROWN[season].map(id=>SPI[id].name).join(', ')}.`:S.q.fairAsk&&!S.q.fairDone?'Magnús needs a Perfect specimen of a 3★ or rarer flower for the science fair.':'Talk to Magnús and Erika at the picnic blanket.'}
+grid.appendChild(w);det.textContent=S.q.crownAsk&&!S.q.crownDone?`${S.ng?'Your':"Erika's"} crown needs: ${CROWN[season].map(id=>SPI[id].name).join(', ')}.`:S.q.fairAsk&&!S.q.fairDone?'Magnús needs a Perfect specimen of a 3★ or rarer flower for the science fair.':S.ng?'Talk to Magnús at the picnic blanket, or to Gus at his stall.':'Talk to Magnús and Erika at the picnic blanket.'}
 $('tFl').addEventListener('click',()=>{jTab='fl';jSel=0;renderJournal()});$('tSa').addEventListener('click',()=>{jTab='sa';jSel=0;renderJournal()});$('tCl').addEventListener('click',()=>{jTab='cl';jSel=0;renderJournal()});
 $('tMa').addEventListener('click',()=>{jTab='ma';renderJournal()});$('jSet').addEventListener('click',()=>{jTab='se';renderJournal()});
 $('jClose').addEventListener('click',closeJournal);
@@ -3029,19 +3035,21 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(AC)AC.s
 let tSel=0,tOpts=[];
 function renderTitle(){const m=$('tmenu');m.innerHTML='';tOpts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o.t();b.className=i===tSel?'sel':'';b.addEventListener('click',()=>{tSel=i;titleA()});b.addEventListener('pointerenter',()=>{tSel=i;[...m.children].forEach((c,j)=>c.className=j===i?'sel':'')});m.appendChild(b)})}
 function titleA(){initAudio();if(AC&&AC.state==='suspended')AC.resume();musicOn=true;want=SEASON_SONG[season];
-if($('tmenu').hidden){$('press').hidden=true;$('tmenu').hidden=false;sfx.ok();tSel=0;tOpts=[];const sv=hasSave();let unlocked=false;try{unlocked=!!JSON.parse(localStorage.getItem('fp64save')||'{}').erika}catch(e){}
-if(sv)tOpts.push({t:()=>'Continue',f:()=>begin(false)});tOpts.push({t:()=>sv?'New journal':'Start',f:()=>sv?askSure('Start a new journal?','Your flowers, coins, hats, paintings and garden will be erased for good.','Keep my journal','Erase it',()=>begin(true)):begin(true)});tOpts.push({t:()=>'Season: '+SNAME[season],f:()=>{applySeason(nextSeason());want=SEASON_SONG[season];renderTitle()}});
-if(unlocked)tOpts.push({t:()=>'Play as: '+(playAs==='erika'?'Erika':'Gus'),f:()=>{playAs=playAs==='erika'?'gus':'erika';try{localStorage.setItem('fp64as',playAs)}catch(e){}renderTitle()}});
+if($('tmenu').hidden){$('press').hidden=true;$('tmenu').hidden=false;sfx.ok();tSel=0;tOpts=[];const sv=hasSave();const first=readSave('')||{},unlocked=!!(first.erika||first.credits),plus=slot==='plus',hasPlus=!!readSave('plus');
+if(sv)tOpts.push({t:()=>'Continue',f:()=>begin(false)});tOpts.push({t:()=>sv?'New journal':'Start',f:()=>sv?askSure('Start a new journal?',plus?'Your New Game+ journal will be erased for good. Your first game is not touched.':'Your flowers, coins, hats, paintings and garden will be erased for good.','Keep my journal','Erase it',()=>begin(true)):begin(true)});
+if(hasPlus||plus)tOpts.push({t:()=>'Game: '+(slot==='plus'?'NG+':'First'),f:()=>{setSlot(slot==='plus'?'':'plus');$('tmenu').hidden=true;titleA();tSel=tOpts.findIndex(o=>o.t().startsWith('Game:'));renderTitle()}});
+else if(unlocked)tOpts.push({t:()=>'New Game+',f:startPlus});tOpts.push({t:()=>'Season: '+SNAME[season],f:()=>{applySeason(nextSeason());want=SEASON_SONG[season];renderTitle()}});
+if(unlocked&&!plus)tOpts.push({t:()=>'Play as: '+(playAs==='erika'?'Erika':'Gus'),f:()=>{playAs=playAs==='erika'?'gus':'erika';try{localStorage.setItem('fp64as',playAs)}catch(e){}renderTitle()}});
 tOpts.push({t:()=>'Enter code',f:enterCode});
 tOpts.push({t:()=>'Sound: '+(muted?'Off':'On'),f:()=>{toggleSound();renderTitle()}});renderTitle();return}
 sfx.sel();tOpts[tSel].f()}
 $('press').addEventListener('click',titleA);
-function begin(isNew){const as=playAs;if(isNew||!load()){const keepE=S.erika;S=fresh();S.erika=keepE&&!isNew?keepE:false}playAs=as;setRoles();
+function begin(isNew){const plus=slot==='plus',as=plus?'erika':playAs;if(isNew||!load()){const keepE=S.erika;if(plus)S=freshPlus();else{S=fresh();S.erika=keepE&&!isNew?keepE:false}}playAs=as;setRoles();
 $('title').hidden=true;$('hud').hidden=false;mode='play';musicOn=true;tday=S.tday;area='top';clover=0;
 {const q=rvA(BASE.x,BASE.z,2.6,1.4);Object.assign(pl,{x:q.x,z:q.z,y:0,vx:0,vz:0,vy:0,ang:CYAW+Math.PI,pose:''})}NPCS().forEach(k=>{k.x=k.bx;k.z=k.bz;k.st='base';k.pose='';k.g.visible=true});
 digs.forEach(d=>{d.on=false;d.g.visible=false;d.t=rand(1,6)});clovers.forEach((c,i)=>{c.on=false;c.m.visible=false;c.t=i*.5});
 applySeason(season);WX.rain=WX.type==='rain'&&tday>.1&&tday<.42?1:0;applyTime(tday);updHud();snapCam();want=autoSong();
-if(!S.intro)after(.7,()=>{if(mode==='play')kidsTalk()});else hint(playAs==='erika'?'Playing as Erika! Gus is buying today...':'Welcome back! The little book is your journal',4)}
+if(!S.intro)after(.7,()=>{if(mode==='play')kidsTalk()});else hint(S.ng?'New Game+. Gus is waiting at his stall.':playAs==='erika'?'Playing as Erika! Gus is buying today...':'Welcome back! The little book is your journal',4)}
 
 /* ===== main loop ===== */
 let last=performance.now(),saveT=0;const DAYLEN=300;
@@ -3141,10 +3149,8 @@ const note=(m,d,v=.1,inst='fl')=>{if(AC)INST[inst](m,at(d),.22,v,sfxBus,0)};
 /* a caption for the games here: the game's own hint line is hidden outside free play */
 const evBox=document.createElement('div');evBox.className='box';evBox.hidden=true;evBox.setAttribute('role','status');
 evBox.style.cssText='position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 112px);transform:translateX(-50%);width:min(340px,calc(100% - 24px));padding:7px 12px;text-align:center;font-size:17px;z-index:4;pointer-events:none';
-const evText=document.createElement('div'),evMeter=document.createElement('div'),evFill=document.createElement('div');
-evMeter.style.cssText='position:relative;height:18px;margin-top:6px;border:2px solid var(--cream);border-radius:7px;overflow:hidden;background:linear-gradient(90deg,#5a3c2c 80%,#b8402e 80%)';
-evFill.style.cssText='position:absolute;left:0;top:0;bottom:0;background:var(--honey)';evMeter.appendChild(evFill);evBox.append(evText,evMeter);document.body.appendChild(evBox);
-function caption(t,power){evBox.hidden=!t;if(evText.textContent!==t)evText.textContent=t;evBox.style.top=innerHeight<500?'max(8px,env(safe-area-inset-top))':'calc(max(10px,env(safe-area-inset-top)) + 112px)';evMeter.hidden=power==null;if(power!=null)evFill.style.width=Math.round(power*100)+'%'}
+const evText=document.createElement('div');evBox.appendChild(evText);document.body.appendChild(evBox);
+function caption(t){evBox.hidden=!t;if(evText.textContent!==t)evText.textContent=t;evBox.style.top=innerHeight<500?'max(8px,env(safe-area-inset-top))':'calc(max(10px,env(safe-area-inset-top)) + 112px)'}
 /* a bird or frog voice: one note that slides from f1 to f2 */
 function tweet(d,f1,f2,len,v=.09,type='sine'){if(!AC)return;const t=at(d),o=osc(type,f1,t),g=gn(.0001,t);o.frequency.exponentialRampToValueAtTime(f2,t+len);g.gain.linearRampToValueAtTime(v,t+len*.2);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+len+.02)}
 /* little music notes that float up from a singer */
@@ -3226,7 +3232,7 @@ paint()})}
 const foilG=(()=>{const g=new T.IcosahedronGeometry(.36,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=1+.09*Math.sin(x*41+y*23)+.07*Math.sin(z*37-x*17);p.setXYZ(i,x*f,y*f*1.25,z*f)}g.computeVertexNormals();return g})();
 const eggs=FOILC.map(col=>{const c=new T.Color(col),m=M(foilG,Ph(c,{shininess:140,specular:0xffffff,flatShading:true,emissive:c,emissiveIntensity:.18}));m.visible=false;m.castShadow=true;scene.add(m);return m});
 const clubs=[0,1,2].map(()=>{const g=new T.Group();prop(g,new T.CylinderGeometry(.035,.035,1.4,6),L(0x8b6b4c),0,.7,0);prop(g,new T.BoxGeometry(.34,.14,.14),Ph(0xbbbbcc),.13,.05,0);g.visible=false;g.rotation.order='YXZ';scene.add(g);return g});
-const arrow=new T.Group();const arrowM=B(0xfff6e6,{depthTest:false,transparent:true,opacity:.9});prop(arrow,new T.BoxGeometry(.26,.04,2),arrowM,0,0,1.7).renderOrder=4;prop(arrow,new T.ConeGeometry(.5,.8,3).rotateX(Math.PI/2),arrowM,0,0,3.1).renderOrder=4;arrow.visible=false;scene.add(arrow);
+const arrow=new T.Group();const arrowM=B(0xfff6e6,{depthTest:false,transparent:true,opacity:.9});const shaft=prop(arrow,new T.BoxGeometry(.26,.04,2),arrowM,0,0,1.7),head=prop(arrow,new T.ConeGeometry(.5,.8,3).rotateX(Math.PI/2),arrowM,0,0,3.1);shaft.renderOrder=head.renderOrder=4;arrow.visible=false;scene.add(arrow);
 /* course paces (x ahead, z across) to island places and back */
 const GOAL=32,START=0,TH=Math.atan2(FAR.z-TEE.z,FAR.x-TEE.x),FC=Math.cos(TH),FS=Math.sin(TH),
 toW=(x,z)=>({x:TEE.x+FC*x-FS*z,z:TEE.z+FS*x+FC*z}),toC=(x,z)=>({x:FC*(x-TEE.x)+FS*(z-TEE.z),z:-FS*(x-TEE.x)+FC*(z-TEE.z)});
@@ -3235,17 +3241,37 @@ let G=null;const golfCam={p:new T.Vector3(),l:new T.Vector3()};
 const course=new T.Group();course.visible=false;course.position.set(TEE.x,0,TEE.z);course.rotation.y=-TH;scene.add(course);
 [[START-1.2,0x86a85a],[GOAL,0xe0604c]].forEach(([x,col])=>{for(const z of x>0?[-6,6]:[-5]){const f=new T.Group();prop(f,new T.CylinderGeometry(.06,.06,2.6,6),L(0xfff6e6),0,1.3,0);prop(f,new T.BoxGeometry(.05,.6,1),L(col),0,2.25,.52);f.position.set(x,0,z);shad(f);course.add(f)}});
 for(let i=0;i<24;i++)for(let j=0;j<2;j++){const sq=prop(course,new T.PlaneGeometry(.5,.5).rotateX(-Math.PI/2),B((i+j)%2?0x3a241a:0xfff6e6),GOAL+j*.5,.05,-5.75+i*.5)}
-const golfLabel=()=>!G||G.turn?'':G.st==='aim'?'Swing':G.st==='power'?'Hit!':'';
+/* How hard to hit: three big buttons, up for as long as your turn lasts. Nothing swings or runs out; take all day. */
+const POW=[['Gentle',.25],['Firm',.65],['Whack!',1]],reach=p=>(5+p*19-.6)/Math.log(5);// paces the egg rolls on open grass
+const powBox=document.createElement('div');powBox.id='golfPow';powBox.className='box';powBox.hidden=true;powBox.setAttribute('role','group');powBox.setAttribute('aria-label','How hard to hit');
+document.head.appendChild(document.createElement('style')).textContent=`#golfPow{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 172px);width:min(360px,calc(100% - 16px));padding:6px 8px 8px;text-align:center;font-size:18px;z-index:4}
+#golfPow[hidden]{display:none}#golfPow div{display:flex;gap:6px;margin-top:5px}
+#golfPow button{flex:1;min-width:0;min-height:64px;padding:4px 2px;border:3px solid var(--l-ink);border-radius:12px;background:var(--l-paper);color:var(--l-ink);font:inherit;font-size:19px;line-height:1.15}
+#golfPow button small{display:block;font-size:14px}#golfPow button[aria-pressed=true]{background:var(--l-accent);color:#fff;box-shadow:0 0 0 3px var(--l-ink)}
+@media (max-height:660px) and (min-height:501px){#golfPow{bottom:calc(env(safe-area-inset-bottom) + 166px);font-size:16px;padding:4px 6px 6px}#golfPow div{margin-top:3px}#golfPow button{min-height:52px;font-size:18px}#golfPow button small{display:none}}
+@media (max-height:500px){#golfPow{left:max(8px,env(safe-area-inset-left));transform:none;bottom:max(8px,env(safe-area-inset-bottom));width:min(320px,calc(100% - 230px))}}`;
+powBox.append('How hard will you hit?',document.createElement('div'));document.body.appendChild(powBox);
+const powBtns=POW.map(([name],i)=>{const b=document.createElement('button'),s=document.createElement('small');s.textContent=['short roll','good roll','far, but cracks'][i];b.append(name,s);b.setAttribute('aria-pressed',false);
+b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});b.addEventListener('click',()=>golfPow(i));powBox.lastChild.appendChild(b);return b});
+const myAim=()=>!!G&&mode==='golf'&&!G.turn&&G.st==='aim';
+function golfPow(i){if(!myAim())return;i=clamp(i,0,POW.length-1);if(i===G.k)return;G.k=i;G.msg='';sfx.sel()}
+/* a stick or an arrow key up and down does the same, one step for each push */
+function golfNudge(d){if(!myAim())return;golfPow(G.k<0?1:G.k+d)}
+const golfLabel=()=>myAim()&&G.k>=0?'Hit!':'';
 const onGreen=()=>G&&mode==='golf';
 function golfStart(egg){const names=[HERO.name,MAG.name,PART.name];
-G={egg,names,b:names.map((n,i)=>({x:START,z:[0,-3.2,3.2][i],vx:0,vz:0,hits:0,bumps:0,a:Math.PI/2,stuck:0,px:START})),turn:0,st:'aim',t:0,a:Math.PI/2,p:0,quit:0,msg:''};
+G={egg,names,b:names.map((n,i)=>({x:START,z:[0,-3.2,3.2][i],vx:0,vz:0,hits:0,bumps:0,a:Math.PI/2,stuck:0,px:START})),turn:0,st:'aim',t:0,a:Math.PI/2,k:-1,up:0,quit:0,msg:''};
 mode='golf';tgt=null;holding=false;area='top';camOv=golfCam;course.visible=true;eggs.forEach(e=>e.visible=true);golfTurn();golfFrame(0);snapCam()}
-function golfTurn(){const b=G.b[G.turn];G.st='aim';G.t=0;G.a=Math.atan2(GOAL+3-b.x,-b.z*.5);if(G.turn){const stuck=b.hits&&b.x-b.px<3;b.stuck=stuck?b.stuck+1:0;G.aim=G.a+rand(-.3,.3)+(b.stuck%2?(Math.random()<.5?-1:1)*rand(.5,1.1):0);G.pw=rand(.42,.76)}b.px=b.x}
+/* where a hit would end up, rolled out in private: no sounds, no splashes */
+function golfTry(b,a,p){const v=5+p*19,q={x:b.x,z:b.z,vx:Math.sin(a)*v,vz:Math.cos(a)*v,bumps:0};for(let i=0;i<120&&Math.hypot(q.vx,q.vz)>=.6&&q.x<GOAL;i++)golfRoll(q,.05,true);golfRescue(q,true);return q}
+/* the others look before they swing: straight for the flag if the way is clear, otherwise the smallest turn that gets round whatever is there */
+function golfPlan(b,a,p){const want=.6*reach(p);let best=a,top=-1e9;for(const o of[0,-.4,.4,-.8,.8,-1.2,1.2,-1.7,1.7,-2.3,2.3]){const q=golfTry(b,a+o,p),got=Math.min(q.x,GOAL)-b.x-.15*(Math.abs(q.z)-Math.abs(b.z));if(got>=want)return a+o;if(got>top){top=got;best=a+o}}return best}
+function golfTurn(){const b=G.b[G.turn];G.st='aim';G.t=0;G.a=Math.atan2(GOAL+3-b.x,-b.z*.5);if(G.turn){const stuck=b.hits&&b.x-b.px<3;b.stuck=stuck?b.stuck+1:0;G.pw=rand(.42,.76);G.aim=golfPlan(b,G.a+rand(-.3,.3),G.pw)+(b.stuck%2?(Math.random()<.5?-1:1)*rand(.5,1.1):0)}b.px=b.x}
 function golfHit(a,p){const b=G.b[G.turn],v=5+p*19;b.a=a;b.vx=Math.sin(a)*v;b.vz=Math.cos(a)*v;b.hits++;if(p>.8)b.bumps++;G.st='roll';G.t=0;G.msg='';arrow.visible=false;
 if(AC){nz(at(0),.09,.3,'bandpass',1500,1,sfxBus);if(p>.8)nz(at(.02),.18,.2,'highpass',3000,1,sfxBus)}burst(b.x,.4,b.z,0xffffff,8,{spd:2,up:2,life:.4,sz:.7})}
-function golfA(){if(!G||G.turn)return;if(G.st==='aim'){G.st='power';G.t=0;sfx.sel()}else if(G.st==='power')golfHit(G.a,G.p)}
-function golfStop(){if(!G)return;if(!G.turn&&G.st==='power'){G.st='aim';sfx.close();return}if(G.quit>0){golfClear();hint('Egg golf put away for now.',3)}else{G.quit=2.5;sfx.sel()}}
-function golfClear(){G=null;camOv=null;mode='play';course.visible=false;eggs.forEach(e=>e.visible=false);clubs.forEach(c=>c.visible=false);arrow.visible=false;caption('');
+function golfA(){if(myAim()&&G.k>=0)golfHit(G.a,POW[G.k][1])}
+function golfStop(){if(!G)return;if(G.quit>0){golfClear();hint('Egg golf put away for now.',3)}else{G.quit=2.5;sfx.sel()}}
+function golfClear(){G=null;powBox.hidden=true;camOv=null;mode='play';course.visible=false;eggs.forEach(e=>e.visible=false);clubs.forEach(c=>c.visible=false);arrow.visible=false;caption('');
 NPCS().forEach(k=>{k.st='base';k.x=k.bx;k.z=k.bz;k.mv=0});pl.x=FRONT.x;pl.z=FRONT.z;pl.y=groundAt(pl.x,pl.z,0);snapCam()}
 function golfEnd(w){const me=G.b[0],egg=G.egg,hits=me.hits,dmg=me.hits+me.bumps,names=G.names;golfClear();const win=w===0,first=win&&daily('golfDay'),prize=first?40:5;
 S.coins+=prize;if(win){q4().golfWins=(q4().golfWins||0)+1;sfx.fanfare();confetti(pl.x,3,pl.z,50)}else sfx.coin();updHud();save(true);
@@ -3257,32 +3283,45 @@ turn:{drag:(dx,dy)=>{if(done){spin=false;turnEgg(egg,dx,dy);show()}}},
 tick:dt=>{if(done){const was=since;since+=dt;if(spin&&dmg)turnEgg(egg,dt*110,0);if(spin&&dmg||was<4)show();return}if(!opening)return;k=Math.max(0,k-dt*.8);show();drawFoil(mgx,FOILC[0],k);if(!k){done=true;sfx.magic();mgNote(`The ${HOST} gives it a long, careful sniff. ${verdict} You get ${prize} coins. Drag the egg to see all round.`);$('mgA').textContent=MG.al='Done'}}});
 function show(){mgx.clearRect(0,0,600,600);drawEgg(mgx,egg,dmg);if(done&&dmg)eggBits(mgx,egg,since)}
 mgx.clearRect(0,0,600,600);drawFoil(mgx,FOILC[0],1)}
-function golfRoll(b,dt){const n=Math.ceil(dt/.008);for(let i=0;i<n;i++){const d=dt/n;b.x+=b.vx*d;b.z+=b.vz*d;const k=Math.pow(.2,d);b.vx*=k;b.vz*=k;
+/* fences and the judging table stop an egg. Each is a line on the island: [x, z, x, z] */
+const WALLS=[];
+const wallsAt=(c,list)=>list.forEach(([ax,az,bx,bz])=>{const a=rvA(c.x,c.z,ax,az),b=rvA(c.x,c.z,bx,bz);WALLS.push([a.x,a.z,b.x,b.z])});
+wallsAt(GARDEN,[[-1.9,-1.9,1.9,-1.9],[-1.9,-1.9,-1.9,1.9],[1.9,-1.9,1.9,1.9],[-1.9,1.9,-.4,1.9],[.4,1.9,1.9,1.9]]);// Gus's picket fence, gate and all
+/* an egg that trickles in through the garden gate would be there all day, so it is lifted back out */
+function golfRescue(b,dry){const w=toW(b.x,b.z),r=rvA(0,0,1,0),o=rvA(0,0,0,1),dx=w.x-GARDEN.x,dz=w.z-GARDEN.z;if(Math.abs(dx*r.x+dz*r.z)>1.9||Math.abs(dx*o.x+dz*o.z)>1.9)return;
+const out=rvA(GARDEN.x,GARDEN.z,0,2.8),c=toC(out.x,out.z);b.x=c.x;b.z=c.z;if(!dry&&!G.turn)G.msg='Lifted out of the garden, by the gate.'}
+function golfRoll(b,dt,dry){const n=Math.ceil(dt/.008);for(let i=0;i<n;i++){const d=dt/n;b.x+=b.vx*d;b.z+=b.vz*d;const k=Math.pow(.2,d);b.vx*=k;b.vz*=k;
 /* bumps are with things on the island, so step out into island places for them */
 const c0=toW(b.x,b.z),w={x:c0.x,z:c0.z,vx:FC*b.vx-FS*b.vz,vz:FS*b.vx+FC*b.vz};
-for(const c of cols){if(c.pass||c.off||c.s)continue;const ox=w.x-c.x,oz=w.z-c.z,od=Math.hypot(ox,oz),r=c.r+.3;if(od<r&&od>0){const nx=ox/od,nz_=oz/od,v=w.vx*nx+w.vz*nz_;w.x=c.x+nx*r;w.z=c.z+nz_*r;if(v<0){w.vx-=1.7*v*nx;w.vz-=1.7*v*nz_;if(v<-7){b.bumps++;sfx.land();if(!G.turn)G.msg='Bonk! That will have cracked it.'}}}}
-if(Math.hypot(w.x-POND.x,w.z-POND.z)<POND.r){sfx.pop();burst(w.x,.3,w.z,0x9ad8ff,20,{spd:2,up:5});w.x=POND.x-1;w.z=POND.z-POND.r-1;w.vx=w.vz=0;if(!G.turn)G.msg='Splosh! Fished out onto the bank.'}
+/* bounce off something: (nx, nz) points away from it */
+const bounce=(nx,nz_)=>{const v=w.vx*nx+w.vz*nz_;if(v<0){w.vx-=1.7*v*nx;w.vz-=1.7*v*nz_;if(v<-7){b.bumps++;if(!dry){sfx.land();if(!G.turn)G.msg='Bonk! That will have cracked it.'}}}};
+for(const c of cols){if(c.pass||c.off||c.s)continue;const ox=w.x-c.x,oz=w.z-c.z,od=Math.hypot(ox,oz),r=c.r+.3;if(od<r&&od>0){const nx=ox/od,nz_=oz/od;w.x=c.x+nx*r;w.z=c.z+nz_*r;bounce(nx,nz_)}}
+if(Math.hypot(w.x-POND.x,w.z-POND.z)<POND.r){if(!dry){sfx.pop();burst(w.x,.3,w.z,0x9ad8ff,20,{spd:2,up:5});if(!G.turn)G.msg='Splosh! Fished out onto the bank.'}w.x=POND.x-1;w.z=POND.z-POND.r-1;w.vx=w.vz=0}
 const rr=Math.hypot(w.x,w.z),lim=coastR(Math.atan2(w.z,w.x))-1.5;if(rr>lim){const nx=w.x/rr,nz_=w.z/rr;w.x=nx*lim;w.z=nz_*lim;const v=w.vx*nx+w.vz*nz_;if(v>0){w.vx-=1.4*v*nx;w.vz-=1.4*v*nz_}}
+/* fences last, so that nothing else can nudge an egg through one */
+for(const[ax,az,bx,bz]of WALLS){const ex=bx-ax,ez=bz-az,t=clamp(((w.x-ax)*ex+(w.z-az)*ez)/(ex*ex+ez*ez),0,1),px=ax+ex*t,pz=az+ez*t,od=Math.hypot(w.x-px,w.z-pz);if(od<.34&&od>0){const nx=(w.x-px)/od,nz_=(w.z-pz)/od;w.x=px+nx*.34;w.z=pz+nz_*.34;bounce(nx,nz_)}}
 const back=toC(w.x,w.z);b.x=back.x;b.z=back.z;b.vx=FC*w.vx+FS*w.vz;b.vz=-FS*w.vx+FC*w.vz}}
 function golfFrame(dt){let b=G.b[G.turn];G.t+=dt;G.quit=Math.max(0,G.quit-dt);
-if(G.st==='aim'){if(!G.turn){const turnKey=(keys.arrowleft||keys.a?1:0)-(keys.arrowright||keys.d?1:0);G.a+=turnKey*dt*1.6}else{G.a=G.aim;if(G.t>.7)golfHit(G.aim,G.pw)}}
-if(G.st==='power')G.p=.5-.5*Math.cos(G.t*3);
+if(G.st==='aim'){if(!G.turn){const turnKey=(keys.arrowleft||keys.a?1:0)-(keys.arrowright||keys.d?1:0),up=(keys.arrowup||keys.w?1:0)-(keys.arrowdown||keys.s?1:0);G.a+=turnKey*dt*1.6;if(up&&up!==G.up)golfNudge(up);G.up=up}else{G.a=G.aim;if(G.t>.7)golfHit(G.aim,G.pw)}}
 if(G.st==='roll'){golfRoll(b,G.turn?dt*1.6:dt);
 if(b.x>=GOAL){golfEnd(G.turn);return}
-if(Math.hypot(b.vx,b.vz)<.6&&G.t>.3){b.vx=b.vz=0;G.turn=(G.turn+1)%3;golfTurn();b=G.b[G.turn]}}
+if(Math.hypot(b.vx,b.vz)<.6&&G.t>.3){b.vx=b.vz=0;golfRescue(b);G.turn=(G.turn+1)%3;golfTurn();b=G.b[G.turn]}}
 G.b.forEach((o,i)=>{const e=eggs[i],ow=toW(o.x,o.z),y=groundAt(ow.x,ow.z,0);e.position.set(ow.x,y+.4,ow.z);if(Math.hypot(o.vx,o.vz)>.3){e.rotation.x+=o.vz*dt*2;e.rotation.z-=o.vx*dt*2}
 /* each golfer walks along beside their egg with a club, and swings it on their turn */
 const up=i===G.turn&&G.st!=='roll',a=(up?G.a:o.a)-TH,side=i===G.turn?1.4:i===2?-1.6:1.6,spot_={x:ow.x-Math.sin(a)*(up?.2:.6)+Math.cos(a)*side,z:ow.z-Math.cos(a)*(up?.2:.6)-Math.sin(a)*side};
 /* golfers go round the rabbit, trees and walls, never through them */
-pushOut(spot_);const sx=spot_.x,sz=spot_.z,sy=groundAt(sx,sz,0),swing=up?(G.st==='power'?-G.p*1.4:0):i===G.turn&&G.t<.5?1.1*(1-G.t*2):0,cl=clubs[i];
+pushOut(spot_);const sx=spot_.x,sz=spot_.z,sy=groundAt(sx,sz,0),swing=up?(!i&&G.k>=0?-POW[G.k][1]*1.4:0):i===G.turn&&G.t<.5?1.1*(1-G.t*2):0,cl=clubs[i];
 cl.visible=true;cl.position.set(sx-Math.cos(a)*.5,sy+.05,sz+Math.sin(a)*.5);cl.rotation.set(swing,a,0);
 const k=[null,MAG,PART][i];if(k){const far=Math.hypot(sx-k.x,sz-k.z);if(far>9){k.x=sx;k.z=sz}k.st='cut';const step=Math.min(1,dt*(far>.3?5:12));k.x+=(sx-k.x)*step;k.z+=(sz-k.z)*step;pushOut(k);k.mv=far>.3?1:0;k.ph+=far>.3?dt*11:0;k.ang=a-Math.PI/2*(far>.3?0:1);k.g.visible=true;k.g.position.set(k.x,groundAt(k.x,k.z,0),k.z);k.g.rotation.y=k.ang}
 else{pl.x=sx;pl.z=sz;pl.y=sy;pl.ang=a-Math.PI/2;pl.vx=pl.vz=0;HERO.g.position.set(sx,sy,sz);HERO.g.rotation.y=pl.ang}});
 const bw=toW(b.x,b.z),y=groundAt(bw.x,bw.z,0),a=(G.st==='roll'?b.a:G.a)-TH,fx=Math.sin(a),fz=Math.cos(a);
-arrow.visible=!G.turn&&G.st!=='roll';arrow.position.set(bw.x,y+.14,bw.z);arrow.rotation.y=G.a-TH;arrow.scale.set(1,1,G.st==='power'?.5+G.p:1);
-golfCam.l.set(bw.x+fx*3.5,y+.3,bw.z+fz*3.5);golfCam.p.set(bw.x-fx*6,y+9.5,bw.z-fz*6);
+/* the arrow reaches as far as the chosen hit would roll, so the strengths can be seen as well as read */
+arrow.visible=myAim();arrow.position.set(bw.x,y+.14,bw.z);arrow.rotation.y=G.a-TH;{const far=G.k<0?3.5:reach(POW[G.k][1]);shaft.scale.z=(far-1.5)/2;shaft.position.z=.7+(far-1.5)/2;head.position.z=far-.4}
+powBox.hidden=!myAim();powBtns.forEach((b,i)=>b.setAttribute('aria-pressed',i===G.k));
+/* on an upright phone the view hangs back, so the egg sits above the strength buttons */
+const back=innerHeight>500?innerHeight<660?4.5:3.2:0;golfCam.l.set(bw.x+fx*(3.5-back),y+.3,bw.z+fz*(3.5-back));golfCam.p.set(bw.x-fx*(6+back),y+9.5,bw.z-fz*(6+back));
 const togo=Math.max(1,Math.round(GOAL-b.x));
-caption(G.quit>0?'Tap Stop again to give up the game.':G.turn?`${G.names[G.turn]} takes a swing...`:G.st==='aim'?(G.msg||`Hit ${b.hits+1}, ${togo} paces to go. Drag to aim, then Swing.`):G.st==='power'?(G.p>.8?'Whopper! That will crack the shell.':'Hit! when the bar is where you want it.'):(G.msg||'Wheee!'),!G.turn&&G.st==='power'?G.p:null)}
+caption(G.quit>0?'Tap Stop again to give up the game.':G.turn?`${G.names[G.turn]} takes a swing...`:G.st==='aim'?`${G.msg||`Hit ${b.hits+1}.`} ${togo} paces to go. ${G.k<0?'Choose how hard, then drag to aim.':'Drag to aim, then Hit!'}`:(G.msg||'Wheee!'))}
 perFrame.push(dt=>{if(onGreen())golfFrame(dt);else if(G){const m=mode;golfClear();mode=m}});
 {let drag=null;cv.addEventListener('pointerdown',e=>{if(onGreen()){drag=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});cv.addEventListener('pointermove',e=>{if(drag==null)return;if(onGreen()&&!G.turn&&G.st==='aim'){G.a-=(e.clientX-drag)/SW*2.4;G.msg=''}drag=e.clientX});const end=()=>drag=null;cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 onSeason.push(()=>{if(G)golfClear()});
@@ -3299,14 +3338,14 @@ const o=G?G.b[G.turn]:pl;let a=Math.atan2(o.x-RAB.x,o.z-RAB.z)-rabbit.rotation.y
 {const P=rvA(RAB.x,RAB.z,1.8,.8),g=new T.Group();prop(g,new T.BoxGeometry(1.8,.1,.8),L(0xb88a5a),0,.8,0);for(const x of[-.8,.8])prop(g,new T.BoxGeometry(.1,.8,.7),L(0x8b6b4c),x,.4,0);
 EGGCOL.slice(0,4).forEach((c,i)=>prop(g,Sph(.14,12,10),Ph(new T.Color(c).getHex(),{shininess:70}),-.6+i*.4,1.03,0).scale.y=1.3);
 const signT=ctex(256,64,c=>{c.fillStyle='#fbefd6';c.fillRect(0,0,256,64);c.strokeStyle='#3a241a';c.lineWidth=5;c.strokeRect(3,3,250,58);c.fillStyle='#c4523f';c.font='36px "Lilita One",sans-serif';c.textAlign='center';c.fillText('EGG GOLF',128,45,236)});
-prop(g,new T.PlaneGeometry(1.4,.35),L(0xffffff,{map:signT}),0,.55,.42);g.position.y=0;g.rotation.y=CYAW;solid(g,P.x,P.z,1,sprG);
+prop(g,new T.PlaneGeometry(1.4,.35),L(0xffffff,{map:signT}),0,.55,.42);g.position.y=0;g.rotation.y=CYAW;solid(g,P.x,P.z,1,sprG);wallsAt(P,[[-.9,0,.9,0]]);
 /* while the rabbit talks, the player steps out of the picture so the whole rabbit can be seen */
 let judging=null;perFrame.push(()=>{if(judging&&camOv===judging){HERO.g.visible=false;if(HERO===GUS)GUS.shadow.visible=false}});
 spot({x:FRONT.x,z:FRONT.z,r:1.9,label:'Egg golf',on:()=>spring()&&area==='top',act:async()=>{
 if(!kidsHere()){await say([[HOST,'Eggs are judged in daylight, my dear. Come back when everyone is up.']]);endTalk();return}
 judging={p:new T.Vector3(RAB.x-5.6,3.8,RAB.z-3),l:new T.Vector3(RAB.x,.2,RAB.z)};camOv=judging;
 const i=await ask(HOST,`Welcome to the Easter egg games! I am the ${HOST}, and I shall preside. Paint an egg, I wrap it in shiny foil, and you all whack it across the island.`,['Paint an egg','What are the rules?','Not now']);
-if(i===1){await say([[HOST,'Start at the green flag and get over the chequered line. You take turns.'],[HOST,'Every hit is a crack. Great big whacks and bonking into trees crack it even more.'],[HOST,'Your stencils are the flowers in your journal. I do admire a well-painted egg.']]);endTalk();judging=null;camOv=null;return}
+if(i===1){await say([[HOST,'Start at the green flag and get over the chequered line. You take turns.'],[HOST,'Every hit is a crack. Great big whacks and bonking into trees crack it even more.'],[HOST,'You choose how hard: gentle, firm or a great whack. There is no hurry at all.'],[HOST,'Your stencils are the flowers in your journal. I do admire a well-painted egg.']]);endTalk();judging=null;camOv=null;return}
 endTalk();judging=null;camOv=null;if(i===0){const egg=await paintEgg();if(egg)golfStart(egg)}}})}
 
 /* ===== the golf egg: a painted shell that can be turned over in the hand, and breaks all the way round ===== */
@@ -3744,7 +3783,7 @@ prop(h,new T.SphereGeometry(.4,18,10,0,Math.PI*2,0,Math.PI*.5),felt,0,.03,0);pro
 const plume=prop(h,Sph(.12,10,8),L(0xd8483a),-.28,.46,.05);plume.scale.set(.6,2,.6);plume.rotation.z=.5;h.visible=false;shad(h);GUS.head.add(h);weld(h);GUS.hats.captain=h}
 {const before=drawHat;drawHat=(cv,id)=>{if(id!=='captain')return before(cv,id);const g=cv.getContext('2d'),W=cv.width;g.clearRect(0,0,W,W);g.save();g.scale(W/96,W/96);g.fillStyle='#243258';g.strokeStyle='#3a241a';g.lineWidth=3;g.beginPath();g.moveTo(8,66);g.quadraticCurveTo(24,18,48,26);g.quadraticCurveTo(72,18,88,66);g.quadraticCurveTo(48,52,8,66);g.fill();g.stroke();g.fillStyle='#f2c25c';g.beginPath();g.arc(48,42,8,0,7);g.fill();g.stroke();g.restore()}}
 /* it is never for sale: it only joins Erika's list once it has been found */
-const list=()=>{const i=HAT_LIST.indexOf(HAT),has=q4().chest===2;if(has&&i<0)HAT_LIST.push(HAT);else if(!has&&i>=0)HAT_LIST.splice(i,1)};
+const list=()=>{const i=HAT_LIST.indexOf(HAT),has=q4().chest===2||S.hats.includes('captain');if(has&&i<0)HAT_LIST.push(HAT);else if(!has&&i>=0)HAT_LIST.splice(i,1)};
 
 const P=shoreAt(120,2.8),Y=groundAt(P.x,P.z,0),root=new T.Group(),box=new T.Group();root.position.set(P.x,Y,P.z);root.rotation.y=CYAW;root.visible=false;scene.add(root);root.add(box);
 const wood=L(0x8a5a34,{map:barkT}),iron=Ph(0x4a4a52,{shininess:60}),brass=Ph(0xc89a48,{shininess:90,specular:0xffffff});
@@ -3771,15 +3810,15 @@ spot({x:P.x-1.1,z:P.z,r:1.9,label:'Open',on:()=>area==='top'&&q4().chest===1,act
 if(!q4().key){sfx.hmph();hint('Locked tight. The keyhole is small and rusty. There must be a key somewhere.',4.5);return}
 mode='busy';pl.x=P.x-.7;pl.z=P.z-1.5;pl.y=Y;pl.ang=CYAW+.7;camOv=view;opening=0;sfx.dig();
 after(.9,()=>{sfx.magic();burst(P.x,Y+1,P.z,[0xfff0a0,0xf2c25c,0xffffff],34,{spd:2,up:4,life:1.4});prize.visible=true});
-after(2,async()=>{q4().chest=2;S.hats.push('captain');S.hat='captain';list();applyLook();prize.visible=false;save(true);sfx.fanfare();confetti(pl.x,Y+2.6,pl.z,40);banner("A Captain's Hat!",'Washed up by the flood');
+after(2,async()=>{q4().chest=2;if(!S.hats.includes('captain'))S.hats.push('captain');S.hat='captain';list();applyLook();prize.visible=false;save(true);sfx.fanfare();confetti(pl.x,Y+2.6,pl.z,40);banner("A Captain's Hat!",'Washed up by the flood');
 camOv={p:new T.Vector3(P.x-5,Y+3.4,P.z-.75),l:new T.Vector3(P.x,Y+1,P.z-.75)};pl.ang=CYAW;await wait(1.8);
-await narrate(playAs==='erika'?"The rusty key fits! Inside is a captain's hat. It is waiting for Gus, who will look splendid.":"The rusty key fits! Inside is a real captain's hat, dry as a biscuit. Gus puts it straight on. Erika's stall will look after it for you.");opening=-1;camOv=null})}});
+await narrate(S.ng?"The rusty key fits! Inside is a real captain's hat, dry as a biscuit. Erika puts it straight on. It suits her enormously.":playAs==='erika'?"The rusty key fits! Inside is a captain's hat. It is waiting for Gus, who will look splendid.":"The rusty key fits! Inside is a real captain's hat, dry as a biscuit. Gus puts it straight on. Erika's stall will look after it for you.");opening=-1;camOv=null})}});
 spot({x:P.x-1.1,z:P.z,r:1.7,label:'Look',on:()=>area==='top'&&q4().chest===2&&opening<0,act:()=>hint('An empty old chest. It still smells of the sea.',3)});
 
 perFrame.push(dt=>{
 /* the flood digs it up, whether or not the key has been found yet */
 if(!q4().chest&&mode!=='title'&&season==='spring'&&S.wx==='rain'&&tday>.15&&tday<.93){q4().chest=1;sync();rise=0;save()}
-if(HAT_LIST.includes(HAT)!==(q4().chest===2)||root.visible!==(q4().chest>0))sync();
+if(HAT_LIST.includes(HAT)!==(q4().chest===2||S.hats.includes('captain'))||root.visible!==(q4().chest>0))sync();
 if(rise<1){rise=Math.min(1,rise+dt*.3);box.position.y=(rise-1)*.8}
 if(q4().chest===1&&!q4().chestTold&&mode==='play'&&area==='top'&&rise>=1){q4().chestTold=1;save();hint('The flood has dug something out of the sand, down by the mouth of the stream!',5)}
 if(opening>=0){opening+=dt;lid.rotation.x=-1.9*Math.min(1,Math.max(0,opening-.2)/.7);if(prize.visible){prize.position.y=.3+Math.min(1,(opening-.9)*1.2)*.9;prize.rotation.y=now*2}}})}
@@ -4571,7 +4610,7 @@ scene.add(g);weld(g)}}
    floor. Positions below are written as (x across the screen, z towards you). */
 const RF={x:0,z:640,r:13,floor:-3.2},rAt=(x,z)=>rvA(RF.x,RF.z,x,z);
 const BAY={x:23,z:44},SHORE=shoreAt(62.4,4),PRICE=60;
-const hasMask=()=>!!S.q.snork||playAs==='erika';
+const hasMask=()=>!!S.q.snork||(playAs==='erika'&&!S.ng);
 
 /* --- three seaweeds to pick --- */
 [{id:'padina',name:"Peacock's Tail",lat:'Padina pavonica',r:1,s:'b',col:0xf0e2b4,cen:0x9a8a4a,cm:8,where:'On the floor of the coral reef',desc:'A seaweed rolled into little fans, striped like a peacock feather.'},
@@ -5098,7 +5137,7 @@ harpoon:'Snorkel in the bay past Far Rock, by day. Swim behind the furthest rock
 /* one he has not found. A common one only when nothing else is left, and one not told before if there is one */
 function chooseTip(){const missing=SP.filter(s=>!S.journal[s.id]),special=missing.filter(s=>!s.common),pool=special.length?special:missing,
  told=S.q.tips||[],unheard=pool.filter(s=>!told.includes(s.id));return pool.length?pickOne(unheard.length?unheard:pool):null}
-function tipText(s){return TIPS[s.id]+(s.sea&&!hasMask()?" You need a mask first: peer into that bay, then ask at Erika's Hat Stall.":'')}
+function tipText(s){return TIPS[s.id]+(s.sea&&!hasMask()?` You need a mask first: peer into that bay, then ask at ${S.ng?"Gus's":"Erika's"} Hat Stall.`:'')}
 const toldTip=id=>(S.q.tips||[]).includes(id);
 
 /* ===== the duck: lives on the pond, quacks a lot, eats duckweed, and tastes whatever you give it ===== */
@@ -5175,8 +5214,8 @@ function duckPrecious(it){const x=it.x;
 if(it.id==='crumble')return'You baked it for somebody.';
 if((it.id==='apple'||it.id==='berry')&&crumbly())return'You might want it for a crumble.';
 if(!x)return'';
-if(S.q.crownAsk&&!S.q.crownDone&&CROWN[season].includes(x.id))return"It is one of the flowers for Erika's crown.";
-if(x.id===S.wish)return'Erika is wishing for one.';
+if(S.q.crownAsk&&!S.q.crownDone&&CROWN[season].includes(x.id))return S.ng?'It is one of the flowers for your crown.':"It is one of the flowers for Erika's crown.";
+if(x.id===S.wish&&!S.ng)return'Erika is wishing for one.';
 if(x.vis)return'It has a visitor, so it is worth double.';
 if(x.g==='S')return'It is a Perfect specimen.';
 if(SPI[x.id].r>=3)return'It is a rare one.';
@@ -5524,7 +5563,7 @@ return[{id:'charcoal',name:'Charcoal',clearAir:true,paint:charcoal},{id:'water',
 
 /* ===== what Erika's hats can do, the beekeeper's hat, and the tall stone =====
    A hat only works on Gus, and only while he has it on. The stall never says what any of them does. */
-const hatOn=id=>HERO===GUS&&S.hat===id;
+const hatOn=id=>(HERO===GUS||!!S.ng)&&S.hat===id;
 
 /* --- the beekeeper's hat: a wide straw brim with a veil of fine net hanging from it --- */
 const beeHat=new T.Group();
@@ -5661,7 +5700,7 @@ return view}
 /* the picture in one style, mounted on a card with a caption */
 function mountPainting(view,style){const{W,H}=view,pic=style.paint(view.shots[style.clearAir?'clear':'air']),out=document.createElement('canvas'),M_=18,FOOT=46;out.width=W+M_*2;out.height=H+M_+FOOT;const g=out.getContext('2d');
 g.fillStyle='#fbf4e2';g.fillRect(0,0,out.width,out.height);g.drawImage(pic,M_,M_);
-g.fillStyle='#6b4a34';g.textBaseline='middle';g.font=`700 24px ${STYLE.journal.hand},cursive`;g.fillText(`${SNAME[view.season]}, day ${view.day}`,M_,H+M_+FOOT/2);g.textAlign='right';g.fillText('— Gus',out.width-M_,H+M_+FOOT/2);
+g.fillStyle='#6b4a34';g.textBaseline='middle';g.font=`700 24px ${STYLE.journal.hand},cursive`;g.fillText(`${SNAME[view.season]}, day ${view.day}`,M_,H+M_+FOOT/2);g.textAlign='right';g.fillText(S.ng?'— Erika':'— Gus',out.width-M_,H+M_+FOOT/2);
 return out.toDataURL('image/jpeg',.74)}
 let artStyleId=PAINTINGS[0].id;try{artStyleId=localStorage.getItem('fp64paint')||artStyleId}catch(e){}
 const paintStyle=()=>PAINTINGS.find(s=>s.id===artStyleId)||PAINTINGS[0];
@@ -5746,9 +5785,9 @@ async function swap(){sfx.open();arrange();const ids=owned();
 const opts=[{t:"Choose the stand's hats"}].concat(ids.map(id=>opt(id,id===S.hat?'Wearing':where(id))),{t:'Leave it'});
 const i=await ask('','Which hat today?',opts);
 if(i===0){await choose();endTalk();return}endTalk();
-const id=ids[i-1];if(!id||id===S.hat)return;S.hat=id;arrange();applyLook();save();sfx.pop();GUS.hop=.8;burst(pl.x,pl.y+2.4,pl.z,[0xf2c25c,0xffffff],12)}
+const id=ids[i-1];if(!id||id===S.hat)return;S.hat=id;arrange();applyLook();save();sfx.pop();HERO.hop=.8;burst(pl.x,pl.y+2.4,pl.z,[0xf2c25c,0xffffff],12)}
 const front=rvA(at.x,at.z,-.6,1.4);
-spot({x:front.x,z:front.z,r:1.9,label:'Hats',on:()=>g.visible&&area==='top'&&HERO===GUS,act:swap})}
+spot({x:front.x,z:front.z,r:1.9,label:'Hats',on:()=>g.visible&&area==='top'&&(HERO===GUS||!!S.ng),act:swap})}
 
 /* ===== the world answers =====
    Small things to try that get something back: talk to the owl or the pigeons, call down the well or in the cave,
@@ -5780,7 +5819,7 @@ const quiet=()=>now>=answerAt;
 /* --- the owl, at night --- */
 let owlTurn=0,owlSpin=0;
 {const tree=TREES[TREES.length-4];
-spot({x:tree.x,z:tree.z,r:4.2,label:'Hoot',on:()=>area==='top'&&OWL.visible&&!owlMode&&quiet(),act:()=>{const n=again('owl'),o=OWL.position;answerAt=now+1.6;callOut(o.x,o.z);hootT=Math.max(hootT,9);
+spot({x:tree.x,z:tree.z,r:4.2,label:'Hoot',on:()=>area==='top'&&!S.ng&&OWL.visible&&!owlMode&&quiet(),act:()=>{const n=again('owl'),o=OWL.position;answerAt=now+1.6;callOut(o.x,o.z);hootT=Math.max(hootT,9);
 tweet(0,540,480,.22,.09,'triangle');tweet(.3,600,470,.32,.09,'triangle');sayAt('Hoo-hoo?',pl.x,pl.y+2.9,pl.z);
 owlTurn=3;after(1,()=>{if(!OWL.visible)return;sfx.hoot();sayAt(n>=3?'HOO-HOO-HOOOO!':'Hoo! Hoo!',o.x,o.y+1.9,o.z,'#e8c8ff');for(let i=0;i<3;i++)puffNote(o.x,o.y+1.4+i*.25,o.z);
 if(n>=3){owlSpin=1;after(.75,sfx.hoot);burst(o.x,o.y+1,o.z,[0xb89870,0xf0e4c8],14,{k:'petal',spd:1.2,up:1,life:2});asked.owl.n=0}})}})}
@@ -5928,7 +5967,7 @@ cols.push({x:WELL.x,z:WELL.z,r:1.45});for(let k=0;k<4;k++)for(const d of[-.4,0,.
 perFrame.push(()=>{if(!winter()||area!=='top')return;const tw=Math.floor(now*2);wellBulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%5?b.userData.c:0xfff6e6));wellHaloM.forEach((m,i)=>m.opacity=.18+nf*(.4+.1*Math.sin(now*2.4+i*1.6)))});
 
 /* --- picnics: while Gus has fruit about him, the children ask him to share it at the well --- */
-const picnicFood=()=>{if(HERO!==GUS)return null;const{apples:a,berries:b}=stock();return a||b?(a>=b?'apples':'berries'):null};
+const picnicFood=()=>{if(HERO!==GUS&&!S.ng)return null;const{apples:a,berries:b}=stock();return a||b?(a>=b?'apples':'berries'):null};
 let picnicMenu=false;
 {const before=kidsMenu;kidsMenu=async first=>{const food=picnicFood();if(first&&food&&q4().picnicAsked!==S.day){q4().picnicAsked=S.day;save();
 const i=await ask(SE,food==='apples'?'Gus! You have got an APPLE. Picnic at the well? Please please please?':'Gus! Your paws are all purple. Blackberries! Picnic at the well?',['Yes, picnic!','Not now']);
@@ -6738,6 +6777,7 @@ const note=document.createElement('p');note.className='mapnote';note.textContent
 add('Get a save code',showCode);
 add('Sound: '+(muted?'Off':'On'),()=>{toggleSound();sfx.ok();renderJournal()});
 {const next=nextSeason();add('Season: '+SNAME[season],()=>askSure(`Change to ${SNAME[next].toLowerCase()}?`,'The whole island changes, and so do its flowers. Your journal is kept.',`Stay in ${SNAME[season].toLowerCase()}`,'Change',()=>{applySeason(next);renderJournal()}))}
+if(S.ng||readSave('plus'))add(S.ng?'Switch to first game':'Switch to New Game+',()=>{S.tday=tday;save();if(!hasSave()){note.textContent='This browser will not let the game save, so leaving now would lose your journal.';return}setSlot(S.ng?'':'plus');location.reload()});
 add('Back to title screen',()=>{S.tday=tday;save();if(!hasSave()){note.textContent='This browser will not let the game save, so leaving now would lose your journal.';return}location.reload()});
 w.appendChild(note);grid.appendChild(w)}
 
@@ -6831,7 +6871,7 @@ document.head.appendChild(document.createElement('style')).textContent=`
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:7,
+ VERSION:9,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -6870,7 +6910,7 @@ function makeCode(s,seasonNow){let bits='';
  /* most journals have not got to everything: one bit says a whole group is there at all */
  const group=there=>{put(there?1:0,1);return there};
  const q=s.q,f=s.q4||{},sue=f.sue||{};
- put(CODE.VERSION,3);put(SORDER.indexOf(seasonNow),2);num(s.day);num(s.coins);put(s.rank,2);
+ put(Math.min(CODE.VERSION,7),3);put(SORDER.indexOf(seasonNow),2);num(s.day);num(s.coins);put(s.rank,2);
  list(CODE.flags.map(([,get])=>get(s)),5);
  /* flowers: which are found (unless it is every one that far), then whether a Perfect one has been taken */
  const got=CODE.flowers.map(id=>s.journal[id]);let last=0;got.forEach((j,i)=>{if(j)last=i+1});
@@ -6894,6 +6934,13 @@ function makeCode(s,seasonNow){let bits='';
  if(group(q.shells))['g','p','v'].forEach(k=>num(q.shells[k]));
  /* from version 7: coins earned in all */
  num(s.earned);
+ /* the version at the front has only three bits, so from 8 on the rest of it is written here. Add new fields
+    at the end, read with v */
+ num(CODE.VERSION-7);
+ /* from version 8: whether this is a New Game+ journal, and if so its finds (ngplus.js) */
+ if(group(s.ng))list(FINDS.map(f=>(s.notes||{})[f[0]]),7);
+ /* from version 9: studies with Professor Hoot (tutor.js) */
+ const t=q.tutor,fe=q.feathers||{};if(group(t)){const l=t.lessons||{};[t.met,l.perfect,l.guests,t.grad].forEach(y=>put(y?1:0,1));put(t.exam||0,2);put(t.quill||0,2);['robin','pigeon','duck','owl'].forEach(k=>put(fe[k]?1:0,1))}
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -6912,7 +6959,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
  const bits=toBig(body,abc).toString(2).slice(1);let at=0;
  const get=k=>{if(at+k>bits.length)throw 0;const v=parseInt(bits.slice(at,at+k),2)||0;at+=k;return v};
  const num=()=>{let v=0,m=1,more=1;while(more){more=get(1);v+=get(4)*m;m*=16;if(m>1e9)throw 0}return v};
- try{const version=get(old?4:3);if(version>CODE.VERSION)return 'This code is from a newer game. Refresh the page and try again.';if(old?version!==1:version<2)throw 0;
+ try{const version=get(old?4:3);if(old?version!==1:version<2)throw 0;
   const season=SORDER[get(2)],s=fresh(),q=s.q,f=s.q4={apples:0,berries:0,crumbles:0,acorns:0};
   const list=n=>{const out=[];for(let i=0,k=get(n);i<k;i++)if(get(1))out.push(i);return out},group=()=>old||get(1);
   const flower=(id,perfect)=>{if(SPI[id])s.journal[id]={n:1,best:perfect?'S':'B',cm:SPI[id].cm,day:1}};
@@ -6940,6 +6987,12 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(version>=5&&get(1))q.tips=list(6).map(i=>CODE.flowers[i]).filter(id=>SPI[id]);
   if(version>=6&&get(1)){q.shells={};['g','p','v'].forEach(k=>{const n=num();if(n)q.shells[k]=n})}
   if(version>=7)s.earned=num();
+  /* a code made at version 7 ends here */
+  const v=version===7&&at<bits.length?7+num():version;
+  if(v>CODE.VERSION)return 'This code is from a newer game. Refresh the page and try again.';
+  if(v>=8&&get(1)){s.ng=1;s.erika=true;s.notes={};list(7).forEach(i=>{if(FINDS[i])s.notes[FINDS[i][0]]=s.day});for(const k of['feast','fp64'])if(s.notes[k])q[k]=1}
+  if(v>=9&&get(1)){const t=q.tutor={lessons:{},exam:0};if(get(1))t.met=1;for(const k of['perfect','guests'])if(get(1))t.lessons[k]=1;if(get(1))t.grad=1;t.exam=get(2);t.quill=get(2);
+   for(const k of['robin','pigeon','duck','owl'])if(get(1))(q.feathers||(q.feathers={}))[k]=1}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
@@ -6959,10 +7012,12 @@ try{navigator.storage.persist().catch(()=>{})}catch(e){}
 openCodeBox(false);$('codeOut').textContent=codeGroups(makeCode(S,season))}
 function enterCode(){openCodeBox(true);$('codeIn').value='';$('codeIn').focus()}
 function loadCode(){const r=readCode($('codeIn').value);if(typeof r==='string'){$('codeMsg').textContent=r;sfx.hmph();return}
- const go=()=>{try{localStorage.setItem('fp64save',JSON.stringify(r.save));localStorage.setItem('fp64as','gus')}catch(e){$('codeMsg').textContent='This browser will not let the game save, so the code cannot be loaded.';$('code').hidden=false;return}
-  playAs='gus';applySeason(r.season);begin(false);hint('Your journal is back!',4)};
+ /* a code goes back into the journal it came from, and leaves the other one alone */
+ const into=r.save.ng?'plus':'';
+ const go=()=>{try{localStorage.setItem(keyOf(into),JSON.stringify(r.save));if(!into)localStorage.setItem('fp64as','gus')}catch(e){$('codeMsg').textContent='This browser will not let the game save, so the code cannot be loaded.';$('code').hidden=false;return}
+  setSlot(into);playAs='gus';applySeason(r.season);begin(false);hint('Your journal is back!',4)};
  closeCode();
- if(hasSave())askSure('Replace your journal?','The journal on this device, paintings and all, will be erased and the one from your code put in its place.','Keep this one','Replace it',go);else go()}
+ if(readSave(into))askSure('Replace your journal?',into?'The New Game+ journal on this device will be erased and the one from your code put in its place. Your first game is not touched.':'The journal on this device, paintings and all, will be erased and the one from your code put in its place.','Keep this one','Replace it',go);else go()}
 async function copyCode(){const t=$('codeOut').textContent;let ok=false;
  try{await navigator.clipboard.writeText(t);ok=true}catch(e){const r=document.createRange();r.selectNodeContents($('codeOut'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);try{ok=document.execCommand('copy')}catch(_){}}
  $('codeMsg').textContent=ok?'Copied!':'Could not copy. Press and hold the code instead.'}
@@ -7262,7 +7317,7 @@ const SORTS={new:['Newest',(a,b)=>b.i-a.i],price:['Top price',(a,b)=>b.v-a.v||b.
 let sellSort='new';try{const v=localStorage.getItem('fp64sort');if(SORTS[v])sellSort=v}catch(e){}
 let sellRes=null,sellAt=0,sellEl=null;
 /* a word on anything you might be sorry to sell */
-function sellTag(x){if(playAs==='erika')return'';
+function sellTag(x){if(playAs==='erika'&&!S.ng)return'';
 if(x.id===S.wish)return'Wish';
 if(S.q.crownAsk&&!S.q.crownDone&&CROWN[season].includes(x.id))return'Crown';
 if(S.q.fairAsk&&!S.q.fairDone&&x.g==='S'&&SPI[x.id].r>=3)return'Fair';
@@ -7307,6 +7362,366 @@ document.head.appendChild(document.createElement('style')).textContent=`
 /* sideways: the heading and sort buttons share a line, to leave room for flowers */
 @media(orientation:landscape) and (max-height:500px){#sell .jp{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;max-height:100%}
 #sell .jh{grid-area:1/1;align-items:center;justify-content:flex-start}#sell .jtabs{grid-area:1/2}#sgrid{grid-area:2/1/3/3}#sDone{grid-area:3/1/4/3;justify-self:center;min-height:36px}#sgrid canvas{width:44px;height:44px}}`;
+
+/* ===== New Game+: a fresh journal played as Erika, with Gus behind the stall =====
+   It is a second save kept beside the first game (game1.js). S.ng=1 marks it. Nearly everything it changes is
+   here: who says what, what Gus sells and buys, hats on Erika, and the wider journal (finds). */
+
+/* Gus stands beside his stall, on the garden side where the awning does not hide him, and the player in front of him */
+const stallAt=(x,z)=>{const a=CYAW+.35;return{x:STALL.x+x*Math.cos(a)+z*Math.sin(a),z:STALL.z-x*Math.sin(a)+z*Math.cos(a)}};
+const STALLSPOT=stallAt(1.95,.35),STALLFRONT=stallAt(2.1,1.8);
+
+/* a new one: nothing found yet, but the hats come along, and Gus's stall is open from the first day */
+function freshPlus(){const a=readSave('')||{},s=fresh();s.ng=1;s.erika=true;s.hats=[...(a.hats||[])];s.hat=a.hat||'auto';s.q={stall:1};s.seen={shop:1,disc:1};s.earned=0;return s}
+function startPlus(){const go=()=>{setSlot('plus');if(load())begin(false);else begin(true)};
+askSure('Start New Game+?','You play as Erika, and Gus runs the stall. Your journal starts empty. Your hats come too. Your first game is kept, and you can switch back at any time.','Not yet','Start',go)}
+
+/* --- lines from the scenes both games share, put right for New Game+: [who,what] --- */
+const NGL={
+ "Erika says she's never taking the crown off. Not even in the bath.":[SM,'Gus says he is not taking the crown off. Not even in the bath.'],
+ "WE WON! Gus! Half this ribbon is yours!":[SM,'WE WON! Erika! Half this ribbon is yours!'],
+ "I'll take my half in coins.":['Erika',"I'll take the top half."],
+ "...You can't haggle over a RIBBON.":[SM,"...You can't cut a RIBBON in half."],
+ "Thirty coins.":['Erika','Thirty coins, then.'],
+ "Gus has had SO many coins off us. I did a sum.":[SE,'How much have you saved up? I did a sum.'],
+ "No touching. You have soil on your paws.":[SM,'No touching. You have jam on your fingers.'],
+ "I helped! I held the jar!":[SG,'I held the jar. No charge.'],
+ "Partner.":['Erika','Partner.'],
+ "Gus. Gus! Close your eyes. No peeking.":[SM,'Erika. Erika! Close your eyes. No peeking.'],
+ "He needs a name. You choose, Gus.":[SM,'He needs a name. You choose, Erika.'],
+ "Can I keep her? I am keeping her. Gus, what is her name?":[SE,'Can I keep her? I am keeping her. What shall her name be?'],
+ "No charge. This once.":[SG,'I did not bring anything. I am only here for the crumbs.'],
+ "Write that down, Erika. Gus gave something away.":[SM,'Write that down. Erika shared.'],
+ "Mum is never going to believe this.":[SM,'Mum is never going to believe this.'],
+ "Blackberries! One, two, three... Gus, you can have the squashed one.":[SM,'Blackberries! One, two, three... Gus, you can have the squashed one.']};
+const NGS={
+ 'Gus! You have got an APPLE. Picnic at the well? Please please please?':'Erika! You have got an APPLE. Picnic at the well? Please?',
+ 'Gus! Your paws are all purple. Blackberries! Picnic at the well?':'Erika! Your fingers are all purple. Blackberries! Picnic at the well?',
+ 'Erika: "Is that something to eat? Gus! Come and talk to us!"':'Magnús: "Is that something to eat? Erika! Come here!"',
+ 'Erika: "AGAIN! Again, Gus!"':'Magnús: "AGAIN? Have you got springs in your wellies?"'};
+const ngLine=(w,t)=>{if(!S.ng)return[w,t];if(NGL[t])return NGL[t];if(NGS[t])return[w,NGS[t]];
+ return[w,t.replace('Collected by Magnús, and his assistant, Gus.','Collected by Magnús, and his sister, Erika.')]};
+{const before=showLine;showLine=(w,t,o)=>{const[a,b]=ngLine(w,t);before(a,b,o)}}
+{const before=hint;hint=(t,d)=>before(S.ng&&NGS[t]||t,d)}
+
+/* --- Magnús at the blanket: the Club, the crown, the fair --- */
+const ngBye=async()=>{await say([[SM,pickOne(['See you, Erika. Stay where Mum can see you.','Bye! Bring me something rare.','Off you go, then. Watch the stream.'])]]);endTalk()};
+async function ngIntro(){S.intro=true;save();await say([[SM,"Erika! You're up. I've made you a new journal. It's completely empty. I checked."],[SE,"I'm going to fill ALL of it."],
+ [SM,"Not just flowers this time. Anything good that happens goes in the back. Rainbows, games, hats. Secrets."],
+ [SM,"Gus has the stall by the cottage now. He buys flowers, and he sells hats and hints. Count your change."],
+ [SE,'He is VERY good at haggling.'],[SM,'So are you. You have been watching him for ages.']]);endTalk();hint('Walk to a flower and press A. Gus is at the stall by the cottage.',6)}
+async function ngRank(r){const k=RANKS[r];await say([[SM,'Erika! Stand still. This is official Club business.'],[SE,'Ahem!']]);
+ S.rank=r;applyLook();save(true);sfx.fanfare();burst(pl.x,pl.y+1.2,pl.z+.5,[k.c,0xfff6d0,0xffffff],34,{spd:2.5,up:4});banner(k.n+'!',"Young Naturalist's Club");
+ await say([[],[[SM,'Eight species! That makes you a SENIOR Naturalist.'],[SE,"Is the badge silver? It's silver!"]],
+  [[SM,'Sixteen species. Erika... you are a MASTER Naturalist.'],[SE,"That's the best one!"],[SM,"There's one more. You know which."]],
+  [[SM,'Twenty-seven species. GRAND Naturalist. My own little sister.'],[SE,'Are you crying?'],[SM,'It is pollen.']]][r]);
+ if(r===3){endTalk();await rollCredits();return'exit'}}
+async function ngCrown(){const need=CROWN[season],miss=need.filter(id=>!S.satchel.some(x=>x.id===id));
+ if(miss.length){await say([[SM,`You still need a ${miss.map(id=>SPI[id].name).join(' and a ')}.`],[SM,'Bring them in your satchel. Any size is fine.']]);return}
+ need.forEach(id=>S.satchel.splice(S.satchel.findIndex(x=>x.id===id),1));
+ await say([[SE,'I found them ALL!'],[SM,'Lovely. Sit still, then, and I will tie it on you.'],[SE,"It's not for me. Every May Day needs a May Queen."],[SE,'GUS!']]);
+ S.q.crownDone=1;applyLook();save(true);sfx.magic();burst(GUS.x,2.4,GUS.z,[0xfff6d0,0xffc0d8,0xf2c25c],30,{spd:1.6,up:2.5});
+ await say([[SG,'...I will need to charge for this.'],[SE,'You look SO pretty.'],[SG,'I do look very pretty. No charge. Do not tell anyone.'],[SE,"May Queen Gus! It's time for the MAYPOLE!"]]);await maypoleDance(true);return'exit'}
+async function ngTalkKids(){if(storyDue())return storyMoment();
+ if(!S.intro)return ngIntro();
+ while(rankDue()>S.rank){if(await ngRank(S.rank+1)==='exit')return}
+ if(!S.q.fairAsk&&found()>=3&&S.stats.sold>=1){S.q.fairAsk=1;save();await say([[SM,"Erika, it's the Junior Science Fair soon. Professor Hoot is judging."],[SM,"Last year I brought a rock. This year I want a PERFECT specimen. Three stars or rarer."],[SE,"I'll find it. You can hold the jar."]])}
+ else if(!S.q.crownAsk&&found()>=5){S.q.crownAsk=1;save();const need=CROWN[season].map(id=>SPI[id].name);await say([[SE,'Magnús, I want to make a flower crown.'],[SM,`You'd need a ${need.slice(0,-1).join(', ')} and a ${need[need.length-1]}. Then I suppose there has to be a maypole.`],[SE,'And EVERYONE has to dance.']])}
+ else await say([[SM,pickOne(['How is the journal going?','Found anything good? Show me.','Has Gus got all your pocket money yet?','I am guarding the blanket. It is important work.'])]]);
+ for(;;){const o=[];
+  if(S.q.crownAsk&&!S.q.crownDone)o.push(['Make the flower crown',ngCrown]);
+  if(S.q.fairAsk&&!S.q.fairDone)o.push(['Give Magnús a perfect specimen',giveFair]);
+  if(S.q.crownDone)o.push(['Maypole dance!',()=>maypoleDance(false)]);
+  if(picnicFood())o.push(['Picnic at the well',picnic]);
+  if(!o.length){endTalk();return}
+  o.push(['See you later!',null]);const i=await ask(SM,'What shall we do?',o.map(x=>x[0]));
+  if(!o[i][1])return ngBye();
+  let res;try{res=await o[i][1]()}catch(e){console.error(e);endTalk();return}if(res==='exit')return}}
+{const before=kidsTalk;kidsTalk=async()=>{if(!S.ng)return before();sfx.open();talkCam=true;openBox();return ngTalkKids()}}
+
+/* --- Gus at his stall: he buys, and he sells hats, a mask and secrets --- */
+async function ngHint(){const pool=SP.filter(s=>inSeason(s)&&!S.journal[s.id]&&(!s.sea||hasMask()));
+ if(!pool.length){await say([[SG,'You have found everything this season has. I have nothing left to sell you. It is very upsetting.']]);return}
+ if(S.coins<10){await say([[SG,'Hints are ten coins.'],[SE,'Five!'],[SG,'Ten. I see what you are doing.']]);return}
+ const s=pool.sort((a,b)=>a.r-b.r)[S.hintN%pool.length];S.hintN++;S.coins-=10;sfx.coin();updHud();save();
+ await say([[SG,'Ten coins. A pleasure. Lean in...'],[SG,s.id==='violet'?'Tiny purple things hide where the trees crowd out the sun. So I hear.':s.id==='pansy'?'I am told that fairies like dancers.':HINTS[s.id].replace('Grandma says','My grandmother said').replace('Grandpa says','My grandfather said')]])}
+async function ngSell(){if(!S.satchel.length){await say([[SG,'Your satchel is empty, small human.']]);return}
+ while(S.satchel.length){const i=await pickSale();if(i<0)return;await haggle(i)}}
+async function ngHats(){for(;;){const o=[{t:'No hat',r:S.hat==='auto'?'Wearing':'Free'}].concat(HAT_LIST.map(x=>({t:x.n,r:S.hat===x.id?'Wearing':S.hats.includes(x.id)?'Owned':x.p+' coins',hat:x.id})));
+  const mask=S.q.reefSeen&&!S.q.snork;if(mask)o.push({t:'Mask and snorkel',r:PRICE+' coins'});o.push('Done');
+  const i=await ask(SG,'Hats. Every one a bargain, for me.',o);if(i===o.length-1)return;
+  if(mask&&i===o.length-2){if(S.coins<PRICE){await say([[SG,`The mask is ${PRICE} coins. You are short. In two ways.`]]);continue}
+   if(await ask(SG,`${PRICE} coins, and you can put your face in the sea.`,['Buy it','Not today']))continue;
+   S.coins-=PRICE;S.q.snork=1;sfx.deal();updHud();save(true);await say([[SG,'Breathe through the tube. Not the other way round.']]);continue}
+  if(i===0){S.hat='auto';applyLook();save();sfx.ok();continue}
+  const x=HAT_LIST[i-1];if(S.hats.includes(x.id)){S.hat=x.id;applyLook();save();await say([[SG,pickOne(['Very dashing.','It suits you. It suited me better.','No charge for looking in the mirror.'])]]);continue}
+  if(S.coins<x.p){await say([[SG,`The ${x.n} is ${x.p} coins. Come back richer.`]]);continue}
+  await say([[SG,`The ${x.n}. ${x.d}`]]);if(await ask(SG,`${x.p} coins. I don't haggle on my own stall.`,['Buy it','Not today']))continue;
+  S.coins-=x.p;S.hats.push(x.id);S.hat=x.id;sfx.deal();applyLook();updHud();save(true);burst(pl.x,2.4,pl.z,[0xf2c25c,0xffffff],14);
+  await say([[SG,pickOne(['Sold. I will miss it. Briefly.','Sold to the small human.','An excellent choice. The most expensive one I could have hoped for.'])]]);
+  if(!S.seen.stand){S.seen.stand=1;save();await say([[SG,'Your spare ones go on the hatstand by the house. No rent. This week.']])}}}
+async function ngStall(){sfx.open();openBox();
+ await say([[SG,pickOne(['Ah, Erika. Open for business.','Erika! My favourite customer. My only customer.','Hello, small human. Buying or selling?'])]]);
+ for(;;){const o=[['Sell to Gus',ngSell],["Gus's Hat Stall",ngHats],['Buy a hint (10 coins)',ngHint],['Bye!',null]];
+  const i=await ask(SG,'What will it be?',o.map(x=>x[0]));
+  if(!o[i][1]){await say([[SG,'Farewell. Come back richer. In flowers.']]);endTalk();return}
+  try{await o[i][1]()}catch(e){console.error(e);endTalk();return}}}
+spot({x:STALLFRONT.x,z:STALLFRONT.z,r:1.9,label:'Shop',on:()=>!!S.ng&&area==='top'&&!isNight()&&PART.st==='base',act:ngStall});
+
+/* the Golden Tooth, when Erika beats him at his own game */
+{const before=haggle;haggle=async i=>{await before(i);if(!S.ng||S.badges.tooth||S.stats.best<2)return;
+ await say([[SG,'Twice what it is worth. Out of MY pocket.'],[SG,'I have been keeping this for somebody who could do that. I did not think it would be somebody so short.']]);
+ S.badges.tooth=1;save(true);sfx.fanfare();burst(pl.x,pl.y+1.2,pl.z+.5,[0xf2c25c,0xfff6d0],30,{spd:2.5,up:4});banner('Golden Tooth!','Hardest Bargainer in the Whole World');
+ await say([[SE,'I accept this honour. For a small fee.'],[SG,'...She learned that from me.']]);endTalk()}}
+
+/* --- hats on Erika: copies of Gus's, sat on her head --- */
+const ERIHAT={at:[0,-.04,0],s:.86};const eriHats={};
+function eriHat(id){if(!eriHats[id]&&GUS.hats[id]){const c=GUS.hats[id].clone();c.position.multiplyScalar(ERIHAT.s);c.position.add(new T.Vector3(...ERIHAT.at));c.scale.multiplyScalar(ERIHAT.s);ERI.hd.add(c);eriHats[id]=c}return eriHats[id]}
+{const before=applyLook;applyLook=()=>{const hat=S.hat;
+ /* Gus keeps his own old hat on behind the counter; the player's is on Erika */
+ if(S.ng)S.hat='auto';before();S.hat=hat;
+ if(S.ng){GUS.toothM.color.setHex(0xfffbf2);GUS.toothM.emissive.setHex(0)}
+ if(S.ng&&hat!=='auto')eriHat(hat);
+ for(const id in eriHats)eriHats[id].visible=!!S.ng&&id===hat}}
+/* the May Queen: the crown Erika makes goes on Gus, not on her. It sits round his head, between his ears */
+let gusCrown=null;
+{const before=applyLook;applyLook=()=>{before();const queen=!!(S.ng&&S.q.crownDone);if(S.ng)ERI.crown.visible=false;
+ if(queen&&!gusCrown){gusCrown=ERI.crown.clone();gusCrown.position.set(0,.4,.02);gusCrown.rotation.set(-.12,0,0);gusCrown.scale.setScalar(1.05);GUS.head.add(gusCrown)}
+ if(gusCrown)gusCrown.visible=queen;if(queen)for(const k in GUS.hats)GUS.hats[k].visible=false}}
+/* the ones that move on his head move on hers, and nothing is worn over a swimming mask */
+perFrame.push(()=>{if(!S.ng){for(const id in eriHats)eriHats[id].visible=false;return}
+ const c=eriHats[S.hat];if(!c)return;c.visible=area!=='reef';if(area!=='reef'&&ERI.hat)ERI.hat.visible=false;
+ const from=GUS.hats[S.hat];c.quaternion.copy(from.quaternion);
+ const copy=(a,b)=>a.children.forEach((o,i)=>{const p=b.children[i];if(p){p.quaternion.copy(o.quaternion);copy(o,p)}});copy(from,c)});
+
+/* --- the wider journal: everything that is not a flower. S.notes={id:day}. A find that has not happened yet
+   shows only ???, so nothing is given away. The order is part of the save code: only ever ADD to the end --- */
+const GROUPS={sight:['Rare sights','Something you only see if you are lucky.'],guest:['Garden visitors','Somebody might come, if the garden suits them.'],
+ game:['Games and wins','There is something to win, or finish, somewhere.'],hat:['Hats','There is a hat you do not have.'],secret:['Secrets','Something is tucked away.'],shell:['Shells','Look on the sea floor.'],console:["Magnús's games",'He is saving up. It helps if money is going round.'],
+ feather:['Feathers','Birds leave things behind.'],study:['Studies','Somebody teaches after dark.']};
+const sawVis=k=>()=>S.stats.vis[k],hadGuest=id=>()=>S.q.guests&&S.q.guests[id],onTop=f=>()=>area==='top'&&f();
+const FINDS=[
+ ['rainbow','sight','Rainbow','All the colours at once, after the rain.',onTop(()=>WX.bow>.4)],
+ ['star','sight','Fallen star','A shooting star came all the way down.',onTop(()=>WX.landed)],
+ ['moon','sight','Full moon','Round, white and looking in at every window.',onTop(()=>WX.type==='fullmoon'&&isNight())],
+ ['snow','sight','Snowfall','The whole island went quiet.',onTop(()=>season==='winter'&&WX.type==='snow')],
+ ['turtle','sight','Sea turtle','Hardly anyone sees one.',()=>S.q.turtle],
+ ['opal','sight','Opal Butterfly','It only rests on cornflowers.',sawVis('Opal Butterfly')],
+ ['robin','sight','Robin','A red breast on a white day.',sawVis('Robin')],
+ ['ring','sight','Fairy ring','Somebody danced, and something came up.',onTop(()=>flowers.some(f=>f.sp.id==='pansy'))],
+ ['cat','sight','Black cat','Found in the snow, and staying.',()=>S.q.cat],
+ ['fish','sight','Goldfish','He goes round.',()=>S.q.fish],
+ ['butterflies','guest','Butterflies','They came to the garden.',hadGuest('butterflies')],['bees','guest','Bees','Busy in the beds.',hadGuest('bees')],['moths','guest','Moths','Soft visitors after dark.',hadGuest('moths')],['frog','guest','Frog','It sat very still.',hadGuest('frog')],
+ ['redbreast','guest','Garden robin','He inspected every bed.',hadGuest('robin')],['bunny','guest','Bunny','Not there for the view.',hadGuest('bunny')],['squirrel','guest','Squirrel','It buried something and left.',hadGuest('squirrel')],['hedgehog','guest','Hedgehog','Snuffled about, then curled up.',hadGuest('hedgehog')],
+ ['duck','guest','Duck supper','The duck told you what it thought.',()=>Object.keys(S.q.duck||{}).length],
+ ['golf','game','Egg golf','You beat a giant rabbit.',()=>q4().golfWins],
+ ['apples','game','Apple bobbing','Caught with your teeth.',()=>q4().apples],
+ ['pumpkin','game','Pumpkin carving','A face for the dark evenings.',()=>(q4().pumpkins||[]).length],
+ ['frogs','game','Frog choir','Three fed frogs, three splashes.',()=>q4().frogDay],
+ ['maypole','game','Maypole dance','Everyone had to dance.',()=>S.q.crownDone],
+ ['fair','game','Science fair','First prize, blue ribbon.',()=>S.q.fairDone],
+ ['crumble','game','Crumble','Blackberry and apple, still warm.',()=>q4().crumbles],
+ ['picnic','game','Picnic at the well','Cut three ways, and measured.',()=>S.q.picnicked],
+ ['stream','game','Unblocking the stream','Sorry, beaver.',()=>q4().jamPaid],
+ ['tooth','game','Golden Tooth','You out-haggled Gus.',()=>S.badges.tooth],
+ ...['party','beret','pith','prop','top','wizard','crown','captain','bee'].map(id=>['hat-'+id,'hat',null,'',()=>S.hats.includes(id),id]),
+ ['cave','secret','Crystal cave','Deep under the island.',()=>S.seen.cave],
+ ['walled','secret','Secret garden','Behind the old walls.',()=>S.q.walled],
+ ['reef','secret','Coral reef','A whole garden under the sea.',()=>S.q.dived],
+ ['key','secret','Rusty key','Under somewhere the woodlice liked.',()=>q4().key],
+ ['chest','secret','Sea chest','The flood dug it up.',()=>q4().chest===2],
+ ['stash','secret','Tall stone stash','A hundred coins, high up.',()=>S.q.nest],
+ ['burrows','secret','Every burrow','You can get anywhere underground.',()=>TUN.every(t=>t.id==='cave'||holeKnown(t))],
+ ['sue','secret','Sue, mended','Plump again.',()=>q4().sue&&q4().sue.done],
+ ['painting','secret','A painting','The view, the way you saw it.',()=>(S.art||[]).length],
+ ['spell','secret','A weather spell','Tomorrow, ordered in advance.',()=>S.q.spellDay],
+ ...['g','p','v'].map(k=>['shell-'+k,'shell',SHELLS[k].name,SHELLS[k].desc,()=>S.q.shells&&S.q.shells[k],k]),
+ ['germ','console','Germ Warfare','You are a white blood cell. Zap.',()=>S.q.handheld],
+ ['feast','console','Hundred-Year Feast','A very long dinner.',()=>S.q.feast],
+ ['fp64','console','Flower Pick 64','A gopher, looking for flowers. It seems familiar.',()=>S.q.fp64],
+ ...[['robin','Robin feather','From a red waistcoat.'],['pigeon','Pigeon feather','Grey, with a little green shine.'],['duck','Duck feather','Perfectly waterproof.'],['owl','Professor Hoot\u2019s feather','He has been saving it since his own graduation.']].map(([k,n,d])=>['feather-'+k,'feather',n,d,()=>S.q.feathers&&S.q.feathers[k],k]),
+ ['grad','study','Scholar of the Night','Three papers, three carnations.',()=>S.q.tutor&&S.q.tutor.grad]];
+{const before=picnic;picnic=async()=>{const out=await before();S.q.picnicked=1;save();return out}}
+const findName=f=>f[2]||(HAT_LIST.find(h=>h.id===f[5])||{n:f[5]==='captain'?"Captain's Hat":'Hat'}).n;
+const notes=()=>S.notes||(S.notes={});
+const findsGot=()=>FINDS.filter(f=>notes()[f[0]]).length;
+
+/* noticed as they happen. What a new journal starts with (the hats) goes in without a fuss */
+const fresh_=[];let seenS=null,findT=0;
+perFrame.push(dt=>{if(!S.ng||mode==='title'){return}findT-=dt;
+ if(findT<=0){findT=.5;const quiet=seenS!==S;seenS=S;let got=false;
+  for(const f of FINDS)if(!notes()[f[0]]&&f[4]()){S.notes[f[0]]=S.day;got=true;if(!quiet)fresh_.push(findName(f))}
+  if(got)save()}
+ if(fresh_.length&&mode==='play'&&hintT<=0&&!$('banner'))hint(`New in your journal: ${fresh_.shift()}`,3)});
+
+/* small drawings for the cards */
+function findIcon(c,f,have){const g=c.getContext('2d'),W=c.width;g.clearRect(0,0,W,W);
+ if(f[1]==='hat'&&have){drawHat(c,f[5]);return}
+ if(f[1]==='shell'&&have){drawShell(c,f[5]);return}
+ g.save();g.scale(W/96,W/96);g.lineWidth=4;g.strokeStyle='#3a241a';g.lineJoin=g.lineCap='round';
+ const fill=col=>{g.fillStyle=have?col:'#b7a893';g.fill();g.stroke()},circ=(x,y,r,col)=>{g.beginPath();g.arc(x,y,r,0,7);fill(col)};
+ if(!have){circ(48,48,30,'');g.fillStyle='#fbefd6';g.font='800 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',48,51)}
+ else if(f[1]==='sight'){g.beginPath();for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,r=i%2?17:38;g[i?'lineTo':'moveTo'](48+Math.cos(a)*r,50+Math.sin(a)*r)}g.closePath();fill('#f2c25c')}
+ else if(f[1]==='feather'){g.translate(48,48);g.rotate(.7);g.beginPath();g.moveTo(0,-38);g.bezierCurveTo(24,-18,18,16,0,26);g.bezierCurveTo(-18,16,-24,-18,0,-38);fill({robin:'#d8583a',pigeon:'#8a94a8',duck:'#f4f2ec',owl:'#9a7a5a'}[f[5]]);g.beginPath();g.moveTo(0,-26);g.lineTo(0,40);g.stroke()}
+ else if(f[1]==='console'){g.beginPath();g.rect(22,14,52,32);fill('#3f6fb5');g.beginPath();g.rect(18,50,60,34);fill('#4a7cc4');g.fillStyle='#22242c';g.fillRect(31,20,34,20);g.fillRect(34,56,28,20);g.fillRect(22,64,9,3);g.fillRect(25,61,3,9);circ(70,66,3,'#e0564a')}
+ else if(f[1]==='guest'){g.beginPath();g.ellipse(48,62,20,17,0,0,7);fill('#c98a5a');for(const[x,y]of[[22,42],[38,26],[58,26],[74,42]])circ(x,y,9,'#c98a5a')}
+ else if(f[1]==='game'){g.beginPath();g.moveTo(28,18);g.lineTo(68,18);g.quadraticCurveTo(68,56,48,58);g.quadraticCurveTo(28,56,28,18);fill('#f2c25c');for(const s of[-1,1]){g.beginPath();g.arc(48+s*24,30,10,s>0?-1.5:4.64,s>0?1.7:1.44,s<0);g.stroke()}g.beginPath();g.rect(43,58,10,14);fill('#f2c25c');g.beginPath();g.rect(30,72,36,10);fill('#a9744c')}
+ else{g.beginPath();g.arc(48,48,32,0,7);fill('#8fb3c4');g.beginPath();g.arc(48,39,9,0,7);g.moveTo(43,45);g.lineTo(39,66);g.lineTo(57,66);g.lineTo(53,45);g.closePath();g.fillStyle='#3a241a';g.fill()}
+ g.restore()}
+
+let findSel=null;
+function renderFinds(grid,det){const at=grid.dataset.tab==='fi'?grid.scrollTop:0;grid.dataset.tab='fi';grid.innerHTML='';det.innerHTML='';det.hidden=false;
+ let group='';for(const f of FINDS){const have=!!notes()[f[0]];if(f[1]!==group){group=f[1];const h=document.createElement('h3');h.className='fgroup';const list=FINDS.filter(x=>x[1]===group);h.textContent=`${GROUPS[group][0]} · ${list.filter(x=>notes()[x[0]]).length} of ${list.length}`;grid.appendChild(h)}
+  const d=document.createElement('button');d.className='jc'+(findSel===f[0]?' sel':'');d.dataset.find=f[0];const c=document.createElement('canvas');c.width=c.height=104;findIcon(c,f,have);const n=document.createElement('div');n.textContent=have?findName(f):'???';d.append(c,n);
+  d.addEventListener('click',()=>{findSel=f[0];renderFinds(grid,det)});grid.appendChild(d)}
+ grid.scrollTop=at;
+ const f=FINDS.find(x=>x[0]===findSel)||FINDS.find(x=>notes()[x[0]])||FINDS[0],have=!!notes()[f[0]],pic=document.createElement('canvas');pic.className='art';pic.width=pic.height=192;findIcon(pic,f,have);
+ const b=document.createElement('b');b.textContent=have?findName(f):'???';det.append(pic,b,document.createElement('br'));det.scrollTop=0;
+ det.append(have?`${f[1]==='hat'?'A hat of your own.':f[3]} Noted on day ${notes()[f[0]]}.`:`Not yet. ${GROUPS[f[1]][1]}`)}
+const tFi=document.createElement('button');tFi.id='tFi';tFi.textContent='Finds';$('tCl').before(tFi);
+tFi.addEventListener('click',()=>{jTab='fi';jSel=0;renderJournal()});
+{const before=renderJournal;renderJournal=()=>{tFi.hidden=!S.ng;if(jTab==='fi'&&!S.ng)jTab='fl';tFi.setAttribute('aria-pressed',jTab==='fi');
+ before();if(S.ng){$('jcount').textContent=`New Game+ · ${found()} of ${SP.length} species · ${findsGot()} of ${FINDS.length} finds · ${S.coins} coins · Day ${S.day}`;
+  if(jTab==='fi')renderFinds($('jgrid'),$('jdet'))}}}
+/* a badge for the game that came before */
+{const before=renderClub;renderClub=(grid,det)=>{before(grid,det);const list=grid.querySelector('.badges');if(!S.ng||!list)return;const d=document.createElement('div');d.className='bd';const i=document.createElement('i');i.style.background='#e8845f';d.append(i,'First journal finished');list.appendChild(d)}}
+document.head.appendChild(document.createElement('style')).textContent=`.fgroup{grid-column:1/-1;margin:6px 0 0;font-weight:800;font-size:16px;color:var(--l-heading)}
+/* a sixth tab and a longer menu on the narrowest phones */
+@media(max-width:359px){.jtabs{gap:3px}.jtabs button{font-size:13px;padding-left:1px;padding-right:1px}}
+@media(max-width:700px) and (max-height:600px){#tmenu button{font-size:15px;padding-left:22px;padding-right:4px}}`;
+
+/* --- in New Game+ Magnús buys two more games for his console (handheld.js), as the coins go round --- */
+function gameScreens(title,paint){return(a,b,t)=>{paint(a,b,t);a.fillStyle='rgba(30,16,48,.82)';a.fillRect(0,4,GW,36);a.fillStyle='#fff';a.textAlign='center';a.textBaseline='middle';a.font='bold 13px monospace';title.forEach((w,i)=>a.fillText(w,GW/2,14+i*16,GW-4))}}
+const drawFeast=gameScreens(['HUNDRED-YEAR','FEAST'],(a,b,t)=>{for(const g of[a,b]){g.fillStyle='#5a3550';g.fillRect(0,0,GW,GH);g.fillStyle='#8a5b3a';g.fillRect(0,48,GW,24);g.fillStyle='#fbefd6';g.fillRect(0,48,GW,4)}
+ for(let i=0;i<4;i++){const x=12+i*24;gwDisc(b,x,48,9,'#f4f0e8','#9a8a7a');gwDisc(b,x,44+(i&1),6,['#e8a040','#d85048','#8ab84a','#f2c25c'][i],'#4a2a1a');b.fillStyle='#ffe9a0';b.fillRect(x-1,14+Math.round(Math.sin(t*6+i*2)),3,5);b.fillStyle='#fbefd6';b.fillRect(x-1,20,3,14)}});
+const drawSelf=gameScreens(['FLOWER','PICK 64'],(a,b,t)=>{for(const g of[a,b]){g.fillStyle='#7ab8e8';g.fillRect(0,0,GW,GH);g.fillStyle='#86b04e';g.fillRect(0,44,GW,28)}
+ for(let i=0;i<6;i++){const x=8+i*17,y=52+(i%3)*7;for(const[dx,dy]of[[-3,0],[3,0],[0,-3],[0,3]])gwDisc(b,x+dx,y+dy,2,'#ffffff','#dddddd');gwDisc(b,x,y,2,'#ffc400','#a07000')}
+ const x=48+Math.sin(t*.9)*26,y=36-Math.abs(Math.sin(t*6))*2;gwDisc(b,x,y,11,'#c98a5a','#5a3020');gwDisc(b,x,y+4,6,'#f0d0a8','#c99a70');b.fillStyle='#22140e';b.fillRect(Math.round(x)-5,Math.round(y)-4,2,3);b.fillRect(Math.round(x)+3,Math.round(y)-4,2,3);b.fillStyle='#fff';b.fillRect(Math.round(x)-1,Math.round(y)+5,3,3)});
+HANDHELD_GAMES.push({id:'feast',name:'Hundred-Year Feast',has:()=>!!S.q.feast,draw:drawFeast},{id:'fp64',name:'Flower Pick 64',has:()=>!!S.q.fp64,draw:drawSelf});
+const NGGAMES=[{k:'feast',at:500,say:[[SM,'Erika. Gus has been VERY generous lately. By accident.'],[SM,'So I got another game. Hundred-Year Feast!'],[SE,'Is there cake?'],[SM,'It has been going for a hundred years. There is bound to be cake.']]},
+ {k:'fp64',at:1000,say:[[SM,'A thousand coins have gone round this island. So I bought a new one.'],[SM,'It is called Flower Pick 64. You walk about and pick flowers.'],[SE,'I DO that. Outside.'],[SM,'Yes, but in this one you are a gopher.'],[SG,'Sounds like a masterpiece.']]}];
+async function ngGameMoment(g){await storyStart(BASE.x,BASE.z,[.2,2.7,5.2],[0,1,0],[[MAG,.1,.3,0],[ERI,-1.35,.1,.6],[GUS,1.5,.7,-1.2]],CYAW,[-1.6,1.2]);
+ S.q[g.k]=1;dsShow=true;sfx.magic();MAG.hop=.6;await wait(.9);showHandheld(true);bleeps();await say(g.say);showHandheld(false);save(true);await storyEnd();dsShow=false}
+{const before=storyNext;storyNext=()=>{const n=before();if(n||!S.ng||!S.intro||!S.q.handheld)return n;const g=NGGAMES.find(g=>!S.q[g.k]&&S.earned>=g.at);return g?()=>ngGameMoment(g):null}}
+
+/* ===== New Game+: Professor Hoot takes Erika on as his student =====
+   After dark, at his tree: night school, three exams (a carnation each) and graduation.
+   S.q.tutor: met, lessons {perfect,guests}, exam (how many passed), grad, quill (the feather quest: 1 asked, 2 done).
+   S.q.feathers: robin, pigeon, duck, owl. */
+const CARNATION=['carnwhite','carnpink','carnred'];/* species ids; a paper is offered only once its carnation exists */
+{const tutoring=()=>!!S.ng,st=()=>S.q.tutor||(S.q.tutor={lessons:{},exam:0});
+const tree=TREES[TREES.length-4];
+const tell=async lines=>{sfx.hoot();await say(lines.map(l=>[SPH,l]))};
+
+/* --- the lessons. Clear about what to look for; the garden's recipes stay his little riddles --- */
+const LESSONS={
+perfect:{name:'Lesson: Perfect flowers',lines:['Tonight: perfection. How to know it, wait for it and keep it.',
+ 'To know it: a Perfect flower sparkles gold. Gold AND new to your journal, and it sparkles orange.',
+ 'To wait for it: a bud is only ever a bud. Let it open fully, and watch for the gold.',
+ 'Not every flower has it in her. About one common flower in eight, and one rare one in four. If yours stays dull once open, pick it, and let another come up.',
+ 'To keep it: plant it in the garden. What goes into the bed Perfect stays Perfect. Hoo.',
+ /* these two come with the carnations' release */
+ ...(SPI[CARNATION[0]]?['To foresee it: a bud with a Perfect flower in it gives small, slow glints of gold. Wait for that one.',
+  'To cultivate it: water a flower in your garden on three different days, and it will make itself Perfect.']:[])]},
+guests:{name:'Lesson: garden visitors',lines:['Tonight: company. A garden is an invitation, and what you plant decides who accepts.',
+ 'Those who flutter like a mixture. Those who buzz are fond of gold, and one gold flower is not enough for them.',
+ 'Some like wet feet. Some like seeds. Some only keep my hours.',
+ 'The sign by the garden will ask you about anyone you have yet to meet. Answer it with a trowel.']}};
+
+/* --- the exams: white for the first paper, pink for the middle one, red for the last --- */
+const WHERE=['White. There is a garden with a wall about it. What might wake there when the moon is perfectly round?',
+ 'Pink. Somewhere it is always night, and nobody need wait for dark.',
+ 'Red. Do any flowers grow where a student must hold her breath?'];
+const PAPERS=[
+ [['Which flower does an Opal Butterfly rest upon?','Cornflower','Buttercup','Foxglove'],['Which little white flower do robins love?','Snowdrop','Ox-eye Daisy','Christmas Rose']],
+ [['Where does a Truffle Lily come from?','Sparkling soil','The top of a tree','The sea'],['Which flower is called the stone-breaker?','Cliff Saxifrage','Sea Thrift','Hilltop Edelweiss']],
+ [['What gave the robin back his voice?','A Marsh Mallow','A blackberry','A spoonful of crumble'],['What might you find where a star has landed?','A Stardrop','A Moonbell','A Fairy Pansy']]];
+const shuffled=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+/* one question from her own journal: where did she find one of these? */
+function fromJournal(){const got=SP.filter(s=>S.journal[s.id]&&!s.common&&!CARNATION.includes(s.id));if(!got.length)return null;const s=pickOne(got);
+ const others=shuffled([...new Set(SP.map(x=>x.where).filter(w=>w!==s.where))]).slice(0,2);return[`Your own journal, now. Where does the ${s.name} grow?`,s.where,...others]}
+async function sit_(k){const paper=[...PAPERS[k]],own=fromJournal();if(own)paper.push(own);
+ await tell([['The first paper.','The middle paper.','The final paper.'][k]+' Eyes on your own acorns.']);
+ for(const[q,right,...wrong]of paper){const opts=shuffled([right,...wrong]),i=await ask(SPH,q,opts);
+  if(opts[i]!==right){await tell(['Hoo. Not quite. Have a think, and sit it again whenever you like.']);return false}
+  sfx.ok()}
+ st().exam=k+1;save(true);sfx.fanfare();confetti(pl.x,pl.y+2,pl.z,40);banner('Passed!',['First paper','Middle paper','Final paper'][k]);
+ await tell([['Hoo! A pass. Wear that white with pride.','Hoo-hoo! A pass. You are pinker than the flower.','Hoo... HOO! Full marks. I have something in my eye.'][k]]);return true}
+
+/* --- the quill: a one-time quest. Three birds drop a feather for somebody polite; the fourth is his own --- */
+const FEATHERS={robin:{col:0xd8583a,hint:'Somebody in a red waistcoat lives over the water. Have you said hello?'},
+ pigeon:{col:0x8a94a8,hint:'The wood pigeons like to be noticed. Can you answer one back, I wonder?'},
+ duck:{col:0xf4f2ec,hint:'There is one on the pond with very firm opinions. She likes to be greeted.'}};
+const have=k=>!!(S.q.feathers&&S.q.feathers[k]),wanted=k=>tutoring()&&!!S.q.tutor&&S.q.tutor.quill===1&&!have(k);
+const down={};
+for(const[k,f]of Object.entries(FEATHERS)){const g=new T.Group(),m=L(f.col,{emissive:f.col,emissiveIntensity:.25});
+ prop(g,Sph(.2,12,8),m,0,0,0).scale.set(.45,.12,1.5);prop(g,new T.CylinderGeometry(.012,.012,.78,5),L(0x5a3c2c),0,.02,.08).rotation.x=Math.PI/2;g.visible=false;scene.add(g);
+ const sp=spot({x:0,z:0,r:1.3,label:'Pick up',on:()=>wanted(k)&&area==='top'&&down[k].g.visible,act:()=>{(S.q.feathers||(S.q.feathers={}))[k]=1;g.visible=false;sfx.magic();burst(sp.x,.8,sp.z,[f.col,0xfff6d0],18,{spd:1.6,up:3});save(true);hint(`A ${k==='pigeon'?'pigeon':k} feather!`,3)}});
+ down[k]={g,sp,fall:0}}
+/* it drifts down from the bird and lands just beyond her, on the far side from it, so it is never in the water */
+function drop(k,x,y,z){const d=down[k];if(!wanted(k)||d.g.visible)return;const dx=pl.x-x,dz=pl.z-z,l=Math.hypot(dx,dz)||1,q={x:pl.x+dx/l*.9,z:pl.z+dz/l*.9};Object.assign(d,{from:[x,y,z],fall:1.6});d.sp.x=q.x;d.sp.z=q.z;d.g.visible=true;d.g.position.set(x,y,z)}
+perFrame.push(dt=>{for(const k in down){const d=down[k];if(!d.g.visible)continue;if(!wanted(k)){d.g.visible=false;continue}
+ d.fall=Math.max(0,d.fall-dt);const u=d.fall/1.6,[x,y,z]=d.from,gy=groundAt(d.sp.x,d.sp.z,99)+.35;
+ d.g.position.set(lerp(d.sp.x,x,u)+Math.sin(now*4)*.5*u,lerp(gy,y,u)+(u?0:Math.sin(now*2.5)*.08),lerp(d.sp.z,z,u));d.g.rotation.set(Math.sin(now*4)*.6*u,now*(u?3:.8),0);
+ if(!u&&Math.random()<dt*3)burst(d.sp.x+rand(-.3,.3),gy+.2,d.sp.z+rand(-.3,.3),0xfff6d0,1,{k:'shine',spd:.2,up:.8,life:.8,sz:.6})}});
+/* saying hello is what does it */
+const after_=(sp,f)=>{const act=sp.act;sp.act=(...a)=>{f();return act(...a)}};
+after_(duckSpot,()=>drop('duck',duck.x,1,duck.z));
+{const sp=SPOTS.find(s=>s.label==='Robin');after_(sp,()=>drop('robin',sp.x-1,2.8,sp.z+.3))}
+after_(SPOTS.find(s=>s.label==='Look'&&s.x===-21&&s.z===15),()=>drop('pigeon',-21,2.2,15));
+perFrame.push(()=>{if(cooing&&wanted('pigeon')){const b=cooing.list[0];drop('pigeon',b.x,groundAt(b.x,b.z,0)+1.6,b.z)}});
+
+async function quill(){const s=st();
+ if(!s.quill){s.quill=1;save();await tell(['As it happens, yes. I am writing your report, and my quill has given out.','A good report wants good company. One feather from the robin, one from a wood pigeon, one from the duck.','No plucking. They drop them for the polite.']);return}
+ const left=Object.keys(FEATHERS).filter(k=>!have(k));
+ if(left.length){await tell(left.map(k=>FEATHERS[k].hint));return}
+ await tell(['Three! And none of them plucked, I trust.','Yet a scholar\u2019s report wants a fourth.','Here. One of mine. I have been saving it since my own graduation.']);
+ S.q.feathers.owl=1;s.quill=2;S.coins+=100;updHud();save(true);sfx.fanfare();confetti(pl.x,pl.y+2,pl.z,40);banner('A full set!','Four feathers, and 100 coins')}
+
+/* --- mortarboards: one for Erika, and one for Gus, who insists he earned it too --- */
+const mortarboard=()=>{const h=new T.Group(),black=L(0x2a2430),gold=L(0xf2c25c);
+ prop(h,new T.CylinderGeometry(.19,.23,.11,18),black,0,0,0);prop(h,new T.BoxGeometry(.52,.045,.52),black,0,.075,0).rotation.y=.785;
+ prop(h,new T.CylinderGeometry(.012,.012,.22,5),gold,.27,-.03,.06);prop(h,Sph(.035,8,6),gold,.27,-.15,.06);h.visible=false;shad(h);return h};
+const capE=mortarboard(),capG=mortarboard();capE.position.y=.45;ERI.hd.add(capE);capG.position.y=.56;GUS.head.add(capG);
+perFrame.push(()=>{const on=tutoring()&&!!(S.q.tutor&&S.q.tutor.grad);capE.visible=on&&S.hat==='auto';capG.visible=on&&area!=='reef';
+ if(capG.visible)Object.values(GUS.hats).forEach(o=>o.visible=false)});
+
+async function graduation(){endTalk();const q=rvA(tree.x,tree.z,0,3.6),h=rvA(q.x,q.z,0,-.6);
+ const stump=new T.Group();prop(stump,new T.CylinderGeometry(.42,.5,.6,12),trunkM,0,.3,0);stump.position.set(h.x,0,h.z);shad(stump);scene.add(stump);
+ held=.7;/* sunset: dark enough for an owl, light enough to see the hats */
+ await storyStart(q.x,q.z,[0,3.6,7.4],[0,1.35,0],[[ERI,-1.25,.35,.35],[GUS,1.3,.45,-.4]]);
+ owlMode='fair';OWL.visible=true;OWL.position.set(h.x,.6,h.z);OWL.rotation.y=CYAW;
+ await tell(['Friends. Trees. Gopher.','Three papers, three carnations, and not one answer copied from a squirrel.']);
+ st().grad=1;save(true);sfx.fanfare();confetti(q.x,3.5,q.z,80);ERI.hop=1.5;banner('Graduation!','Erika, Scholar of the Night');await wait(1.6);
+ await say([[SPH,'Erika: Grand Naturalist, and now my finest scholar. Hoo.'],[SG,'And Gus.'],[SPH,'You did not sit a single paper.'],[SG,'I sold the pencils.'],[SPH,'...Hoo. Very well. One each.']]);
+ await storyEnd();owlMode='';scene.remove(stump)}
+
+/* --- while he is talking it stays night, however long the lesson --- */
+let held=null;
+perFrame.push(()=>{if(held!=null)tday=held});
+function lookAtHim(){const o=OWL.position,x=(o.x+pl.x)/2,z=(o.z+pl.z)/2,q=rvA(x,z,0,8.5);camOv={p:new T.Vector3(q.x,4.8,q.z),l:new T.Vector3(x,1.7,z)};pl.ang=Math.atan2(o.x-pl.x,o.z-pl.z)}
+
+/* --- an evening with the Professor --- */
+async function lesson(){sfx.hoot();openBox();held=tday;talkCam=false;lookAtHim();const s=st();
+ if(!s.met){s.met=1;save();await tell(['Ah. A Grand Naturalist, out after bedtime.','You have found a great many things. Now would you like to understand them?',
+  'Then you are my student. I teach after dark, under this tree. Hoo.'])}
+ for(;;){const o=Object.entries(LESSONS).map(([k,l])=>[l.name,async()=>{await tell(l.lines);s.lessons[k]=1;save()}]);
+  const k=s.exam;if(k<3&&SPI[CARNATION[k]])o.push([`Sit the ${['first','middle','final'][k]} exam`,async()=>{
+   if(!S.journal[CARNATION[k]]){await tell(['A candidate sits wearing a carnation. You have none for this paper.',WHERE[k]]);return}
+   if(await sit_(k)&&st().exam===3){await graduation();leave();return'exit'}}]);
+  if(s.quill!==2)o.push([s.quill?'About those feathers':'Can I help you, Professor?',quill]);
+  o.push(['Goodnight',null]);
+  const i=await ask(SPH,'What shall it be?',o.map(x=>x[0]));
+  if(!o[i][1]){await tell([pickOne(['Goodnight, student. Hoo.','Mind the roots on your way.','Sleep well. I shall not.'])]);break}
+  if(await o[i][1]()==='exit')return}
+ endTalk();leave()}
+const leave=()=>{held=null;camOv=null};
+spot({x:tree.x,z:tree.z,r:4.2,label:'Lesson',on:()=>tutoring()&&area==='top'&&OWL.visible&&!owlMode,act:()=>{lesson().catch(e=>{console.error(e);endTalk();owlMode='';leave()})}});
+
+/* the first night, he calls her over */
+let called=0;
+perFrame.push(()=>{if(!tutoring()||mode!=='play'||area!=='top'||!isNight()||(S.q.tutor&&S.q.tutor.met)||called===S.day)return;
+ called=S.day;sfx.bigHoot();hint('Professor Hoot is calling for you, from his tree.',6)})}
 
 /* ===== game controller (Xbox, or any pad the browser knows) ===== */
 /* Left stick or d-pad walks, A acts, B jumps (hold it with the Propeller Cap), Menu or Y opens the journal.
@@ -7361,7 +7776,8 @@ perFrame.push(dt=>{const s=padRead(),was=padWas,hit=i=>s.b[i]&&!was[i];padWas=s.
  padWalk=null;
  if(push&&mode==='play'&&top==='play'){const v=rv(s.x/s.m,s.y/s.m);tgt=null;padWalk={x:v.x,z:v.z,sp:Math.min(1,.3+.7*(s.m-PAD_DEAD)/(.9-PAD_DEAD))}}
  else if(push&&mode==='sit')standUp();
- else if(mode==='golf'&&G&&!G.turn&&G.st==='aim'&&Math.abs(s.x)>PAD_DEAD){G.a-=s.x*dt*1.6;G.msg=''}
+ else if(mode==='golf'&&myAim()){/* across aims; up and down chooses how hard, one step a push */
+  const v=Math.abs(s.y)>Math.abs(s.x)&&Math.abs(s.y)>.5?-Math.sign(s.y):0;if(v&&v!==G.padUp)golfNudge(v);G.padUp=v;if(!v&&Math.abs(s.x)>PAD_DEAD){G.a-=s.x*dt*1.6;G.msg=''}}
  /* menus: one step per push, then repeating while held */
  const dir=push&&(padRoot[top]||top==='sure'||top==='opts')?Math.abs(s.x)>Math.abs(s.y)?(s.x>0?'r':'l'):(s.y>0?'d':'u'):'';
  /* in a card game the stick is the pointer and the d-pad picks buttons */
@@ -7380,7 +7796,7 @@ perFrame.push(dt=>{const s=padRead(),was=padWas,hit=i=>s.b[i]&&!was[i];padWas=s.
  initAudio();if(AC&&AC.state==='suspended')AC.resume();
  /* one press, one thing: whatever it opens must not also take the same press */
  if(hit(0))padA(top);else if(hit(1)||hit(2))padB(top);else if(hit(9)||hit(3)){if(top==='press'||top==='title')titleA();else actS()}
- else if((hit(4)||hit(5))&&top==='journal'){const t=['tFl','tSa','tMa','tCl','jSet'],i=t.findIndex(id=>$(id).getAttribute('aria-pressed')==='true');$(t[(i+(hit(5)?1:4))%5]).click()}});
+ else if((hit(4)||hit(5))&&top==='journal'){const t=['tFl','tSa','tMa','tFi','tCl','jSet'].filter(id=>!$(id).hidden),i=t.findIndex(id=>$(id).getAttribute('aria-pressed')==='true');$(t[(i+(hit(5)?1:t.length-1))%t.length]).click()}});
 
 /* ===== speed readout: hidden, only with ?speed on the address =====
    Shows frames a second while you play. The button takes a one-minute tour of the busiest places and

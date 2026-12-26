@@ -62,6 +62,6 @@ async function swap(){sfx.open();arrange();const ids=owned();
 const opts=[{t:"Choose the stand's hats"}].concat(ids.map(id=>opt(id,id===S.hat?'Wearing':where(id))),{t:'Leave it'});
 const i=await ask('','Which hat today?',opts);
 if(i===0){await choose();endTalk();return}endTalk();
-const id=ids[i-1];if(!id||id===S.hat)return;S.hat=id;arrange();applyLook();save();sfx.pop();GUS.hop=.8;burst(pl.x,pl.y+2.4,pl.z,[0xf2c25c,0xffffff],12)}
+const id=ids[i-1];if(!id||id===S.hat)return;S.hat=id;arrange();applyLook();save();sfx.pop();HERO.hop=.8;burst(pl.x,pl.y+2.4,pl.z,[0xf2c25c,0xffffff],12)}
 const front=rvA(at.x,at.z,-.6,1.4);
-spot({x:front.x,z:front.z,r:1.9,label:'Hats',on:()=>g.visible&&area==='top'&&HERO===GUS,act:swap})}
+spot({x:front.x,z:front.z,r:1.9,label:'Hats',on:()=>g.visible&&area==='top'&&(HERO===GUS||!!S.ng),act:swap})}

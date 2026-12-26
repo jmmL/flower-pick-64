@@ -1,6 +1,6 @@
 /* ===== what Erika's hats can do, the beekeeper's hat, and the tall stone =====
    A hat only works on Gus, and only while he has it on. The stall never says what any of them does. */
-const hatOn=id=>HERO===GUS&&S.hat===id;
+const hatOn=id=>(HERO===GUS||!!S.ng)&&S.hat===id;
 
 /* --- the beekeeper's hat: a wide straw brim with a veil of fine net hanging from it --- */
 const beeHat=new T.Group();
@@ -137,7 +137,7 @@ return view}
 /* the picture in one style, mounted on a card with a caption */
 function mountPainting(view,style){const{W,H}=view,pic=style.paint(view.shots[style.clearAir?'clear':'air']),out=document.createElement('canvas'),M_=18,FOOT=46;out.width=W+M_*2;out.height=H+M_+FOOT;const g=out.getContext('2d');
 g.fillStyle='#fbf4e2';g.fillRect(0,0,out.width,out.height);g.drawImage(pic,M_,M_);
-g.fillStyle='#6b4a34';g.textBaseline='middle';g.font=`700 24px ${STYLE.journal.hand},cursive`;g.fillText(`${SNAME[view.season]}, day ${view.day}`,M_,H+M_+FOOT/2);g.textAlign='right';g.fillText('— Gus',out.width-M_,H+M_+FOOT/2);
+g.fillStyle='#6b4a34';g.textBaseline='middle';g.font=`700 24px ${STYLE.journal.hand},cursive`;g.fillText(`${SNAME[view.season]}, day ${view.day}`,M_,H+M_+FOOT/2);g.textAlign='right';g.fillText(S.ng?'— Erika':'— Gus',out.width-M_,H+M_+FOOT/2);
 return out.toDataURL('image/jpeg',.74)}
 let artStyleId=PAINTINGS[0].id;try{artStyleId=localStorage.getItem('fp64paint')||artStyleId}catch(e){}
 const paintStyle=()=>PAINTINGS.find(s=>s.id===artStyleId)||PAINTINGS[0];

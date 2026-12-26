@@ -3,7 +3,7 @@
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:7,
+ VERSION:9,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -42,7 +42,7 @@ function makeCode(s,seasonNow){let bits='';
  /* most journals have not got to everything: one bit says a whole group is there at all */
  const group=there=>{put(there?1:0,1);return there};
  const q=s.q,f=s.q4||{},sue=f.sue||{};
- put(CODE.VERSION,3);put(SORDER.indexOf(seasonNow),2);num(s.day);num(s.coins);put(s.rank,2);
+ put(Math.min(CODE.VERSION,7),3);put(SORDER.indexOf(seasonNow),2);num(s.day);num(s.coins);put(s.rank,2);
  list(CODE.flags.map(([,get])=>get(s)),5);
  /* flowers: which are found (unless it is every one that far), then whether a Perfect one has been taken */
  const got=CODE.flowers.map(id=>s.journal[id]);let last=0;got.forEach((j,i)=>{if(j)last=i+1});
@@ -66,6 +66,13 @@ function makeCode(s,seasonNow){let bits='';
  if(group(q.shells))['g','p','v'].forEach(k=>num(q.shells[k]));
  /* from version 7: coins earned in all */
  num(s.earned);
+ /* the version at the front has only three bits, so from 8 on the rest of it is written here. Add new fields
+    at the end, read with v */
+ num(CODE.VERSION-7);
+ /* from version 8: whether this is a New Game+ journal, and if so its finds (ngplus.js) */
+ if(group(s.ng))list(FINDS.map(f=>(s.notes||{})[f[0]]),7);
+ /* from version 9: studies with Professor Hoot (tutor.js) */
+ const t=q.tutor,fe=q.feathers||{};if(group(t)){const l=t.lessons||{};[t.met,l.perfect,l.guests,t.grad].forEach(y=>put(y?1:0,1));put(t.exam||0,2);put(t.quill||0,2);['robin','pigeon','duck','owl'].forEach(k=>put(fe[k]?1:0,1))}
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -84,7 +91,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
  const bits=toBig(body,abc).toString(2).slice(1);let at=0;
  const get=k=>{if(at+k>bits.length)throw 0;const v=parseInt(bits.slice(at,at+k),2)||0;at+=k;return v};
  const num=()=>{let v=0,m=1,more=1;while(more){more=get(1);v+=get(4)*m;m*=16;if(m>1e9)throw 0}return v};
- try{const version=get(old?4:3);if(version>CODE.VERSION)return 'This code is from a newer game. Refresh the page and try again.';if(old?version!==1:version<2)throw 0;
+ try{const version=get(old?4:3);if(old?version!==1:version<2)throw 0;
   const season=SORDER[get(2)],s=fresh(),q=s.q,f=s.q4={apples:0,berries:0,crumbles:0,acorns:0};
   const list=n=>{const out=[];for(let i=0,k=get(n);i<k;i++)if(get(1))out.push(i);return out},group=()=>old||get(1);
   const flower=(id,perfect)=>{if(SPI[id])s.journal[id]={n:1,best:perfect?'S':'B',cm:SPI[id].cm,day:1}};
@@ -112,6 +119,12 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(version>=5&&get(1))q.tips=list(6).map(i=>CODE.flowers[i]).filter(id=>SPI[id]);
   if(version>=6&&get(1)){q.shells={};['g','p','v'].forEach(k=>{const n=num();if(n)q.shells[k]=n})}
   if(version>=7)s.earned=num();
+  /* a code made at version 7 ends here */
+  const v=version===7&&at<bits.length?7+num():version;
+  if(v>CODE.VERSION)return 'This code is from a newer game. Refresh the page and try again.';
+  if(v>=8&&get(1)){s.ng=1;s.erika=true;s.notes={};list(7).forEach(i=>{if(FINDS[i])s.notes[FINDS[i][0]]=s.day});for(const k of['feast','fp64'])if(s.notes[k])q[k]=1}
+  if(v>=9&&get(1)){const t=q.tutor={lessons:{},exam:0};if(get(1))t.met=1;for(const k of['perfect','guests'])if(get(1))t.lessons[k]=1;if(get(1))t.grad=1;t.exam=get(2);t.quill=get(2);
+   for(const k of['robin','pigeon','duck','owl'])if(get(1))(q.feathers||(q.feathers={}))[k]=1}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
@@ -131,10 +144,12 @@ try{navigator.storage.persist().catch(()=>{})}catch(e){}
 openCodeBox(false);$('codeOut').textContent=codeGroups(makeCode(S,season))}
 function enterCode(){openCodeBox(true);$('codeIn').value='';$('codeIn').focus()}
 function loadCode(){const r=readCode($('codeIn').value);if(typeof r==='string'){$('codeMsg').textContent=r;sfx.hmph();return}
- const go=()=>{try{localStorage.setItem('fp64save',JSON.stringify(r.save));localStorage.setItem('fp64as','gus')}catch(e){$('codeMsg').textContent='This browser will not let the game save, so the code cannot be loaded.';$('code').hidden=false;return}
-  playAs='gus';applySeason(r.season);begin(false);hint('Your journal is back!',4)};
+ /* a code goes back into the journal it came from, and leaves the other one alone */
+ const into=r.save.ng?'plus':'';
+ const go=()=>{try{localStorage.setItem(keyOf(into),JSON.stringify(r.save));if(!into)localStorage.setItem('fp64as','gus')}catch(e){$('codeMsg').textContent='This browser will not let the game save, so the code cannot be loaded.';$('code').hidden=false;return}
+  setSlot(into);playAs='gus';applySeason(r.season);begin(false);hint('Your journal is back!',4)};
  closeCode();
- if(hasSave())askSure('Replace your journal?','The journal on this device, paintings and all, will be erased and the one from your code put in its place.','Keep this one','Replace it',go);else go()}
+ if(readSave(into))askSure('Replace your journal?',into?'The New Game+ journal on this device will be erased and the one from your code put in its place. Your first game is not touched.':'The journal on this device, paintings and all, will be erased and the one from your code put in its place.','Keep this one','Replace it',go);else go()}
 async function copyCode(){const t=$('codeOut').textContent;let ok=false;
  try{await navigator.clipboard.writeText(t);ok=true}catch(e){const r=document.createRange();r.selectNodeContents($('codeOut'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);try{ok=document.execCommand('copy')}catch(_){}}
  $('codeMsg').textContent=ok?'Copied!':'Could not copy. Press and hold the code instead.'}

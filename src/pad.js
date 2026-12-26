@@ -51,7 +51,8 @@ perFrame.push(dt=>{const s=padRead(),was=padWas,hit=i=>s.b[i]&&!was[i];padWas=s.
  padWalk=null;
  if(push&&mode==='play'&&top==='play'){const v=rv(s.x/s.m,s.y/s.m);tgt=null;padWalk={x:v.x,z:v.z,sp:Math.min(1,.3+.7*(s.m-PAD_DEAD)/(.9-PAD_DEAD))}}
  else if(push&&mode==='sit')standUp();
- else if(mode==='golf'&&G&&!G.turn&&G.st==='aim'&&Math.abs(s.x)>PAD_DEAD){G.a-=s.x*dt*1.6;G.msg=''}
+ else if(mode==='golf'&&myAim()){/* across aims; up and down chooses how hard, one step a push */
+  const v=Math.abs(s.y)>Math.abs(s.x)&&Math.abs(s.y)>.5?-Math.sign(s.y):0;if(v&&v!==G.padUp)golfNudge(v);G.padUp=v;if(!v&&Math.abs(s.x)>PAD_DEAD){G.a-=s.x*dt*1.6;G.msg=''}}
  /* menus: one step per push, then repeating while held */
  const dir=push&&(padRoot[top]||top==='sure'||top==='opts')?Math.abs(s.x)>Math.abs(s.y)?(s.x>0?'r':'l'):(s.y>0?'d':'u'):'';
  /* in a card game the stick is the pointer and the d-pad picks buttons */
@@ -70,4 +71,4 @@ perFrame.push(dt=>{const s=padRead(),was=padWas,hit=i=>s.b[i]&&!was[i];padWas=s.
  initAudio();if(AC&&AC.state==='suspended')AC.resume();
  /* one press, one thing: whatever it opens must not also take the same press */
  if(hit(0))padA(top);else if(hit(1)||hit(2))padB(top);else if(hit(9)||hit(3)){if(top==='press'||top==='title')titleA();else actS()}
- else if((hit(4)||hit(5))&&top==='journal'){const t=['tFl','tSa','tMa','tCl','jSet'],i=t.findIndex(id=>$(id).getAttribute('aria-pressed')==='true');$(t[(i+(hit(5)?1:4))%5]).click()}});
+ else if((hit(4)||hit(5))&&top==='journal'){const t=['tFl','tSa','tMa','tFi','tCl','jSet'].filter(id=>!$(id).hidden),i=t.findIndex(id=>$(id).getAttribute('aria-pressed')==='true');$(t[(i+(hit(5)?1:t.length-1))%t.length]).click()}});
