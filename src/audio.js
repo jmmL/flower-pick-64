@@ -215,7 +215,7 @@ hum.frequency.exponentialRampToValueAtTime(f0*1.09,t+.04);
 hum.connect(body);body.connect(g);hum.start(t);hum.stop(t+.085);
 vw.forEach((fr,i)=>{const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fr*(who==='Erika'?1.15:1);bp.Q.value=3;const bg=gn(i?.35:1,t);o.connect(bp);bp.connect(bg);bg.connect(g)});g.connect(sfxBus);o.start(t);o.stop(t+.085)}
 // Pitch, syllable spacing in letters, vocal tract scale, vowel pattern, pitch contour (semitones).
-const CHAT={
+const SPEECH={
  'Magnús':[216,6,.94,[3,0,2,1],[1,-2,3,0,-3]],
  'Erika':[322,5,1.16,[1,4,0,1],[0,4,2,6,1]],
  'Gus':[164,6,.84,[2,3,0,3],[-2,2,-1,0]],
@@ -228,7 +228,7 @@ const CHAT={
 // Follow the text reveal so skipping a line never queues a trail of sounds.
 function chatter(line,n){
  if(!AC||!line.w||n<(line.nextVoice||0))return;
- const [base,gap,scale,vowels,curve]=CHAT[line.w]||[240,6,1,[0,3,1],[0,2,-1]];
+ const [base,gap,scale,vowels,curve]=SPEECH[line.w]||[240,6,1,[0,3,1],[0,2,-1]];
  const text=line.t,i=line.syllable||0,t=AC.currentTime;
  if(song===SONGS.haggle&&n>=(line.nextDip||0)){
   duckMusic(.52,.38);line.nextDip=n+12

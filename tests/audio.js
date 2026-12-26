@@ -21,7 +21,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
    const line={w:'',t:'Hello?'};
    chatter(line,0);
    if(line.nextVoice)throw Error('Narration should be silent');
-   for(const w of Object.keys(CHAT)){
+   for(const w of [...Object.keys(SPEECH),'Sue']){
     const l={w,t:'Hello?'};
     chatter(l,0);chatter(l,1);
     if(!l.nextVoice||l.nextVoice<4)throw Error('Missing chatter spacing for '+w)
