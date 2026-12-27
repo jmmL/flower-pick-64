@@ -189,29 +189,34 @@ perFrame.push(()=>{talk.x=R.x;talk.z=R.z});
 let sueModel; /* a mended copy, for her journal picture */
 const SUE={};/* what vineyard.js needs once she has somewhere to lie */
 {const g=new T.Group(),w=L(0xe6dccb),k=L(0x302a2a),patch=L(0xbfa880),thread=L(0x8a7a62);
-prop(g,Sph(.34,16,12),w,0,.38,0).scale.y=1.05;const hd=new T.Group();hd.position.y=.93;g.add(hd);prop(hd,Sph(.3,16,12),w,0,0,0);
-for(const s of[-1,1]){prop(hd,Sph(.11,10,8),k,s*.23,.25,0);prop(hd,Sph(.095,10,8),k,s*.11,.03,.24).scale.z=.55;prop(g,Sph(.14,10,8),k,s*.2,.1,.24).scale.z=1.4}
+/* a glove puppet: no legs, only a red dress that hangs open where the hand goes in */
+const red=L(0xc8242c),hem=L(0x9a1a24),gown=[[.36,.02],[.34,.18],[.3,.36],[.26,.5],[.2,.61]];
+prop(g,new T.LatheGeometry(gown.map(p=>new T.Vector2(...p)),20),red,0,0,0).scale.z=.8;
+prop(g,new T.TorusGeometry(.355,.028,6,24).rotateX(Math.PI/2),hem,0,.04,0).scale.z=.8;
+prop(g,new T.CircleGeometry(.34,20).rotateX(-Math.PI/2),L(0x4a0c12),0,.035,0).scale.z=.8;
+prop(g,Sph(.23,14,10),w,0,.6,0).scale.set(1,.75,.85);const hd=new T.Group();hd.position.y=.93;g.add(hd);prop(hd,Sph(.3,16,12),w,0,0,0);
+for(const s of[-1,1]){prop(hd,Sph(.11,10,8),k,s*.23,.25,0);prop(hd,Sph(.095,10,8),k,s*.11,.03,.24).scale.z=.55;}
 /* her arms are barely hanging on: they sag away from her body until she is mended */
-const[armL,armR]=[-1,1].map(s=>{const a=new T.Group();prop(a,Sph(.13,10,8),k,0,0,0).scale.set(.7,1.4,.7);g.add(a);return a});
+const[armL,armR]=[-1,1].map(s=>{const a=new T.Group();prop(a,Sph(.12,10,8),k,0,0,0).scale.set(.75,1.3,.75);g.add(a);return a});
 const eyeL=prop(hd,Sph(.04,8,6),eyeM,-.11,.04,.31),eyeR=prop(hd,Sph(.06,10,8),Ph(0x4a78d4,{shininess:100}),.11,.04,.3);prop(hd,Sph(.04,8,6),k,0,-.08,.3);
 prop(eyeL,Sph(.012,6,4),B(0xffffff),-.012,.012,.036);
 /* bald patches, crossed stitches and loose threads: all go once she is mended */
-const worn=[prop(g,Sph(.13,8,6),patch,.14,.48,.25),prop(hd,Sph(.1,8,6),patch,-.12,.16,.22),prop(g,Sph(.09,8,6),patch,-.17,.28,.27),prop(hd,Sph(.07,8,6),patch,.19,-.1,.21)];worn.forEach(m=>m.scale.z=.35);
-for(const[x,y,z]of[[-.04,.34,.35],[.06,.26,.34]])for(const r of[.8,-.8]){const m=prop(g,new T.BoxGeometry(.14,.022,.022),thread,x,y,z);m.rotation.z=r;worn.push(m)}
-for(let i=0;i<14;i++){const a=i*2.4,on=i<8?g:hd,r=i<8?.35:.31,y=i<8?.2+(i%4)*.13:(i%3)*.11-.05,m=prop(on,new T.CylinderGeometry(.008,.008,.13,4),thread,Math.cos(a)*r,y+(i<8?.05:0),Math.sin(a)*r*.8);m.rotation.set(Math.sin(a)*1.2,0,-Math.cos(a)*1.2);worn.push(m)}
+const worn=[prop(g,Sph(.09,8,6),patch,.11,.46,.19),prop(hd,Sph(.1,8,6),patch,-.12,.16,.22),prop(g,Sph(.09,8,6),patch,-.15,.25,.245),prop(hd,Sph(.07,8,6),patch,.19,-.1,.21)];worn.forEach(m=>m.scale.z=.35);
+for(const[x,y,z]of[[-.03,.34,.262],[.09,.2,.3]])for(const r of[.8,-.8]){const m=prop(g,new T.BoxGeometry(.14,.022,.022),thread,x,y,z);m.rotation.z=r;worn.push(m)}
+for(let i=0;i<14;i++){const a=i*2.4,on=i<8?g:hd,r=i<8?.35:.31,y=i<8?.2+(i%4)*.13:(i%3)*.11-.05,dr=i<8?lerp(.35,.24,(y+.05-.1)/.42):r,m=prop(on,new T.CylinderGeometry(.008,.008,.13,4),thread,Math.cos(a)*dr,y+(i<8?.05:0),Math.sin(a)*dr*.8);m.rotation.set(Math.sin(a)*1.2,0,-Math.cos(a)*1.2);worn.push(m)}
 /* the fur on her head is coming out, in tufts */
 const bald=prop(hd,Sph(.14,10,8),patch,.02,.25,.1);bald.scale.y=.4;worn.push(bald);
 for(const[x,y,z]of[[-.09,.34,.08],[.08,.33,.14],[.14,.31,-.02],[-.02,.38,-.04],[.27,.42,.1],[-.36,.02,.12]]){const m=prop(hd,Sph(.028,6,4),w,x,y,z);worn.push(m,prop(hd,new T.CylinderGeometry(.005,.005,.08,4),thread,x*.94,y-.04,z));}
-for(const s of[-1,1])for(const[y0,y1,z]of[[.6,.57,.1],[.54,.5,.14]]){const a=new T.Vector3(s*.23,y0,z),b=new T.Vector3(s*(s<0?.41:.39),y1-(s<0?.08:.04),z),d=b.clone().sub(a),m=prop(g,new T.CylinderGeometry(.009,.009,d.length(),4),thread,0,0,0);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());worn.push(m)}
+for(const s of[-1,1])for(const[y0,y1,z]of[[.63,.6,.08],[.57,.54,.12]]){const a=new T.Vector3(s*.2,y0,z),b=new T.Vector3(s*(s<0?.36:.34),y1-(s<0?.08:.04),z+.04),d=b.clone().sub(a),m=prop(g,new T.CylinderGeometry(.009,.009,d.length(),4),thread,0,0,0);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());worn.push(m)}
 /* a cross of thread where the missing eye was */
 const socket=new T.Group();hd.add(socket);for(const r of[.8,-.8])prop(socket,new T.BoxGeometry(.075,.016,.016),thread,-.11,.04,.322).rotation.z=r;
-const scarf=prop(g,new T.TorusGeometry(.25,.055,8,24).rotateX(Math.PI/2),L(0xc8242c),0,.68,0);
+const scarf=prop(g,new T.TorusGeometry(.19,.045,8,24).rotateX(Math.PI/2),L(0xf2c25c),0,.7,0);
 g.rotation.y=CYAW;const P={x:-10.6,z:-26};solid(g,P.x,P.z,.65,autG);
 /* the patches and loose threads are gathered up, so they can still all vanish together when she is mended */
 const wornB=new T.Group(),wornH=new T.Group();g.add(wornB);hd.add(wornH);worn.forEach(m=>(m.parent===hd?wornH:wornB).add(m));[wornB,wornH].forEach(w=>weld(w));weld(hd,[eyeL,eyeR,wornH,socket]);weld(g,[hd,wornB,scarf,armL,armR]);
 /* worn or mended, with or without the eye she lost */
 const look=(done,eye)=>{eyeL.visible=eye||done;socket.visible=!eyeL.visible;wornB.visible=wornH.visible=!done;scarf.visible=done;
- [armL,armR].forEach((a,i)=>{const s=i?1:-1;a.position.set(s*(done?.32:i?.43:.45),done?.46:i?.43:.39,.08);a.rotation.z=done?0:s*.35})};
+ [armL,armR].forEach((a,i)=>{const s=i?1:-1;a.position.set(s*(done?.34:i?.42:.44),done?.52:i?.47:.43,.1);a.rotation.set(-.4,0,done?-s*1.15:-s*.7)})};
 const st=()=>q4().sue||(q4().sue={ask:0,eye:0,fluff:0,thread:0,done:0});
 const F=[[-26,8],[13,14],[-12,25]],fluff=F.map(([x,z])=>{const f=new T.Group();for(let i=0;i<18;i++)prop(f,Sph(.11,6,4),B(0xffffff),rand(-.27,.27),.55+rand(-.18,.18),rand(-.27,.27));prop(f,paint(new T.CylinderGeometry(.03,.03,.5,4),[1,1,1]),stemM,0,.25,0);f.position.set(x,0,z);autG.add(f);return f});
 fluff.forEach(f=>weld(f));
