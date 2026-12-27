@@ -81,7 +81,7 @@ prop(h,clay.mesh(P,{cell:.016,paint:(c,x,y,z,nx,ny,nz)=>{c.lerp(inner,ss(1,.6,Ma
  c.lerp(blush,.75*ss(1,.6,Math.hypot((Math.abs(x)-.132)/.042,(y+.05)/.032))*ss(.05,.09,z));c.lerp(nape,ss(.03,-.01,z)*(1-ss(.08,.12,y)*ss(.1,.13,Math.abs(x))))}}),clay.skin,0,0,0);
 for(const s of[-1,1]){prop(h,Sph(.031,12,10),eyeM,s*.085,.035,.172);prop(h,Sph(.01,6,5),B(0xffffff),s*.077,.044,.201);}
 prop(h,Sph(.044,12,10),L(0x2a1a14),0,-.045,.335);
-prop(h,new T.TubeGeometry(new T.CatmullRomCurve3([V3(-.062,-.098,.205),V3(-.03,-.118,.24),V3(0,-.108,.27),V3(.03,-.118,.24),V3(.062,-.098,.205)]),16,.0065,4,false),B(0x5a3428),0,0,0);
+prop(h,new T.TubeGeometry(new T.CatmullRomCurve3([V3(-.06,-.088,.21),V3(-.03,-.105,.24),V3(0,-.097,.27),V3(.03,-.105,.24),V3(.06,-.088,.21)]),16,.0065,4,false),B(0x5a3428),0,0,0);
 prop(h,quills({c:[0,0,-.03],r:[.2,.185,.18],pole:[0,-.12,1],from:1.12,to:2.75,rows:7,bow:.7,w:.048,len:.165,lift:.75,cols,keep:d=>d.y>-.7&&d.y<crown}),clay.skin,0,0,0);return h};
 /* an arm that hangs from the shoulder at (x,y) and can wave */
 const hogArm=(g,s,x,y,len,r,sleeve,cuff)=>{const a=new T.Group(),bx=s*len*.3,by=-len*.92,bz=len*.3;a.position.set(s*x,y,.02);
