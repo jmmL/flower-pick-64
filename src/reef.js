@@ -242,6 +242,23 @@ return h+f.hh+.04}
 /* a fish with nowhere open to go starts somewhere else */
 const openWater=f=>{for(let n=0;n<60;n++){const x=rand(-9,9),z=rand(-9,4);if(floorOf(f,x,z,f.a)<Math.min(f.k.y,CEIL)){f.x=x;f.z=z;return}}};
 const newSpot=f=>{for(let n=0;n<12;n++){const x=rand(-9,9),z=rand(-9,5);if(floorOf(f,x,z,0)<f.k.y+.6){f.tx=x;f.tz=z;return}}f.tx=0;f.tz=-5};
+/* A fish is long and thin, so each is taken as a rod from nose to tail, as wide and as tall as its body. Two that
+   meet slide over one another or to either side, whichever is the shorter way out. */
+const rod=f=>{const s=Math.max(0,.5*f.L-f.hw),x=Math.sin(f.a)*s,z=Math.cos(f.a)*s;f.p=[f.x-x,f.z-z,f.x+x,f.z+z]};
+/* from the point (px,pz) to the nearest point of a rod: how far, and which way */
+const toRod=(px,pz,[ax,az,bx,bz])=>{const ex=bx-ax,ez=bz-az,t=clamp(((px-ax)*ex+(pz-az)*ez)/(ex*ex+ez*ez||1),0,1),x=px-ax-ex*t,z=pz-az-ez*t;return[Math.hypot(x,z),x,z]};
+function apart(dt){all_.forEach(rod);const most=dt*5;
+for(let i=0;i<all_.length;i++){const a=all_[i];for(let j=i+1;j<all_.length;j++){const b=all_[j],reach=(a.L+b.L)*.5,cx=b.x-a.x,cz=b.z-a.z;if(cx>reach||cx<-reach||cz>reach||cz<-reach)continue;
+ const tall=a.hh+b.hh,dy=b.y-a.y,up=tall-Math.abs(dy);if(up<=0)continue;
+ const wide=(a.hw+b.hw)*1.25,p=a.p,q=b.p;let near=1e9,nx=0,nz=0;
+ /* from a to b: the nearest of each rod's ends to the other rod */
+ for(const[e,o,sg]of[[p,q,-1],[q,p,1]])for(let k=0;k<4;k+=2){const[d,x,z]=toRod(e[k],e[k+1],o);if(d<near){near=d;nx=x*sg;nz=z*sg}}
+ const side=(x,z)=>(p[2]-p[0])*(z-p[1])-(p[3]-p[1])*(x-p[0]),side2=(x,z)=>(q[2]-q[0])*(z-q[1])-(q[3]-q[1])*(x-q[0]);
+ if(side(q[0],q[1])*side(q[2],q[3])<0&&side2(p[0],p[1])*side2(p[2],p[3])<0){near=0;nx=cx;nz=cz}/* right across each other */
+ const across=wide-near;if(across<=0)continue;
+ if(up/tall<across/wide){const h=Math.min(up,most)/2*(dy<0?-1:1);a.y-=h;b.y+=h}
+ else{const l=Math.hypot(nx,nz),h=Math.min(across,most)/2,ux=l?nx/l:1,uz=l?nz/l:0;a.x-=ux*h;a.z-=uz*h;b.x+=ux*h;b.z+=uz*h}
+ a.y=Math.min(CEIL,a.y);b.y=Math.min(CEIL,b.y)}}}
 let settled=false;
 function swim(dt){const gq=HERO.g.position,me=toReef(gq.x,gq.z);let near=null,nd=2.6;
 if(!settled){settled=true;all_.forEach(f=>{if(floorOf(f,f.x,f.z,f.a)>CEIL)openWater(f);f.y=Math.max(f.k.y,floorOf(f,f.x,f.z,f.a))})}
@@ -264,8 +281,7 @@ const nx=f.x+Math.sin(f.a)*f.v*dt,nz=f.z+Math.cos(f.a)*f.v*dt,there=floorOf(f,nx
 if((there<=CEIL||there<floorOf(f,f.x,f.z,f.a))&&nz<8&&Math.hypot(nx,nz)<12){f.x=nx;f.z=nz}else{f.a+=dt*5*(f.o>3?1:-1);if(Math.hypot(f.x,f.z)>=12||f.z>=8)f.a=turn(f.a,Math.atan2(-f.x,-4-f.z),dt*6)}
 const low=Math.max(floorOf(f,f.x,f.z,f.a),ahead);f.y+=(Math.min(CEIL,Math.max(wy,low))-f.y)*Math.min(1,dt*(low>f.y?7:1.6))});
 /* never through one another */
-for(let i=0;i<all_.length;i++){const a=all_[i];for(let j=i+1;j<all_.length;j++){const b=all_[j],min=(a.L+b.L)*.34,dx=b.x-a.x;if(dx>min||dx<-min)continue;const dz=b.z-a.z,dy=(b.y-a.y)*1.8,d=Math.hypot(dx,dy,dz);if(d>=min)continue;
-const p=(min-d)*Math.min(.5,dt*6),ux=d?dx/d:1,uz=d?dz/d:0,uy=d?dy/d:0;a.x-=ux*p;a.z-=uz*p;a.y-=uy*p*.6;b.x+=ux*p;b.z+=uz*p;b.y+=uy*p*.6}}
+apart(dt);
 /* nor through the swimmer: a line of him from toes to nose */
 const hs=Math.sin(pl.ang-CYAW),hc=Math.cos(pl.ang-CYAW),gy=gq.y-.05;
 all_.forEach(f=>{const along=clamp((f.x-me.x)*hs+(f.z-me.z)*hc,-1.1,1),cx=me.x+hs*along,cz=me.z+hc*along,dx=f.x-cx,dz=f.z-cz,d=Math.hypot(dx,dz),min=.72+f.hw+f.L*.2;
