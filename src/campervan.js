@@ -104,7 +104,7 @@ for(const s of[-1,1]){const c=prop(g,new T.ConeGeometry(.05,.1,3),L(SHIRT),s*.05
 for(const y of[1,.91,.82])prop(g,Sph(.019,8,6),L(0x6a4428),0,y,.157+(1-y)*.02);
 cord(g,[[.004,.95,.166],[.06,.9,.162],[.11,.95,.125]],.006,0xf2d060);/* his watch chain */
 prop(g,quills({c:[0,1.02,-.04],r:[.17,.33,.15],pole:[0,1,.35],from:.75,to:2.35,rows:12,w:.034,len:.16,rise:.06,cols:GREY,keep:d=>d.z<-.12}),clay.skin,0,0,0);
-const h=hogHead(g,1.475,1.16,GREY,.51),tweed=L(0x6f7d52),dark=L(0x55613e);
+const h=hogHead(g,1.475,1.16,GREY,.42),tweed=L(0x6f7d52),dark=L(0x55613e);
 /* flat cap: pulled forward over its peak, with a button on top */
 const cap=new T.Group();cap.position.set(0,.135,.0);cap.rotation.x=.1;h.add(cap);
 prop(cap,Sph(.205,20,12),tweed,0,.02,-.01).scale.set(1.02,.42,1.05);prop(cap,Sph(.13,16,8),dark,0,-.008,.165).scale.set(1.15,.14,.85);prop(cap,Sph(.02,8,6),dark,0,.105,-.01);
