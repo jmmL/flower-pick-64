@@ -161,19 +161,27 @@ const rr=Math.hypot(w.x,w.z),lim=coastR(Math.atan2(w.z,w.x))-1.5;if(rr>lim){cons
 /* fences last, so that nothing else can nudge an egg through one */
 for(const[ax,az,bx,bz]of WALLS){const ex=bx-ax,ez=bz-az,t=clamp(((w.x-ax)*ex+(w.z-az)*ez)/(ex*ex+ez*ez),0,1),px=ax+ex*t,pz=az+ez*t,od=Math.hypot(w.x-px,w.z-pz);if(od<.34&&od>0){const nx=(w.x-px)/od,nz_=(w.z-pz)/od;w.x=px+nx*.34;w.z=pz+nz_*.34;bounce(nx,nz_)}}
 const back=toC(w.x,w.z);b.x=back.x;b.z=back.z;b.vx=FC*w.vx+FS*w.vz;b.vz=-FS*w.vx+FC*w.vz}}
+/* eggs knock one another on: what one loses, the other picks up */
+function golfClack(){for(let i=0;i<G.b.length;i++)for(let j=i+1;j<G.b.length;j++){const a=G.b[i],c=G.b[j],dx=c.x-a.x,dz=c.z-a.z,d=Math.hypot(dx,dz);if(d>=.62)continue;
+const nx=d?dx/d:1,nz_=d?dz/d:0,p=(.62-d)/2;a.x-=nx*p;a.z-=nz_*p;c.x+=nx*p;c.z+=nz_*p;
+const v=(a.vx-c.vx)*nx+(a.vz-c.vz)*nz_;if(v<=0)continue;const k=v*.9;a.vx-=k*nx;a.vz-=k*nz_;c.vx+=k*nx;c.vz+=k*nz_;if(v>2){sfx.land();if(!G.turn)G.msg='Clack!'}}}
 function golfFrame(dt){let b=G.b[G.turn];G.t+=dt;G.quit=Math.max(0,G.quit-dt);
 if(G.st==='aim'){if(!G.turn){const turnKey=(keys.arrowleft||keys.a?1:0)-(keys.arrowright||keys.d?1:0),up=(keys.arrowup||keys.w?1:0)-(keys.arrowdown||keys.s?1:0);G.a+=turnKey*dt*1.6;if(up&&up!==G.up)golfNudge(up);G.up=up}else{G.a=G.aim;if(G.t>.7)golfHit(G.aim,G.pw)}}
-if(G.st==='roll'){golfRoll(b,G.turn?dt*1.6:dt);
-if(b.x>=GOAL){golfEnd(G.turn);return}
-if(Math.hypot(b.vx,b.vz)<.6&&G.t>.3){b.vx=b.vz=0;golfRescue(b);G.turn=(G.turn+1)%3;golfTurn();b=G.b[G.turn]}}
+if(G.st==='roll'){const span=G.turn?dt*1.6:dt,n=Math.ceil(span/.012);
+/* in short steps, so that a fast egg cannot skip through another */
+for(let i=0;i<n;i++){G.b.forEach(o=>{if(o===b||o.vx||o.vz)golfRoll(o,span/n)});golfClack();const w=G.b.findIndex(o=>o.x>=GOAL);if(w>=0){golfEnd(w);return}}
+G.b.forEach(o=>{if(o!==b&&Math.hypot(o.vx,o.vz)<.6){if(o.vx||o.vz){o.vx=o.vz=0;golfRescue(o)}}});
+if(G.b.every(o=>o===b?Math.hypot(o.vx,o.vz)<.6:!o.vx&&!o.vz)&&G.t>.3){b.vx=b.vz=0;golfRescue(b);G.turn=(G.turn+1)%3;golfTurn();b=G.b[G.turn]}}
+/* no two golfers on one spot: whoever comes later steps aside */
+const stood=[],aside=q=>{for(const o of stood){const dx=q.x-o.x,dz=q.z-o.z,d=Math.hypot(dx,dz);if(d<1){q.x=o.x+(d?dx/d:1);q.z=o.z+(d?dz/d:0)}}};
 G.b.forEach((o,i)=>{const e=eggs[i],ow=toW(o.x,o.z),y=groundAt(ow.x,ow.z,0);e.position.set(ow.x,y+.4,ow.z);if(Math.hypot(o.vx,o.vz)>.3){e.rotation.x+=o.vz*dt*2;e.rotation.z-=o.vx*dt*2}
 /* each golfer walks along beside their egg with a club, and swings it on their turn */
 const up=i===G.turn&&G.st!=='roll',a=(up?G.a:o.a)-TH,side=i===G.turn?1.4:i===2?-1.6:1.6,spot_={x:ow.x-Math.sin(a)*(up?.2:.6)+Math.cos(a)*side,z:ow.z-Math.cos(a)*(up?.2:.6)-Math.sin(a)*side};
 /* golfers go round the rabbit, trees and walls, never through them */
-pushOut(spot_);const sx=spot_.x,sz=spot_.z,sy=groundAt(sx,sz,0),swing=up?(!i&&G.k>=0?-POW[G.k][1]*1.4:0):i===G.turn&&G.t<.5?1.1*(1-G.t*2):0,cl=clubs[i];
+pushOut(spot_);aside(spot_);const sx=spot_.x,sz=spot_.z,sy=groundAt(sx,sz,0),swing=up?(!i&&G.k>=0?-POW[G.k][1]*1.4:0):i===G.turn&&G.t<.5?1.1*(1-G.t*2):0,cl=clubs[i];
 cl.visible=true;cl.position.set(sx-Math.cos(a)*.5,sy+.05,sz+Math.sin(a)*.5);cl.rotation.set(swing,a,0);
-const k=[null,MAG,PART][i];if(k){const far=Math.hypot(sx-k.x,sz-k.z);if(far>9){k.x=sx;k.z=sz}k.st='cut';const step=Math.min(1,dt*(far>.3?5:12));k.x+=(sx-k.x)*step;k.z+=(sz-k.z)*step;pushOut(k);k.mv=far>.3?1:0;k.ph+=far>.3?dt*11:0;k.ang=a-Math.PI/2*(far>.3?0:1);k.g.visible=true;k.g.position.set(k.x,groundAt(k.x,k.z,0),k.z);k.g.rotation.y=k.ang}
-else{pl.x=sx;pl.z=sz;pl.y=sy;pl.ang=a-Math.PI/2;pl.vx=pl.vz=0;HERO.g.position.set(sx,sy,sz);HERO.g.rotation.y=pl.ang}});
+const k=[null,MAG,PART][i];if(k){const far=Math.hypot(sx-k.x,sz-k.z);if(far>9){k.x=sx;k.z=sz}k.st='cut';const step=Math.min(1,dt*(far>.3?5:12));k.x+=(sx-k.x)*step;k.z+=(sz-k.z)*step;pushOut(k);aside(k);stood.push(k);k.mv=far>.3?1:0;k.ph+=far>.3?dt*11:0;k.ang=a-Math.PI/2*(far>.3?0:1);k.g.visible=true;k.g.position.set(k.x,groundAt(k.x,k.z,0),k.z);k.g.rotation.y=k.ang}
+else{stood.push(spot_);pl.x=sx;pl.z=sz;pl.y=sy;pl.ang=a-Math.PI/2;pl.vx=pl.vz=0;HERO.g.position.set(sx,sy,sz);HERO.g.rotation.y=pl.ang}});
 const bw=toW(b.x,b.z),y=groundAt(bw.x,bw.z,0),a=(G.st==='roll'?b.a:G.a)-TH,fx=Math.sin(a),fz=Math.cos(a);
 /* the arrow reaches as far as the chosen hit would roll, so the strengths can be seen as well as read */
 arrow.visible=myAim();arrow.position.set(bw.x,y+.14,bw.z);arrow.rotation.y=G.a-TH;{const far=G.k<0?3.5:reach(POW[G.k][1]);shaft.scale.z=(far-1.5)/2;shaft.position.z=.7+(far-1.5)/2;head.position.z=far-.4}
