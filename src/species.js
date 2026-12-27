@@ -44,6 +44,7 @@ const y=o.y!=null?o.y:groundAt(x,z,99),sc=sp.sea?2:sp.r>=3?1.7:1.5;g.position.se
 const f={sp,g,hd,x,z,y,st:'grow',t:-(o.delay||0),ph:Math.random()*9,sc,bloom:o.bloom!=null?o.bloom:rand(.15,1),perfect:Math.random()<(sp.r>=3?.25:.12),size:+(sp.cm*rand(.8,1.25)).toFixed(1),hab:o.hab||null,garden:o.garden||null};flowers.push(f);return f}
 function grade(f){return f.bloom<.6?'C':f.perfect&&f.bloom>=1?'S':f.size>=f.sp.cm*1.1?'A':'B'}
 function clearOf(x,z,pad){if(cols.some(o=>!o.off&&Math.hypot(o.x-x,o.z-z)<o.r+pad))return false;
+if(TREES.some(t=>t.fir&&Math.hypot(t.x-x,t.z-z)<1.65*t.s))return false;/* a fir's skirt hangs well beyond its trunk, at flower height */
 if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.8||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r*.5||Math.hypot(x-RING.x,z-RING.z)<RING.r+.6||Math.hypot(x-ROCK.x,z-ROCK.z)<ROCK.r+1)return false;
 if(Math.abs(x-GARDEN.x)<2.4&&Math.abs(z-GARDEN.z)<2.4)return false;if(TUN.some(t=>Math.hypot(t.x-x,t.z-z)<1.4))return false;if(maypole.visible&&Math.hypot(x-MP.x,z-MP.z)<3.3)return false;return true}
 const HOMEAT={x:-21,z:0};

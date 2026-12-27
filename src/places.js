@@ -15,7 +15,7 @@ placed.push({x,z,s});const g=new T.Group(),b=prop(g,mound,leaf[rnd()*3|0],0,.3,0
 for(let k=0;k<54;k++){const u=k*2.4+rnd()*.5,v=Math.sqrt((k+.5)/54)*.82,c=prop(g,sprig,m,Math.cos(u)*v,.3+Math.sqrt(Math.max(0,.67*.67-v*v*.62))*.66-.02,Math.sin(u)*v);c.rotation.set(Math.sin(u)*v*.5,0,-Math.cos(u)*v*.5);c.scale.y=.7+rnd()*.6}
 g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);bushes.add(g);cols.push({x,z,r:.55*s})}
 scene.add(bushes);weld(bushes);
-[[-4,-5,.9],[5,-3,.6],[-6,4,.7],[1,6,1.1]].forEach(([dx,dz,s])=>{const x=MOOR.x+dx,z=MOOR.z+dz,m=prop(scene,rough,grey[rnd()*3|0],x,s*.35,z);m.scale.set(s,s*.65,s*.85);m.rotation.set(rnd(),rnd()*6,rnd()*.4);shad(m,true);ao(scene,x,z,s*1.4,s*1.3,.4);cols.push({x,z,r:s*.8})})}
+[[-4,-5,.9],[5,-3,.6],[-6,4,.7],[1,6,1.1]].forEach(([dx,dz,s])=>{const{x,z}=roomAt(MOOR.x+dx,MOOR.z+dz,s+.35,[...cols,...HAB.filter(h=>h.sp.id==='heather').map(h=>({x:h.x,z:h.z,r:.3}))]),m=prop(scene,rough,grey[rnd()*3|0],x,s*.35,z);m.scale.set(s,s*.65,s*.85);m.rotation.set(rnd(),rnd()*6,rnd()*.4);shad(m,true);ao(scene,x,z,s*1.4,s*1.3,.4);cols.push({x,z,r:s*.8})})}
 /* rock pools along the shore beyond Oak Wood: splash in them, and sea thrift grows between */
 {const rocks=new T.Group(),water=Ph(0x5fb8bc,{shininess:120,specular:0xbbddee,transparent:true,opacity:.85}),deep=L(0x3f7f8c);
 [[256,3.3,1.4],[263,3.7,1.1],[271,3.4,1.6],[279,3.7,1.2],[286,3.3,1.4]].forEach(([deg,out,r])=>{const p=shoreAt(deg,out),y=-.9;

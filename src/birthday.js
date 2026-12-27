@@ -232,6 +232,8 @@ perFrame.push(()=>{const b=S.q.bday;
 /* leaving summer readies the next birthday */
 if(mode==='play'&&season!=='summer'&&b&&(b.held||b.told)){b.held=0;b.told=0;delete b.day}
 const on=!!WG||(mode!=='title'&&bdayOn());bdayG.visible=on&&area==='top';bdayCol.off=!on;
+/* wild flowers do not come up through the party */
+if(bdayG.visible)flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&f.st!=='fade'&&Math.hypot(f.x-BDAY_A.x,f.z-BDAY_A.z)<2.6){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
 if(bdayG.visible)balloons.forEach(q=>{q.g.position.y=q.y+Math.sin(now*1.4+q.i*2)*.08;q.g.rotation.z=Math.sin(now*.9+q.i)*.08})});
 
 /* New Game+ journal (the order is part of the save code: only ever add to the end) */
