@@ -69,34 +69,41 @@ return waspFlap(g)}
 const waspFlap=g=>{const a=g.getObjectByName('wing0'),b=g.getObjectByName('wing1');return{g,flap(){const k=.35+Math.sin(now*70)*.45;a.rotation.z=-k;b.rotation.z=k}}};
 const waspCopy=w=>{const g=w.g.clone();scene.add(g);return waspFlap(g)};
 /* the game is played at the barrel itself: whoever you are leans in from the far side and the apples go round */
-const RING=.62,AY=.83,holeM=B(0x2a160a),rotM=L(0x7a4a20);
+/* the barrel as anything meeting it sees it: its wall lies between WALL and OUT from the middle, up to RIM.
+   Apples ride a ring well inside the wall, and whoever dunks is lifted just enough to clear it. */
+const WALL=.88,OUT=1.1,RIM=1.14,APPLE=.24,RING=.62,AY=.83,holeM=B(0x2a160a),rotM=L(0x7a4a20);
 /* the wasps and the holes are only made once somebody plays, and their shapes are let go of afterwards: phones
    have little graphics memory to spare. The three wasps share one set of shapes. */
-let wasps=null,holes=null;
+let wasps=null,holes=null,box=null;
 const dress=()=>{if(wasps)return;const W=mkWasp();wasps=[W,waspCopy(W),waspCopy(W)];const disc=new T.CircleGeometry(.052,14),rim=new T.TorusGeometry(.056,.016,6,16);
-holes=ap.map(a=>{const h=new T.Group();prop(h,disc,holeM,0,0,.004);prop(h,rim,rotM,0,0,0);h.position.set(0,.135,.13);h.rotation.x=-.85;h.visible=false;a.add(h);return h})};
-const undress=()=>[...wasps.map(w=>w.g),...holes].forEach(o=>o.traverse(m=>{if(m.geometry)m.geometry.dispose()}));
-const at3=(x,y,z)=>{const q=rvA(P.x,P.z,x,z);return new T.Vector3(q.x,y,q.z)},view={p:at3(0,4.5,4.3),l:at3(0,.75,-.55)},wide={p:at3(0,4.9,5),l:at3(0,1.75,-.8)};/* sideways, the caption needs the top, so the barrel sits lower */
+holes=ap.map(a=>{const h=new T.Group();prop(h,disc,holeM,0,0,.004);prop(h,rim,rotM,0,0,0);h.position.set(0,.135,.13);h.rotation.x=-.85;h.visible=false;a.add(h);return h});
+box=new T.Mesh(new T.BoxGeometry(.8,1,.6),L(0x8a5e3a));box.receiveShadow=box.castShadow=true;box.visible=false;scene.add(box)};
+const undress=()=>[...wasps.map(w=>w.g),...holes,box].forEach(o=>o.traverse(m=>{if(m.geometry)m.geometry.dispose()}));
+const at3=(x,y,z)=>{const q=rvA(P.x,P.z,x,z);return new T.Vector3(q.x,y,q.z)},view={p:at3(0,4.7,4.4),l:at3(0,1.55,-.7)},wide={p:at3(0,5,5.2),l:at3(0,2.15,-.9)};/* sideways, the caption needs the top, so the barrel sits lower */
 let game=null;
 const bzz=()=>{if(!AC)return;const o=osc('sawtooth',190,at(0)),g=gn(.0001,at(0)),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;
 for(let i=1;i<=10;i++)o.frequency.linearRampToValueAtTime(i%2?232:184,at(i*.06));g.gain.linearRampToValueAtTime(.07,at(.05));g.gain.linearRampToValueAtTime(.05,at(.45));g.gain.linearRampToValueAtTime(.0001,at(.65));o.connect(lp);lp.connect(g);g.connect(sfxBus);o.start(at(0));o.stop(at(.7))};
 /* where the mouth is on each of them, and so how far to lean and how far back to stand to reach the water */
-const reachOf=()=>{const kid=HERO!==GUS,h=kid?1.46:1.18,d=kid?.4:.62,lean=kid?.8:.6;return{h,d,lean,back:RING*1.2+h*Math.sin(lean)+d*Math.cos(lean)}};
+const reachOf=()=>{const kid=HERO!==GUS,h=kid?1.46:1.18,d=kid?.4:.62,lean=kid?.8:.6;return{h,d,lean,back:RING+h*Math.sin(lean)+d*Math.cos(lean)+.1,step:Math.max(0,RIM+APPLE+.02-(h-.17))}};
+/* every point of the body, as it stands upright, so that a lean can be checked against the wall */
+const bodyOf=()=>{const out=[],v=new T.Vector3(),inv=new T.Matrix4();HERO.b.rotation.x=0;HERO.g.updateMatrixWorld(true);inv.copy(HERO.b.matrixWorld).invert();
+HERO.b.traverseVisible(m=>{if(!m.isMesh)return;const q=m.geometry.attributes.position;for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i).applyMatrix4(m.matrixWorld).applyMatrix4(inv);out.push(v.x,v.y,v.z)}});return out};
+const liftFor=(body,lean,back,step)=>{const c=Math.cos(lean),n=Math.sin(lean);let up=step;for(let i=0;i<body.length;i+=3){const y=body[i+1]*c-body[i+2]*n,z=body[i+1]*n+body[i+2]*c,r=Math.hypot(body[i],back-z);if(r>WALL&&r<OUT&&RIM-y>up)up=RIM-y}return up};
 const say_=(m,g=game)=>caption(`${m}\nBites ${'●'.repeat(g.tries)}${'○'.repeat(5-g.tries)}`);
 const button=(a,b)=>{MG.al=a;MG.bl=b;$('mgA').textContent=a;$('mgB').textContent=b};
-const rest=()=>{ap.forEach(a=>{a.visible=true;a.scale.setScalar(1);a.rotation.set(.1,a.rotation.y,0)});holes.forEach(h=>h.visible=false);wasps.forEach(w=>w.g.visible=false)};
+const rest=()=>{ap.forEach(a=>{a.visible=true;a.scale.setScalar(1);a.rotation.set(.1,a.rotation.y,0)});holes.forEach(h=>h.visible=false);wasps.forEach(w=>w.g.visible=false);box.visible=false};
 const stop=()=>{if(!game)return;game=null;bobbing=false;camOv=null;caption('');evText.style.whiteSpace='';rest();HERO.b.rotation.x=0;undress();snapCam()};
 function quit(){stop();closeMg()}
 function bob(){stop();dress();const wasby=[1,0,Math.random()<.5,0,0].map(Boolean).sort(()=>Math.random()-.5);
 flowers.forEach(f=>{if(!f.hab&&!f.garden&&f.st!=='held'&&Math.hypot(f.x-P.x,f.z-P.z)<6){f.st='fade';f.t=0}});
-bobbing=true;game={spin:0,got:0,tries:5,dunk:0,bitten:true,held:-1,after:0,over:false,wasby,gone:[]};rest();wasby.forEach((w,i)=>holes[i].visible=w);
+bobbing=true;game={body:null,spin:0,got:0,tries:5,dunk:0,bitten:true,held:-1,after:0,over:false,wasby,gone:[]};rest();wasby.forEach((w,i)=>holes[i].visible=w);
 openMg({title:'',al:'Dunk!',bl:'Stop',a:()=>game&&game.over?bob():bite(),b:quit});$('mg').hidden=true;$('mgt').textContent='Apple bobbing';camOv=innerWidth>innerHeight?wide:view;snapCam();evText.style.whiteSpace='pre-line';
 say_(`Dunk when an apple is by ${HERO===ERI?'you':HERO.name}. A dark hole means wasby!`)}
-function bite(){const G0=game;if(!G0||G0.over||G0.dunk>0||G0.after>0||!G0.tries)return;G0.tries--;G0.dunk=.001;G0.bitten=false;G0.held=-1;say_('Splish...');sfx.jump()}
+function bite(){const G0=game;if(!G0||G0.over||G0.dunk>0||G0.after>0||!G0.tries)return;G0.tries--;G0.body=null;G0.dunk=.001;G0.bitten=false;G0.held=-1;say_('Splish...');sfx.jump()}
 cv.addEventListener('pointerdown',()=>{if(game&&mode==='mg')bite()});
 const angle=i=>game.spin+i*Math.PI*.4;
 function resolve(){const G0=game;G0.bitten=true;const i=ap.findIndex((a,i)=>!G0.gone[i]&&Math.abs(Math.atan2(Math.sin(angle(i)+Math.PI/2),Math.cos(angle(i)+Math.PI/2)))<.58);
-const q=at3(0,0,-RING*1.2);burst(q.x,1,q.z,0xbfe4f6,18,{spd:1.6,up:2.6,life:.6,sz:.8});ripple(q.x,.96,q.z,.8);
+const q=at3(0,0,-RING);burst(q.x,1,q.z,0xbfe4f6,18,{spd:1.6,up:2.6,life:.6,sz:.8});ripple(q.x,.96,q.z,.8);
 if(i<0){say_('Splash! Only water.');sfx.hmph();return}G0.gone[i]=true;G0.held=i;sfx.pop();
 if(G0.wasby[i]){say_('Bzzz! A wasby apple!');bzz();sfx.hmph()}else{G0.got++;q4().apples++;say_('Crunch! A good one.');sfx.munch();save()}}
 function finish(){const G0=game;G0.over=true;button('Again','Done');if(G0.got>2)sfx.fanfare();
@@ -108,12 +115,14 @@ G0.spin+=dt*1.26;
 if(G0.dunk>0){G0.dunk+=dt*1.5;if(!G0.bitten&&G0.dunk>=.5)resolve();if(G0.dunk>=1){G0.dunk=0;if(G0.held>=0)G0.after=G0.wasby[G0.held]?1.4:.6;else if(!G0.tries)finish()}}
 /* lean in */
 const R0=reachOf(),k=Math.sin(Math.min(1,G0.dunk)*Math.PI),sting=G0.after>0&&G0.wasby[G0.held];
-const q=at3(0,0,-R0.back);HERO.g.position.set(q.x,groundAt(q.x,q.z,0),q.z);HERO.g.rotation.y=CYAW+(sting?Math.sin(now*22)*.16:0);HERO.b.position.y=0;HERO.b.rotation.x=R0.lean*k;
+const q=at3(0,0,-R0.back),base=groundAt(q.x,q.z,0);if(!G0.body)G0.body=bodyOf();
+const up=liftFor(G0.body,R0.lean*k,R0.back,R0.step);HERO.g.position.set(q.x,base+up,q.z);HERO.g.rotation.y=CYAW+(sting?Math.sin(now*22)*.16:0);HERO.b.position.y=0;HERO.b.rotation.x=R0.lean*k;
+box.visible=R0.step>.02;box.position.set(q.x,base+R0.step/2,q.z);box.scale.y=Math.max(.01,R0.step);box.rotation.y=CYAW;
 if(HERO===GUS)GUS.shadow.position.set(q.x,groundAt(q.x,q.z,0)+.05,q.z);
 HERO.g.updateMatrixWorld(true);mouth.set(0,R0.h-.17,R0.d+.06);HERO.b.localToWorld(mouth);
 /* the apples go round, except the one in your teeth */
-ap.forEach((a,i)=>{if(i===G0.held){a.position.copy(mouth).sub(g.position).divideScalar(1.2);return}
-a.visible=!G0.gone[i];const w=rv(Math.cos(angle(i))*RING,Math.sin(angle(i))*RING);a.position.set(w.x,AY+Math.sin(now*3+i)*.04,w.z);a.rotation.set(.1,CYAW,0)});
+ap.forEach((a,i)=>{if(i===G0.held){if(Math.hypot(mouth.x-P.x,mouth.z-P.z)>WALL-APPLE)mouth.y=Math.max(mouth.y,RIM+APPLE);a.position.copy(mouth).sub(g.position).divideScalar(1.2);return}
+a.visible=!G0.gone[i];const w=rv(Math.cos(angle(i))*RING/1.2,Math.sin(angle(i))*RING/1.2);a.position.set(w.x,AY+Math.sin(now*3+i)*.04,w.z);a.rotation.set(.1,CYAW,0)});
 if(G0.after>0){G0.after-=dt;const a=ap[G0.held];if(!G0.wasby[G0.held])a.scale.setScalar(clamp(G0.after/.6,.01,1));
 if(G0.after<=0){a.visible=false;a.scale.setScalar(1);holes[G0.held].visible=false;G0.held=-1;if(!G0.tries)finish()}}
 /* wasps crawl out, have a look about and go back in; a bitten one comes after you */
