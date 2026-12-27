@@ -66,11 +66,14 @@ const NOOKS=[[-36,-6],[14,26],[-33,16],[25,8],[-2,30],[34,-8],[-6,-22],[22,-30]]
 function pickNook(b){const ok=NOOKS.filter(([x,z])=>clearOf(x,z,.5)&&!HAB.some(h=>h.sp.id==='harebell'&&Math.hypot(h.x-x,h.z-z)<1)&&Math.hypot(x-b.x,z-b.z)>5);return ok.length?pickOne(ok):null}
 function feedBunny(b){clover--;updHud();b.st='munch';b.t=1.8;b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);sfx.munch();burst(b.x,1,b.z,0xff9ab0,6,{spd:.8,up:2,life:1});
 const n=pickNook(b);b.nook=n;if(!S.seen.bun){S.seen.bun=1;after(.5,()=>hint('The bunny wants you to follow it!',4))}}
+/* rabbits go round people and the fence of Gus's garden, not through them */
+function bunRoom(b){pushOut(b);for(const k of[pl,MAG,PART]){if(k!==pl&&!k.g.visible)continue;const dx=b.x-k.x,dz=b.z-k.z,d=Math.hypot(dx,dz);if(d<.95&&d>0){b.x=k.x+dx/d*.95;b.z=k.z+dz/d*.95}}
+const u=rv(1,0),w=rv(0,1),dx=b.x-GARDEN.x,dz=b.z-GARDEN.z,a=dx*u.x+dz*u.z,c=dx*w.x+dz*w.z,H=2.45;if(Math.abs(a)<H&&Math.abs(c)<H){const[ax,v]=Math.abs(a)>Math.abs(c)?[u,a]:[w,c],k=(v<0?-H:H)-v;b.x+=ax.x*k;b.z+=ax.z*k}}
 function updBuns(dt){buns.forEach(b=>{if(b.lop||b.st==='cut')return;/* the grumpy one goes his own way (pets.js) */b.t-=dt;const dp=Math.hypot(b.x-pl.x,b.z-pl.z);let sp=0,tx=b.x,tz=b.z;
 if(area!=='top'){b.g.visible=true}
 const pt=b.st==='wander'&&partyTarget(b);
 if(pt){b.go=0;const dx=pt.x-b.x,dz=pt.z-b.z,d=pt.d;if(d>.25){b.ph+=dt*14;const k=.35+1.02*Math.abs(Math.sin(b.ph)),mv=Math.min(d,pt.sp*k*dt);b.x+=dx/d*mv;b.z+=dz/d*mv;b.go=1;b.ang=Math.atan2(dx,dz)}else{b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);if(pt.dance){b.ph+=dt*9;b.go=.8;b.ang+=Math.sin(now*3+b.x)*.9}}
-pushOut(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10));return}
+bunRoom(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10));return}
 if(b.st==='munch'){if(b.t<=0){b.st=b.nook?'lead':'wander';b.t=0}}
 else if(b.st==='lead'){[tx,tz]=b.nook;sp=dp>6?0:3.4;if(Math.hypot(tx-b.x,tz-b.z)<.6){b.st='wait'}}
 else if(b.st==='wait'){b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);b.b.position.y=Math.abs(Math.sin(now*5))*.15;if(dp<2.8){const[nx,nz]=b.nook;const h=hab('harebell',nx+.6,nz+.3,()=>true,1,{dyn:1,t:0});h.t=0;sfx.magic();burst(nx+.6,.6,nz+.3,[0xa8a0e8,0xffffff],26,{spd:2,up:5,life:1.2});b.st='wander';b.t=1.5;if(!S.seen.bun2){S.seen.bun2=1;after(.6,()=>hint('The bunny found you a secret flower!',4))}}}
@@ -79,7 +82,7 @@ else if(dp<3.2&&mode==='play'&&Math.hypot(pl.vx,pl.vz)>2){const a=Math.atan2(b.x
 else{if(b.t<=0){b.t=rand(2,5);const s=meadowSpot(0);if(s){b.tx=s[0];b.tz=s[1]}}tx=b.tx;tz=b.tz;sp=1.8}
 const dx=tx-b.x,dz=tz-b.z,d=Math.hypot(dx,dz);/* a bunny covers its ground in the air and barely any while its feet are down: the same speed, taken as hops */
 b.go=0;if(sp>0&&d>.25){b.ph+=dt*(sp>3?14:9);const k=.35+1.02*Math.abs(Math.sin(b.ph));b.x+=dx/d*sp*k*dt;b.z+=dz/d*sp*k*dt;b.go=1;b.ang=Math.atan2(dx,dz)}else if(b.st==='wait'){b.ph=now*5;b.go=.45}
-pushOut(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10))})}
+bunRoom(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10))})}
 function updBee(dt){const b=bee;if(area!=='top'&&b.st!=='off'){b.st='off';b.t=rand(12,20)}/* it won't follow him underground or out to sea */
 if(b.st==='off'){b.g.visible=false;buzz(0);b.t-=dt;if(b.t>0||mode!=='play'||area!=='top'||isNight())return;
 const c=flowers.filter(f=>f.st==='idle'&&f.sp.r>=3&&!f.garden&&!inCaveXZ(f.x,f.z)&&Math.hypot(f.x-pl.x,f.z-pl.z)>6);if(!c.length){b.t=12;return}

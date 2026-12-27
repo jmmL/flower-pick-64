@@ -1028,6 +1028,10 @@ const rockM=L(0xffffff,{map:rockT}),capM=L(0x7fa556);
 const r=M(g,rockM);r.position.set(ROCK.x,ROCK.top/2,ROCK.z);r.rotation.y=.3;shad(r,true);scene.add(r);ao(scene,ROCK.x,ROCK.z,ROCK.r*1.6,ROCK.r*1.6,.5);const cp=M(new T.CircleGeometry(ROCK.r-.02,20),capM);cp.rotation.x=-Math.PI/2;cp.position.set(ROCK.x,ROCK.top+.01,ROCK.z);cp.receiveShadow=true;scene.add(cp)}
 
 const cols=[];
+/* The one way to set something down without it cutting into what is already there: the nearest spot to (x,z)
+   with r to spare around every solid thing (and anything else passed in). Draws no lots, so the rest of the
+   island is laid out as before. */
+function roomAt(x,z,r,others=cols){for(let n=0;n<300;n++){const a=n*2.4,d=.2*Math.sqrt(n),px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;if(!others.some(o=>Math.hypot(o.x-px,o.z-pz)<o.r+r))return{x:px,z:pz}}return{x,z}}
 const trunkG=new T.CylinderGeometry(.22,.34,1.7,10);trunkG.translate(0,.85,0);
 const trunkM=L(0xffffff,{map:barkT}),leafM=[0x6f9a4c,0x7ea957,0x8fb35f].map(c=>L(c,{vertexColors:true})),cedM=L(0x5c8a55,{vertexColors:true}),snowM=L(0xfbf8f2),boughSnowM=L(0xfbf8f2,{vertexColors:true});
 /* Foliage carries its own shading in vertex colours (dark where one layer tucks under another), so it reads even without sun. */
@@ -1057,12 +1061,12 @@ const bushG=crown([[0,0,0,.72],[.5,-.08,.18,.46],[-.46,-.1,.22,.48],[0,-.06,-.52
 const leafy=o=>{o.receiveShadow=true;return o};
 const TREES=[];
 function tree(x,z,s){const g=new T.Group();g.add(leafy(M(trunkG,trunkM)));
-if(rnd()<.4){g.add(leafy(M(cedG,cedM)));g.add(leafy(wi(M(capG,boughSnowM))))}
+const fir_=rnd()<.4;if(fir_){g.add(leafy(M(cedG,cedM)));g.add(leafy(wi(M(capG,boughSnowM))))}
 else{const mat=leafM[rnd()*3|0],clumps=[[0,2.55,0,1.32]];for(let k=0;k<2;k++){rnd();const t=rnd()*6,y=2.15+rnd()*.8;clumps.push([Math.cos(t)*1.05,y,Math.sin(t)*1.05,.85])}
 const t=Math.atan2(clumps[1][2]+clumps[2][2],clumps[1][0]+clumps[2][0])+Math.PI;
 clumps.push([Math.cos(t)*.95,2.3,Math.sin(t)*.95,.82],[Math.cos(t+2)*.5,3.35,Math.sin(t+2)*.5,.82],[Math.cos(t-1.6)*.6,3.1,Math.sin(t-1.6)*.6,.75]);
 g.add(leafy(M(crown(clumps),mat)))}
-g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,x,z,1.7*s);scene.add(g);cols.push({x,z,r:.75*s});TREES.push({x,z,g,s})}
+g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,x,z,1.7*s);scene.add(g);cols.push({x,z,r:.75*s});TREES.push({x,z,g,s,fir:fir_})}
 /* what the woods must keep clear of */
 const KEEP=[[29,-19,7],[39,25,8],[13,23,11],[-25,17,11],[-23,-3,12],[18,-1,9],[7,-28,8],[-11,-30,10],[-32,35,7],[13,18,3],[10,-20,3],[-28,9,3],[33,22,3],[28,25,11]];
 const nearSeg=(x,z,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-ax-dx*t,z-az-dz*t)};
@@ -2109,6 +2113,7 @@ const y=o.y!=null?o.y:groundAt(x,z,99),sc=sp.sea?2:sp.r>=3?1.7:1.5;g.position.se
 const f={sp,g,hd,x,z,y,st:'grow',t:-(o.delay||0),ph:Math.random()*9,sc,bloom:o.bloom!=null?o.bloom:rand(.15,1),perfect:Math.random()<(sp.r>=3?.25:.12),size:+(sp.cm*rand(.8,1.25)).toFixed(1),hab:o.hab||null,garden:o.garden||null};flowers.push(f);return f}
 function grade(f){return f.bloom<.6?'C':f.perfect&&f.bloom>=1?'S':f.size>=f.sp.cm*1.1?'A':'B'}
 function clearOf(x,z,pad){if(cols.some(o=>!o.off&&Math.hypot(o.x-x,o.z-z)<o.r+pad))return false;
+if(TREES.some(t=>t.fir&&Math.hypot(t.x-x,t.z-z)<1.65*t.s))return false;/* a fir's skirt hangs well beyond its trunk, at flower height */
 if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.8||Math.hypot(x-HILL.x,z-HILL.z)<HILL.r*.5||Math.hypot(x-RING.x,z-RING.z)<RING.r+.6||Math.hypot(x-ROCK.x,z-ROCK.z)<ROCK.r+1)return false;
 if(Math.abs(x-GARDEN.x)<2.4&&Math.abs(z-GARDEN.z)<2.4)return false;if(TUN.some(t=>Math.hypot(t.x-x,t.z-z)<1.4))return false;if(maypole.visible&&Math.hypot(x-MP.x,z-MP.z)<3.3)return false;return true}
 const HOMEAT={x:-21,z:0};
@@ -2966,11 +2971,14 @@ const NOOKS=[[-36,-6],[14,26],[-33,16],[25,8],[-2,30],[34,-8],[-6,-22],[22,-30]]
 function pickNook(b){const ok=NOOKS.filter(([x,z])=>clearOf(x,z,.5)&&!HAB.some(h=>h.sp.id==='harebell'&&Math.hypot(h.x-x,h.z-z)<1)&&Math.hypot(x-b.x,z-b.z)>5);return ok.length?pickOne(ok):null}
 function feedBunny(b){clover--;updHud();b.st='munch';b.t=1.8;b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);sfx.munch();burst(b.x,1,b.z,0xff9ab0,6,{spd:.8,up:2,life:1});
 const n=pickNook(b);b.nook=n;if(!S.seen.bun){S.seen.bun=1;after(.5,()=>hint('The bunny wants you to follow it!',4))}}
+/* rabbits go round people and the fence of Gus's garden, not through them */
+function bunRoom(b){pushOut(b);for(const k of[pl,MAG,PART]){if(k!==pl&&!k.g.visible)continue;const dx=b.x-k.x,dz=b.z-k.z,d=Math.hypot(dx,dz);if(d<.95&&d>0){b.x=k.x+dx/d*.95;b.z=k.z+dz/d*.95}}
+const u=rv(1,0),w=rv(0,1),dx=b.x-GARDEN.x,dz=b.z-GARDEN.z,a=dx*u.x+dz*u.z,c=dx*w.x+dz*w.z,H=2.45;if(Math.abs(a)<H&&Math.abs(c)<H){const[ax,v]=Math.abs(a)>Math.abs(c)?[u,a]:[w,c],k=(v<0?-H:H)-v;b.x+=ax.x*k;b.z+=ax.z*k}}
 function updBuns(dt){buns.forEach(b=>{if(b.lop||b.st==='cut')return;/* the grumpy one goes his own way (pets.js) */b.t-=dt;const dp=Math.hypot(b.x-pl.x,b.z-pl.z);let sp=0,tx=b.x,tz=b.z;
 if(area!=='top'){b.g.visible=true}
 const pt=b.st==='wander'&&partyTarget(b);
 if(pt){b.go=0;const dx=pt.x-b.x,dz=pt.z-b.z,d=pt.d;if(d>.25){b.ph+=dt*14;const k=.35+1.02*Math.abs(Math.sin(b.ph)),mv=Math.min(d,pt.sp*k*dt);b.x+=dx/d*mv;b.z+=dz/d*mv;b.go=1;b.ang=Math.atan2(dx,dz)}else{b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);if(pt.dance){b.ph+=dt*9;b.go=.8;b.ang+=Math.sin(now*3+b.x)*.9}}
-pushOut(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10));return}
+bunRoom(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10));return}
 if(b.st==='munch'){if(b.t<=0){b.st=b.nook?'lead':'wander';b.t=0}}
 else if(b.st==='lead'){[tx,tz]=b.nook;sp=dp>6?0:3.4;if(Math.hypot(tx-b.x,tz-b.z)<.6){b.st='wait'}}
 else if(b.st==='wait'){b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);b.b.position.y=Math.abs(Math.sin(now*5))*.15;if(dp<2.8){const[nx,nz]=b.nook;const h=hab('harebell',nx+.6,nz+.3,()=>true,1,{dyn:1,t:0});h.t=0;sfx.magic();burst(nx+.6,.6,nz+.3,[0xa8a0e8,0xffffff],26,{spd:2,up:5,life:1.2});b.st='wander';b.t=1.5;if(!S.seen.bun2){S.seen.bun2=1;after(.6,()=>hint('The bunny found you a secret flower!',4))}}}
@@ -2979,7 +2987,7 @@ else if(dp<3.2&&mode==='play'&&Math.hypot(pl.vx,pl.vz)>2){const a=Math.atan2(b.x
 else{if(b.t<=0){b.t=rand(2,5);const s=meadowSpot(0);if(s){b.tx=s[0];b.tz=s[1]}}tx=b.tx;tz=b.tz;sp=1.8}
 const dx=tx-b.x,dz=tz-b.z,d=Math.hypot(dx,dz);/* a bunny covers its ground in the air and barely any while its feet are down: the same speed, taken as hops */
 b.go=0;if(sp>0&&d>.25){b.ph+=dt*(sp>3?14:9);const k=.35+1.02*Math.abs(Math.sin(b.ph));b.x+=dx/d*sp*k*dt;b.z+=dz/d*sp*k*dt;b.go=1;b.ang=Math.atan2(dx,dz)}else if(b.st==='wait'){b.ph=now*5;b.go=.45}
-pushOut(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10))})}
+bunRoom(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10))})}
 function updBee(dt){const b=bee;if(area!=='top'&&b.st!=='off'){b.st='off';b.t=rand(12,20)}/* it won't follow him underground or out to sea */
 if(b.st==='off'){b.g.visible=false;buzz(0);b.t-=dt;if(b.t>0||mode!=='play'||area!=='top'||isNight())return;
 const c=flowers.filter(f=>f.st==='idle'&&f.sp.r>=3&&!f.garden&&!inCaveXZ(f.x,f.z)&&Math.hypot(f.x-pl.x,f.z-pl.z)>6);if(!c.length){b.t=12;return}
@@ -5348,7 +5356,7 @@ placed.push({x,z,s});const g=new T.Group(),b=prop(g,mound,leaf[rnd()*3|0],0,.3,0
 for(let k=0;k<54;k++){const u=k*2.4+rnd()*.5,v=Math.sqrt((k+.5)/54)*.82,c=prop(g,sprig,m,Math.cos(u)*v,.3+Math.sqrt(Math.max(0,.67*.67-v*v*.62))*.66-.02,Math.sin(u)*v);c.rotation.set(Math.sin(u)*v*.5,0,-Math.cos(u)*v*.5);c.scale.y=.7+rnd()*.6}
 g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);bushes.add(g);cols.push({x,z,r:.55*s})}
 scene.add(bushes);weld(bushes);
-[[-4,-5,.9],[5,-3,.6],[-6,4,.7],[1,6,1.1]].forEach(([dx,dz,s])=>{const x=MOOR.x+dx,z=MOOR.z+dz,m=prop(scene,rough,grey[rnd()*3|0],x,s*.35,z);m.scale.set(s,s*.65,s*.85);m.rotation.set(rnd(),rnd()*6,rnd()*.4);shad(m,true);ao(scene,x,z,s*1.4,s*1.3,.4);cols.push({x,z,r:s*.8})})}
+[[-4,-5,.9],[5,-3,.6],[-6,4,.7],[1,6,1.1]].forEach(([dx,dz,s])=>{const{x,z}=roomAt(MOOR.x+dx,MOOR.z+dz,s+.35,[...cols,...HAB.filter(h=>h.sp.id==='heather').map(h=>({x:h.x,z:h.z,r:.3}))]),m=prop(scene,rough,grey[rnd()*3|0],x,s*.35,z);m.scale.set(s,s*.65,s*.85);m.rotation.set(rnd(),rnd()*6,rnd()*.4);shad(m,true);ao(scene,x,z,s*1.4,s*1.3,.4);cols.push({x,z,r:s*.8})})}
 /* rock pools along the shore beyond Oak Wood: splash in them, and sea thrift grows between */
 {const rocks=new T.Group(),water=Ph(0x5fb8bc,{shininess:120,specular:0xbbddee,transparent:true,opacity:.85}),deep=L(0x3f7f8c);
 [[256,3.3,1.4],[263,3.7,1.1],[271,3.4,1.6],[279,3.7,1.2],[286,3.3,1.4]].forEach(([deg,out,r])=>{const p=shoreAt(deg,out),y=-.9;
@@ -9723,7 +9731,7 @@ perFrame.push(dt=>{const b=lop;if(inCut||bobbing){b.g.visible=false;b.go=0;retur
   else if(mode==='play'&&Math.hypot(b.x-pl.x,b.z-pl.z)<4)face=Math.atan2(b.x-pl.x,b.z-pl.z);/* he turns his back */}
  const dx=tx-b.x,dz=tz-b.z,d=Math.hypot(dx,dz);b.go=0;
  if(sp>0&&d>.3){b.ph+=dt*(sp>5?15:11);const k=.35+1.02*Math.abs(Math.sin(b.ph)),mv=Math.min(d,sp*k*dt);b.x+=dx/d*mv;b.z+=dz/d*mv;b.go=sp>6?1.2:1;b.ang=Math.atan2(dx,dz)}else if(face!==null)b.ang=face;
- pushOut(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10))});
+ bunRoom(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10))});
 async function lopTalk(){sfx.hmph();
  if(season==='winter')return narrate(S.q.lop?'He has tucked his paws right under him. He is not walking on THAT. Ask him again in spring.':'The grumpy rabbit sits with his back to the snow. He is not speaking to it, or to you.');
  const on=!!S.q.lop,i=await ask('',on?'The grumpy rabbit glares up at you. His ears are dusty from all that running.':'The grumpy rabbit looks at you sideways. Thump.',on?['Keep coming','Stay here']:['Come along, then','Leave him be']);
@@ -10039,6 +10047,8 @@ perFrame.push(()=>{const b=S.q.bday;
 /* leaving summer readies the next birthday */
 if(mode==='play'&&season!=='summer'&&b&&(b.held||b.told)){b.held=0;b.told=0;delete b.day}
 const on=!!WG||(mode!=='title'&&bdayOn());bdayG.visible=on&&area==='top';bdayCol.off=!on;
+/* wild flowers do not come up through the party */
+if(bdayG.visible)flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&f.st!=='fade'&&Math.hypot(f.x-BDAY_A.x,f.z-BDAY_A.z)<2.6){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
 if(bdayG.visible)balloons.forEach(q=>{q.g.position.y=q.y+Math.sin(now*1.4+q.i*2)*.08;q.g.rotation.z=Math.sin(now*.9+q.i)*.08})});
 
 /* New Game+ journal (the order is part of the save code: only ever add to the end) */

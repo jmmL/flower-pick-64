@@ -55,6 +55,10 @@ const rockM=L(0xffffff,{map:rockT}),capM=L(0x7fa556);
 const r=M(g,rockM);r.position.set(ROCK.x,ROCK.top/2,ROCK.z);r.rotation.y=.3;shad(r,true);scene.add(r);ao(scene,ROCK.x,ROCK.z,ROCK.r*1.6,ROCK.r*1.6,.5);const cp=M(new T.CircleGeometry(ROCK.r-.02,20),capM);cp.rotation.x=-Math.PI/2;cp.position.set(ROCK.x,ROCK.top+.01,ROCK.z);cp.receiveShadow=true;scene.add(cp)}
 
 const cols=[];
+/* The one way to set something down without it cutting into what is already there: the nearest spot to (x,z)
+   with r to spare around every solid thing (and anything else passed in). Draws no lots, so the rest of the
+   island is laid out as before. */
+function roomAt(x,z,r,others=cols){for(let n=0;n<300;n++){const a=n*2.4,d=.2*Math.sqrt(n),px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;if(!others.some(o=>Math.hypot(o.x-px,o.z-pz)<o.r+r))return{x:px,z:pz}}return{x,z}}
 const trunkG=new T.CylinderGeometry(.22,.34,1.7,10);trunkG.translate(0,.85,0);
 const trunkM=L(0xffffff,{map:barkT}),leafM=[0x6f9a4c,0x7ea957,0x8fb35f].map(c=>L(c,{vertexColors:true})),cedM=L(0x5c8a55,{vertexColors:true}),snowM=L(0xfbf8f2),boughSnowM=L(0xfbf8f2,{vertexColors:true});
 /* Foliage carries its own shading in vertex colours (dark where one layer tucks under another), so it reads even without sun. */
@@ -84,12 +88,12 @@ const bushG=crown([[0,0,0,.72],[.5,-.08,.18,.46],[-.46,-.1,.22,.48],[0,-.06,-.52
 const leafy=o=>{o.receiveShadow=true;return o};
 const TREES=[];
 function tree(x,z,s){const g=new T.Group();g.add(leafy(M(trunkG,trunkM)));
-if(rnd()<.4){g.add(leafy(M(cedG,cedM)));g.add(leafy(wi(M(capG,boughSnowM))))}
+const fir_=rnd()<.4;if(fir_){g.add(leafy(M(cedG,cedM)));g.add(leafy(wi(M(capG,boughSnowM))))}
 else{const mat=leafM[rnd()*3|0],clumps=[[0,2.55,0,1.32]];for(let k=0;k<2;k++){rnd();const t=rnd()*6,y=2.15+rnd()*.8;clumps.push([Math.cos(t)*1.05,y,Math.sin(t)*1.05,.85])}
 const t=Math.atan2(clumps[1][2]+clumps[2][2],clumps[1][0]+clumps[2][0])+Math.PI;
 clumps.push([Math.cos(t)*.95,2.3,Math.sin(t)*.95,.82],[Math.cos(t+2)*.5,3.35,Math.sin(t+2)*.5,.82],[Math.cos(t-1.6)*.6,3.1,Math.sin(t-1.6)*.6,.75]);
 g.add(leafy(M(crown(clumps),mat)))}
-g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,x,z,1.7*s);scene.add(g);cols.push({x,z,r:.75*s});TREES.push({x,z,g,s})}
+g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,x,z,1.7*s);scene.add(g);cols.push({x,z,r:.75*s});TREES.push({x,z,g,s,fir:fir_})}
 /* what the woods must keep clear of */
 const KEEP=[[29,-19,7],[39,25,8],[13,23,11],[-25,17,11],[-23,-3,12],[18,-1,9],[7,-28,8],[-11,-30,10],[-32,35,7],[13,18,3],[10,-20,3],[-28,9,3],[33,22,3],[28,25,11]];
 const nearSeg=(x,z,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-ax-dx*t,z-az-dz*t)};

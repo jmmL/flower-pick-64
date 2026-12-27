@@ -100,7 +100,7 @@ perFrame.push(dt=>{const b=lop;if(inCut||bobbing){b.g.visible=false;b.go=0;retur
   else if(mode==='play'&&Math.hypot(b.x-pl.x,b.z-pl.z)<4)face=Math.atan2(b.x-pl.x,b.z-pl.z);/* he turns his back */}
  const dx=tx-b.x,dz=tz-b.z,d=Math.hypot(dx,dz);b.go=0;
  if(sp>0&&d>.3){b.ph+=dt*(sp>5?15:11);const k=.35+1.02*Math.abs(Math.sin(b.ph)),mv=Math.min(d,sp*k*dt);b.x+=dx/d*mv;b.z+=dz/d*mv;b.go=sp>6?1.2:1;b.ang=Math.atan2(dx,dz)}else if(face!==null)b.ang=face;
- pushOut(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10))});
+ bunRoom(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10))});
 async function lopTalk(){sfx.hmph();
  if(season==='winter')return narrate(S.q.lop?'He has tucked his paws right under him. He is not walking on THAT. Ask him again in spring.':'The grumpy rabbit sits with his back to the snow. He is not speaking to it, or to you.');
  const on=!!S.q.lop,i=await ask('',on?'The grumpy rabbit glares up at you. His ears are dusty from all that running.':'The grumpy rabbit looks at you sideways. Thump.',on?['Keep coming','Stay here']:['Come along, then','Leave him be']);
