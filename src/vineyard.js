@@ -166,6 +166,6 @@ if(wineTime()){const wait=5-(S.day-(s.d||-9));
 const done=q4().sue&&q4().sue.done;
 if(season==='summer'&&years()>1&&Math.random()<.5){await tell(years()<FULL?'Those vines creep a bit further every summer. I\u2019ve been watching. With one eye.':'Vines all the way round! Except the door. A panda needs a door.');return}
 await tell(pickOne(season==='summer'?['Look at those grapes! Give them until they\u2019ve had a summer, and they\u2019ll be something in a glass.','I am not asleep. I am guarding the amphora with my eyes closed.','Help yourself to the grapes. I hear the duck is fond of them.']
- :season==='autumn'?['Red leaves, red scarf. I match.','The grapes are all in. Now we wait.',done?'"Being loved is hard on the fur," says Sue. "Worth it."':'This hammock is very kind to loose arms.']
+ :season==='autumn'?['Red leaves, red dress. I match.','The grapes are all in. Now we wait.',done?'"Being loved is hard on the fur," says Sue. "Worth it."':'This hammock is very kind to loose arms.']
  :[s.v?'Little green leaves! Summer is on its way.':'Come summer, I\u2019d like something growing round my pot.','Swing me gently. My stuffing shifts.']))};
 spot({x:0,z:0,r:2.1,label:'Sue',on:function(){const b=beds[bed];this.x=b.x;this.z=b.z;return area==='top'&&lounging()},act:talk})}
