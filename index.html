@@ -9523,7 +9523,7 @@ const lopShun=()=>{const l=[buns[0],buns[1]];if(season==='spring')l.push(RAB);re
 const lopClear=(x,z,r)=>{for(const o of lopShun()){const dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz)||.01;if(d<r){x=o.x+dx/d*r;z=o.z+dz/d*r}}return{x,z}};
 const lopAlong=()=>!!S.q.lop&&season!=='winter';
 Object.assign(lop,{idle:0,lap:0,lapT:6,dash:0});
-perFrame.push(dt=>{const b=lop;if(inCut){b.g.visible=false;b.go=0;return}if(mode==='look')return;b.g.visible=true;if(area!=='top'){b.go=0;return}
+perFrame.push(dt=>{const b=lop;if(inCut||bobbing){b.g.visible=false;b.go=0;return}if(mode==='look')return;b.g.visible=true;if(area!=='top'){b.go=0;return}
  let tx=b.x,tz=b.z,sp=0,face=null;b.t-=dt;
  if(lopAlong()&&mode!=='title'){const dp=Math.hypot(b.x-pl.x,b.z-pl.z),still=Math.hypot(pl.vx,pl.vz)<.5;b.idle=still&&mode==='play'?b.idle+dt:0;
   /* left far behind, after a burrow or a swim: he turns up just behind you */
