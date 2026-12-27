@@ -38,8 +38,8 @@ SP.forEach(buildFlora);
 
 const stemM=L(0x4e7f3c,{vertexColors:true,side:T.DoubleSide});
 let flowers=[];
-function mkFlower(sp,x,z,o={}){const g=new T.Group(),hd=new T.Group();g.add(M(sp.sg,stemM));
-hd.add(M(sp.hg,sp.pm));hd.position.y=sp.hy;hd.rotation.x=sp.tilt;g.add(hd);
+function mkFlower(sp,x,z,o={}){const g=new T.Group(),hd=new T.Group();g.add(batch(M(sp.sg,stemM)));
+hd.add(batch(M(sp.hg,sp.pm)));hd.position.y=sp.hy;hd.rotation.x=sp.tilt;g.add(hd);
 const y=o.y!=null?o.y:groundAt(x,z,99),sc=sp.sea?2:sp.r>=3?1.7:1.5;g.position.set(x,y,z);g.scale.setScalar(.001);g.rotation.y=sp.face?CYAW+rand(-.4,.4):rand(0,6);shad(g);ao(g,0,0,.36,.36,.5);scene.add(g);
 const f={sp,g,hd,x,z,y,st:'grow',t:-(o.delay||0),ph:Math.random()*9,sc,bloom:o.bloom!=null?o.bloom:rand(.15,1),perfect:Math.random()<(sp.r>=3?.25:.12),size:+(sp.cm*rand(.8,1.25)).toFixed(1),hab:o.hab||null,garden:o.garden||null};flowers.push(f);return f}
 function grade(f){return f.bloom<.6?'C':f.perfect&&f.bloom>=1?'S':f.size>=f.sp.cm*1.1?'A':'B'}

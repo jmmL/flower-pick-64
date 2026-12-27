@@ -7,8 +7,10 @@ const T=THREE;
 const PV='gl_Position = projectionMatrix * mvPosition;',BEND=T.ShaderChunk.project_vertex.includes(PV)?.0026:0;
 if(BEND)T.ShaderChunk.project_vertex=T.ShaderChunk.project_vertex.replace(PV,'#ifndef NO_BEND\nif(projectionMatrix[3][3]<.5) mvPosition.y -= '+BEND+' * mvPosition.z * mvPosition.z;\n#endif\n'+PV);
 const aoT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(0,0,0,1)');r.addColorStop(.45,'rgba(0,0,0,.7)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+/* meshes to be drawn together with others of their shape: see batch.js */
+const BATCH=[],BATCHING={on:true}/* off, everything draws itself again: to compare */,batch=(m,o)=>{BATCH.push(Object.assign({m},o));return m};
 const aoG=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),aoMs={};
-function ao(par,x,z,rx,rz,op=.42){const k=op.toFixed(2),m=new T.Mesh(aoG,aoMs[k]||(aoMs[k]=new T.MeshBasicMaterial({color:0x1c2414,map:aoT,transparent:true,opacity:op,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})));m.userData.ao=1;m.renderOrder=1;m.position.set(x,.03,z);m.scale.set(rx*2,1,(rz||rx)*2);par.add(m);return m}
+function ao(par,x,z,rx,rz,op=.42){const k=op.toFixed(2),m=new T.Mesh(aoG,aoMs[k]||(aoMs[k]=new T.MeshBasicMaterial({color:0x1c2414,map:aoT,transparent:true,opacity:op,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})));m.userData.ao=1;m.renderOrder=1;m.position.set(x,.03,z);m.scale.set(rx*2,1,(rz||rx)*2);par.add(m);return batch(m)}
 const CYAW=-1.72,CYc=Math.cos(CYAW),CYs=Math.sin(CYAW),rv=(x,z)=>({x:x*CYc+z*CYs,z:-x*CYs+z*CYc}),rvA=(cx,cz,x,z)=>{const r=rv(x,z);return{x:cx+r.x,z:cz+r.z}};
 const noBend=m=>{m.defines=Object.assign(m.defines||{},{NO_BEND:''});return m};
 const MOBILE=matchMedia('(pointer:coarse)').matches;

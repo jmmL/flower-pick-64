@@ -28,17 +28,19 @@ wi(prop(g,new T.ExtrudeGeometry(arc(1.9,2.06),{depth:.03,bevelEnabled:false}).ro
 const am=(a0+a1)/2;box(1.2,.09,.11,dark,Math.cos(am)*1.28,.3,-Math.sin(am)*1.28).rotation.y=am;
 for(const a of[a0+.12,a1-.12])prop(g,new T.CylinderGeometry(.06,.06,.42,8),dark,Math.cos(a)*1.87,.21,-Math.sin(a)*1.87)}
 /* winter lights: along both eaves, up the gables and round the table */
-const BC=[0xff6b5a,0xffd36a,0x7fd38a,0x8ab8ff],bg=Sph(.06,8,6),halos=BC.map(c=>new T.SpriteMaterial({map:glowT,color:c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.3}));wellHaloM.push(...halos);
-let n=0;const bulb=(x,y,z)=>{const i=n++%4,b=M(bg,B(BC[i]));b.position.set(x,y,z);b.userData.c=BC[i];lit.add(b);wellBulbs.push(b);const h=new T.Sprite(halos[i]);h.scale.setScalar(.4);h.position.set(x,y,z);lit.add(h)};
+const BC=[0xff6b5a,0xffd36a,0x7fd38a,0x8ab8ff],bg=Sph(.06,8,6),haloAt=BC.map(()=>[]),halos=BC.map(c=>new T.PointsMaterial({map:glowT,color:c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.3}));wellHaloM.push(...halos);
+let n=0;const bulb=(x,y,z)=>{const i=n++%4,b=M(bg,B(BC[i]));b.position.set(x,y,z);b.userData.c=BC[i];lit.add(batch(b,{tint:1}));wellBulbs.push(b);haloAt[i].push(x,y,z)};
 for(const s of[-1,1])for(let i=0;i<=8;i++)bulb(lerp(-1.14,1.14,i/8),2.48-Math.sin(i/8*Math.PI*4)**2*.06,s*1.07);
 for(const x of[-1.17,1.17])for(const s of[-1,1])for(const t of[.35,.68,1])bulb(x,2.52+rise*t,s*run*(1-t));
 for(let i=0;i<20;i++){const a=i/20*Math.PI*2;bulb(Math.cos(a)*(TR+.04),Y+.02,Math.sin(a)*(TR+.04))}
+/* a glow round every bulb, all of one colour drawn together */
+halos.forEach((m,i)=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(haloAt[i],3));lit.add(new T.Points(geo,m))});
 /* the picnic, only laid while they are sitting at it */
 const spread=picnicSpread();spread.position.y=Y+TH;wellFood.add(spread);
 wellFood.visible=false;
 g.add(wi(lit),wellFood);solid(g,WELL.x,WELL.z,2.3,scene);g.rotation.y=WELL_TURN;weld(g,[lit,wellFood]);
 cols.push({x:WELL.x,z:WELL.z,r:1.45});for(let k=0;k<4;k++)for(const d of[-.4,0,.4]){const a=k*Math.PI/2+d+WELL_TURN;cols.push({x:WELL.x+Math.cos(a)*1.87,z:WELL.z-Math.sin(a)*1.87,r:.22})}}
-perFrame.push(()=>{if(!winter()||area!=='top')return;const tw=Math.floor(now*2);wellBulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%5?b.userData.c:0xfff6e6));wellHaloM.forEach((m,i)=>m.opacity=.18+nf*(.4+.1*Math.sin(now*2.4+i*1.6)))});
+perFrame.push(()=>{if(!winter()||area!=='top')return;const tw=Math.floor(now*2);wellBulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%5?b.userData.c:0xfff6e6));const size=.4/Math.tan(cam.fov*Math.PI/360);/* as wide on screen as a .4 sprite */wellHaloM.forEach((m,i)=>m.size=size);wellHaloM.forEach((m,i)=>m.opacity=.18+nf*(.4+.1*Math.sin(now*2.4+i*1.6)))});
 
 /* --- picnics: while Gus has fruit about him, the children ask him to share it at the well --- */
 const picnicFood=()=>{if(HERO!==GUS&&!S.ng)return null;const{apples:a,berries:b}=stock();return a||b?(a>=b?'apples':'berries'):null};

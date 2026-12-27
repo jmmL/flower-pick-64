@@ -31,7 +31,7 @@ g.position.set(x,0,z);shad(g);ao(g,0,0,.9,.9,.4);occ(g,x,z,1.4);scene.add(g);wel
 /* the evergreen with its old lights, bottom left */
 const bulbs=[],BC=[0xff6b5a,0xffd36a,0x7fd38a,0x8ab8ff],DEAD=0x6e6a66;
 {const g=new T.Group(),x=x0+2.4,z=z0+2.6;g.add(leafy(M(trunkG,trunkM)));g.add(leafy(M(cedG,cedM)));g.add(leafy(wi(M(capG,boughSnowM))));
-const bg=Sph(.1,8,6);for(let i=0;i<34;i++){const t=i/34,y=1.15+t*2.9,a=t*19,r=1.5*(1-t)+.28;if(i%11===7)continue;const m=M(bg,B(DEAD));m.position.set(Math.cos(a)*r,y-(i%3)*.09,Math.sin(a)*r);g.add(m);bulbs.push(m)}
+const bg=Sph(.1,8,6);for(let i=0;i<34;i++){const t=i/34,y=1.15+t*2.9,a=t*19,r=1.5*(1-t)+.28;if(i%11===7)continue;const m=M(bg,B(DEAD));m.position.set(Math.cos(a)*r,y-(i%3)*.09,Math.sin(a)*r);g.add(m);bulbs.push(batch(m,{tint:1}))}
 g.position.set(x,0,z);g.scale.setScalar(.95);shad(g);ao(g,0,0,1.5,1.5,.45);/* never faded out of the way: its lights are the thing to see */weld(g,bulbs);scene.add(g);cols.push({x,z,r:.8})}
 /* Visit in your first winter and they work for one night. After that they are broken for good.
    S.q.lights: 1 promised, 2 shining, 3 broken. */
