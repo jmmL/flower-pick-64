@@ -222,6 +222,8 @@ const SCENES = [
   ['summer goldfish', `${at('summer')}S.q.fish=0;`, 'fishMoment()'],
   ['summer black cat', `${at('summer', .85)}S.q.cat=0;`, 'catMoment()'],
   ['autumn apple bobbing', `${at('autumn')}`, "SPOTS.find(s=>s.label==='Bob').act()"],
+  ['winter stargazing', `${at('winter', .85)}`, "SPOTS.find(s=>s.label==='Stars').act()"],
+  ['spring torch walk', `${at('spring', .8)}`, 'walkStart()'],
   ['summer hat stall', `${at('summer')}S.q.stall=0;`, 'stallMoment()'],
 ];
 
