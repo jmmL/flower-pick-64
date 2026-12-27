@@ -66,7 +66,7 @@ move(o){o.place();o.sq.live(now,2.3,Math.sin(now*.8)>.55)},
 lines:['The squirrel is counting seeds. Please do not interrupt.','It pats the soil, looks innocent, and pats the soil again.'],
 ask:'Somebody bushy-tailed is always after seeds. Which flower has the most?'});
 
-sitter('hedgehog','A hedgehog',2.4,1.5,-.95,{when:()=>planted('fox')>=1&&planted('violet')>=1&&mild()&&night(),
+sitter('hedgehog','A hedgehog',2.75,2.35,-.95,{when:()=>planted('fox')>=1&&planted('violet')>=1&&mild()&&night(),
 make(g){const b=hedgehogModel();b.scale.setScalar(1.15);g.add(b);this.b=b;blob(.45,0,0,g)},
 move(o){o.place();const s=1+Math.sin(now*3)*.015;o.b.scale.set(1.15*s,1.15,1.15*s);o.b.rotation.y=Math.sin(now*.45)*.5;o.b.position.z=Math.max(0,Math.sin(now*.9))*.08},
 lines:['Snuffle, snuffle. The hedgehog is very busy among the beds.','The hedgehog stops, sniffs your boot, and decides you will do.'],

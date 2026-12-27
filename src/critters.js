@@ -31,27 +31,48 @@ const throat=prop(g,Sph(.15,14,10),L(BELLY),0,.14,.15);throat.scale.set(1,.7,.7)
 const mouth=prop(g,Sph(.1,12,9),B(0x7a2a30),0,.255,.255);mouth.scale.set(1.25,.14,.4);
 return{g,throat,mouth}}})();
 
-/* A hedgehog about .8 long, stood on y=0 and facing +z: a soft brown skin under a coat of spines, each dark
-   at the root and pale at the tip, lying back from the face. */
-const hedgehogModel=()=>{const{ball,limb,ss}=clay,FACE=0xe0bc90,FUR=0x9a7456,V=(x,y,z)=>new T.Vector3(x,y,z),g=new T.Group();
-const P=[ball([0,.24,-.06],[.28,.22,.35],0x6a5040),ball([0,.17,.02],[.25,.13,.3],FUR,{k:.05}),ball([0,.2,.23],[.165,.15,.16],FACE,{k:.07}),limb([0,.19,.3],[0,.165,.49],.098,.033,FACE,{k:.05})];
-for(const s of[-1,1]){P.push(ball([s*.125,.335,.24],[.052,.056,.025],FUR,{k:.015}),ball([s*.09,.15,.29],[.07,.06,.07],FACE,{k:.04}));
-for(const[x,z]of[[.15,.19],[.18,-.2]]){P.push(limb([s*x,.14,z-.02],[s*(x+.01),.04,z+.01],.055,.035,0x8a6448,{k:.03}),ball([s*(x+.01),.03,z+.035],[.052,.03,.06],0xd0a078,{k:.015}));
-for(const t of[-.03,0,.03])P.push(limb([s*(x+.01)+t*.7,.022,z+.07],[s*(x+.01)+t*1.25,.014,z+.11],.016,.01,0xd0a078,{k:.008}))}}
-const mask=new T.Color(0x8a6448),inner=new T.Color(0xd89088);
-prop(g,clay.mesh(P,{cell:.014,paint:(c,x,y,z,nx,ny,nz)=>{const ax=Math.abs(x);
-/* a darker patch round each eye, running back to the ear, and pink inside the ears */
-c.lerp(mask,ss(1.2,.7,Math.hypot((ax-.09)/.06,(y-.245)/.045,(z-.33)/.09)));
-c.lerp(inner,ss(1,.6,Math.hypot((ax-.125)/.035,(y-.335)/.038))*ss(.1,.6,nz)*ss(.2,.23,z))}}),clay.skin,0,0,0);
-for(const s of[-1,1]){prop(g,Sph(.032,12,10),eyeM,s*.082,.247,.372);prop(g,Sph(.01,6,5),B(0xffffff),s*.076,.26,.401)}
-prop(g,Sph(.038,12,10),Ph(0x2a1a14,{shininess:110,specular:0x888888}),0,.174,.522);
-prop(g,new T.TubeGeometry(new T.CatmullRomCurve3([V(-.05,.12,.4),V(0,.128,.455),V(.05,.12,.4)]),10,.006,4,false),B(0x5a3428),0,0,0);
-/* the coat */
-const spine=new T.ConeGeometry(.022,.15,5,3).translate(0,.055,0),sp=spine.attributes.position,shade_=[[0x4a3428,0x8b6b4c,0xf4e2c0],[0x3a281e,0x6a5040,0xc8a878],[0x5a4030,0xa8845f,0xfbf0d8]].map(cs=>{const a=[];
-for(let i=0;i<sp.count;i++){const t=clamp((sp.getY(i)+.02)/.15,0,1),c=new T.Color(cs[t<.3?0:t<.7?1:2]);a.push(c.r,c.g,c.b)}return new T.Float32BufferAttribute(a,3)});
-const up=V(0,1,0),list=[],m=new T.Matrix4(),q=new T.Quaternion(),N=520;
-for(let i=0;i<N;i++){const y=1-i/N*1.25,r=Math.sqrt(Math.max(0,1-y*y)),a=i*2.39996,d=V(Math.cos(a)*r,y,Math.sin(a)*r);if(d.z>.66||d.z>.28&&d.y<.6||d.y<-.2)continue;
-const p=V(d.x*.265,.24+d.y*.205,-.06+d.z*.335),n=V(d.x,Math.max(d.y,.05),d.z-1.05).normalize(),k=.82+.3*((i*7)%5)/5,c=spine.clone();c.setAttribute('color',shade_[i%3]);
-list.push(c.applyMatrix4(m.compose(p,q.setFromUnitVectors(up,n),V(1,k,1))))}
-prop(g,merge(list),L(0xffffff,{vertexColors:true,opacity:.5}),0,0,0);
-return g};
+/* ----- quills: a hedgehog's coat, for the small one and for the two with the campervan -----
+   Spines have the same trouble as hair in a game. Hundreds of thin ones, each with a light side and a dark side
+   and a line round it, turn to speckle on a phone. So this borrows from the way hair is made:
+   - fewer, thicker spines, in rows that overlap like roof tiles, combed back from the face;
+   - every spine takes its light from the smooth body underneath (own is how much of its own shape shows), so the
+     coat has one clean lit side and one shaded side;
+   - each is dark for most of its length with a pale tip, so a row stands out against the row behind it.
+   The coat grows on an oval: c centre, r radii, pole the way to the middle of the face. Rows are rings round the
+   pole, `from` to `to` radians away from it, on every side where keep(direction) is true, counting out from the
+   middle of the back. bow tips the rings as they go, so that the last of them, where the points crowd together, is
+   tucked down out of sight. w and len are a spine's width and length, lift how far it stands up off the body. */
+const quills=o=>{o=Object.assign({pole:[0,0,1],from:1,to:3,rows:10,bow:0,w:.05,len:.16,lift:.5,own:.25,tip:.6,keep:()=>true,cols:[0x7a5238,0x4a3022,0xf8e6bc]},o);
+const V=(x,y,z)=>new T.Vector3(x,y,z),ex=V(1,0,0),tip0=Math.atan2(o.pole[1],o.pole[2]),[root,dark,tip]=o.cols.map(c=>new T.Color(c)),pos=[],nor=[],col=[],idx=[];
+const dir=(th,ph)=>{const a=tip0+o.bow*clamp((th-o.from)/(o.to-o.from),0,1),y=Math.sin(th)*Math.cos(ph),z=Math.cos(th);return V(Math.sin(th)*Math.sin(ph),y*Math.cos(a)+z*Math.sin(a),z*Math.cos(a)-y*Math.sin(a))};
+const on=(th,ph)=>{const d=dir(th,ph);return V(o.c[0]+d.x*o.r[0],o.c[1]+d.y*o.r[1],o.c[2]+d.z*o.r[2])};
+/* how far round each side a row runs */
+const reach=th=>{for(let a=Math.PI;a>0;a-=.03)if(o.keep(dir(th,a)))return a;return 0};
+const spine=(th,ph,k,tone)=>{const d=dir(th,ph),p=on(th,ph),n=V(d.x/o.r[0],d.y/o.r[1],d.z/o.r[2]).normalize(),back=on(th+.02,ph).sub(on(th-.02,ph)).normalize(),side=V().crossVectors(back,n).normalize(),
+ along=back.clone().addScaledVector(n,o.lift).normalize(),flat=V().crossVectors(side,along).normalize(),base=pos.length/3,len=o.len*k,w=o.w*k;
+/* rings from the root to the point: [how far along, how wide, colour]. The two close together make the pale tip crisp */
+[[0,.75,root],[.32,1,dark],[o.tip,.8,dark],[o.tip+.07,.68,tip],[1,0,tip]].forEach(([t,wide,c],i)=>{
+ /* a little curve, so the points lie back */
+ const q=p.clone().addScaledVector(n,-.02-len*o.lift*.22*t*t).addScaledVector(along,len*t).addScaledVector(back,len*.12*t*t);
+ for(let j=0;j<(i<4?4:1);j++){const a=j*Math.PI/2,x=Math.cos(a),y=Math.sin(a),v=q.clone().addScaledVector(side,x*wide*w).addScaledVector(flat,y*wide*w*.5),m=n.clone().addScaledVector(side,x*o.own).addScaledVector(flat,y*o.own).normalize();
+  pos.push(v.x,v.y,v.z);nor.push(m.x,m.y,m.z);const s=i<3?tone:1;col.push(c.r*s,c.g*s,c.b*s)}});
+for(let j=0;j<4;j++){const e=(j+1)%4;for(let i=0;i<12;i+=4)idx.push(base+i+j,base+i+4+j,base+i+e,base+i+e,base+i+4+j,base+i+4+e);idx.push(base+12+j,base+16,base+12+e)}};
+for(let i=0;i<o.rows;i++){const th=lerp(o.from,o.to,i/(o.rows-1)),max=reach(th),round=Math.sin(th)*(o.r[0]+o.r[1])/2,n=Math.max(1,Math.round(2*max*round/(o.w*1.5)));
+ for(let j=0;j<n;j++){const u=(j+(i%2?.75:.25))/n*2-1,h=Math.sin(i*12.9+j*78.2)*43758.5,luck=h-Math.floor(h);if(o.keep(dir(th,u*max)))spine(th+(luck-.5)*.06,u*max,(i?.9:.75)+luck*.24,.88+luck*.24)}}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);return g};
+
+/* A hedgehog about .8 long, stood on y=0 and facing +z: a round back under a coat of quills, a pale face, and
+   ears that sit just in front of the first row. */
+const hedgehogModel=()=>{const{ball,limb,ss}=clay,FACE=0xf0cfa0,FUR=0xa87c56,PAW=0xd8a47c,V=(x,y,z)=>new T.Vector3(x,y,z),g=new T.Group();
+const P=[ball([0,.265,-.08],[.285,.235,.335],0x5a4030),ball([0,.17,-.02],[.27,.13,.32],FUR,{k:.05}),ball([0,.235,.2],[.19,.175,.16],FACE,{k:.06}),limb([0,.2,.28],[0,.175,.45],.1,.04,FACE,{k:.06})];
+for(const s of[-1,1]){P.push(ball([s*.155,.375,.215],[.062,.066,.03],FUR,{k:.012}),ball([s*.1,.165,.28],[.08,.07,.08],FACE,{k:.05}));
+for(const[x,z]of[[.15,.17],[.17,-.22]]){P.push(limb([s*x,.14,z-.02],[s*(x+.012),.045,z+.015],.062,.044,PAW,{k:.03}),ball([s*(x+.012),.032,z+.04],[.056,.034,.066],PAW,{k:.015}));
+for(const t of[-.034,0,.034])P.push(limb([s*(x+.012)+t*.8,.024,z+.08],[s*(x+.012)+t*1.2,.018,z+.108],.02,.014,PAW,{k:.008}))}}
+const inner=new T.Color(0xe89a90),blush=new T.Color(0xee9c80);
+prop(g,clay.mesh(P,{cell:.015,paint:(c,x,y,z,nx,ny,nz)=>{c.lerp(inner,ss(1,.6,Math.hypot((Math.abs(x)-.155)/.042,(y-.375)/.045))*ss(.1,.6,nz)*ss(.2,.23,z));
+ c.lerp(blush,.75*ss(1,.6,Math.hypot((Math.abs(x)-.13)/.044,(y-.195)/.034))*ss(.2,.25,z))}}),clay.skin,0,0,0);
+for(const s of[-1,1]){prop(g,Sph(.034,14,10),eyeM,s*.092,.265,.335);prop(g,Sph(.011,6,5),B(0xffffff),s*.086,.281,.363)}
+prop(g,Sph(.045,14,10),L(0x2a1a14),0,.19,.49);
+prop(g,new T.TubeGeometry(new T.CatmullRomCurve3([V(-.055,.128,.385),V(0,.128,.43),V(.055,.128,.385)]),10,.007,4,false),B(0x5a3428),0,0,0);
+prop(g,quills({c:[0,.27,-.08],r:[.285,.24,.34],pole:[0,-.32,1],from:1.02,to:2.75,rows:10,bow:.95,keep:d=>d.y>-.3}),clay.skin,0,0,0);
+weld(g);return g};
