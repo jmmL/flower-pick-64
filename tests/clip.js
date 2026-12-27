@@ -11,6 +11,7 @@ const root = path.join(__dirname, '..');
 const { STORIES } = require('./shot.js');
 const known = path.join(__dirname, 'clip-known.json');
 const DEEP = .08;   // how far one model may sink into another before it counts, in game units (Gus is about 1.5 tall)
+const BRUSH = .25; // ...and how far if one of the two is an animal wandering about
 
 // Which source file and line made each thing: the build just joins the files, so line numbers map straight back.
 const parts = fs.readFileSync(path.join(root, 'build.sh'), 'utf8').match(/for f in ([\w\s-]+?); do/)[1].trim().split(/\s+/);
@@ -56,6 +57,9 @@ function inPage(DEEP, lines) {
   for (const list of ['typeof buns!=="undefined"?buns:[]', 'typeof birds!=="undefined"?birds:[]', 'SQUIRRELS', 'flies', 'typeof GUESTS!=="undefined"?GUESTS:[]'])
     try { t(list).forEach(a => name(a.g, `${list.match(/buns|birds|SQUIRRELS|flies|GUESTS/)[0].toLowerCase()} (moves)`, true)); } catch (e) {}
 
+  try { t('pigeonry.birds').forEach(a => name(a.g, 'a pigeon (moves)', true)); } catch (e) {}
+  try { name(t('catG'), 'the cat', true); } catch (e) {}
+
   const solid = m => m.isMesh && !m.isInstancedMesh && !m.userData.ao && !m.userData.litter &&
     [].concat(m.material).every(a => a.visible && !a.transparent && a.depthWrite && a.colorWrite);
   const boxOf = o => new T.Box3().setFromObject(o);
@@ -79,6 +83,8 @@ function inPage(DEEP, lines) {
   // are allowed to run into one another (leaves into leaves, a handle into a basket).
   const boxes = new Set([scene, ...['reefG', 'decor', 'autG', 'sprG', 'caveGrp'].map(n => { try { return t(n); } catch (e) { return null; } })]);
   const trees = new Set(); try { t('TREES').forEach(a => trees.add(a.g)); } catch (e) {}
+  // A group holding things known by name (a flock, the squirrels) is never one model, however close they stand.
+  for (const o of names.keys()) for (let p = o.parent; p; p = p.parent) if (!names.has(p)) boxes.add(p);
   let model = null;
   const push = (tris, known, file) => {
     if (!tris.length) return;
@@ -105,7 +111,7 @@ function inPage(DEEP, lines) {
     if (o !== scene) {
       const b = boxOf(o); if (b.isEmpty()) return;
       const wide = Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) > 9;
-      if (!wide) {
+      if (!wide && !(boxes.has(o) && !names.has(o))) {
         const meshes = []; (function get(m) { if (!m.visible) return; if (solid(m)) meshes.push(m); m.children.forEach(get); })(o);
         const tris = trisOf(meshes); if (!tris.length) return;
         const known = trees.has(o) ? 'a tree' : names.get(o);
@@ -294,6 +300,8 @@ const SCENES = [
   const bad = worst.filter(f => {
     const k = listed[f.key];
     // Things that wander land in different places each time the code changes, so only new pairs count for them.
+    // A wandering animal brushing past something for a moment is not a fault, and where it wanders changes with any edit.
+    if (!k && f.key.includes('(moves)') && f.deep <= BRUSH) return false;
     return !k || f.deep > k.deep + .05 || (!f.loose && f.places > k.places);
   });
   if (process.env.UPDATE) {

@@ -7,8 +7,8 @@
 const BODIES=[],body=(g,r,give,s,solid)=>BODIES.push({g,r,give,s,solid:solid||(()=>true),at:null});
 [GUS,MAG,ERI].forEach(A=>body(A.g,A.kind==='gus'?.48:.38,.5,()=>A===HERO?pl:NPCS().includes(A)&&A.st!=='inside'?A:null,()=>A===HERO?pl.pose!=='dive':(A.st!=='cut'||!!WG||WALKING())&&A.pose!=='picnic'));
 buns.forEach(b=>body(b.g,b.lop?.5:.45,b.lop?.7:1,()=>b,()=>b.st!=='cut'));
-SQUIRRELS.forEach(s=>body(s.g,.42,1.2,()=>s,()=>s.st!=='tree'));
-pigeonry.birds.forEach(q=>body(q.g,.3,2,()=>q,()=>q.st==='walk'));
+SQUIRRELS.forEach(s=>body(s.g,.62,1.2,()=>s,()=>s.st!=='tree'));
+pigeonry.birds.forEach(q=>body(q.g,.45,2,()=>q,()=>q.st==='walk'));
 body(duckG,.55,.8,()=>duck,()=>duck.st!=='eat');
 body(catG,.34,1,()=>cat,()=>!cat.scene);
 GUESTS.forEach(v=>{if(v.place)body(v.g,.45,0,()=>v.g.position,()=>v.k>=1)});
