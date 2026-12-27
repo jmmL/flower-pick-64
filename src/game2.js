@@ -67,7 +67,7 @@ function pickNook(b){const ok=NOOKS.filter(([x,z])=>clearOf(x,z,.5)&&!HAB.some(h
 function feedBunny(b){clover--;updHud();b.st='munch';b.t=1.8;b.ang=Math.atan2(pl.x-b.x,pl.z-b.z);sfx.munch();burst(b.x,1,b.z,0xff9ab0,6,{spd:.8,up:2,life:1});
 const n=pickNook(b);b.nook=n;if(!S.seen.bun){S.seen.bun=1;after(.5,()=>hint('The bunny wants you to follow it!',4))}}
 /* rabbits go round people and the fence of Gus's garden, not through them */
-function bunRoom(b){pushOut(b);for(const k of[pl,MAG,PART]){if(k!==pl&&!k.g.visible)continue;const dx=b.x-k.x,dz=b.z-k.z,d=Math.hypot(dx,dz);if(d<.95&&d>0){b.x=k.x+dx/d*.95;b.z=k.z+dz/d*.95}}
+function bunRoom(b){pushOut(b);for(const k of[GUS,MAG,ERI]){if(!k.g.visible)continue;const p=k.g.position,dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);if(d<1.15&&d>0){b.x=p.x+dx/d*1.15;b.z=p.z+dz/d*1.15}}
 const u=rv(1,0),w=rv(0,1),dx=b.x-GARDEN.x,dz=b.z-GARDEN.z,a=dx*u.x+dz*u.z,c=dx*w.x+dz*w.z,H=2.45;if(Math.abs(a)<H&&Math.abs(c)<H){const[ax,v]=Math.abs(a)>Math.abs(c)?[u,a]:[w,c],k=(v<0?-H:H)-v;b.x+=ax.x*k;b.z+=ax.z*k}}
 function updBuns(dt){buns.forEach(b=>{if(b.lop||b.st==='cut')return;/* the grumpy one goes his own way (pets.js) */b.t-=dt;const dp=Math.hypot(b.x-pl.x,b.z-pl.z);let sp=0,tx=b.x,tz=b.z;
 if(area!=='top'){b.g.visible=true}

@@ -207,7 +207,7 @@ if(near){s.sq.pose(s.low,s.d*7);s.g.rotation.y=Math.atan2(pl.x-s.x,pl.z-s.z);s.t
 else if(moving){const sp=(3.4/(f*f))*dt;s.x+=dx/d*sp;s.z+=dz/d*sp;s.d+=sp;s.sq.pose(s.low,s.d*7);s.b.rotation.z=Math.sin(s.d*3.5)*(f-1)*.16;s.g.rotation.y=Math.atan2(dx,dz);pushOut(s)}
 else if(autumn()&&s.t>0){s.sq.pose(s.low,0);s.st='bury';s.t=2.2;s.nut.visible=false}
 else{s.sq.pose(s.low,s.d*7);if(s.t<-2){s.t=6;if(!(Math.random()<.75&&startClimb(s)))[s.tx,s.tz]=oakSpot(s.jacket)}}}
-if(s.st!=='tree')s.g.position.set(s.x,groundAt(s.x,s.z,0),s.z)})});
+if(s.st!=='tree')pushOut(s),s.g.position.set(s.x,groundAt(s.x,s.z,0),s.z)})});
 const R=SQ[0],talk=spot({x:R.x,z:R.z,r:2,label:'Chat',on:()=>!!sqOut()&&area==='top',act:()=>tell(pickOne(season==='spring'?['"Good day! You have spotted me. Hardly anyone does, this early in the year."','"A long winter. Look how much room there is in my tunic."']:season==='summer'?['"Good day! You are admiring the tunic. Everyone does. It is my parade tunic."','"I am keeping trim for the summer. Mostly."']:['"Good day! You are admiring the tunic. Everyone does. It is my burying tunic."',`"I have buried ${q4().acorns+12} acorns this autumn. I remember where nearly three of them are."`,fat()>1.5?'"I am not fat. I am ready for winter. The buttons disagree."':'"Must eat. Must bury. Mostly eat."']))});
 perFrame.push(()=>{talk.x=R.x;talk.z=R.z});
 }
@@ -263,9 +263,11 @@ const hic=word('hic!','#e8c8ff');hic.position.y=1.15;g.add(hic);g.scale.setScala
 const col={x:0,z:0,r:.15,off:true};cols.push(col);birds.push({g,b,hd,neck,wings,hic,col,o:i*2.4,roam,house,x:0,z:0,y:0,ang:0,st:'walk',t:0,to:null,vx:0,vz:0})}
 for(let i=0;i<4;i++)pigeon(i,near);
 /* one more has found the firethorn under the cottage window, and stays beside it all winter */
-pigeon(4,()=>cot(rand(-3.8,-2.6),rand(1.68,1.9)),true);
+pigeon(4,()=>cot(rand(-3.8,-2.6),rand(2.35,2.55)),true);
 const settle=q=>{Object.assign(q,q.roam(),{y:0,st:'walk',t:rand(1,4),to:q.roam()});q.g.visible=!q.house||winter()};
 onSeason.push(()=>{birds.forEach(settle);berries.visible=drunk()});
+/* wild flowers do not come up where the flock pecks about */
+{const before=clearOf;clearOf=(x,z,pad)=>Math.hypot(x-P.x,z-P.z)>pad+2.4&&before(x,z,pad)}
 
 /* the wood pigeon's song: hoo HOOO hoo, hoo-hoo. Slurred when it has been at the berries. It goes through the
    game's sound effects, so the Sound setting applies to it as to everything else. */
@@ -275,7 +277,7 @@ g.gain.linearRampToValueAtTime(vol*v,t+L2*.25);g.gain.linearRampToValueAtTime(vo
 nz(t,L2,vol*v*.12,'bandpass',f*2,3,sfxBus,0);d+=L2+gap*k}}
 const clatter=()=>{if(!AC)return;for(let i=0;i<9;i++)nz(at(i*.075+Math.random()*.02),.045,.13*(1-i/12),'bandpass',1500+Math.random()*900,1.2,sfxBus,0)};
 let cooT=4;
-perFrame.push(dt=>{const boozy=drunk(),slow=winter()?.17:.28;let closest=99;
+perFrame.push(dt=>{const boozy=drunk(),slow=winter()?.17:.28;let closest=99;flock.visible=!bobbing;/* they would be under the bobber's feet */
 birds.forEach((q,i)=>{if(q.house&&!winter()){q.col.off=true;q.hic.visible=false;return}const pd=Math.hypot(pl.x-q.x,pl.z-q.z),phase=(now+q.o)%9;let flop=false,peck=false,flap=0,roll=0;
 if(!boozy&&q.st==='walk'&&area==='top'&&mode!=='title'&&pd<3.2){const dx=q.x-pl.x,dz=q.z-pl.z,l=Math.hypot(dx,dz)||1,a=Math.atan2(dz/l,dx/l)+rand(-.5,.5);q.st='fly';q.t=2.6;q.vx=Math.cos(a)*6;q.vz=Math.sin(a)*6;clatter()}
 if(q.st==='walk'){flop=boozy&&phase>(winter()?6.8:7.8);peck=phase<3.5&&!flop;const dx=q.to.x-q.x,dz=q.to.z-q.z,d=Math.hypot(dx,dz);
@@ -360,7 +362,7 @@ onSeason.push(s=>{spring.visible=s==='spring';summer.visible=s==='summer';late.v
 for(let k=0;k<4;k++){const c=prop(g,new T.TorusGeometry(.55,.028,5,16,Math.PI),cane,(k-1.5)*.4,.35,(k%2?.3:-.25));c.rotation.y=k*1.3}
 const bunches=[0,1,2].map(n=>{const bunch=new T.Group();for(let k=0;k<6;k++){const b=new T.Group();for(const[dx,dy,dz]of[[0,0,0],[.07,.02,0],[-.06,.03,.03],[.01,.09,0],[0,.02,.07],[.03,-.06,.03]])prop(b,dg,k%5?ripe:red,dx,dy,dz);
 const a=(n*6+k)*2.39,e=(k%3)/3+.15;b.position.set(Math.cos(a)*(1-e*.35),.3+e*.75,Math.sin(a)*(.7-e*.25));bunch.add(b)}g.add(bunch);return bunch});
-solid(g,x,z,1.3,autG);bunches.forEach(b=>weld(b));weld(g,bunches);let left=3,back=0;
+solid(g,x,z,1.3,autG);{const before=clearOf;clearOf=(a,b,pad)=>(season!=='autumn'||Math.hypot(a-x,b-z)>pad+1.2)&&before(a,b,pad)}bunches.forEach(b=>weld(b));weld(g,bunches);let left=3,back=0;
 perFrame.push(dt=>{if(back>0){back-=dt;if(back<=0){left=3;bunches.forEach(b=>b.visible=true)}}});
 spot({x,z,r:2,label:'Pick',on:()=>autumn()&&area==='top'&&left>0,act:()=>{left--;bunches[left].visible=false;if(!left)back=60;q4().berries++;save();sfx.ok();burst(x,.9,z,0x6a2050,10,{spd:1.5,up:2,life:.7});hint(`Blackberries: ${q4().berries}.${left?'':' Ouch, prickly!'}`,3)}})})}
 
@@ -403,6 +405,7 @@ const{apples:a,berries:b}=stock();if(a<need.a){await tell(`A crumble needs ${nee
 if(b<need.b){await tell(`Your ${a} summer apples are ready. Now you need ${need.b} blackberries from the brambles. You have ${b}.`);return}bake()}});
 perFrame.push(()=>{oven.label=crumbly()?'Bake':'Oven'});
 const stump=new T.Group();prop(stump,new T.CylinderGeometry(.42,.5,.6,12),trunkM,0,.3,0);const stumpOwl=mkOwl(),hoot=stumpOwl.g;hoot.position.set(0,.6,0);hoot.rotation.y=CYAW;stump.add(hoot);perFrame.push(dt=>{if(autumn()&&area==='top'&&Math.hypot(pl.x-H0.x,pl.z-H0.z)<30)stumpOwl.live(dt,hootSpeaking())});solid(stump,H0.x,H0.z,.7,autG);
+{const col={x:H0.x,z:H0.z,r:.5,off:true};cols.push(col);onSeason.push(()=>col.off=!autumn())}
 spot({x:H0.x,z:H0.z+1.1,r:1.7,label:'Hoot',on:here('autumn'),act:async()=>{const q=q4();sfx.hoot();if(!q.crumble){await say(!crumbly()?[[SPH,'Hoo. I have been thinking about pudding.'],[SPH,'Two kinds of fruit. One of them ripens in summer. I shall say no more.']]:stock().apples<need.a?[[SPH,'Hoo. It is crumble weather, and yet I see no apples about you.'],[SPH,'A proper crumble wants summer apples, picked from the tree by the barrel and put by. Bobbed ones go to mush.'],[SPH,'Come summer, gather two. You may turn the season from your journal. I can wait. Not happily.']]:[[SPH,'Hoo. You put summer apples by! Sensible. Now blackberries from the brambles, and the oven at the cottage door. Hoo.']]);endTalk();return}
 const how=q.crumble;q.crumble=0;q.crumbles++;const pay=(q.crumbles===1?40:15)+(how===2?10:0);S.coins+=pay;updHud();save(true);sfx.fanfare();confetti(H0.x,2,H0.z,30);
 await say([[SPH,'Is that... blackberry AND apple? With the crunchy bits?'],[SPH,how===2?'Hoo-HOO! Golden! First class. Highest marks. No wasps that I can detect.':how===1?'Hoo. A touch pale. I shall eat every bit regardless.':'Hoo. Somewhat... smoky. I shall call it caramelised.'],[SPH,`Take ${pay} coins for your trouble.`]]);endTalk()}})}

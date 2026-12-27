@@ -66,7 +66,7 @@ for(let i=0;i<10;i++){const p=shoreAt(i*36+17,3);hab('thrift',p.x,p.z,null,.5)}
 [[12,-36],[13.5,-38],[10.5,-38]].forEach(([x,z])=>hab('violet',x,z,null,.7));
 hab('edel',HILL.x,HILL.z);hab('saxi',ROCK.x,ROCK.z);hab('yule',ROCK.x+.2,ROCK.z-.2,()=>isNight());
 for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.5;hab('moon',POND.x+Math.cos(a)*(POND.r+.9),POND.z+Math.sin(a)*(POND.r+.9),()=>isNight())}
-hab('xrose',XT.x-1.7,XT.z-.6);hab('xrose',XT.x+1.8,XT.z-.4,null,.6);hab('lotus',POND.x,POND.z);
+hab('xrose',XT.x-2.3,XT.z-.6);hab('xrose',XT.x+2.4,XT.z-.4,null,.6);hab('lotus',POND.x,POND.z);
 [[2.2,6.8],[-6.8,-.8],[5.6,-6.4],[-2.6,-6.6]].forEach(([x,z])=>hab('crystal',CAVE.x+x,CAVE.z+z,null,.8));
 hab('deepglow',LEDGE.x,LEDGE.z,null,1,{y:LEDGE.top});
 const dynHab={};// event habitats, positioned at runtime
