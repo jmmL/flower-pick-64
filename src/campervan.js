@@ -74,11 +74,11 @@ spread.visible=false;table.add(spread,tea);table.position.z=TZ;shad(table,true);
    behind like a cape, over whatever they are wearing --- */
 const V3=(x,y,z)=>new T.Vector3(x,y,z),HOGFACE=0xf0cfa0,HOGPAW=0xd8a47c;
 /* the head, its middle at height y: k scales it, cols colours the quills, crown is how high up they go */
-const hogHead=(g,y,k,cols,crown)=>{const h=new T.Group(),FUR=0xa87c56,inner=new T.Color(0xe89a90),blush=new T.Color(0xee9c80),{ss}=clay;h.position.y=y;h.scale.setScalar(k);g.add(h);
+const hogHead=(g,y,k,cols,crown)=>{const h=new T.Group(),FUR=0xa87c56,inner=new T.Color(0xe89a90),blush=new T.Color(0xee9c80),nape=new T.Color(cols[1]),{ss}=clay;h.position.y=y;h.scale.setScalar(k);g.add(h);
 const P=[ball([0,0,0],[.2,.185,.19],HOGFACE),limb([0,-.03,.12],[0,-.055,.3],.1,.042,HOGFACE,{k:.06})];
 for(const s of[-1,1])P.push(ball([s*.165,.15,.035],[.062,.066,.03],FUR,{k:.012}),ball([s*.09,-.07,.12],[.08,.07,.07],HOGFACE,{k:.05}));
 prop(h,clay.mesh(P,{cell:.016,paint:(c,x,y,z,nx,ny,nz)=>{c.lerp(inner,ss(1,.6,Math.hypot((Math.abs(x)-.165)/.042,(y-.15)/.045))*ss(.1,.6,nz)*ss(.02,.05,z));
- c.lerp(blush,.75*ss(1,.6,Math.hypot((Math.abs(x)-.132)/.042,(y+.05)/.032))*ss(.05,.09,z))}}),clay.skin,0,0,0);
+ c.lerp(blush,.75*ss(1,.6,Math.hypot((Math.abs(x)-.132)/.042,(y+.05)/.032))*ss(.05,.09,z));c.lerp(nape,ss(.03,-.01,z)*(1-ss(.08,.12,y)*ss(.1,.13,Math.abs(x))))}}),clay.skin,0,0,0);
 for(const s of[-1,1]){prop(h,Sph(.031,12,10),eyeM,s*.085,.035,.172);prop(h,Sph(.01,6,5),B(0xffffff),s*.077,.044,.201);}
 prop(h,Sph(.044,12,10),L(0x2a1a14),0,-.045,.335);
 prop(h,new T.TubeGeometry(new T.CatmullRomCurve3([V3(-.062,-.098,.205),V3(-.03,-.118,.24),V3(0,-.108,.27),V3(.03,-.118,.24),V3(.062,-.098,.205)]),16,.0065,4,false),B(0x5a3428),0,0,0);
@@ -104,7 +104,7 @@ for(const s of[-1,1]){const c=prop(g,new T.ConeGeometry(.05,.1,3),L(SHIRT),s*.05
 for(const y of[1,.91,.82])prop(g,Sph(.019,8,6),L(0x6a4428),0,y,.157+(1-y)*.02);
 cord(g,[[.004,.95,.166],[.06,.9,.162],[.11,.95,.125]],.006,0xf2d060);/* his watch chain */
 prop(g,quills({c:[0,1.02,-.04],r:[.17,.33,.15],pole:[0,1,.35],from:.75,to:2.35,rows:8,w:.05,len:.17,cols:GREY,keep:d=>d.z<-.12}),clay.skin,0,0,0);
-const h=hogHead(g,1.475,1.16,GREY,.45),tweed=L(0x6f7d52),dark=L(0x55613e);
+const h=hogHead(g,1.475,1.16,GREY,.5),tweed=L(0x6f7d52),dark=L(0x55613e);
 /* flat cap: pulled forward over its peak, with a button on top */
 const cap=new T.Group();cap.position.set(0,.135,.0);cap.rotation.x=.1;h.add(cap);
 prop(cap,Sph(.205,20,12),tweed,0,.02,-.01).scale.set(1.02,.42,1.05);prop(cap,Sph(.13,16,8),dark,0,-.008,.165).scale.set(1.15,.14,.85);prop(cap,Sph(.02,8,6),dark,0,.105,-.01);

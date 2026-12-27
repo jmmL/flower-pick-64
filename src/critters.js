@@ -58,7 +58,7 @@ const spine=(th,ph,k,tone)=>{const d=dir(th,ph),p=on(th,ph),n=V(d.x/o.r[0],d.y/o
   pos.push(v.x,v.y,v.z);nor.push(m.x,m.y,m.z);const s=i<3?tone:1;col.push(c.r*s,c.g*s,c.b*s)}});
 for(let j=0;j<4;j++){const e=(j+1)%4;for(let i=0;i<12;i+=4)idx.push(base+i+j,base+i+4+j,base+i+e,base+i+e,base+i+4+j,base+i+4+e);idx.push(base+12+j,base+16,base+12+e)}};
 for(let i=0;i<o.rows;i++){const th=lerp(o.from,o.to,i/(o.rows-1)),max=reach(th),round=Math.sin(th)*(o.r[0]+o.r[1])/2,n=Math.max(1,Math.round(2*max*round/(o.w*1.5)));
- for(let j=0;j<n;j++){const u=(j+(i%2?.75:.25))/n*2-1,h=Math.sin(i*12.9+j*78.2)*43758.5,luck=h-Math.floor(h);spine(th+(luck-.5)*.06,u*max,(i?.9:.75)+luck*.24,.88+luck*.24)}}
+ for(let j=0;j<n;j++){const u=(j+(i%2?.75:.25))/n*2-1,h=Math.sin(i*12.9+j*78.2)*43758.5,luck=h-Math.floor(h);if(o.keep(dir(th,u*max)))spine(th+(luck-.5)*.06,u*max,(i?.9:.75)+luck*.24,.88+luck*.24)}}
 const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);return g};
 
 /* A hedgehog about .8 long, stood on y=0 and facing +z: a round back under a coat of quills, a pale face, and
