@@ -33,32 +33,32 @@ return{g,throat,mouth}}})();
 
 /* ----- quills: a hedgehog's coat, for the small one and for the two with the campervan -----
    Spines have the same trouble as hair in a game. Hundreds of thin ones, each with a light side and a dark side
-   and a line round it, turn to speckle on a phone. So this borrows from the way hair is made:
-   - fewer, thicker spines, in rows that overlap like roof tiles, combed back from the face;
-   - every spine takes its light from the smooth body underneath (own is how much of its own shape shows), so the
-     coat has one clean lit side and one shaded side;
-   - each is dark for most of its length with a pale tip, so a row stands out against the row behind it.
+   and a line round it, turn to speckle on a phone. So this borrows from the way hair is made, and from wood carving:
+   - slim spines in close rows that overlap like roof tiles, each row lying over the roots of the row behind it;
+   - every spine follows the curve of the body as it lies back, rising a little towards its point, so the coat has
+     one shape and does not bristle;
+   - it takes its light from the smooth body underneath (own is how much of its own shape shows), so the coat has
+     one clean lit side and one shaded side;
+   - each is dark for most of its length and pale at the tip, so a row stands out against the row behind it.
    The coat grows on an oval: c centre, r radii, pole the way to the middle of the face. Rows are rings round the
    pole, `from` to `to` radians away from it, on every side where keep(direction) is true, counting out from the
    middle of the back. bow tips the rings as they go, so that the last of them, where the points crowd together, is
-   tucked down out of sight. w and len are a spine's width and length, lift how far it stands up off the body. */
-const quills=o=>{o=Object.assign({pole:[0,0,1],from:1,to:3,rows:10,bow:0,w:.05,len:.16,lift:.5,own:.25,tip:.6,keep:()=>true,cols:[0x7a5238,0x4a3022,0xf8e6bc]},o);
+   tucked down out of sight. w and len are a spine's width and length, rise how far its point stands off the body. */
+const quills=o=>{o=Object.assign({pole:[0,0,1],from:1,to:3,rows:14,bow:0,w:.036,len:.165,rise:.095,own:.12,tip:.7,keep:()=>true,cols:[0x5a3c2a,0x3a261c,0xecd2a2]},o);
 const V=(x,y,z)=>new T.Vector3(x,y,z),ex=V(1,0,0),tip0=Math.atan2(o.pole[1],o.pole[2]),[root,dark,tip]=o.cols.map(c=>new T.Color(c)),pos=[],nor=[],col=[],idx=[];
 const dir=(th,ph)=>{const a=tip0+o.bow*clamp((th-o.from)/(o.to-o.from),0,1),y=Math.sin(th)*Math.cos(ph),z=Math.cos(th);return V(Math.sin(th)*Math.sin(ph),y*Math.cos(a)+z*Math.sin(a),z*Math.cos(a)-y*Math.sin(a))};
-const on=(th,ph)=>{const d=dir(th,ph);return V(o.c[0]+d.x*o.r[0],o.c[1]+d.y*o.r[1],o.c[2]+d.z*o.r[2])};
+const on=(th,ph)=>{const d=dir(th,ph);return V(o.c[0]+d.x*o.r[0],o.c[1]+d.y*o.r[1],o.c[2]+d.z*o.r[2])},out=(th,ph)=>{const d=dir(th,ph);return V(d.x/o.r[0],d.y/o.r[1],d.z/o.r[2]).normalize()};
 /* how far round each side a row runs */
 const reach=th=>{for(let a=Math.PI;a>0;a-=.03)if(o.keep(dir(th,a)))return a;return 0};
-const spine=(th,ph,k,tone)=>{const d=dir(th,ph),p=on(th,ph),n=V(d.x/o.r[0],d.y/o.r[1],d.z/o.r[2]).normalize(),back=on(th+.02,ph).sub(on(th-.02,ph)).normalize(),side=V().crossVectors(back,n).normalize(),
- along=back.clone().addScaledVector(n,o.lift).normalize(),flat=V().crossVectors(side,along).normalize(),base=pos.length/3,len=o.len*k,w=o.w*k;
-/* rings from the root to the point: [how far along, how wide, colour]. The two close together make the pale tip crisp */
-[[0,.75,root],[.32,1,dark],[o.tip,.8,dark],[o.tip+.07,.68,tip],[1,0,tip]].forEach(([t,wide,c],i)=>{
- /* a little curve, so the points lie back */
- const q=p.clone().addScaledVector(n,-.02-len*o.lift*.22*t*t).addScaledVector(along,len*t).addScaledVector(back,len*.12*t*t);
- for(let j=0;j<(i<4?4:1);j++){const a=j*Math.PI/2,x=Math.cos(a),y=Math.sin(a),v=q.clone().addScaledVector(side,x*wide*w).addScaledVector(flat,y*wide*w*.5),m=n.clone().addScaledVector(side,x*o.own).addScaledVector(flat,y*o.own).normalize();
-  pos.push(v.x,v.y,v.z);nor.push(m.x,m.y,m.z);const s=i<3?tone:1;col.push(c.r*s,c.g*s,c.b*s)}});
-for(let j=0;j<4;j++){const e=(j+1)%4;for(let i=0;i<12;i+=4)idx.push(base+i+j,base+i+4+j,base+i+e,base+i+e,base+i+4+j,base+i+4+e);idx.push(base+12+j,base+16,base+12+e)}};
-for(let i=0;i<o.rows;i++){const th=lerp(o.from,o.to,i/(o.rows-1)),max=reach(th),round=Math.sin(th)*(o.r[0]+o.r[1])/2,n=Math.max(1,Math.round(2*max*round/(o.w*1.5)));
- for(let j=0;j<n;j++){const u=(j+(i%2?.75:.25))/n*2-1,h=Math.sin(i*12.9+j*78.2)*43758.5,luck=h-Math.floor(h);if(o.keep(dir(th,u*max)))spine(th+(luck-.5)*.06,u*max,(i?.9:.75)+luck*.24,.88+luck*.24)}}
+const spine=(th,ph,k,tone)=>{const p=on(th,ph),n=out(th,ph),q=on(th+.03,ph),turn=.03/q.distanceTo(p),side=V().crossVectors(q.sub(p),n).normalize(),base=pos.length/3;
+/* rings from the root to the point: [how far along, how wide, colour], each a left edge, a ridge and a right edge. */
+[[0,.8,root],[.4,1,dark],[o.tip,.78,dark],[o.tip+.08,.62,tip],[1,0,tip]].forEach(([t,wide,c],i)=>{
+ const a=Math.min(th+turn*o.len*k*t,3)/* never past the far pole */,at=on(a,ph).addScaledVector(out(a,ph),-.012+(o.rise+.012)*k*t),w=wide*o.w*k/2;
+ for(const x of i<4?[-1,0,1]:[0]){const v=at.clone().addScaledVector(side,x*w).addScaledVector(n,x?-w*.35:w*.75),m=n.clone().addScaledVector(side,x*o.own*2).normalize();
+  pos.push(v.x,v.y,v.z);nor.push(m.x,m.y,m.z);const s=(i<3?tone:.5+tone*.5)*(x?.86:1);col.push(c.r*s,c.g*s,c.b*s)}});
+for(let j=0;j<3;j++){const e=(j+1)%3;for(let i=0;i<9;i+=3)idx.push(base+i+j,base+i+3+j,base+i+e,base+i+e,base+i+3+j,base+i+3+e);idx.push(base+9+j,base+12,base+9+e)}};
+for(let i=0;i<o.rows;i++){const th=lerp(o.from,o.to,i/(o.rows-1)),max=reach(th),round=Math.sin(th)*(o.r[0]+o.r[1])/2,n=Math.max(1,Math.round(2*max*round/(o.w*1.15)));
+ for(let j=0;j<n;j++){const u=(j+(i%2?.75:.25))/n*2-1,h=Math.sin(i*12.9+j*78.2)*43758.5,luck=h-Math.floor(h);if(o.keep(dir(th,u*max)))spine(th+(luck-.5)*.05,u*max,(i?.9:.75)+luck*.22,.82+luck*.3)}}
 const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);return g};
 
 /* A hedgehog about .8 long, stood on y=0 and facing +z: a round back under a coat of quills, a pale face, and
@@ -74,5 +74,5 @@ prop(g,clay.mesh(P,{cell:.015,paint:(c,x,y,z,nx,ny,nz)=>{c.lerp(inner,ss(1,.6,Ma
 for(const s of[-1,1]){prop(g,Sph(.034,14,10),eyeM,s*.092,.265,.335);prop(g,Sph(.011,6,5),B(0xffffff),s*.086,.281,.363)}
 prop(g,Sph(.045,14,10),L(0x2a1a14),0,.19,.49);
 prop(g,new T.TubeGeometry(new T.CatmullRomCurve3([V(-.055,.128,.385),V(0,.128,.43),V(.055,.128,.385)]),10,.007,4,false),B(0x5a3428),0,0,0);
-prop(g,quills({c:[0,.27,-.08],r:[.285,.24,.34],pole:[0,-.32,1],from:1.02,to:2.75,rows:10,bow:.95,keep:d=>d.y>-.3}),clay.skin,0,0,0);
+prop(g,quills({c:[0,.27,-.08],r:[.285,.24,.34],pole:[0,-.32,1],from:.98,to:2.65,rows:14,bow:.95,keep:d=>d.y>-.3}),clay.skin,0,0,0);
 weld(g);return g};
