@@ -38,9 +38,17 @@ const setJug=(j,k)=>{k=clamp(k,0,1);j.fill.visible=k>0;j.fill.scale.y=Math.max(.
 function mkCup(){const g=new T.Group();prop(g,new T.CylinderGeometry(.19,.14,.36,14,1,true),Ph(0xfff6e6,{transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false,shininess:120}),0,.18,0);
 const w=prop(g,new T.CylinderGeometry(.165,.13,1,14),bdWaterM,0,0,0);prop(g,new T.TorusGeometry(.19,.018,6,18).rotateX(Math.PI/2),L(0xe0604c),0,.36,0);
 g.scale.setScalar(1.3);g.userData.set=k=>{w.visible=k>.02;w.scale.y=Math.max(.001,k*.32);w.position.y=k*.16+.01};return g}
-function mkSoaker(big,col){const g=new T.Group(),k=big?1.75:1,body=Ph(col,{shininess:80}),trim=L(0xf2c94c);
-prop(g,new T.BoxGeometry(.13*k,.16*k,.5*k),body,0,0,.1);prop(g,new T.CylinderGeometry(.05*k,.05*k,.36*k,10).rotateX(Math.PI/2),trim,0,.02*k,.5*k);
-prop(g,new T.BoxGeometry(.09*k,.2*k,.1*k),trim,0,-.15*k,-.03);prop(g,new T.CylinderGeometry(.1*k,.1*k,.3*k,12).rotateX(Math.PI/2),Ph(0x7ed0f0,{transparent:true,opacity:.85,shininess:140}),0,.17*k,.04);return g}
+/* a proper pump-action water blaster: a rounded body, a fat bottle of water on top, a long barrel with an
+   orange tip, a pump grip under it and a trigger. Faces +z. All but the bottle is one shape. */
+function mkSoaker(big,col){const g=new T.Group(),k=big?1.75:1,trim=0xf2c94c,tip=0xf08a32;
+const side=new T.Shape();side.moveTo(-.2,-.02);side.quadraticCurveTo(-.2,.09,-.08,.09);side.lineTo(.24,.08);side.quadraticCurveTo(.34,.07,.34,.01);side.quadraticCurveTo(.33,-.06,.22,-.06);side.lineTo(.07,-.065);side.lineTo(.02,-.2);side.quadraticCurveTo(0,-.23,-.06,-.22);side.quadraticCurveTo(-.1,-.2,-.08,-.15);side.lineTo(-.06,-.07);side.quadraticCurveTo(-.2,-.08,-.2,-.02);
+const tube=(r0,r1,l,c,y,z)=>tint(new T.CylinderGeometry(r0,r1,l,14).rotateX(Math.PI/2).translate(0,y,z),c);
+const body=merge([tint(new T.ExtrudeGeometry(side,{depth:.07,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:2,curveSegments:8}).translate(0,0,-.035).rotateY(-Math.PI/2),col),
+tube(.038,.038,.34,trim,.025,.47),tube(.052,.052,.07,tip,.025,.66),tube(.022,.022,.3,0xdde4ea,-.055,.42),tube(.055,.055,.16,trim,-.055,.46),
+tint(new T.TorusGeometry(.055,.014,6,14,Math.PI*1.2).rotateY(Math.PI/2).rotateX(Math.PI*.9).translate(0,-.08,.075),tip),tint(new T.BoxGeometry(.022,.07,.025).translate(0,-.09,.05),tip),
+tube(.05,.05,.05,tip,.14,.25),tint(new T.BoxGeometry(.05,.05,.12).translate(0,.1,-.06),trim)]);
+prop(g,body,VC({shininess:80}),0,0,0).scale.setScalar(k);
+prop(g,turnedGeo([[.001,-.19,0x7ed0f0],[.07,-.18,0x7ed0f0],[.105,-.13,0x7ed0f0],[.105,.11,0x7ed0f0],[.07,.16,0x7ed0f0],[.035,.18,0x7ed0f0],[.035,.21,0x7ed0f0]],{seg:18}).rotateX(Math.PI/2),VC({transparent:true,opacity:.75,shininess:140}),0,.19*k,.03).scale.setScalar(k);return g}
 function mkTank(){const g=new T.Group(),m=Ph(0x7ed0f0,{transparent:true,opacity:.85,shininess:140}),cap=L(0xe0604c);
 for(const x of[-.17,.17]){prop(g,new T.CylinderGeometry(.16,.16,.66,14),m,x,0,0);for(const y of[-.33,.33])prop(g,Sph(.16,14,10),m,x,y,0).scale.y=.6;prop(g,new T.CylinderGeometry(.06,.06,.1,8),cap,x,.45,0)}
 prop(g,new T.BoxGeometry(.5,.07,.36),cap,0,.05,0);return g}

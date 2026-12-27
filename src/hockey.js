@@ -21,7 +21,12 @@ const rinkG=new T.Group();
 {const before=clearOf;clearOf=(x,z,pad)=>(season!=='winter'||Math.hypot(x-RINK.x,z-RINK.z)>pad+HK_H+1.2)&&before(x,z,pad)}
 
 /* --- sticks, puck and the one-owl crowd --- */
-const hkSticks=[0,1,2].map(i=>{const g=new T.Group(),wood=L([0xc89a62,0x6f9ad8,0xcf5148][i]);const shaft=prop(g,new T.CylinderGeometry(.035,.035,1.25,6),wood,0,.5,-.28);shaft.rotation.x=.55;prop(g,new T.BoxGeometry(.4,.11,.09),L(0x3a241a),.1,.09,.06);g.rotation.order='YXZ';g.visible=false;shad(g);scene.add(g);return g});
+/* one shape each: the shaft runs down and forward into a curved-up blade, wrapped in tape at both ends */
+const hkSticks=[0x2e8ad0,0x3a9a5a,0xcf5148].map((paint,i)=>{const g=new T.Group(),wood=0xc89a62,tape=0x3a241a,lean=-.55,along=(t,r,l,c)=>tint(new T.CylinderGeometry(r,r,l,8).translate(0,t,0).rotateX(lean).translate(0,.57,-.31),c);
+const blade=new T.Shape();blade.moveTo(-.07,0);blade.lineTo(.28,0);blade.quadraticCurveTo(.36,.01,.35,.1);blade.quadraticCurveTo(.3,.14,.22,.11);blade.lineTo(.04,.11);blade.lineTo(.02,.17);blade.lineTo(-.07,.15);blade.closePath();
+prop(g,merge([along(0,.035,1.2,wood),along(.5,.045,.22,paint),along(.2,.038,.12,paint),along(.63,.052,.05,tape),
+tint(new T.ExtrudeGeometry(blade,{depth:.06,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:1,curveSegments:6}).translate(0,.01,-.03),tape),tint(new T.BoxGeometry(.09,.116,.09).translate(.15,.068,0),0xf8f2e6)]),VC(),0,0,.05);
+g.rotation.order='YXZ';g.visible=false;shad(g);scene.add(g);return g});
 const hkPuck=prop(scene,new T.CylinderGeometry(.24,.24,.13,18),Ph(0x26222a,{shininess:60}),0,.12,0);hkPuck.visible=false;hkPuck.castShadow=true;
 const hkOwl=mkOwl();hkOwl.g.visible=false;scene.add(hkOwl.g);
 {const q=hkAt(-HK_W-1,-.6);hkOwl.g.position.set(q.x,0,q.z);const c=hkAt(0,0);hkOwl.g.rotation.y=Math.atan2(c.x-q.x,c.z-q.z)*.55+CYAW*.45}
