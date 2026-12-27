@@ -3,7 +3,7 @@
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:17,
+ VERSION:18,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -88,6 +88,9 @@ function makeCode(s,seasonNow){let bits='';
  const b=q.bugs;if(group(b&&b.s)){put(b.s,3);put(b.g?1:0,1)}
  /* from version 17: how many summers Sue's vines have grown */
  if(group(vn&&vn.y>1))num(vn.y);
+ /* from version 18: the winter stargazing and the spring torch walk (skywalk.js) */
+ const st=q.stars,tw=q.torch;if(group(st)){put(st.c||0,4);put(st.w?1:0,1);put(st.a?1:0,1);put(st.met?1:0,1)}
+ if(group(tw)){put(tw.b||0,2);put(tw.w?1:0,1);num(tw.n||0)}
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -149,6 +152,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(v>=17&&get(1))(q.vine||(q.vine={w:0,v:0})).y=num();
   /* the summer a code was written in has already been counted */
   if(q.vine&&q.vine.v&&season==='summer')q.vine.u=1;
+  if(v>=18){if(get(1))q.stars={c:get(4),w:get(1),a:get(1),met:get(1)};if(get(1)){q.torch={b:get(2),w:get(1),n:num()};q.torch.d=s.day-1}}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 
