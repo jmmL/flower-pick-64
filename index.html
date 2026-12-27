@@ -11393,13 +11393,19 @@ body(duckG,.55,.8,()=>duck,()=>duck.st!=='eat');
 body(catG,.34,1,()=>cat,()=>!cat.scene);
 GUESTS.forEach(v=>{if(v.place)body(v.g,.45,0,()=>v.g.position,()=>v.k>=1)});
 MOVERS.forEach(m=>body(m.g,m.r,0,()=>m.g.position));
+/* the night's performers stay put, and nothing wanders through them, in a cutscene either (nights.js). They are only
+   made on their night, so each is stood in for by a spot on the ground. */
+const stand=(x,z,r,on)=>{const g={position:new T.Vector3(x,0,z),visible:true};body(g,r,0,()=>on(g.position)?g.position:null);BODIES[BODIES.length-1].stage=true};
+owlCols.forEach((c,i)=>stand(c.x,c.z,i?.65:.82,()=>!c.off));/* wider than their walls in cols: Professor Hoot (first) is broad, and a rabbit is long */
+stand(GRILL.x,GRILL.z,grillCol.r,()=>!grillCol.off);
+stand(GRILL.x,GRILL.z,.82,p=>{if(!BBQ||grillCol.off)return false;const q=BBQ.cook.g.position;p.set(GRILL.x+q.x,0,GRILL.z+q.z);return true});/* Professor Hoot */
 
 const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
 let lastX=0,lastZ=0,held=0;
-function collide(dt){const live=BODIES.filter(b=>b.at&&b.solid());
-for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],c=live[j];
+function collide(dt,staged){const live=BODIES.filter(b=>b.at&&b.solid());
+for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],c=live[j],stage=a.stage||c.stage;if(staged&&!stage)continue;
  let ga=a.at===pl?.35:a.give,gc=c.at===pl?.35:c.give;if(!(ga+gc))continue;
- if(Math.abs(a.g.position.y-c.g.position.y)>.8)continue;/* jumped clean over */
+ if(!stage&&Math.abs(a.g.position.y-c.g.position.y)>.8)continue;/* jumped clean over */
  let dx=c.at.x-a.at.x,dz=c.at.z-a.at.z,d=Math.hypot(dx,dz);const min=a.r+c.r;if(d>=min)continue;
  if(d<.001){dx=1;dz=0;d=1}
  const push=Math.min(min-d,10*dt)/(ga+gc),ux=dx/d*push,uz=dz/d*push;
@@ -11446,6 +11452,7 @@ for(const b of BODIES){const o=b.s();b.at=o&&shown(b.g)?o:null}
 if(mode==='play'&&!inCut&&!dancing&&area==='top'){collide(dt);
  /* tapped a spot someone is standing on: don't run against them for ever */
  held=tgt&&!holding&&Math.hypot(pl.x-lastX,pl.z-lastZ)<dt*1.5?held+dt:0;if(held>.35){tgt=null;held=0}}
+else if(area==='top')collide(dt,true);
 lastX=pl.x;lastZ=pl.z;
 if(area==='top')flutter();
 bend(dt)})}
