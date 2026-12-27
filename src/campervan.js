@@ -70,40 +70,70 @@ for(const[x,c]of[[.3,0xd8382a],[.42,0xf6c232]]){prop(spread,cyl(.05,.055,.2),Ph(
 for(const x of[-.38,.3])prop(spread,cyl(.06,.05,.14),Ph(0xf2e06a,{transparent:true,opacity:.85}),x,.77,.3);
 spread.visible=false;table.add(spread,tea);table.position.z=TZ;shad(table,true);ao(table,0,0,1,.55,.35);camp.add(table);weld(spread);weld(tea);weld(table,[spread,tea])}
 
-/* --- Alf and Mabel: hedgehogs who stand up, with spines down their backs --- */
-const spine=new T.ConeGeometry(.024,.16,5,3).translate(0,.06,0),coats=[[0x4a3428,0x8b6b4c,0xf4e2c0],[0x5a4e46,0x9a8c80,0xf2eee6]].map(cs=>{const p=spine.attributes.position,a=[];
-for(let i=0;i<p.count;i++){const t=clamp((p.getY(i)+.02)/.16,0,1),c=new T.Color(cs[t<.3?0:t<.7?1:2]);a.push(c.r,c.g,c.b)}return new T.Float32BufferAttribute(a,3)});
-const elder=(coat,shirt,extra)=>{const g=new T.Group(),FACE=0xe6c49a,FUR=0x8a6c58,V=(x,y,z)=>new T.Vector3(x,y,z);
-const P=[ball([0,.44,-.02],[.29,.34,.26],shirt),ball([0,.86,0],[.22,.21,.21],FACE,{k:.07}),limb([0,.84,.14],[0,.8,.34],.11,.038,FACE,{k:.06})];
-for(const s of[-1,1])P.push(ball([s*.17,1.01,0],[.065,.07,.035],FUR,{k:.02}),limb([s*.12,.22,.03],[s*.14,.05,.08],.085,.06,FUR,{k:.04}),ball([s*.14,.04,.14],[.08,.045,.11],0xc89870,{k:.02}));
-prop(g,clay.mesh(P,{cell:.018}),clay.skin,0,0,0);
-for(const s of[-1,1]){prop(g,Sph(.033,10,8),eyeM,s*.085,.9,.19);prop(g,Sph(.01,6,5),B(0xffffff),s*.078,.915,.22);prop(g,Sph(.04,8,6),L(0xe89c8c),s*.15,.83,.15).scale.set(1,.6,.4)}
-prop(g,Sph(.042,10,8),Ph(0x2a1a14,{shininess:110}),0,.805,.372);
-prop(g,new T.TubeGeometry(new T.CatmullRomCurve3([V(-.055,.765,.26),V(0,.743,.3),V(.055,.765,.26)]),10,.007,4,false),B(0x5a3428),0,0,0);
-/* the coat of spines, over the back and the top of the head */
-const list=[],m=new T.Matrix4(),q=new T.Quaternion(),up=V(0,1,0);
-const coatOn=(c,r,n,keep)=>{for(let i=0;i<n;i++){const y=1-(i+.5)/n*2,w=Math.sqrt(1-y*y),a=i*2.39996,d=V(Math.cos(a)*w,y,Math.sin(a)*w);if(!keep(d))continue;
- const p=V(c[0]+d.x*r[0],c[1]+d.y*r[1],c[2]+d.z*r[2]),nrm=V(d.x,d.y*.6-.25,d.z-.45).normalize(),s=spine.clone();s.setAttribute('color',coats[coat]);list.push(s.applyMatrix4(m.compose(p,q.setFromUnitVectors(up,nrm),V(1,.85+.25*(i%4)/4,1))))}};
-coatOn([0,.44,-.02],[.27,.32,.24],360,d=>d.z<-.05&&d.y>-.75);coatOn([0,.86,0],[.2,.19,.19],230,d=>d.z<.35&&d.y>-.5&&!(d.y>.7&&d.z>.1));
-prop(g,merge(list),L(0xffffff,{vertexColors:true}),0,0,0);
-const arms=[-1,1].map(s=>{const a=new T.Group();a.position.set(s*.25,.6,.03);const l=limb([0,0,0],[s*.09,-.22,.08],.065,.042,shirt);prop(a,clay.mesh([l],{cell:.016}),clay.skin,0,0,0);prop(a,Sph(.052,10,8),L(0xc89870),s*.095,-.245,.09);g.add(a);return a});
-extra(g);g.scale.setScalar(1.12);shad(g);blob(.36,0,0,g);camp.add(g);arms.forEach(a=>weld(a));weld(g,arms);return{g,arms}};
-const specs=(g,col)=>{const m=Ph(col,{shininess:90});for(const s of[-1,1])prop(g,new T.TorusGeometry(.055,.008,5,18),m,s*.085,.9,.225);prop(g,new T.BoxGeometry(.06,.008,.008),m,0,.91,.235)};
-/* Alf: a tweed cap, gold specs and a mustard waistcoat with buttons */
-const alf=elder(1,0xd8a23c,g=>{const tweed=L(0x6a7a4a);prop(g,Sph(.17,16,10),tweed,0,1.07,.01).scale.set(1.05,.42,1.05);prop(g,Sph(.09,12,8),tweed,0,1.055,.17).scale.set(1.3,.2,.9);specs(g,0xe0b040);
- for(const y of[.58,.48,.38])prop(g,Sph(.022,8,6),L(0x6a4428),0,y,.245);for(const s of[-1,1])prop(g,Sph(.06,10,8),L(0xf2eee6),s*.06,.775,.3).scale.set(1.3,.45,.6)});
-/* Grandpa Alf is long and lanky: he stands a good head and shoulders over her */
-alf.g.scale.set(1.28,1.6,1.28);
-/* Mabel: a spotted headscarf, a white apron and a plum cardigan */
-const mabel=elder(0,0x9a5a8a,g=>{const scarf=L(0xd2504a),white=L(0xfbf5e6);prop(g,new T.SphereGeometry(.235,20,10,0,Math.PI*2,0,1.15),scarf,0,.87,-.015).rotation.x=-.35;
- for(let i=0;i<9;i++){const a=i*2.4,r=.25+(i%3)*.25,d=new T.Vector3(Math.sin(r)*Math.cos(a),Math.cos(r),Math.sin(r)*Math.sin(a)).applyAxisAngle(new T.Vector3(1,0,0),-.35);prop(g,Sph(.016,6,5),white,d.x*.236,.87+d.y*.236,-.015+d.z*.236)}
- prop(g,Sph(.2,14,10),white,0,.38,.13).scale.set(1,1.15,.62);for(const s of[-1,1])prop(g,Sph(.05,8,6),scarf,s*.05,.64,.2).scale.set(1.2,.7,.5);
- for(const s of[-1,1])for(const t of[-.018,.018])prop(g,Sph(.008,4,4),eyeM,s*.11+t,.945,.19)});
-alf.g.position.set(-1.28,0,1.95);mabel.g.position.set(1.22,0,1.95);alf.g.rotation.y=.25;mabel.g.rotation.y=-.25;
+/* --- Alf and Mabel: hedgehogs who stand up. Their quills (critters.js) are combed back off the face and hang down
+   behind like a cape, over whatever they are wearing --- */
+const V3=(x,y,z)=>new T.Vector3(x,y,z),HOGFACE=0xf0cfa0,HOGPAW=0xd8a47c;
+/* the head, its middle at height y: k scales it, cols colours the quills, crown is how high up they go */
+const hogHead=(g,y,k,cols,crown)=>{const h=new T.Group(),FUR=0xa87c56,inner=new T.Color(0xe89a90),blush=new T.Color(0xee9c80),nape=new T.Color(cols[1]),{ss}=clay;h.position.y=y;h.scale.setScalar(k);g.add(h);
+const P=[ball([0,0,0],[.2,.185,.19],HOGFACE),limb([0,-.03,.12],[0,-.055,.3],.1,.042,HOGFACE,{k:.06})];
+for(const s of[-1,1])P.push(ball([s*.165,.15,.035],[.062,.066,.03],FUR,{k:.012}),ball([s*.09,-.07,.12],[.08,.07,.07],HOGFACE,{k:.05}));
+prop(h,clay.mesh(P,{cell:.016,paint:(c,x,y,z,nx,ny,nz)=>{c.lerp(inner,ss(1,.6,Math.hypot((Math.abs(x)-.165)/.042,(y-.15)/.045))*ss(.1,.6,nz)*ss(.02,.05,z));
+ c.lerp(blush,.75*ss(1,.6,Math.hypot((Math.abs(x)-.132)/.042,(y+.05)/.032))*ss(.05,.09,z));c.lerp(nape,ss(.03,-.01,z)*(1-ss(.08,.12,y)*ss(.1,.13,Math.abs(x))))}}),clay.skin,0,0,0);
+for(const s of[-1,1]){prop(h,Sph(.031,12,10),eyeM,s*.085,.035,.172);prop(h,Sph(.01,6,5),B(0xffffff),s*.077,.044,.201);}
+prop(h,Sph(.044,12,10),L(0x2a1a14),0,-.045,.335);
+prop(h,new T.TubeGeometry(new T.CatmullRomCurve3([V3(-.06,-.088,.21),V3(-.03,-.105,.24),V3(0,-.097,.27),V3(.03,-.105,.24),V3(.06,-.088,.21)]),16,.0065,4,false),B(0x5a3428),0,0,0);
+prop(h,quills({c:[0,0,-.03],r:[.2,.185,.18],pole:[0,-.12,1],from:1.12,to:2.75,rows:7,bow:.7,w:.048,len:.165,lift:.75,cols,keep:d=>d.y>-.7&&d.y<crown}),clay.skin,0,0,0);return h};
+/* an arm that hangs from the shoulder at (x,y) and can wave */
+const hogArm=(g,s,x,y,len,r,sleeve,cuff)=>{const a=new T.Group(),bx=s*len*.3,by=-len*.92,bz=len*.3;a.position.set(s*x,y,.02);
+prop(a,clay.mesh([limb([0,0,0],[bx,by,bz],r,r*.72,sleeve)],{cell:.016}),clay.skin,0,0,0);prop(a,Sph(r*.86,10,8),L(cuff),bx*.96,by*.96,bz*.96).scale.y=.7;prop(a,Sph(r*.95,10,8),L(HOGPAW),bx*1.1,by*1.12,bz*1.12);g.add(a);return a};
+const elder=make=>{const g=new T.Group(),{arms,keep=[]}=make(g);shad(g);blob(.36,0,0,g);g.scale.setScalar(1.1);camp.add(g);arms.forEach(a=>weld(a));weld(g,[...arms,...keep]);return{g,arms}};
+/* a line of piping from point to point */
+const cord=(g,pts,r,c,n=14)=>prop(g,tubeGeo(pts,r,n),L(c),0,0,0);
+
+/* Alf: long and lanky, a good head and shoulders over her. A flat cap, a collar and tie under a mustard waistcoat,
+   corduroy trousers, a white moustache, and spectacles with clear rims */
+const alf=elder(g=>{const WAIST=0xd8a23c,SHIRT=0xe6eefc,CORD=0x75604a,GREY=[0x6a5c50,0x463a32,0xf6f0e4],{ss}=clay,shirt=new T.Color(SHIRT),cloth=new T.Color(CORD);
+const P=[limb([0,.8,0],[0,1.2,-.01],.155,.14,WAIST)];
+for(const s of[-1,1])P.push(limb([s*.085,.74,0],[s*.1,.1,.01],.085,.062,CORD,{k:.03}),ball([s*.105,.05,.07],[.075,.055,.125],0x4a3426,{k:.01}));
+/* the shirt shows in the V of the waistcoat */
+prop(g,clay.mesh(P,{cell:.018,paint:(c,x,y,z)=>{if(y<.745&&y>.13)c.copy(cloth);else if(z>0&&Math.abs(x)<(y-1.06)*.42)c.copy(shirt)}}),clay.skin,0,0,0);
+prop(g,new T.TorusGeometry(.147,.018,6,24).rotateX(Math.PI/2),L(0xb8842c),0,.745,0);
+for(const s of[-1,1])cord(g,[[s*.004,1.05,.158],[s*.05,1.18,.142],[s*.095,1.3,.075]],.012,0xb8842c,8);
+prop(g,new T.ConeGeometry(.03,.17,4),L(0xa83a34),0,1.16,.147).rotation.x=-.1;prop(g,Sph(.026,8,6),L(0xa83a34),0,1.255,.142);
+for(const s of[-1,1]){const c=prop(g,new T.ConeGeometry(.05,.1,3),L(SHIRT),s*.055,1.275,.115);c.rotation.set(-.25,0,Math.PI+s*.5);c.scale.z=.35}
+for(const y of[1,.91,.82])prop(g,Sph(.019,8,6),L(0x6a4428),0,y,.157+(1-y)*.02);
+cord(g,[[.004,.95,.166],[.06,.9,.162],[.11,.95,.125]],.006,0xf2d060);/* his watch chain */
+prop(g,quills({c:[0,1.02,-.04],r:[.17,.33,.15],pole:[0,1,.35],from:.75,to:2.35,rows:8,w:.05,len:.17,cols:GREY,keep:d=>d.z<-.12}),clay.skin,0,0,0);
+const h=hogHead(g,1.475,1.16,GREY,.5),tweed=L(0x6f7d52),dark=L(0x55613e);
+/* flat cap: pulled forward over its peak, with a button on top */
+const cap=new T.Group();cap.position.set(0,.135,.0);cap.rotation.x=.1;h.add(cap);
+prop(cap,Sph(.205,20,12),tweed,0,.02,-.01).scale.set(1.02,.42,1.05);prop(cap,Sph(.13,16,8),dark,0,-.008,.165).scale.set(1.15,.14,.85);prop(cap,Sph(.02,8,6),dark,0,.105,-.01);
+const white=L(0xf6f0e4);for(const s of[-1,1]){const m=prop(h,Sph(.062,12,8),white,s*.058,-.088,.27);m.scale.set(1.25,.5,.6);m.rotation.z=-s*.3;const b=prop(h,Sph(.036,8,6),white,s*.088,.098,.178);b.scale.set(1.3,.4,.6);b.rotation.z=-s*.15}
+/* clear rims: thick, see-through and pale, with a glint, so his eyes and the fur behind them still show */
+const rims=[],lens=[];for(const s of[-1,1]){rims.push(new T.TorusGeometry(.062,.0125,8,28).translate(s*.083,.038,.245));lens.push(new T.CircleGeometry(.056,24).translate(s*.083,.038,.244));
+ rims.push(tubeGeo([[s*.145,.05,.242],[s*.187,.055,.17],[s*.205,.055,.03]],.01,8))}rims.push(tubeGeo([[-.024,.045,.25],[0,.055,.256],[.024,.045,.25]],.01,6));
+const clear=prop(h,merge(rims),Ph(0xe4f4fa,{transparent:true,opacity:.5,shininess:140,specular:0xffffff,emissive:0x3a4a50}),0,0,0),glass=prop(h,merge(lens),B(0xffffff,{transparent:true,opacity:.14,depthWrite:false}),0,0,0);
+for(const s of[-1,1])cord(h,[[s*.083-.06,.05,.257],[s*.083-.047,.079,.257],[s*.083-.028,.093,.257]],.0045,0xffffff,6);
+return{arms:[-1,1].map(s=>hogArm(g,s,.14,1.19,.42,.055,SHIRT,0xcad6ec)),keep:[clear,glass]}});
+/* Mabel: small and thin as a twig. A plum cardigan, open over a cream blouse and a heather skirt, and her pearls */
+const mabel=elder(g=>{const CARDI=0x9a5a8a,RIB=0x7c4470,BLOUSE=0xe6eefc,SILVER=[0x857870,0x5c504c,0xfffaf0],blouse=new T.Color(BLOUSE);
+const P=[];for(const s of[-1,1])P.push(limb([s*.055,.32,0],[s*.062,.08,.01],.032,.026,0xd8b490),ball([s*.064,.036,.05],[.045,.038,.08],0x5a3a2c,{k:.012}));
+prop(g,clay.mesh(P,{cell:.014}),clay.skin,0,0,0);
+prop(g,turnedGeo([[.001,.24,0x5c6690],[.165,.24,0x5c6690],[.17,.262,0x8c96c0],[.163,.285,0x8c96c0],[.158,.29,0x6c78a8],[.112,.46,0x6c78a8],[.08,.54,0x6c78a8],[.001,.55,0x6c78a8]],{seg:28}),VC(),0,0,0);
+prop(g,clay.mesh([limb([0,.53,0],[0,.8,-.01],.13,.088,CARDI)],{cell:.013,paint:(c,x,y,z)=>{if(z>0&&Math.abs(x)<.036+Math.max(0,y-.68)*.18)c.copy(blouse)}}),clay.skin,0,0,0);
+/* its ribbed edges, buttons and pockets */
+for(const s of[-1,1]){cord(g,[[s*.036,.42,.09],[s*.036,.5,.123],[s*.036,.58,.12],[s*.036,.68,.1],[s*.058,.8,.075],[s*.075,.875,.02]],.0125,RIB);for(const y of[.49,.58,.67])if(s>0)prop(g,Sph(.0135,8,6),L(0xf6e2b0),s*.036,y,.137-(y-.49)*.14);
+ const p=prop(g,new T.BoxGeometry(.062,.055,.014),L(0x8a4e7c),s*.088,.5,.094);p.rotation.y=s*.72;const t=prop(g,new T.BoxGeometry(.066,.014,.018),L(RIB),s*.088,.528,.094);t.rotation.y=s*.72}
+
+for(let i=0;i<7;i++){const a=(i/6-.5)*1.5;prop(g,Sph(.0145,8,6),L(0xfffaf0),Math.sin(a)*.082,.835-Math.cos(a)*.028,Math.cos(a)*.088)}
+prop(g,quills({c:[0,.7,-.03],r:[.11,.24,.1],pole:[0,1,.35],from:.7,to:2.3,rows:7,w:.042,len:.14,cols:SILVER,keep:d=>d.z<-.15}),clay.skin,0,0,0);
+hogHead(g,1.02,.98,SILVER,2);
+return{arms:[-1,1].map(s=>hogArm(g,s,.085,.79,.3,.036,CARDI,RIB))}});
+alf.g.position.set(-1.47,0,1.95);mabel.g.position.set(1.34,0,1.95);alf.g.rotation.y=.25;mabel.g.rotation.y=-.25;
 
 lawn.visible=false;scene.add(lawn);
 const flat=(x,z,r)=>{const p=at(x,z);return{x:p.x,z:p.z,r,get off(){return!lawn.visible}}};
-cols.push(flat(-1.1,0,.9),flat(0,0,.9),flat(1.1,0,.9),flat(-.45,TZ,.5),flat(.45,TZ,.5),flat(-1.28,1.95,.25),flat(1.22,1.95,.25));
+cols.push(flat(-1.1,0,.9),flat(0,0,.9),flat(1.1,0,.9),flat(-.45,TZ,.5),flat(.45,TZ,.5),flat(-1.47,1.95,.25),flat(1.34,1.95,.25));
 
 /* --- the woozel: a plump, fluffy night-flier with far too many wings and a glow at the back --- */
 const mkWoozel=()=>{const g=new T.Group(),fur=L(0xc8a8f0,{emissive:0x4a2a7a}),pale=L(0xfff0c8,{emissive:0x6a5a30}),ink=B(0x2a1a3a);
@@ -127,9 +157,9 @@ bag.add(inBag);bag.visible=false;scene.add(bag)}
 
 /* --- where the woozel is tonight --- */
 const HAUNTS=[
- {x:POND.x-4.5,z:POND.z-4.8,clue:'Where would a sleepy duck hear humming, I wonder?'},
- {x:OAK.x+5,z:OAK.z+5,clue:'Something very old and very tall might like some company after dark...'},
- {x:MOOR.x-2.5,z:MOOR.z-3,clue:'They do say heather smells sweetest at night. I wonder who else thinks so?'}];
+ {x:POND.x-4.5,z:POND.z-4.8,clue:`Now then, where would a sleepy duck hear humming?`},
+ {x:OAK.x+5,z:OAK.z+5,clue:`Summat very old and very tall might like a bit o' company after dark...`},
+ {x:MOOR.x-2.5,z:MOOR.z-3,clue:`Me mam allus said heather smells sweetest at neet. I wonder who else thinks so?`}];
 const haunt=()=>HAUNTS[luck(S.day,5)*HAUNTS.length|0];
 const about=()=>{const v=state();return autumn()&&v.met&&!v.holding&&!v.feast&&v.caught!==S.day&&(!v.first||v.first===S.day||luck(S.day,7)<.6)};
 /* The van is only about some autumn days, so the phone holds its shapes only while they are on show (there is not
@@ -149,13 +179,13 @@ const catchSpot=spot({x:0,z:0,r:2.3,label:'Swoop',on:()=>area==='top'&&wz.g.visi
 
 /* --- talking to them --- */
 async function meet(){const v=state();
- await say([['Mabel',`Hello, dear! Mind the guy rope. I'm Mabel, and this is Alf.`],['Alf','Fifty-one autumns we have been touring in this van. Looking for woozels.'],
-  ['Mabel',"Little flying things. Terribly rare. They only come out at night."],['Alf',"And my knees don't care for night any more. Would you take our bag?"],
-  ['Mabel','Creep up, wait for it to dip down low, and swoop! Bring us one and I shall make hamburgers.']]);
+ await say([['Mabel',`Ey up, love! Mind t'guy rope. I'm Mabel, and this long streak o' nowt is Alf.`],['Alf',`Fifty-one autumns we've been off in this van. Looking for woozels.`],
+  ['Mabel',`Little flying things. Rare as owt. They only come out of a neet.`],['Alf',`And me knees won't have it any more. Would tha tek our bag, love?`],
+  ['Mabel',`Creep up, wait till it dips down low, then swoop! Fetch us one and I'll do hamburgers.`]]);
  v.met=1;v.first=S.day;v.stay=S.day;save(true);sfx.get(2,true);banner('The woozel bag','Lent to you by Alf and Mabel')}
 async function handOver(){const v=state();
- await say([['Alf','Is that...? Mabel. MABEL. Fetch my other glasses.'],['Mabel',`Oh, ${who()}. Look at its little face.`],['','Alf draws it very carefully in a fat old notebook. Then he opens the bag, and the woozel loops away into the sky.'],
-  ['Alf','Seen, drawn and let go. Best day since last time.'],['Mabel','Now, a promise is a promise. Come back tomorrow. Hamburgers!']]);
+ await say([['Alf',`Is that...? Mabel. MABEL. Fetch us me other specs!`],['Mabel',`Eeh, ${who()}. Look at its little face.`],['','Alf draws it very carefully in a fat old notebook. Then he opens the bag, and the woozel loops away into the sky.'],
+  ['Alf',`Seen it, drawn it, let it go. By 'eck, that were grand.`],['Mabel',`Now then, a promise is a promise. Come back tomorrow for your tea. Hamburgers!`]]);
  v.holding=0;v.feast=S.day+1;save(true);sfx.magic();const p=at(0,TZ);burst(p.x,1.6,p.z,[0x9affd8,0xd8b8ff],36,{spd:1.5,up:5,life:1.4})}
 async function feast(){const v=state();endTalk();await cutStart();feasting=true;want='day';area='top';
  flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-VAN.x,f.z-VAN.z)<13){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
@@ -168,19 +198,19 @@ async function feast(){const v=state();endTalk();await cutStart();feasting=true;
  delete v.feast;v.feasts=(v.feasts||0)+1;v.ate=S.day;v.stay=S.day;S.q.vanFeast=1;save(true);
  snapCam();await fadeIn();banner('Hamburger feast!');sfx.fanfare();
  const small=playAs==='erika'?SG:SE;
- await say([['Mabel','Sit down, sit down, all of you. There is plenty. There is always plenty.'],[small,playAs==='erika'?'Is this one free? I am asking for a friend. The friend is me.':'I have got sauce on my NOSE.'],
-  [SM,'Mine is as tall as my head. I am not going to let that stop me.'],['Alf',v.feasts>1?'Here is to woozels. We never get tired of them.':'Here is to the first woozel in eleven years. And to whoever caught it.']]);
+ await say([['Mabel',`Sit thee down, the lot of you. There's plenty. There's allus plenty.`],[small,playAs==='erika'?'Is this one free? I am asking for a friend. The friend is me.':'I have got sauce on my NOSE.'],
+  [SM,'Mine is as tall as my head. I am not going to let that stop me.'],['Alf',v.feasts>1?`Here's to woozels. Never get sick of 'em.`:`Here's to t'first woozel in eleven year. And to them as caught it.`]]);
  sfx.munch();confetti(at(0,TZ).x,2.2,at(0,TZ).z,30);
- await say([[small,'Mmmf. Mmm. MMMF.'],['Mabel','That means seconds.']]);sfx.munch();endTalk();
+ await say([[small,'Mmmf. Mmm. MMMF.'],['Mabel',`That means seconds. Get it down you, nowt goes to waste.`]]);sfx.munch();endTalk();
  heroCut=false;feasting=false;await cutEnd();const p=at(0,4.2);pl.x=p.x;pl.z=p.z;pl.y=groundAt(pl.x,pl.z,0);snapCam()}
 async function visit(){const v=state();sfx.open();
  if(!v.met)await meet();
  else if(v.holding)await handOver();
- else if(v.feast&&S.day>=v.feast){const i=await ask('Mabel','Hamburgers are ready! Shall we?',['Feast!','In a little while']);if(i===0)return feast();await say([['Mabel',"I'll keep them warm, dear."]])}
- else if(v.feast)await say([['Mabel','Tomorrow, dear. Good hamburgers will not be rushed.'],['Alf','She means the onions.']]);
- else if(v.ate===S.day)await say([['Alf',"Don't ask me to stand up. I've had three."]]);
- else if(!about())await say([['Alf',pickOne(['No humming tonight, I should think. My whiskers are never wrong. Seldom wrong.','Put the kettle on, Mabel. We have a visitor.','This van has been to the sea and back nine hundred times. Give or take.'])]]);
- else await say([['Alf',isNight()?'Listen... can you hear a wobbly sort of hum?':'They only come out once it is dark. Have a sit down first.'],['Mabel',haunt().clue]]);
+ else if(v.feast&&S.day>=v.feast){const i=await ask('Mabel',`Hamburgers are ready, love! Shall we?`,['Feast!','In a little while']);if(i===0)return feast();await say([['Mabel',`Right you are. I'll keep 'em warm, love.`]])}
+ else if(v.feast)await say([['Mabel',`Tomorrow, love. Tha can't rush a good hamburger.`],['Alf',`She means th'onions.`]]);
+ else if(v.ate===S.day)await say([['Alf',`Don't ask us to stand up. I've had three. I'm fair brussen.`]]);
+ else if(!about())await say([['Alf',pickOne([`No humming toneet, I shouldn't think. Me whiskers are never wrong. Hardly ever.`,`Put t'kettle on, Mabel. We've got company.`,`This van's been to t'seaside and back nine hundred times. Give or take.`])]]);
+ else await say([['Alf',isNight()?`Shush a minute... can tha hear a wobbly sort of hum?`:`They'll not come out till it's dark. Have a sit down first.`],['Mabel',haunt().clue]]);
  endTalk()}
 const chat=at(0,3.4);
 spot({x:chat.x,z:chat.z,r:2,label:'Visit',on:()=>area==='top'&&lawn.visible&&!feasting,act:visit});
@@ -244,7 +274,7 @@ const setLid=open=>{if(open){lid.position.set(.72,.45,.22);lid.rotation.set(1.25
  spot({x:p.x,z:p.z,r:1.8,label:'Open',on:()=>area==='top'&&tin.visible&&!leaving,act:openTin})}
 const holdTin=holder(tin);
 async function openTin(){const v=state();sfx.open();
- if(!v.opened){await say([['',`A red cake tin, left just so. A label says: "For ${who()}. Winter is for cake. Back with the falling leaves. Love, Alf and Mabel."`]]);
+ if(!v.opened){await say([['',`A red cake tin, left just so. A label says: "For ${who()}. Cake's for winter, so don't scoff it all at once. Back when t'leaves fall. Love, Alf and Mabel."`]]);
   v.opened=1;setLid(true);save(true);sfx.magic();burst(tin.position.x,.9,tin.position.z,[0xffd36a,0xfff6e6,0xd8182c],30,{spd:1.5,up:4,life:1.1});
   await say([['','Inside is a ring of fruit cake, heavy with pecans, cherries and pineapple. It smells of honey.'],[playAs==='erika'?SG:SE,playAs==='erika'?'That is a very valuable cake. I would not sell it. Much.':'Can I have the bit with the most cherries?']]);sfx.munch()}
  else{await say([['',pickOne(['You cut a thin slice. Very thin. Well, fairly thin. Mmm.','One pecan goes missing. Nobody saw anything.','It is even better today. Fruit cake is like that.'])]]);sfx.munch()}
@@ -258,7 +288,7 @@ async function depart(){const v=state();leaving=true;await cutStart();want='day'
  camOv={p:new T.Vector3((tall?far:e).x,tall?5.6:3.8,(tall?far:e).z),l:new T.Vector3(l.x,.8,l.z)};
  v.here=0;v.tin=1;delete v.opened;delete v.stay;setLid(false);save(true);
  snapCam();await fadeIn();banner('First day of winter');
- await say([['Mabel',`Frost on the windows, ${who()}. That is us off somewhere warm.`],['Alf','My knees have voted. Look after the island for us.'],['Mabel','We have left you a little something. Until the leaves fall!']]);endTalk();
+ await say([['Mabel',`Frost on t'windows, ${who()}. It's nithering! We're off somewhere warm.`],['Alf',`Me knees have had a vote. Look after th'island for us.`],['Mabel',`We've left you a little summat. Ta-ra, love, till t'leaves fall!`]]);endTalk();
  /* in they get, and away */
  alf.g.visible=mabel.g.visible=table.visible=false;burst(at(-1.3,1.6).x,.6,at(-1.3,1.6).z,0xffffff,14,{spd:1,up:2,life:.6});await wait(.7);
  toot();drive=0;await wait(3.6);toot();await wait(.6);
