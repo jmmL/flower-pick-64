@@ -155,7 +155,7 @@ R.shadowMap.type=T.PCFShadowMap;dl.shadow.radius=2;
 let src=C.shadowmap_pars_fragment;const i=src.indexOf(head),j=src.indexOf(branch,i);
 if(i>=0&&j>i)C.shadowmap_pars_fragment=(src.slice(0,i)+`vec2 spread(int k,float count){float r=sqrt((float(k)+.5)/count),a=float(k)*2.39996;return r*vec2(cos(a),sin(a));}
 `+src.slice(i,j)+`#if defined( SHADOWMAP_TYPE_PCF )
- if(shadowRadius>1.5){float sum=0.,cnt=0.;for(int k=0;k<12;k++){float d=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+spread(k,12.)*${n(S.widest)}));if(d<shadowCoord.z){sum+=d;cnt+=1.;}}
+ if(${MID?'false&&':''}shadowRadius>1.5){float sum=0.,cnt=0.;for(int k=0;k<12;k++){float d=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+spread(k,12.)*${n(S.widest)}));if(d<shadowCoord.z){sum+=d;cnt+=1.;}}
   if(cnt>0.){float r=clamp((shadowCoord.z-sum/cnt)*${n(S.grow)},.7/shadowMapSize.x,${n(S.widest)}),v=0.;
    for(int k=0;k<20;k++)v+=texture2DCompare(shadowMap,shadowCoord.xy+spread(k,20.)*r,shadowCoord.z-r*.02);shadow=v/20.;}
   return shadow;}

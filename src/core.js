@@ -21,6 +21,10 @@ const GPU=(()=>{const g=R.getContext(),d=g.getExtension('WEBGL_debug_renderer_in
  name:String(g.getParameter(d?d.UNMASKED_RENDERER_WEBGL:g.RENDERER)),highp:g.getShaderPrecisionFormat(g.FRAGMENT_SHADER,g.HIGH_FLOAT).precision>0}})();
 const LITE=/[?&]lite=0\b/.test(location.search)?false:/[?&]lite\b/.test(location.search)||!GPU.highp||/Mali-[34]\d\d|Mali-T[67]\d\d|PowerVR SGX/i.test(GPU.name)||/\b(KFFOWI|KFAUWI|KFMUWI|KFGIWI|KFDOWI|KFKAWI)\b/.test(navigator.userAgent);
 if(LITE)QUAL.px=4.2e5;
+/* The 2019 Fire HD 10 is stronger but has a big screen to fill: it keeps the whole look, with fewer pixels and plain-edged
+   shadows. (Silk asking for desktop sites leaves the model out of its name, hence the chip too.) */
+const MID=!LITE&&(/\bKFMAWI\b/.test(navigator.userAgent)||/\bSilk\//.test(navigator.userAgent)&&/Mali-G72/i.test(GPU.name));
+if(MID)QUAL.px=1.05e6;
 /* The oldest of these chips cannot work to full precision in a fragment shader, and one that asks for it does not compile. */
 if(!GPU.highp){const g=R.getContext(),kind=new WeakMap(),make=g.createShader,give=g.shaderSource;
  g.createShader=function(t){const s=make.call(g,t);kind.set(s,t);return s};
