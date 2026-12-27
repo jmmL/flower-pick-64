@@ -2,7 +2,7 @@
    S.q.bday={n: birthdays played to the end, held: this summer's is done, day: the day it was,
    told: Magnús has announced this one}. A "year" here is one visit to summer: leaving summer readies the
    next birthday, and so does a long enough summer (BDAY_AGAIN days). On the day itself it can be replayed. */
-const BDAY_AGAIN=20,BDAY_A={x:-20,z:8},BDAY_B={x:9,z:-8},ARENA={x:-6,z:1,r:11.5},NEED=3,TOSCORE=12;
+const BDAY_AGAIN=20,BDAY_A={x:-20,z:8},BDAY_B={x:9,z:-6},ARENA={x:-6,z:1,r:11.5},NEED=3,TOSCORE=12;
 const bd=()=>S.q.bday||(S.q.bday={n:0});
 const bdayToday=()=>!!bd().held&&bd().day===S.day;
 const bdayDue=()=>season==='summer'&&S.intro&&S.day>=2&&(!bd().held||S.day>=bd().day+BDAY_AGAIN);

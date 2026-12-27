@@ -34,6 +34,8 @@ for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],c
 function shove(b,x,z){if(!x&&!z)return;const o=b.at,x0=o.x,z0=o.z;o.x+=x;o.z+=z;
  if(b.g!==duckG){/* the pond is the duck's */const own=o.col,was=own&&own.off;if(own)own.off=true;pushOut(o,b.g.position.y);if(own)own.off=was}
  b.g.position.x+=o.x-x0;b.g.position.z+=o.z-z0;
+ /* a rabbit shoved up the hill climbs it (by the difference, so that a hop is kept) */
+ if(buns.includes(o))b.g.position.y+=groundAt(o.x,o.z,0)-groundAt(x0,z0,0);
  if(o===pl){HERO.x=pl.x;HERO.z=pl.z}}
 
 /* --- flowers --- */
@@ -75,6 +77,4 @@ if(mode==='play'&&!inCut&&!dancing&&area==='top'){collide(dt);
 else if(area==='top')collide(dt,true);
 lastX=pl.x;lastZ=pl.z;
 if(area==='top')flutter();
-/* a rabbit nudged up the hill, or left there while the game waits, stands on the grass and not inside it */
-if(area==='top')buns.forEach(b=>{if(b.st!=='cut')b.g.position.y=groundAt(b.x,b.z,0)});
 bend(dt)})}
