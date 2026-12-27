@@ -73,6 +73,10 @@ function problems(insets) {
   return out;
 }
 
+// The 2019 Fire 7 (1024x600, one dot to the pixel), less Android's bars and Silk's toolbar.
+const FIRE7 = 'Mozilla/5.0 (Linux; Android 9; KFMUWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/108.4 like Chrome/108.0 Safari/537.36';
+for (const [name, size] of Object.entries({ 'fire-7': [600, 880], 'fire-7-sideways': [1024, 470] })) PHONES[name] = [...size, undefined, { userAgent: FIRE7, deviceScaleFactor: 1 }];
+
 // A save code must bring back what it was made from, and every flower and hat needs a place in it.
 const CODES = `(()=>{const out=[],miss=SP.filter(s=>!CODE.flowers.includes(s.id)).map(s=>s.id).concat(HAT_LIST.filter(h=>!CODE.hats.includes(h.id)).map(h=>h.id));
   if(miss.length)out.push('save codes have no place for '+miss.join(', '));
