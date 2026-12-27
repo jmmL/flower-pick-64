@@ -75,4 +75,6 @@ if(mode==='play'&&!inCut&&!dancing&&area==='top'){collide(dt);
 else if(area==='top')collide(dt,true);
 lastX=pl.x;lastZ=pl.z;
 if(area==='top')flutter();
+/* a rabbit nudged up the hill, or left there while the game waits, stands on the grass and not inside it */
+if(area==='top')buns.forEach(b=>{if(b.st!=='cut')b.g.position.y=groundAt(b.x,b.z,0)});
 bend(dt)})}
