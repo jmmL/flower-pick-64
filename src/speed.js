@@ -11,6 +11,7 @@ const TOUR=[
   ['Full moon',tourAt('summer','fullmoon',.8,19,2)],
   ['Crystal cave',()=>{area='cave';tday=.3;Object.assign(pl,{x:CAVE.x,z:CAVE.z,y:0})}],
   ['Coral reef',()=>{if(season!=='summer')applySeason('summer');tday=.35;S.q.dived=1;area='reef';const q=rAt(0,8);Object.assign(pl,{x:q.x,z:q.z,y:0})}],
+  ['Winter cottage, night',tourAt('winter','clear',.85,-26,-10)],
 ];
 /* everything the last frame drew, shadows and glow included */
 function countDraws(){R.info.autoReset=false;const n={calls:R.info.render.calls,triangles:R.info.render.triangles};R.info.reset();return n}

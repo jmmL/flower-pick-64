@@ -112,7 +112,7 @@ const SCREENS = [
   ['are-you-sure', `askSure('Change to autumn?','The whole island changes, and so do its flowers. Your journal is kept.','Stay in summer','Change',()=>{})`],
   ['specimen-card', `closeCode();sureEnd(false);closeJournal();jTab='fl';takeSample(mkFlower(SPI.rainbow,pl.x,pl.z,{bloom:1}))`],
   ['sell', `closeCard();hint('',0);sellFlow()`],
-  ['haggle', `pickOpt(0);advance()`],
+  ['haggle', `document.querySelector('#sgrid .jc').click()`],
   ['hat-shop', `H=null;hagRes=null;endTalk();S.seen.shop=1;hatShop();advance()`],
   ['kids-menu', `endTalk();S.seen.disc=1;S.satchel=[];kidsTalk();advance()`],
   ['tunnel', `endTalk();burrow(TUN[0]);advance()`],
@@ -155,19 +155,29 @@ const screensFor = season => {
     await context.route('**/three.min.js', r => r.fulfill({ path: three, contentType: 'application/javascript' }));
     await context.route('http://game/', r => r.fulfill({ body: html.replace(/env\(safe-area-inset-(top|right|bottom|left)\)/g, (_, side) => insets[['top', 'right', 'bottom', 'left'].indexOf(side)] + 'px'), contentType: 'text/html' }));
     const page = await context.newPage(), errors = [];
+    page.setDefaultTimeout(180000); // software drawing is slow, more so with other tests running
     page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(s => localStorage.setItem('fp64season', s), season);
     await page.goto('http://game/');
     await page.evaluate(() => document.fonts.ready);
     await page.waitForFunction(() => window.__t); // the island is built after the loading screen has painted
+    // Software drawing is so slow that the game would crawl, and a screen be looked at before it had finished changing.
+    // So the game runs without drawing, and draws only when a picture is about to be taken.
+    await page.evaluate(() => { __t('window.__shoot=0;{const draw=render;render=()=>{if(__shoot>0){draw();__shoot--}}}'); });
     for (const p of await page.evaluate(c => __t(c), CODES)) { console.log(`FAIL ${season} ${phone}: ${p}`); failed++; }
-    for (const [name, setup, until] of screensFor(season)) {
+    // FROM=sell skips the screens between starting to play and that one.
+    const list = screensFor(season), names = list.map(s => s[0]), from = process.env.FROM;
+    for (const [name, setup, until] of from ? [...list.slice(0, names.indexOf('play') + 1), ...list.slice(names.indexOf(from))] : list) {
       await page.evaluate(c => { __t(c); }, setup);
       // Cutscenes fade in on game time, so wait for what they show rather than for the clock.
       if (until) await page.waitForSelector(`#${until}`, { state: 'visible', timeout: 60000 }).catch(() => errors.push(`${name} never appeared`));
       await page.waitForTimeout(until ? 4000 : 1500);
       const found = [...await page.evaluate(problems, insets), ...errors.splice(0)];
+      await page.evaluate(() => { __shoot = 1; });
+      await page.waitForFunction(() => __shoot === 0);
       const png = await page.screenshot({ path: path.join(shots, `${season}-${phone}-${name}.png`) });
+      // A page left open would hide every screen after it.
+      if (name !== 'sell' && await page.evaluate(() => !document.getElementById('sell').hidden)) found.push('the selling page is still open');
       // A fade or a surprise cutscene leaves nothing on screen to collide, so it must fail here.
       if (await darkShare(page, png) > .9) found.push('the picture is black');
       for (const p of found) console.log(`FAIL ${season} ${phone} ${name}: ${p}`);

@@ -93,7 +93,7 @@ else{const mat=leafM[rnd()*3|0],clumps=[[0,2.55,0,1.32]];for(let k=0;k<2;k++){rn
 const t=Math.atan2(clumps[1][2]+clumps[2][2],clumps[1][0]+clumps[2][0])+Math.PI;
 clumps.push([Math.cos(t)*.95,2.3,Math.sin(t)*.95,.82],[Math.cos(t+2)*.5,3.35,Math.sin(t+2)*.5,.82],[Math.cos(t-1.6)*.6,3.1,Math.sin(t-1.6)*.6,.75]);
 g.add(leafy(M(crown(clumps),mat)))}
-g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,x,z,1.7*s);scene.add(g);cols.push({x,z,r:.75*s});TREES.push({x,z,g,s,fir:fir_})}
+g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,x,z,1.7*s);scene.add(g);g.children.forEach(m=>{if([trunkG,cedG,capG].includes(m.geometry))batch(m)});cols.push({x,z,r:.75*s});TREES.push({x,z,g,s,fir:fir_})}
 /* what the woods must keep clear of */
 const KEEP=[[29,-19,7],[39,25,8],[13,23,11],[-25,17,11],[-23,-3,12],[18,-1,9],[7,-28,8],[-11,-30,10],[-32,35,7],[13,18,3],[10,-20,3],[-28,9,3],[33,22,3],[28,25,11]];
 const nearSeg=(x,z,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-ax-dx*t,z-az-dz*t)};
@@ -106,7 +106,7 @@ for(let k=0,n=0;k<600&&n<44;k++){const x=3+(rnd()*2-1)*15,z=-27+(rnd()*2-1)*14;i
 [[-20.4,-27.2],[-19.2,-22.6],[-20,-33],[-19.4,-37],[-23.6,-30.2],[-23.2,-23.6],[-16,-38.6],[-12,-38.8],[-8,-38.6],[-3.6,-37],[-3.4,-33],[-3.2,-29],[-3.6,-25],[-7,-22.2]].forEach(([x,z])=>tree(x,z,.95+rnd()*.3));
 /* the last four have foxgloves and bluebells at their feet, and the first of them the owl */
 tree(0,-20,1);tree(14,-19,1.1);tree(17,-32,.9);tree(-2,-37,1);
-[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-8.2,.4).x,cot(-8.2,.4).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
+[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-8.2,.4).x,cot(-8.2,.4).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);batch(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
 topM.onBeforeCompile=shoreM.onBeforeCompile=cloudy;
 /* swaying grass, which bends out of the way of whoever walks through it: uHero is where they are, and how much */
 const grassM=L(0xffffff,{vertexColors:true}),heroU={value:new T.Vector3()};
@@ -185,7 +185,7 @@ h.add(M(join(parts),partM),M(join(glass),winM),M(join(glass60),win60M));
 h.position.set(COT.x,0,COT.z);h.rotation.y=CYAW;shad(h,true);ao(h,0,0,3.3,2.7,.45);ao(h,-3.2,-.45,1.7,2,.4);scene.add(h);[[0,0,2.6],[-1.4,0,2.1],[1.4,0,2.1],[-3.2,-.45,1.3]].forEach(([x,z,r])=>{const p=cot(x,z);cols.push({x:p.x,z:p.z,r})})}
 const stG2=new T.CylinderGeometry(.45,.5,.12,12),stM2=L(0xcbbfa8);[[.1,2.6],[-.2,3.8],[.15,5]].forEach(([x,z])=>{const st=M(stG2,stM2),q=cot(x,z);st.position.set(q.x,.03,q.z);st.rotation.y=x*9;st.receiveShadow=true;scene.add(st)});
 const bulbs=[];{const bG=Sph(.09,8,6),BC=[0xff6b5a,0xffd36a,0x7fd38a,0x8ab8ff];let k=0;
-for(const [ax,az,bx,bz,by=2.9] of[[-2.65,2.24,2.65,2.24],[2.65,2.24,2.65,-2.24],[-4.4,1.2,-2.6,1.2,2.16]])for(let i=0;i<=8;i++){const t=i/8,m=wi(M(bG,B(BC[k%4])));m.userData.c=BC[k%4];k++;{const q=cot(lerp(ax,bx,t),lerp(az,bz,t));m.position.set(q.x,by-Math.sin(t*Math.PI)*.18,q.z)}scene.add(m);bulbs.push(m)}}
+for(const [ax,az,bx,bz,by=2.9] of[[-2.65,2.24,2.65,2.24],[2.65,2.24,2.65,-2.24],[-4.4,1.2,-2.6,1.2,2.16]])for(let i=0;i<=8;i++){const t=i/8,m=wi(M(bG,B(BC[k%4])));m.userData.c=BC[k%4];k++;batch(m,{tint:1});{const q=cot(lerp(ax,bx,t),lerp(az,bz,t));m.position.set(q.x,by-Math.sin(t*Math.PI)*.18,q.z)}scene.add(m);bulbs.push(m)}}
 const smokeT=ctex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.6,'rgba(240,240,240,.5)');r.addColorStop(1,'rgba(240,240,240,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
 const puffs=[];for(let i=0;i<8;i++){const m=new T.Sprite(new T.SpriteMaterial({map:smokeT,transparent:true,opacity:0,depthWrite:false}));scene.add(m);puffs.push({m,t:i/8*4,i})}
 const pebM=L(0xffffff,{map:rockT});[[-36,8,.9],[34,8,.7],[6,-41,.6]].forEach(([x,z,s])=>{const r=M(new T.DodecahedronGeometry(1,1),pebM);r.position.set(x,s*.4,z);r.scale.set(s,s*.8,s);r.rotation.set(rnd(),rnd()*6,rnd());shad(r);scene.add(r);ao(scene,x,z,s*1.5,s*1.5,.45);cols.push({x,z,r:s*.9})});
@@ -261,7 +261,7 @@ xt.add(leafy(M(fir(XF),xm)),leafy(M(fir(XF,true),boughSnowM)));
 for(let i=0;i<4;i++){for(let j=0;j<6;j++){const a=j/6*Math.PI*2+i,rr=(1.9-i*.4)*.76,col=[0xd8564f,0xf2c75a,0x8ab0e0,0xe9a0bd][(i+j)%4],b=M(Sph(.12,10,8),Ph(col,{emissive:col,emissiveIntensity:.25,shininess:90,specular:0xffffff}));b.position.set(Math.cos(a)*rr,1.4+i*.95,Math.sin(a)*rr);xt.add(b)}}
 dancer=ballerina();dancer.scale.setScalar(1.18);dancer.position.y=5.37;dancer.rotation.y=CYAW;
 xt.position.set(XT.x,0,XT.z);shad(xt);xt.add(dancer);scene.add(xt);weld(xt,[dancer]);cols.push({x:XT.x,z:XT.z,r:1.3,s:'winter'});
-[[-16,-5,0xcf5148,0xf2d27a],[-13.6,-5.3,0x4f8a62,0xf2d27a],[-14.7,-4.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);for(const k of[-1,1]){const lp=M(new T.TorusGeometry(s*.14,s*.05,8,16),rb);lp.position.set(k*s*.14,s*.8+s*.1,0);lp.rotation.z=-k*.5;lp.scale.y=.7;g.add(lp)}const kn=M(Sph(s*.09,10,8),rb);kn.position.y=s*.84;g.add(kn);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g)});
+[[-16,-5,0xcf5148,0xf2d27a],[-13.6,-5.3,0x4f8a62,0xf2d27a],[-14.7,-4.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);for(const k of[-1,1]){const lp=M(new T.TorusGeometry(s*.14,s*.05,8,16),rb);lp.position.set(k*s*.14,s*.8+s*.1,0);lp.rotation.z=-k*.5;lp.scale.y=.7;g.add(lp)}const kn=M(Sph(s*.09,10,8),rb);kn.position.y=s*.84;g.add(kn);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g);weld(g)});
 [[-30,2],[-12,12]].forEach(([x,z])=>{const g=wi(new T.Group());[[.6,.55],[.43,1.45],[.32,2.12]].forEach(([r,y])=>{const s=M(Sph(r,16,12),snowM);s.position.y=y;g.add(s)});
 const n=M(new T.ConeGeometry(.07,.4,8),L(0xe8844a));n.rotation.x=Math.PI/2;n.position.set(0,2.12,.48);g.add(n);for(const sx of[-1,1]){const e=M(Sph(.045,8,6),B(0x3b2c2a));e.position.set(sx*.11,2.22,.28);g.add(e);const ar=M(new T.CylinderGeometry(.03,.03,.8,5),trunkM);ar.rotation.z=sx;ar.position.set(sx*.65,1.6,0);g.add(ar)}
 const red=L(0xcf5148),coal=B(0x3b2c2a),add=(geo,m,px,py,pz)=>{const o=M(geo,m);o.position.set(px,py,pz);g.add(o);return o};

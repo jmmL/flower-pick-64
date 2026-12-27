@@ -286,8 +286,10 @@ const T=THREE;
 const PV='gl_Position = projectionMatrix * mvPosition;',BEND=T.ShaderChunk.project_vertex.includes(PV)?.0026:0;
 if(BEND)T.ShaderChunk.project_vertex=T.ShaderChunk.project_vertex.replace(PV,'#ifndef NO_BEND\nif(projectionMatrix[3][3]<.5) mvPosition.y -= '+BEND+' * mvPosition.z * mvPosition.z;\n#endif\n'+PV);
 const aoT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(0,0,0,1)');r.addColorStop(.45,'rgba(0,0,0,.7)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+/* meshes to be drawn together with others of their shape: see batch.js */
+const BATCH=[],BATCHING={on:true}/* off, everything draws itself again: to compare */,batch=(m,o)=>{BATCH.push(Object.assign({m},o));return m};
 const aoG=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),aoMs={};
-function ao(par,x,z,rx,rz,op=.42){const k=op.toFixed(2),m=new T.Mesh(aoG,aoMs[k]||(aoMs[k]=new T.MeshBasicMaterial({color:0x1c2414,map:aoT,transparent:true,opacity:op,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})));m.userData.ao=1;m.renderOrder=1;m.position.set(x,.03,z);m.scale.set(rx*2,1,(rz||rx)*2);par.add(m);return m}
+function ao(par,x,z,rx,rz,op=.42){const k=op.toFixed(2),m=new T.Mesh(aoG,aoMs[k]||(aoMs[k]=new T.MeshBasicMaterial({color:0x1c2414,map:aoT,transparent:true,opacity:op,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})));m.userData.ao=1;m.renderOrder=1;m.position.set(x,.03,z);m.scale.set(rx*2,1,(rz||rx)*2);par.add(m);return batch(m)}
 const CYAW=-1.72,CYc=Math.cos(CYAW),CYs=Math.sin(CYAW),rv=(x,z)=>({x:x*CYc+z*CYs,z:-x*CYs+z*CYc}),rvA=(cx,cz,x,z)=>{const r=rv(x,z);return{x:cx+r.x,z:cz+r.z}};
 const noBend=m=>{m.defines=Object.assign(m.defines||{},{NO_BEND:''});return m};
 const MOBILE=matchMedia('(pointer:coarse)').matches;
@@ -1081,7 +1083,7 @@ else{const mat=leafM[rnd()*3|0],clumps=[[0,2.55,0,1.32]];for(let k=0;k<2;k++){rn
 const t=Math.atan2(clumps[1][2]+clumps[2][2],clumps[1][0]+clumps[2][0])+Math.PI;
 clumps.push([Math.cos(t)*.95,2.3,Math.sin(t)*.95,.82],[Math.cos(t+2)*.5,3.35,Math.sin(t+2)*.5,.82],[Math.cos(t-1.6)*.6,3.1,Math.sin(t-1.6)*.6,.75]);
 g.add(leafy(M(crown(clumps),mat)))}
-g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,x,z,1.7*s);scene.add(g);cols.push({x,z,r:.75*s});TREES.push({x,z,g,s,fir:fir_})}
+g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;shad(g);ao(g,0,0,1.55,1.55,.5);occ(g,x,z,1.7*s);scene.add(g);g.children.forEach(m=>{if([trunkG,cedG,capG].includes(m.geometry))batch(m)});cols.push({x,z,r:.75*s});TREES.push({x,z,g,s,fir:fir_})}
 /* what the woods must keep clear of */
 const KEEP=[[29,-19,7],[39,25,8],[13,23,11],[-25,17,11],[-23,-3,12],[18,-1,9],[7,-28,8],[-11,-30,10],[-32,35,7],[13,18,3],[10,-20,3],[-28,9,3],[33,22,3],[28,25,11]];
 const nearSeg=(x,z,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-ax-dx*t,z-az-dz*t)};
@@ -1094,7 +1096,7 @@ for(let k=0,n=0;k<600&&n<44;k++){const x=3+(rnd()*2-1)*15,z=-27+(rnd()*2-1)*14;i
 [[-20.4,-27.2],[-19.2,-22.6],[-20,-33],[-19.4,-37],[-23.6,-30.2],[-23.2,-23.6],[-16,-38.6],[-12,-38.8],[-8,-38.6],[-3.6,-37],[-3.4,-33],[-3.2,-29],[-3.6,-25],[-7,-22.2]].forEach(([x,z])=>tree(x,z,.95+rnd()*.3));
 /* the last four have foxgloves and bluebells at their feet, and the first of them the owl */
 tree(0,-20,1);tree(14,-19,1.1);tree(17,-32,.9);tree(-2,-37,1);
-[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-8.2,.4).x,cot(-8.2,.4).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
+[[cot(3.2,-2.4).x,cot(3.2,-2.4).z,.8],[cot(-8.2,.4).x,cot(-8.2,.4).z,.7],[-37,-8,1],[12,31,.9],[-2,33,.8],[34,-10,.9]].forEach(([x,z,s])=>{const b=M(bushG,leafM[rnd()*3|0]);b.position.set(x,.45*s,z);b.scale.set(s,s*.8,s);shad(b,true);occ(b,x,z,.9*s);scene.add(b);batch(b);ao(scene,x,z,1.05*s,1.05*s,.45);cols.push({x,z,r:.65*s})});
 topM.onBeforeCompile=shoreM.onBeforeCompile=cloudy;
 /* swaying grass, which bends out of the way of whoever walks through it: uHero is where they are, and how much */
 const grassM=L(0xffffff,{vertexColors:true}),heroU={value:new T.Vector3()};
@@ -1173,7 +1175,7 @@ h.add(M(join(parts),partM),M(join(glass),winM),M(join(glass60),win60M));
 h.position.set(COT.x,0,COT.z);h.rotation.y=CYAW;shad(h,true);ao(h,0,0,3.3,2.7,.45);ao(h,-3.2,-.45,1.7,2,.4);scene.add(h);[[0,0,2.6],[-1.4,0,2.1],[1.4,0,2.1],[-3.2,-.45,1.3]].forEach(([x,z,r])=>{const p=cot(x,z);cols.push({x:p.x,z:p.z,r})})}
 const stG2=new T.CylinderGeometry(.45,.5,.12,12),stM2=L(0xcbbfa8);[[.1,2.6],[-.2,3.8],[.15,5]].forEach(([x,z])=>{const st=M(stG2,stM2),q=cot(x,z);st.position.set(q.x,.03,q.z);st.rotation.y=x*9;st.receiveShadow=true;scene.add(st)});
 const bulbs=[];{const bG=Sph(.09,8,6),BC=[0xff6b5a,0xffd36a,0x7fd38a,0x8ab8ff];let k=0;
-for(const [ax,az,bx,bz,by=2.9] of[[-2.65,2.24,2.65,2.24],[2.65,2.24,2.65,-2.24],[-4.4,1.2,-2.6,1.2,2.16]])for(let i=0;i<=8;i++){const t=i/8,m=wi(M(bG,B(BC[k%4])));m.userData.c=BC[k%4];k++;{const q=cot(lerp(ax,bx,t),lerp(az,bz,t));m.position.set(q.x,by-Math.sin(t*Math.PI)*.18,q.z)}scene.add(m);bulbs.push(m)}}
+for(const [ax,az,bx,bz,by=2.9] of[[-2.65,2.24,2.65,2.24],[2.65,2.24,2.65,-2.24],[-4.4,1.2,-2.6,1.2,2.16]])for(let i=0;i<=8;i++){const t=i/8,m=wi(M(bG,B(BC[k%4])));m.userData.c=BC[k%4];k++;batch(m,{tint:1});{const q=cot(lerp(ax,bx,t),lerp(az,bz,t));m.position.set(q.x,by-Math.sin(t*Math.PI)*.18,q.z)}scene.add(m);bulbs.push(m)}}
 const smokeT=ctex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.6,'rgba(240,240,240,.5)');r.addColorStop(1,'rgba(240,240,240,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
 const puffs=[];for(let i=0;i<8;i++){const m=new T.Sprite(new T.SpriteMaterial({map:smokeT,transparent:true,opacity:0,depthWrite:false}));scene.add(m);puffs.push({m,t:i/8*4,i})}
 const pebM=L(0xffffff,{map:rockT});[[-36,8,.9],[34,8,.7],[6,-41,.6]].forEach(([x,z,s])=>{const r=M(new T.DodecahedronGeometry(1,1),pebM);r.position.set(x,s*.4,z);r.scale.set(s,s*.8,s);r.rotation.set(rnd(),rnd()*6,rnd());shad(r);scene.add(r);ao(scene,x,z,s*1.5,s*1.5,.45);cols.push({x,z,r:s*.9})});
@@ -1249,7 +1251,7 @@ xt.add(leafy(M(fir(XF),xm)),leafy(M(fir(XF,true),boughSnowM)));
 for(let i=0;i<4;i++){for(let j=0;j<6;j++){const a=j/6*Math.PI*2+i,rr=(1.9-i*.4)*.76,col=[0xd8564f,0xf2c75a,0x8ab0e0,0xe9a0bd][(i+j)%4],b=M(Sph(.12,10,8),Ph(col,{emissive:col,emissiveIntensity:.25,shininess:90,specular:0xffffff}));b.position.set(Math.cos(a)*rr,1.4+i*.95,Math.sin(a)*rr);xt.add(b)}}
 dancer=ballerina();dancer.scale.setScalar(1.18);dancer.position.y=5.37;dancer.rotation.y=CYAW;
 xt.position.set(XT.x,0,XT.z);shad(xt);xt.add(dancer);scene.add(xt);weld(xt,[dancer]);cols.push({x:XT.x,z:XT.z,r:1.3,s:'winter'});
-[[-16,-5,0xcf5148,0xf2d27a],[-13.6,-5.3,0x4f8a62,0xf2d27a],[-14.7,-4.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);for(const k of[-1,1]){const lp=M(new T.TorusGeometry(s*.14,s*.05,8,16),rb);lp.position.set(k*s*.14,s*.8+s*.1,0);lp.rotation.z=-k*.5;lp.scale.y=.7;g.add(lp)}const kn=M(Sph(s*.09,10,8),rb);kn.position.y=s*.84;g.add(kn);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g)});
+[[-16,-5,0xcf5148,0xf2d27a],[-13.6,-5.3,0x4f8a62,0xf2d27a],[-14.7,-4.6,0xf2c75a,0xcf5148]].forEach(([x,z,c,r],i)=>{const g=wi(new T.Group()),s=.5+i*.08;const bx=M(new T.BoxGeometry(s,s*.8,s),L(c));bx.position.y=s*.4;g.add(bx);const rb=L(r);const a=M(new T.BoxGeometry(s+.02,s*.8+.02,.1),rb);a.position.y=s*.4;g.add(a);const b=M(new T.BoxGeometry(.1,s*.8+.02,s+.02),rb);b.position.y=s*.4;g.add(b);for(const k of[-1,1]){const lp=M(new T.TorusGeometry(s*.14,s*.05,8,16),rb);lp.position.set(k*s*.14,s*.8+s*.1,0);lp.rotation.z=-k*.5;lp.scale.y=.7;g.add(lp)}const kn=M(Sph(s*.09,10,8),rb);kn.position.y=s*.84;g.add(kn);g.position.set(x,0,z);g.rotation.y=i;shad(g);scene.add(g);weld(g)});
 [[-30,2],[-12,12]].forEach(([x,z])=>{const g=wi(new T.Group());[[.6,.55],[.43,1.45],[.32,2.12]].forEach(([r,y])=>{const s=M(Sph(r,16,12),snowM);s.position.y=y;g.add(s)});
 const n=M(new T.ConeGeometry(.07,.4,8),L(0xe8844a));n.rotation.x=Math.PI/2;n.position.set(0,2.12,.48);g.add(n);for(const sx of[-1,1]){const e=M(Sph(.045,8,6),B(0x3b2c2a));e.position.set(sx*.11,2.22,.28);g.add(e);const ar=M(new T.CylinderGeometry(.03,.03,.8,5),trunkM);ar.rotation.z=sx;ar.position.set(sx*.65,1.6,0);g.add(ar)}
 const red=L(0xcf5148),coal=B(0x3b2c2a),add=(geo,m,px,py,pz)=>{const o=M(geo,m);o.position.set(px,py,pz);g.add(o);return o};
@@ -1727,7 +1729,7 @@ const red=new T.Color(0xe0582e),F=clay.field(P);robin.add(M(clay.mesh(P,{cell:.0
 const bk=M(new T.ConeGeometry(.032,.095,8),L(0xe8b040));bk.rotation.x=Math.PI/2;bk.position.set(0,.11,clay.reach(F,0,.11,0,0)+.035);robin.add(bk);
 for(const s of[-1,1]){const x=clay.reach(F,0,.145,.17,s*Math.PI/2),e=M(Sph(.022,8,6),eyeM);e.position.set(s*(x-.006),.145,.17);robin.add(e);const gl=M(Sph(.007,6,4),B(0xffffff));gl.position.set(s*(x+.006),.153,.186);robin.add(gl);
  const leg=M(new T.CylinderGeometry(.012,.012,.11,5),L(0x5a3c2c));leg.position.set(s*.06,-.19,.02);robin.add(leg);for(const[a,l]of[[-.6,.07],[0,.08],[.6,.07],[Math.PI,.045]]){const toe=M(new T.CylinderGeometry(.005,.01,l,5).rotateX(Math.PI/2).translate(0,0,l/2),L(0x5a3c2c));toe.position.set(s*.06,-.243,.02);toe.rotation.y=a;robin.add(toe)}}
-robin.visible=false;scene.add(robin)}
+weld(robin);robin.visible=false;scene.add(robin)}
 /* Professor Hoot */
 /* mkOwl() gives a Hoot: g is the owl, live(dt,talking) moves him */
 const owlSkin=(()=>{const{ball,limb}=clay,brown=0x9a7a5a,P=[ball([0,.5,0],[.44,.5,.4],brown),ball([0,.9,.02],[.37,.33,.33],brown,{k:.14})];
@@ -2122,8 +2124,8 @@ SP.forEach(buildFlora);
 
 const stemM=L(0x4e7f3c,{vertexColors:true,side:T.DoubleSide});
 let flowers=[];
-function mkFlower(sp,x,z,o={}){const g=new T.Group(),hd=new T.Group();g.add(M(sp.sg,stemM));
-hd.add(M(sp.hg,sp.pm));hd.position.y=sp.hy;hd.rotation.x=sp.tilt;g.add(hd);
+function mkFlower(sp,x,z,o={}){const g=new T.Group(),hd=new T.Group();g.add(batch(M(sp.sg,stemM)));
+hd.add(batch(M(sp.hg,sp.pm)));hd.position.y=sp.hy;hd.rotation.x=sp.tilt;g.add(hd);
 const y=o.y!=null?o.y:groundAt(x,z,99),sc=sp.sea?2:sp.r>=3?1.7:1.5;g.position.set(x,y,z);g.scale.setScalar(.001);g.rotation.y=sp.face?CYAW+rand(-.4,.4):rand(0,6);shad(g);ao(g,0,0,.36,.36,.5);scene.add(g);
 const f={sp,g,hd,x,z,y,st:'grow',t:-(o.delay||0),ph:Math.random()*9,sc,bloom:o.bloom!=null?o.bloom:rand(.15,1),perfect:Math.random()<(sp.r>=3?.25:.12),size:+(sp.cm*rand(.8,1.25)).toFixed(1),hab:o.hab||null,garden:o.garden||null};flowers.push(f);return f}
 function grade(f){return f.bloom<.6?'C':f.perfect&&f.bloom>=1?'S':f.size>=f.sp.cm*1.1?'A':'B'}
@@ -3575,7 +3577,7 @@ SONGS.spring=Object.assign({},SONGS.day,{bpm:112,lead:'fl'});SONGS.autumn=Object
 /* --- drifting petals and leaves, plus scenery that belongs to one season --- */
 const sprG=new T.Group(),autG=new T.Group();scene.add(sprG,autG);
 const drift=[],driftM=[0,1,2].map(i=>B(0xffffff,{side:T.DoubleSide}));
-{for(let i=0;i<60;i++){const m=M(petalG,driftM[i%3]);scene.add(m);drift.push({m,x:rand(-12,12),y:rand(0,7),z:rand(-12,12),o:rand(0,9)})}}
+{for(let i=0;i<60;i++){const m=M(petalG,driftM[i%3]);scene.add(batch(m));drift.push({m,x:rand(-12,12),y:rand(0,7),z:rand(-12,12),o:rand(0,9)})}}
 onSeason.push(s=>{sprG.visible=s==='spring';autG.visible=s==='autumn';const c=s==='spring'?[0xffd8e6,0xfff4f8,0xf8b0cc]:[0xd8642e,0xe39a2f,0xb2402c];driftM.forEach((m,i)=>m.color.setHex(c[i]));drift.forEach(d=>d.m.visible=s==='spring'||s==='autumn');grassM.color.setHex(s==='spring'?0xd8f4b8:s==='autumn'?0xffca78:0xffffff)});
 perFrame.push(dt=>{if(blossomCD>0)blossomCD-=dt;if(season!=='spring'&&season!=='autumn')return;const leaf=season==='autumn'?1.5:1;drift.forEach(d=>{d.y-=dt*(.5+d.o%1*.4);d.x+=dt*(.5+Math.sin(now+d.o)*.6);if(d.y<0){d.y=rand(5,7);d.x=rand(-14,8);d.z=rand(-12,12)}d.m.visible=area==='top';d.m.position.set(pl.x+d.x,d.y,pl.z+d.z);d.m.rotation.set(now*2+d.o,now+d.o,d.o);d.m.scale.setScalar(leaf*lensFade(d.m.position))})});
 
@@ -4244,6 +4246,15 @@ onSeason.push(s=>leafMs.forEach(({mat,i})=>mat.color.setHex(TINT[s][i%3?0:1])));
 parts.forEach(p=>{if(p.ms.every(m=>leafMs.some(l=>l.mat===m.material)))return;
 p.ms=[false,true].flatMap(snow=>{const list=p.ms.filter(m=>!!m.userData.snow===snow);if(!list.length)return[];
 const sub=new T.Group();g.add(sub);list.forEach(m=>{m.material=list[0].material;sub.add(m)});weld(sub);if(snow)wi(sub);return sub.children.slice()})});
+/* A faded bough still casts its shadow, so the shadows need no parts: one shape casts the bark's and one the
+   snow's, where every part drew its own. (It draws nothing itself. The leaves cast their own: leaves.js re-shapes them.) */
+if(!LITE){const casts=[[],[]],v=V(0,0,0);g.updateMatrixWorld(true);const back=g.matrixWorld.clone().invert(),mat=back.clone();
+parts.forEach(p=>p.ms.forEach(m=>{if(leafMs.some(l=>l.mat===m.material))return;casts[m.userData.snow?1:0].push(m);m.castShadow=false}));
+casts.forEach((list,i)=>{const pos=[],idx=[];for(const m of list){const P=m.geometry.attributes.position,I=m.geometry.index,off=pos.length/3;mat.multiplyMatrices(back,m.matrixWorld);
+ for(let k=0;k<P.count;k++){v.fromBufferAttribute(P,k).applyMatrix4(mat);pos.push(v.x,v.y,v.z)}for(let k=0;k<(I?I.count:P.count);k++)idx.push((I?I.getX(k):k)+off)}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);
+ const m=M(geo,B(0,{colorWrite:false,depthWrite:false}));m.castShadow=true;g.add(m);if(i)wi(m);
+ /* called for the picture but not for the shadows */m.onBeforeRender=()=>geo.setDrawRange(0,0);m.onAfterRender=()=>geo.setDrawRange(0,Infinity)})}
 ao(g,0,0,5.2,5.2,.3);ao(g,0,0,2.2,2.2,.45);cols.push({x:OAK.x,z:OAK.z,r:OAK.r});
 /* --- keep the view clear --- */
 const F=V(0,0,0),D=V(0,0,0),Q=V(0,0,0);
@@ -4550,8 +4561,10 @@ const set=k=>{k=Math.round(clamp(k,-1,1)*20)/20;if(k===at)return;at=k;apart.forE
 for(const[m,fn]of fat){if(fn){m.geometry.dispose();m.geometry=fn(k)}else m.userData.at(k)}
 const bush=1+Math.min(k,0)*.3;tail.scale.set(bush,1,bush);joinUp()};
 set(0);
+/* false while it is out of sight, when there is no need to re-shape its neck */
+let watched=true;const watch=on=>{watched=on};
 /* breathing life into it: tail swish, ear flicks, blinks; digging pats the paws down */
-const live=(t,o,digging)=>{tail.rotation.x=Math.sin(t*2.1+o)*.05;tail.rotation.z=Math.sin(t*1.4+o*2)*.07;const nod=digging?.28:Math.sin(t*1.7+o)*.04,cock=digging?0:Math.sin(t*.9+o*3)*.09;neck.rotation.set(nod,0,cock);bend({head:[nod,0,cock]});
+const live=(t,o,digging)=>{tail.rotation.x=Math.sin(t*2.1+o)*.05;tail.rotation.z=Math.sin(t*1.4+o*2)*.07;const nod=digging?.28:Math.sin(t*1.7+o)*.04,cock=digging?0:Math.sin(t*.9+o*3)*.09;neck.rotation.set(nod,0,cock);if(watched)bend({head:[nod,0,cock]});
 ears[0].rotation.x=Math.max(0,Math.sin(t*2.3+o*5)-.93)*4;const shut=(t+o*1.9)%4.1<.12;eyes.forEach(e=>e.scale.y=shut?.12:1);
 arms.forEach((a,i)=>{a.position.y=digging?-.16+Math.sin(t*22+i*Math.PI)*.04:0;a.position.z=digging?.04:0})};
 /* down on all fours and bounding: r is how far down (0 sits up), ph where it is in the stride. y=0 stays
@@ -4564,11 +4577,11 @@ const th=r*(RUN+.14*Math.sin(ph)),c=Math.cos(th),sn=Math.sin(th);
 let back=0,front=0;for(let i=0;i<outline.length;i+=2){const f=outline[i]*sn+outline[i+1]*c;if(f<back)back=f;if(f>front)front=f}
 const hop=Math.max(0,Math.cos(ph))*.09*r;
 b.rotation.x=th;b.position.set(0,(CLEAR-lowest(c,sn)-.065*grip)*r+hop,-(back+front)/2*r);
-const nod=-th*.78;neck.rotation.set(nod,0,0);bend({head:[nod,0,0]});
+const nod=-th*.78;neck.rotation.set(nod,0,0);if(watched)bend({head:[nod,0,0]});
 tail.rotation.x=lerp(tail.rotation.x,-th-.75+.3*Math.sin(ph-1.2),r);
 /* fore and hind pairs swing against each other; on the bark they spread wide to hang on */
 legs.forEach((l,i)=>{const s=i%2?1:-1,hind=i>1;l.rotation.set(-th+(.55*Math.sin(ph+(hind?2.6:0)+(i%2)*(.35+grip*2.4)))*r,0,s*grip*(.72+.08*Math.sin(ph+i*Math.PI)))})};
-return{g,b,nut,set,live,pose}}
+return{g,b,nut,set,live,pose,watch}}
 return make})();
 
 /* ===== motion: how the bunnies carry themselves ===== */
@@ -4586,6 +4599,7 @@ ease('sit',b.still>1&&(now+i*3.7)%7<2.4?1:0,7);const sit=b.sit,breathe=hop?0:Mat
 const rear=-.42*sit;b.b.rotation.x=rear+nod-.24*amp*Math.sin(2*Math.PI*u);
 b.b.position.set(0,.4*air-.3*Math.sin(rear),-.3*(1-Math.cos(rear)));
 b.b.scale.set(1+.07*down-.03*air,1-.15*down+.09*air+breathe,1+.1*air-.03*down);
+if(!inView(b.g.position))return;
 const flick=s=>s*Math.max(0,Math.sin(now*2.1+i*4+s*1.7)-.93)*6,back=-.85*lag+(munch?Math.sin(now*14)*.1:0)+.14*sit;
 b.bend({earL:[back,0,hop?0:flick(1)],earR:[back,0,hop?0:-flick(-1)],hind:[.85*air-rear*.9,0,0],fore:[-.7*air+.25*sit,0,0]});
 b.nose.scale.set(1.2,.85,.7).multiplyScalar(1+(hop?0:Math.max(0,Math.sin(now*11+i))*.35*(Math.sin(now*.8+i*2)>-.3?1:0)))})});
@@ -4884,7 +4898,7 @@ const fat=()=>1.1+.9*clamp((q4().acorns-(q4().autumnFrom||0))/240,0,1);
 const fatOf=(s,i)=>autumn()?fat()+(s.jacket?0:(i-2)*.06):1,girth=(s,i)=>sqK(fatOf(s,i));
 /* make each squirrel's sitting and running shapes while loading, not the first time it moves */
 beforeShow.push(()=>SQ.forEach((s,i)=>{if(i>=sqOut())return;s.sq.set(girth(s,i));s.sq.pose(1,0);s.sq.pose(0,0)}));
-perFrame.push(dt=>{const out=sqOut();SQ.forEach((s,i)=>{if(i>=out)return;s.t-=dt;const f=fatOf(s,i);s.sq.set(sqK(f));s.sq.live(now,i*1.7,s.st==='bury');
+perFrame.push(dt=>{const out=sqOut();SQ.forEach((s,i)=>{if(i>=out)return;s.t-=dt;const f=fatOf(s,i);s.sq.set(sqK(f));s.sq.watch(inView(s.g.position));s.sq.live(now,i*1.7,s.st==='bury');
 if(s.st==='tree'){climb(s,dt,2.3/Math.max(1,f),i);return}
 const pt=partyTarget(s);
 if(pt){if(s.st==='bury'){s.st='go';s.nut.visible=true;s.b.rotation.set(0,0,0);s.b.position.y=0}const dx=pt.x-s.x,dz=pt.z-s.z,moving=pt.d>.3;s.low=clamp(s.low+(moving?dt:-dt)*6,0,1);s.tx=s.x;s.tz=s.z;s.t=1;
@@ -5179,7 +5193,7 @@ for(let k=0;k<10;k++){const t=k*2.4+i,h=.03+(k%3)*.06,r=Math.sqrt(Math.max(0,1-(
 /* faint threads run out flat over the grass */
 for(let k=0;k<9;k++){const t=k*.7+i,m=prop(mat,flat,thread,0,.025,0);m.rotation.y=t;m.scale.x=.32+((k*7+i)%5)*.05}
 /* and more hold it down from underneath, stretching as it comes */
-const ties=[0,1,2,3,4].map(k=>{const t=k*1.26+i,m=prop(g,strand,thread,Math.cos(t)*.24,0,Math.sin(t)*.24);m.rotation.set(Math.sin(t)*-.35,0,Math.cos(t)*.35);return m});
+const ties=[0,1,2,3,4].map(k=>{const t=k*1.26+i,m=batch(prop(g,strand,thread,Math.cos(t)*.24,0,Math.sin(t)*.24));m.rotation.set(Math.sin(t)*-.35,0,Math.cos(t)*.35);return m});
 a.rotation.set(Math.sin(i*2)*.35,i*1.9,Math.cos(i*3)*.35);g.add(a,mat);g.position.set(x,groundAt(x,z,0),z);shad(a);weld(a);weld(mat);autG.add(g);g.visible=false;
 const o={g,a,ties,pull:0,x,z};
 spot({x,z,r:1.05,label:'Tug',on:()=>autumn()&&area==='top'&&g.visible,act:()=>tug(o,i)});return o});
@@ -5252,7 +5266,7 @@ leaves(Array.from({length:15},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*(POND.r-
 
 /* a few brown toadstools tucked among the roots */
 const stalk=new T.CylinderGeometry(.05,.075,.24,8),dome=new T.SphereGeometry(.17,12,8,0,Math.PI*2,0,Math.PI*.55),pale=L(0xd8c8a8),capM=L(0x8c6438);
-[{x:OAK.x,z:OAK.z,s:2.1},broad[1],broad[4]].forEach(t=>{if(!t)return;const a=rnd()*6.3,r=1.1*t.s;for(let i=0;i<2;i++){const x=t.x+Math.cos(a+i*.35)*r,z=t.z+Math.sin(a+i*.35)*r;if(bare(x,z))continue;const g=new T.Group();prop(g,stalk,pale,0,.12,0);prop(g,dome,capM,0,.2,0).scale.y=.8;g.position.set(x,groundAt(x,z,0),z);g.scale.setScalar(i?.75:1.1);shad(g);autG.add(g)}});
+[{x:OAK.x,z:OAK.z,s:2.1},broad[1],broad[4]].forEach(t=>{if(!t)return;const a=rnd()*6.3,r=1.1*t.s;for(let i=0;i<2;i++){const x=t.x+Math.cos(a+i*.35)*r,z=t.z+Math.sin(a+i*.35)*r;if(bare(x,z))continue;const g=new T.Group();batch(prop(g,stalk,pale,0,.12,0));batch(prop(g,dome,capM,0,.2,0)).scale.y=.8;g.position.set(x,groundAt(x,z,0),z);g.scale.setScalar(i?.75:1.1);shad(g);autG.add(g)}});
 
 /* heaps of swept leaves: jump in! */
 const heapG=new T.SphereGeometry(1.05,18,8,0,Math.PI*2,0,Math.PI/2),heapM=L(0x7a6038),HEAP=[0x8a5a2b,0x7d4a26,0x8c7a46,0x928250];
@@ -5308,7 +5322,7 @@ g.position.set(x,0,z);shad(g);ao(g,0,0,.9,.9,.4);occ(g,x,z,1.4);scene.add(g);wel
 /* the evergreen with its old lights, bottom left */
 const bulbs=[],BC=[0xff6b5a,0xffd36a,0x7fd38a,0x8ab8ff],DEAD=0x6e6a66;
 {const g=new T.Group(),x=x0+2.4,z=z0+2.6;g.add(leafy(M(trunkG,trunkM)));g.add(leafy(M(cedG,cedM)));g.add(leafy(wi(M(capG,boughSnowM))));
-const bg=Sph(.1,8,6);for(let i=0;i<34;i++){const t=i/34,y=1.15+t*2.9,a=t*19,r=1.5*(1-t)+.28;if(i%11===7)continue;const m=M(bg,B(DEAD));m.position.set(Math.cos(a)*r,y-(i%3)*.09,Math.sin(a)*r);g.add(m);bulbs.push(m)}
+const bg=Sph(.1,8,6);for(let i=0;i<34;i++){const t=i/34,y=1.15+t*2.9,a=t*19,r=1.5*(1-t)+.28;if(i%11===7)continue;const m=M(bg,B(DEAD));m.position.set(Math.cos(a)*r,y-(i%3)*.09,Math.sin(a)*r);g.add(m);bulbs.push(batch(m,{tint:1}))}
 g.position.set(x,0,z);g.scale.setScalar(.95);shad(g);ao(g,0,0,1.5,1.5,.45);/* never faded out of the way: its lights are the thing to see */weld(g,bulbs);scene.add(g);cols.push({x,z,r:.8})}
 /* Visit in your first winter and they work for one night. After that they are broken for good.
    S.q.lights: 1 promised, 2 shining, 3 broken. */
@@ -7091,7 +7105,7 @@ const cap=prop(g,new T.CylinderGeometry(TOR.r,TOR.r*.95,.14,14),moss,0,TOR.top-.
 for(let i=0;i<7;i++){const a=i*.9,o=prop(g,Sph(.22,8,6),moss,Math.cos(a)*1.0,TOR.top-.12-(i%3)*.12,Math.sin(a)*1.0);o.scale.y=.6}
 g.position.set(TOR.x,0,TOR.z);shad(g,true);scene.add(g);ao(scene,TOR.x,TOR.z,2.2,2.2,.45);weld(g);PLATS.push(TOR)}
 {const before=clearOf;clearOf=(x,z,pad)=>Math.hypot(x-TOR.x,z-TOR.z)>pad+2.2&&before(x,z,pad)}
-const{nest,coins}=nestModel();nest.position.set(TOR.x,TOR.top,TOR.z);shad(nest);scene.add(nest);
+const{nest,coins}=nestModel();nest.position.set(TOR.x,TOR.top,TOR.z);shad(nest);scene.add(nest);weld(coins);weld(nest,[coins]);
 let torGlint=2;
 perFrame.push(dt=>{coins.visible=!S.q.nest;if(S.q.nest||area!=='top'||mode!=='play')return;torGlint-=dt;if(torGlint<=0){torGlint=rand(1.5,3.5);if(Math.hypot(pl.x-TOR.x,pl.z-TOR.z)<16)burst(TOR.x+rand(-.2,.2),TOR.top+.45,TOR.z,0xfff0a0,3,{spd:.3,up:.9,life:.8,g:0,sz:.9})}
 if(pl.gr&&pl.y>TOR.top-.1&&Math.hypot(pl.x-TOR.x,pl.z-TOR.z)<TOR.r){S.q.nest=1;S.coins+=100;updHud();save(true);sfx.fanfare();confetti(TOR.x,TOR.top+2,TOR.z,40);banner('A secret stash!','100 coins in an old nest')}});
@@ -7440,17 +7454,19 @@ wi(prop(g,new T.ExtrudeGeometry(arc(1.9,2.06),{depth:.03,bevelEnabled:false}).ro
 const am=(a0+a1)/2;box(1.2,.09,.11,dark,Math.cos(am)*1.28,.3,-Math.sin(am)*1.28).rotation.y=am;
 for(const a of[a0+.12,a1-.12])prop(g,new T.CylinderGeometry(.06,.06,.42,8),dark,Math.cos(a)*1.87,.21,-Math.sin(a)*1.87)}
 /* winter lights: along both eaves, up the gables and round the table */
-const BC=[0xff6b5a,0xffd36a,0x7fd38a,0x8ab8ff],bg=Sph(.06,8,6),halos=BC.map(c=>new T.SpriteMaterial({map:glowT,color:c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.3}));wellHaloM.push(...halos);
-let n=0;const bulb=(x,y,z)=>{const i=n++%4,b=M(bg,B(BC[i]));b.position.set(x,y,z);b.userData.c=BC[i];lit.add(b);wellBulbs.push(b);const h=new T.Sprite(halos[i]);h.scale.setScalar(.4);h.position.set(x,y,z);lit.add(h)};
+const BC=[0xff6b5a,0xffd36a,0x7fd38a,0x8ab8ff],bg=Sph(.06,8,6),haloAt=BC.map(()=>[]),halos=BC.map(c=>new T.PointsMaterial({map:glowT,color:c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.3}));wellHaloM.push(...halos);
+let n=0;const bulb=(x,y,z)=>{const i=n++%4,b=M(bg,B(BC[i]));b.position.set(x,y,z);b.userData.c=BC[i];lit.add(batch(b,{tint:1}));wellBulbs.push(b);haloAt[i].push(x,y,z)};
 for(const s of[-1,1])for(let i=0;i<=8;i++)bulb(lerp(-1.14,1.14,i/8),2.48-Math.sin(i/8*Math.PI*4)**2*.06,s*1.07);
 for(const x of[-1.17,1.17])for(const s of[-1,1])for(const t of[.35,.68,1])bulb(x,2.52+rise*t,s*run*(1-t));
 for(let i=0;i<20;i++){const a=i/20*Math.PI*2;bulb(Math.cos(a)*(TR+.04),Y+.02,Math.sin(a)*(TR+.04))}
+/* a glow round every bulb, all of one colour drawn together */
+halos.forEach((m,i)=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(haloAt[i],3));lit.add(new T.Points(geo,m))});
 /* the picnic, only laid while they are sitting at it */
 const spread=picnicSpread();spread.position.y=Y+TH;wellFood.add(spread);
 wellFood.visible=false;
 g.add(wi(lit),wellFood);solid(g,WELL.x,WELL.z,2.3,scene);g.rotation.y=WELL_TURN;weld(g,[lit,wellFood]);
 cols.push({x:WELL.x,z:WELL.z,r:1.45});for(let k=0;k<4;k++)for(const d of[-.4,0,.4]){const a=k*Math.PI/2+d+WELL_TURN;cols.push({x:WELL.x+Math.cos(a)*1.87,z:WELL.z-Math.sin(a)*1.87,r:.22})}}
-perFrame.push(()=>{if(!winter()||area!=='top')return;const tw=Math.floor(now*2);wellBulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%5?b.userData.c:0xfff6e6));wellHaloM.forEach((m,i)=>m.opacity=.18+nf*(.4+.1*Math.sin(now*2.4+i*1.6)))});
+perFrame.push(()=>{if(!winter()||area!=='top')return;const tw=Math.floor(now*2);wellBulbs.forEach((b,i)=>b.material.color.setHex((i+tw)%5?b.userData.c:0xfff6e6));const size=.4/Math.tan(cam.fov*Math.PI/360);/* as wide on screen as a .4 sprite */wellHaloM.forEach((m,i)=>m.size=size);wellHaloM.forEach((m,i)=>m.opacity=.18+nf*(.4+.1*Math.sin(now*2.4+i*1.6)))});
 
 /* --- picnics: while Gus has fruit about him, the children ask him to share it at the well --- */
 const picnicFood=()=>{if(HERO!==GUS&&!S.ng)return null;const{apples:a,berries:b}=stock();return a||b?(a>=b?'apples':'berries'):null};
@@ -11472,6 +11488,74 @@ lastX=pl.x;lastZ=pl.z;
 if(area==='top')flutter();
 bend(dt)})}
 
+/* ===== place: working out where things are, without the ones that are hidden or have not moved =====
+   Before each picture three.js works out afresh where every object on the island stands: nearly 5000 of them, most
+   belonging to another season or standing still. Here only what can be seen is looked at, and only what has moved,
+   or whose parent has, is worked out again. Each object remembers where it was last put (_was), when (_ver) and which
+   version of its parent that went by (_from). */
+{const own=T.Object3D.prototype.updateMatrix,base=T.Object3D.prototype.updateMatrixWorld;let tick=0;
+/* someone else has worked this one out in the meantime, perhaps in a pose it has since left: start afresh */
+T.Object3D.prototype.updateMatrix=function(){this._from=-1;own.call(this)};
+const place=(o,up,from,all)=>{let moved=all||o._from!==from;
+ if(o.matrixAutoUpdate){const p=o.position,q=o.quaternion,s=o.scale,w=o._was||(o._was=new Float64Array(10).fill(NaN));
+  if(all||!(o._from>=0)||w[0]!==p.x||w[1]!==p.y||w[2]!==p.z||w[3]!==q.x||w[4]!==q.y||w[5]!==q.z||w[6]!==q.w||w[7]!==s.x||w[8]!==s.y||w[9]!==s.z){
+   w[0]=p.x;w[1]=p.y;w[2]=p.z;w[3]=q.x;w[4]=q.y;w[5]=q.z;w[6]=q.w;w[7]=s.x;w[8]=s.y;w[9]=s.z;own.call(o);moved=true}}
+ else if(o.matrixWorldNeedsUpdate)moved=true;
+ if(moved){if(up)o.matrixWorld.multiplyMatrices(up.matrixWorld,o.matrix);else o.matrixWorld.copy(o.matrix);o._from=from;o._ver=++tick;o.matrixWorldNeedsUpdate=false}
+ const kids=o.children;for(let i=0;i<kids.length;i++){const c=kids[i];if(!c.visible)continue;/* placed when it is next shown */
+  if(c.updateMatrixWorld!==base)c.updateMatrixWorld(true);else place(c,o,o._ver,all)}};
+scene.updateMatrixWorld=all=>place(scene,null,0,!!all)}
+
+/* Was this spot in the last picture, or near enough for its shadow to be? For skipping the costly part of animating what
+   nobody can see (re-shaping a skin point by point), never for deciding where something goes. */
+const viewF=new T.Frustum(),viewM=new T.Matrix4(),viewS=new T.Sphere();
+const inView=(p,r=4)=>{viewS.center.copy(p);viewS.radius=r;return viewF.intersectsSphere(viewS)};
+{const draw=render;render=()=>{draw();viewF.setFromProjectionMatrix(viewM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))}}
+
+/* ===== batch: things that share a shape are drawn together =====
+   weld.js joins pieces that never move. This is for pieces that do (flowers sway, grow and lean; bulbs twinkle;
+   trees fade out of the way): batch(mesh) leaves the mesh where it is, so the game goes on moving, hiding and
+   fading it as before, but the camera no longer draws it itself. Each frame, every one that would be seen is
+   copied into one list per shape and material, and each list is drawn in one go.
+   A mesh that has left the island (a flower in Gus's paw, or gone) or faded half away draws itself again. */
+if(R.capabilities.isWebGL2||R.extensions.has('ANGLE_instanced_arrays')){
+const lists=new Map(),frustum=new T.Frustum(),vp=new T.Matrix4(),ball=new T.Sphere(),lampM=B(0xffffff);
+const listFor=(e,m,src)=>{const geo=m.geometry,key=[geo.id,e.tint?'t':src.id,+m.castShadow,+m.receiveShadow,m.renderOrder].join();
+ let l=lists.get(key);if(!l){let mat=lampM;if(!e.tint){mat=src.clone();mat.defines=Object.assign({},src.defines);mat.onBeforeCompile=src.onBeforeCompile;
+  /* the same colour objects, so that the season, the hour and the cave go on changing them */
+  mat.color=src.color;if(src.emissive)mat.emissive=src.emissive}
+  lists.set(key,l={geo,mat,src:e.tint?null:src,cast:m.castShadow,recv:m.receiveShadow,order:m.renderOrder,tint:e.tint,size:8,n:0,mesh:null});grow(l,8)}
+ return l};
+/* a longer list is a new mesh: what was in the old one is carried over */
+function grow(l,size){const was=l.mesh,mesh=new T.InstancedMesh(l.geo,l.mat,size);mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.visible=false;mesh.count=0;
+ mesh.castShadow=l.cast;mesh.receiveShadow=l.recv;mesh.renderOrder=l.order;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+ if(l.tint)mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(size*3),3);
+ if(was){mesh.instanceMatrix.array.set(was.instanceMatrix.array);if(l.tint)mesh.instanceColor.array.set(was.instanceColor.array);scene.remove(was);was.dispose()}
+ l.mesh=mesh;l.size=size;scene.add(mesh)}
+function gather(){scene.updateMatrixWorld();cam.updateMatrixWorld();frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+ for(const l of lists.values())l.n=0;
+ let kept=0;for(let i=0;i<BATCH.length;i++){const e=BATCH[i],m=e.m;let shown=true,top=m;for(let p=m;p;p=p.parent){if(!p.visible)shown=false;top=p}
+  if(top!==scene){m.layers.set(0);continue}BATCH[kept++]=e;if(!BATCHING.on){m.layers.set(0);continue}
+  const src=m.userData.src||m.material;
+  /* a tree or bush wears its own copy of the material: faded or recoloured (autumn), it is not like the others */
+  if(src!==m.material&&(m.material.transparent||m.material.side!==src.side||!m.material.color.equals(src.color))){m.layers.set(0);continue}
+  m.layers.set(1);if(!shown)continue;
+  const geo=m.geometry;if(!geo.boundingSphere)geo.computeBoundingSphere();ball.copy(geo.boundingSphere).applyMatrix4(m.matrixWorld);
+  if(m.castShadow)ball.radius+=2.5;/* its shadow may show when it does not */
+  if(!frustum.intersectsSphere(ball))continue;
+  const l=listFor(e,m,src);if(l.n===l.size)grow(l,l.size*2);
+  m.matrixWorld.toArray(l.mesh.instanceMatrix.array,l.n*16);if(l.tint)m.material.color.toArray(l.mesh.instanceColor.array,l.n*3);l.n++}
+ BATCH.length=kept;
+ for(const l of lists.values()){const mesh=l.mesh;mesh.count=l.n;mesh.visible=l.n>0;if(!l.n)continue;
+  if(l.src){l.mat.opacity=l.src.opacity;if(l.mat.map!==l.src.map){l.mat.map=l.src.map;l.mat.needsUpdate=true}}
+  const a=mesh.instanceMatrix;a.updateRange.count=l.n*16;a.needsUpdate=true;if(l.tint){mesh.instanceColor.updateRange.count=l.n*3;mesh.instanceColor.needsUpdate=true}}}
+const draw=render;
+render=()=>{gather();scene.autoUpdate=false;/* gather() has just placed everything */try{draw()}finally{scene.autoUpdate=true}};
+/* every kind of flower has its lists, and so its shaders, before the game is shown */
+beforeShow.push(()=>{for(const s of SP){const f={m:M(s.sg,stemM)},h={m:M(s.hg,s.pm)};for(const e of[f,h]){e.m.castShadow=true;listFor(e,e.m,e.m.material)}}
+ gather();for(const l of lists.values())l.mesh.visible=true});
+}
+
 /* ===== speed readout: hidden, only with ?speed on the address =====
    Shows frames a second while you play. The button takes a one-minute tour of the busiest places and
    lists how each one ran. Nothing is saved while it is on, so it cannot touch a real journal.
@@ -11485,6 +11569,7 @@ const TOUR=[
   ['Full moon',tourAt('summer','fullmoon',.8,19,2)],
   ['Crystal cave',()=>{area='cave';tday=.3;Object.assign(pl,{x:CAVE.x,z:CAVE.z,y:0})}],
   ['Coral reef',()=>{if(season!=='summer')applySeason('summer');tday=.35;S.q.dived=1;area='reef';const q=rAt(0,8);Object.assign(pl,{x:q.x,z:q.z,y:0})}],
+  ['Winter cottage, night',tourAt('winter','clear',.85,-26,-10)],
 ];
 /* everything the last frame drew, shadows and glow included */
 function countDraws(){R.info.autoReset=false;const n={calls:R.info.render.calls,triangles:R.info.render.triangles};R.info.reset();return n}

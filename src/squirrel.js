@@ -189,8 +189,10 @@ const set=k=>{k=Math.round(clamp(k,-1,1)*20)/20;if(k===at)return;at=k;apart.forE
 for(const[m,fn]of fat){if(fn){m.geometry.dispose();m.geometry=fn(k)}else m.userData.at(k)}
 const bush=1+Math.min(k,0)*.3;tail.scale.set(bush,1,bush);joinUp()};
 set(0);
+/* false while it is out of sight, when there is no need to re-shape its neck */
+let watched=true;const watch=on=>{watched=on};
 /* breathing life into it: tail swish, ear flicks, blinks; digging pats the paws down */
-const live=(t,o,digging)=>{tail.rotation.x=Math.sin(t*2.1+o)*.05;tail.rotation.z=Math.sin(t*1.4+o*2)*.07;const nod=digging?.28:Math.sin(t*1.7+o)*.04,cock=digging?0:Math.sin(t*.9+o*3)*.09;neck.rotation.set(nod,0,cock);bend({head:[nod,0,cock]});
+const live=(t,o,digging)=>{tail.rotation.x=Math.sin(t*2.1+o)*.05;tail.rotation.z=Math.sin(t*1.4+o*2)*.07;const nod=digging?.28:Math.sin(t*1.7+o)*.04,cock=digging?0:Math.sin(t*.9+o*3)*.09;neck.rotation.set(nod,0,cock);if(watched)bend({head:[nod,0,cock]});
 ears[0].rotation.x=Math.max(0,Math.sin(t*2.3+o*5)-.93)*4;const shut=(t+o*1.9)%4.1<.12;eyes.forEach(e=>e.scale.y=shut?.12:1);
 arms.forEach((a,i)=>{a.position.y=digging?-.16+Math.sin(t*22+i*Math.PI)*.04:0;a.position.z=digging?.04:0})};
 /* down on all fours and bounding: r is how far down (0 sits up), ph where it is in the stride. y=0 stays
@@ -203,9 +205,9 @@ const th=r*(RUN+.14*Math.sin(ph)),c=Math.cos(th),sn=Math.sin(th);
 let back=0,front=0;for(let i=0;i<outline.length;i+=2){const f=outline[i]*sn+outline[i+1]*c;if(f<back)back=f;if(f>front)front=f}
 const hop=Math.max(0,Math.cos(ph))*.09*r;
 b.rotation.x=th;b.position.set(0,(CLEAR-lowest(c,sn)-.065*grip)*r+hop,-(back+front)/2*r);
-const nod=-th*.78;neck.rotation.set(nod,0,0);bend({head:[nod,0,0]});
+const nod=-th*.78;neck.rotation.set(nod,0,0);if(watched)bend({head:[nod,0,0]});
 tail.rotation.x=lerp(tail.rotation.x,-th-.75+.3*Math.sin(ph-1.2),r);
 /* fore and hind pairs swing against each other; on the bark they spread wide to hang on */
 legs.forEach((l,i)=>{const s=i%2?1:-1,hind=i>1;l.rotation.set(-th+(.55*Math.sin(ph+(hind?2.6:0)+(i%2)*(.35+grip*2.4)))*r,0,s*grip*(.72+.08*Math.sin(ph+i*Math.PI)))})};
-return{g,b,nut,set,live,pose}}
+return{g,b,nut,set,live,pose,watch}}
 return make})();

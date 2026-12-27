@@ -22,7 +22,8 @@ const lines = []; {
 }
 html = html.replace('})();</script></body>', 'window.__t=c=>eval(c);})();</script></body>');
 // three.js, told to remember where every object was added from.
-const three = fs.readFileSync(path.join(root, 'three.min.js'), 'utf8') +
+// Its ids come from their own chance, or one more shape anywhere would move every flower on the island.
+const three = 'window.__ids=(()=>{let s=99;return()=>(s=s*16807%2147483647)/2147483647})();' + fs.readFileSync(path.join(root, 'three.min.js'), 'utf8').replace(/Math\.random\(\)/g, '__ids()') +
   '\n;{const add=THREE.Object3D.prototype.add;THREE.Object3D.prototype.add=function(...a){if(a.length===1&&a[0]&&!a[0]._at){Error.stackTraceLimit=8;a[0]._at=new Error().stack}return add.apply(this,a)}}';
 
 // Seeded chance and a hand-cranked clock, so that two runs see the same island.
@@ -249,7 +250,7 @@ const SCENES = [
     await page.addInitScript(steady);
     await page.addInitScript(s => { if (/^(spring|summer|autumn|winter)$/.test(s)) localStorage.setItem('fp64season', s); }, scene.split(' ')[0]);
     await page.goto('http://game/');
-    await page.waitForFunction(() => window.__t);
+    await page.waitForFunction(() => window.__t, null, { polling: 100 }); // (not by animation frame: those are cranked by hand)
     const run = c => page.evaluate(c => { __t(c); }, c);
     const step = n => page.evaluate(n => __step(n), n);
     const mine = new Map();

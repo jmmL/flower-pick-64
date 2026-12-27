@@ -13,6 +13,7 @@ ease('sit',b.still>1&&(now+i*3.7)%7<2.4?1:0,7);const sit=b.sit,breathe=hop?0:Mat
 const rear=-.42*sit;b.b.rotation.x=rear+nod-.24*amp*Math.sin(2*Math.PI*u);
 b.b.position.set(0,.4*air-.3*Math.sin(rear),-.3*(1-Math.cos(rear)));
 b.b.scale.set(1+.07*down-.03*air,1-.15*down+.09*air+breathe,1+.1*air-.03*down);
+if(!inView(b.g.position))return;
 const flick=s=>s*Math.max(0,Math.sin(now*2.1+i*4+s*1.7)-.93)*6,back=-.85*lag+(munch?Math.sin(now*14)*.1:0)+.14*sit;
 b.bend({earL:[back,0,hop?0:flick(1)],earR:[back,0,hop?0:-flick(-1)],hind:[.85*air-rear*.9,0,0],fore:[-.7*air+.25*sit,0,0]});
 b.nose.scale.set(1.2,.85,.7).multiplyScalar(1+(hop?0:Math.max(0,Math.sin(now*11+i))*.35*(Math.sin(now*.8+i*2)>-.3?1:0)))})});

@@ -192,7 +192,7 @@ const fat=()=>1.1+.9*clamp((q4().acorns-(q4().autumnFrom||0))/240,0,1);
 const fatOf=(s,i)=>autumn()?fat()+(s.jacket?0:(i-2)*.06):1,girth=(s,i)=>sqK(fatOf(s,i));
 /* make each squirrel's sitting and running shapes while loading, not the first time it moves */
 beforeShow.push(()=>SQ.forEach((s,i)=>{if(i>=sqOut())return;s.sq.set(girth(s,i));s.sq.pose(1,0);s.sq.pose(0,0)}));
-perFrame.push(dt=>{const out=sqOut();SQ.forEach((s,i)=>{if(i>=out)return;s.t-=dt;const f=fatOf(s,i);s.sq.set(sqK(f));s.sq.live(now,i*1.7,s.st==='bury');
+perFrame.push(dt=>{const out=sqOut();SQ.forEach((s,i)=>{if(i>=out)return;s.t-=dt;const f=fatOf(s,i);s.sq.set(sqK(f));s.sq.watch(inView(s.g.position));s.sq.live(now,i*1.7,s.st==='bury');
 if(s.st==='tree'){climb(s,dt,2.3/Math.max(1,f),i);return}
 const pt=partyTarget(s);
 if(pt){if(s.st==='bury'){s.st='go';s.nut.visible=true;s.b.rotation.set(0,0,0);s.b.position.y=0}const dx=pt.x-s.x,dz=pt.z-s.z,moving=pt.d>.3;s.low=clamp(s.low+(moving?dt:-dt)*6,0,1);s.tx=s.x;s.tz=s.z;s.t=1;
@@ -487,7 +487,7 @@ for(let k=0;k<10;k++){const t=k*2.4+i,h=.03+(k%3)*.06,r=Math.sqrt(Math.max(0,1-(
 /* faint threads run out flat over the grass */
 for(let k=0;k<9;k++){const t=k*.7+i,m=prop(mat,flat,thread,0,.025,0);m.rotation.y=t;m.scale.x=.32+((k*7+i)%5)*.05}
 /* and more hold it down from underneath, stretching as it comes */
-const ties=[0,1,2,3,4].map(k=>{const t=k*1.26+i,m=prop(g,strand,thread,Math.cos(t)*.24,0,Math.sin(t)*.24);m.rotation.set(Math.sin(t)*-.35,0,Math.cos(t)*.35);return m});
+const ties=[0,1,2,3,4].map(k=>{const t=k*1.26+i,m=batch(prop(g,strand,thread,Math.cos(t)*.24,0,Math.sin(t)*.24));m.rotation.set(Math.sin(t)*-.35,0,Math.cos(t)*.35);return m});
 a.rotation.set(Math.sin(i*2)*.35,i*1.9,Math.cos(i*3)*.35);g.add(a,mat);g.position.set(x,groundAt(x,z,0),z);shad(a);weld(a);weld(mat);autG.add(g);g.visible=false;
 const o={g,a,ties,pull:0,x,z};
 spot({x,z,r:1.05,label:'Tug',on:()=>autumn()&&area==='top'&&g.visible,act:()=>tug(o,i)});return o});
@@ -560,7 +560,7 @@ leaves(Array.from({length:15},()=>{const a=rnd()*6.3,d=Math.sqrt(rnd())*(POND.r-
 
 /* a few brown toadstools tucked among the roots */
 const stalk=new T.CylinderGeometry(.05,.075,.24,8),dome=new T.SphereGeometry(.17,12,8,0,Math.PI*2,0,Math.PI*.55),pale=L(0xd8c8a8),capM=L(0x8c6438);
-[{x:OAK.x,z:OAK.z,s:2.1},broad[1],broad[4]].forEach(t=>{if(!t)return;const a=rnd()*6.3,r=1.1*t.s;for(let i=0;i<2;i++){const x=t.x+Math.cos(a+i*.35)*r,z=t.z+Math.sin(a+i*.35)*r;if(bare(x,z))continue;const g=new T.Group();prop(g,stalk,pale,0,.12,0);prop(g,dome,capM,0,.2,0).scale.y=.8;g.position.set(x,groundAt(x,z,0),z);g.scale.setScalar(i?.75:1.1);shad(g);autG.add(g)}});
+[{x:OAK.x,z:OAK.z,s:2.1},broad[1],broad[4]].forEach(t=>{if(!t)return;const a=rnd()*6.3,r=1.1*t.s;for(let i=0;i<2;i++){const x=t.x+Math.cos(a+i*.35)*r,z=t.z+Math.sin(a+i*.35)*r;if(bare(x,z))continue;const g=new T.Group();batch(prop(g,stalk,pale,0,.12,0));batch(prop(g,dome,capM,0,.2,0)).scale.y=.8;g.position.set(x,groundAt(x,z,0),z);g.scale.setScalar(i?.75:1.1);shad(g);autG.add(g)}});
 
 /* heaps of swept leaves: jump in! */
 const heapG=new T.SphereGeometry(1.05,18,8,0,Math.PI*2,0,Math.PI/2),heapM=L(0x7a6038),HEAP=[0x8a5a2b,0x7d4a26,0x8c7a46,0x928250];

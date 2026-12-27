@@ -46,7 +46,7 @@ const cap=prop(g,new T.CylinderGeometry(TOR.r,TOR.r*.95,.14,14),moss,0,TOR.top-.
 for(let i=0;i<7;i++){const a=i*.9,o=prop(g,Sph(.22,8,6),moss,Math.cos(a)*1.0,TOR.top-.12-(i%3)*.12,Math.sin(a)*1.0);o.scale.y=.6}
 g.position.set(TOR.x,0,TOR.z);shad(g,true);scene.add(g);ao(scene,TOR.x,TOR.z,2.2,2.2,.45);weld(g);PLATS.push(TOR)}
 {const before=clearOf;clearOf=(x,z,pad)=>Math.hypot(x-TOR.x,z-TOR.z)>pad+2.2&&before(x,z,pad)}
-const{nest,coins}=nestModel();nest.position.set(TOR.x,TOR.top,TOR.z);shad(nest);scene.add(nest);
+const{nest,coins}=nestModel();nest.position.set(TOR.x,TOR.top,TOR.z);shad(nest);scene.add(nest);weld(coins);weld(nest,[coins]);
 let torGlint=2;
 perFrame.push(dt=>{coins.visible=!S.q.nest;if(S.q.nest||area!=='top'||mode!=='play')return;torGlint-=dt;if(torGlint<=0){torGlint=rand(1.5,3.5);if(Math.hypot(pl.x-TOR.x,pl.z-TOR.z)<16)burst(TOR.x+rand(-.2,.2),TOR.top+.45,TOR.z,0xfff0a0,3,{spd:.3,up:.9,life:.8,g:0,sz:.9})}
 if(pl.gr&&pl.y>TOR.top-.1&&Math.hypot(pl.x-TOR.x,pl.z-TOR.z)<TOR.r){S.q.nest=1;S.coins+=100;updHud();save(true);sfx.fanfare();confetti(TOR.x,TOR.top+2,TOR.z,40);banner('A secret stash!','100 coins in an old nest')}});
