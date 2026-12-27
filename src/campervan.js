@@ -78,11 +78,11 @@ const hogHead=(g,y,k,cols,crown)=>{const h=new T.Group(),FUR=0xa87c56,inner=new 
 const P=[ball([0,0,0],[.2,.185,.19],HOGFACE),limb([0,-.03,.12],[0,-.055,.3],.1,.042,HOGFACE,{k:.06})];
 for(const s of[-1,1])P.push(ball([s*.165,.15,.035],[.062,.066,.03],FUR,{k:.012}),ball([s*.09,-.07,.12],[.08,.07,.07],HOGFACE,{k:.05}));
 prop(h,clay.mesh(P,{cell:.016,paint:(c,x,y,z,nx,ny,nz)=>{c.lerp(inner,ss(1,.6,Math.hypot((Math.abs(x)-.165)/.042,(y-.15)/.045))*ss(.1,.6,nz)*ss(.02,.05,z));
- c.lerp(blush,.75*ss(1,.6,Math.hypot((Math.abs(x)-.132)/.042,(y+.05)/.032))*ss(.05,.09,z));c.lerp(nape,ss(.03,-.01,z)*(1-ss(.08,.12,y)*ss(.1,.13,Math.abs(x))))}}),clay.skin,0,0,0);
+ c.lerp(blush,.75*ss(1,.6,Math.hypot((Math.abs(x)-.132)/.042,(y+.05)/.032))*ss(.05,.09,z));c.lerp(nape,ss(.055,.02,z)*Math.max(ss(.04,.02,z),ss(.85,1,Math.hypot((Math.abs(x)-.165)/.055,(y-.155)/.06))))}}),clay.skin,0,0,0);
 for(const s of[-1,1]){prop(h,Sph(.031,12,10),eyeM,s*.085,.035,.172);prop(h,Sph(.01,6,5),B(0xffffff),s*.077,.044,.201);}
 prop(h,Sph(.044,12,10),L(0x2a1a14),0,-.045,.335);
 prop(h,new T.TubeGeometry(new T.CatmullRomCurve3([V3(-.06,-.088,.21),V3(-.03,-.105,.24),V3(0,-.097,.27),V3(.03,-.105,.24),V3(.06,-.088,.21)]),16,.0065,4,false),B(0x5a3428),0,0,0);
-prop(h,quills({c:[0,0,-.03],r:[.2,.185,.18],pole:[0,-.12,1],from:1.12,to:2.75,rows:7,bow:.7,w:.048,len:.165,lift:.75,cols,keep:d=>d.y>-.7&&d.y<crown}),clay.skin,0,0,0);return h};
+prop(h,quills({c:[0,0,-.03],r:[.2,.185,.18],pole:[0,-.12,1],from:1.12,to:2.75,rows:11,bow:.7,w:.03,len:.14,rise:.095,cols,keep:d=>d.y>-.7&&d.y<crown}),clay.skin,0,0,0);return h};
 /* an arm that hangs from the shoulder at (x,y) and can wave */
 const hogArm=(g,s,x,y,len,r,sleeve,cuff)=>{const a=new T.Group(),bx=s*len*.3,by=-len*.92,bz=len*.3;a.position.set(s*x,y,.02);
 prop(a,clay.mesh([limb([0,0,0],[bx,by,bz],r,r*.72,sleeve)],{cell:.016}),clay.skin,0,0,0);prop(a,Sph(r*.86,10,8),L(cuff),bx*.96,by*.96,bz*.96).scale.y=.7;prop(a,Sph(r*.95,10,8),L(HOGPAW),bx*1.1,by*1.12,bz*1.12);g.add(a);return a};
@@ -103,8 +103,8 @@ prop(g,new T.ConeGeometry(.03,.17,4),L(0xa83a34),0,1.16,.147).rotation.x=-.1;pro
 for(const s of[-1,1]){const c=prop(g,new T.ConeGeometry(.05,.1,3),L(SHIRT),s*.055,1.275,.115);c.rotation.set(-.25,0,Math.PI+s*.5);c.scale.z=.35}
 for(const y of[1,.91,.82])prop(g,Sph(.019,8,6),L(0x6a4428),0,y,.157+(1-y)*.02);
 cord(g,[[.004,.95,.166],[.06,.9,.162],[.11,.95,.125]],.006,0xf2d060);/* his watch chain */
-prop(g,quills({c:[0,1.02,-.04],r:[.17,.33,.15],pole:[0,1,.35],from:.75,to:2.35,rows:8,w:.05,len:.17,cols:GREY,keep:d=>d.z<-.12}),clay.skin,0,0,0);
-const h=hogHead(g,1.475,1.16,GREY,.5),tweed=L(0x6f7d52),dark=L(0x55613e);
+prop(g,quills({c:[0,1.02,-.04],r:[.17,.33,.15],pole:[0,1,.35],from:.75,to:2.35,rows:12,w:.034,len:.16,rise:.06,cols:GREY,keep:d=>d.z<-.12}),clay.skin,0,0,0);
+const h=hogHead(g,1.475,1.16,GREY,.42),tweed=L(0x6f7d52),dark=L(0x55613e);
 /* flat cap: pulled forward over its peak, with a button on top */
 const cap=new T.Group();cap.position.set(0,.135,.0);cap.rotation.x=.1;h.add(cap);
 prop(cap,Sph(.205,20,12),tweed,0,.02,-.01).scale.set(1.02,.42,1.05);prop(cap,Sph(.13,16,8),dark,0,-.008,.165).scale.set(1.15,.14,.85);prop(cap,Sph(.02,8,6),dark,0,.105,-.01);
@@ -126,7 +126,7 @@ for(const s of[-1,1]){cord(g,[[s*.036,.42,.09],[s*.036,.5,.123],[s*.036,.58,.12]
  const p=prop(g,new T.BoxGeometry(.062,.055,.014),L(0x8a4e7c),s*.088,.5,.094);p.rotation.y=s*.72;const t=prop(g,new T.BoxGeometry(.066,.014,.018),L(RIB),s*.088,.528,.094);t.rotation.y=s*.72}
 
 for(let i=0;i<7;i++){const a=(i/6-.5)*1.5;prop(g,Sph(.0145,8,6),L(0xfffaf0),Math.sin(a)*.082,.835-Math.cos(a)*.028,Math.cos(a)*.088)}
-prop(g,quills({c:[0,.7,-.03],r:[.11,.24,.1],pole:[0,1,.35],from:.7,to:2.3,rows:7,w:.042,len:.14,cols:SILVER,keep:d=>d.z<-.15}),clay.skin,0,0,0);
+prop(g,quills({c:[0,.7,-.03],r:[.11,.24,.1],pole:[0,1,.35],from:.7,to:2.3,rows:11,w:.028,len:.13,rise:.055,cols:SILVER,keep:d=>d.z<-.15}),clay.skin,0,0,0);
 hogHead(g,1.02,.98,SILVER,2);
 return{arms:[-1,1].map(s=>hogArm(g,s,.085,.79,.3,.036,CARDI,RIB))}});
 alf.g.position.set(-1.47,0,1.95);mabel.g.position.set(1.34,0,1.95);alf.g.rotation.y=.25;mabel.g.rotation.y=-.25;
