@@ -237,4 +237,4 @@ if(bdayG.visible)flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&f.st!=='fade'&
 if(bdayG.visible)balloons.forEach(q=>{q.g.position.y=q.y+Math.sin(now*1.4+q.i*2)*.08;q.g.rotation.z=Math.sin(now*.9+q.i)*.08})});
 
 /* New Game+ journal (the order is part of the save code: only ever add to the end) */
-FINDS.push(['bday','secret','Magnús’s birthday','Wet all over, and worth it.',()=>bd().n>0]);
+FINDS.push(['bday','game','Magnús’s birthday','Wet all over, and worth it.',()=>bd().n>0]);

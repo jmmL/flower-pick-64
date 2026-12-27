@@ -30,6 +30,7 @@ pot.position.set(AMP.x,0,AMP.z);shad(pot);ao(pot,0,0,.8,.8,.4);scene.add(pot);we
 const potCol={x:AMP.x,z:AMP.z,r:.55};cols.push(potCol);
 
 /* --- the vines: up and over a wooden frame behind the pot, and round its foot --- */
+var FIND_POT=pot;
 const frame=new T.Group(),leavesG=new T.Group(),grapes=new T.Group();
 const wood=L(0x8a6a44,{side:T.DoubleSide}),stemM2=L(0x6e4e30),leafM=L(0x5e9a3a,{side:T.DoubleSide}),grapeM=[Ph(0x8e1f42,{shininess:90}),Ph(0x6a1636,{shininess:90})];
 recolours(leafM);

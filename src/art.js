@@ -19,6 +19,7 @@ const cyl=(g,r0,r1,h,c,x,y,z,n=20)=>add(g,new T.CylinderGeometry(r0,r1,h,n),L(c)
 const box=(g,w,h,d,c,x,y,z)=>add(g,new T.BoxGeometry(w,h,d),L(c),x,y,z);
 const tube=(g,pts,r,c,n=20)=>add(g,tubeGeo(pts,r,n),L(c));
 const flat=(g,geo,c,x,y,z)=>add(g,geo,L(c,{side:T.DoubleSide}),x,y,z);
+var ARTKIT={G,pose,copy,ball,cyl,box,add,tube};/* for finds.js */
 const gold=()=>Ph(0xf2c25c,{shininess:120,specular:0xffffff,emissive:0x664400,emissiveIntensity:.3});
 const puff=(g,list,c)=>list.forEach(([x,y,r])=>ball(g,r,c,x,y,0,1,1,.6));
 

@@ -119,4 +119,5 @@ async function bugReport(){const b=S.q.bugs,who=S.ng?'Erika':'Gus';
 
 /* New Game+ journal (the order is part of the save code: only ever add to the end), and its picture */
 FINDS.push(['bugs','game','Bug study','Counted, named and let go.',()=>study().s===5]);
+var FIND_BUG=mkBug;
 ART.bugs=[()=>{const g=new T.Group(),h=new T.Group(),m=mkBug('beetle');m.scale.setScalar(4);m.position.y=-.2;h.add(m);h.rotation.y=-.6;g.add(h);g.rotation.x=.85;return g},1]}

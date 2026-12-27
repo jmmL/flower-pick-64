@@ -303,4 +303,4 @@ perFrame.push(()=>{if(TW||mode!=='play'||!walkNight()||!S.intro||(S.q.torch.n)||
 
 /* New Game+ journal (the order is part of the save code: only ever add to the end) */
 FINDS.push(['stargazer','sight','Constellations','Four shapes, joined up with the Professor.',()=>S.q.stars&&S.q.stars.c===ALL_STARS],
- ['torchwalk','secret','The torch walk','All round the island by candlelight.',()=>S.q.torch&&S.q.torch.n>0]);
+ ['torchwalk','game','The torch walk','All round the island by candlelight.',()=>S.q.torch&&S.q.torch.n>0]);

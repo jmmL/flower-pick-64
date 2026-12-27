@@ -42,12 +42,15 @@ prop(camp,new T.TorusGeometry(.14,.025,6,18),chrome,-1.76,.9,0).rotation.y=Math.
 for(const z of[-.55,.55]){box(2.3,.05,.05,chrome,0,2.31,z);for(const x of[-1.05,0,1.05])box(.05,.16,.05,chrome,x,2.23,z)}
 prop(camp,new T.CylinderGeometry(.19,.19,1,12).rotateX(Math.PI/2),L(0xc9764a),-.6,2.42,0);
 box(.62,.3,.8,case_[0],.25,2.37,0);box(.46,.22,.55,case_[1],.3,2.63,-.05).rotation.y=.25;box(.34,.3,.6,case_[2],.85,2.37,.05);
-/* a striped awning over the door, on two poles */
+shad(camp,true);ao(camp,0,0,2.2,1.3,.5);lawn.add(camp);weld(camp);
+/* a striped awning over the door, on two poles. It is its own piece so that it can be rolled up for the feast:
+   Gus and his hat are too tall to sit under it */
+const awn=new T.Group();
 const stripes=ctex(128,32,g=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#fbf0d8':'#d2703a';g.fillRect(i*16,0,16,32)}});
-const aw=prop(camp,new T.PlaneGeometry(2.3,1.02),L(0xffffff,{map:stripes,side:T.DoubleSide}),-.1,2.01,1.24);aw.rotation.x=-Math.PI/2+.22;
-for(let i=0;i<9;i++){const f=prop(camp,new T.CircleGeometry(.128,10,Math.PI,Math.PI),L(i%2?0xfbf0d8:0xd2703a,{side:T.DoubleSide}),-1.122+i*.256,1.9,1.74)}
-for(const x of[-1.2,1])box(.05,1.9,.05,wood,x,.95,1.72);
-shad(camp,true);ao(camp,0,0,2.2,1.3,.5);lawn.add(camp);weld(camp)}
+const aw=prop(awn,new T.PlaneGeometry(2.3,1.02),L(0xffffff,{map:stripes,side:T.DoubleSide}),-.1,2.01,1.24);aw.rotation.x=-Math.PI/2+.22;
+for(let i=0;i<9;i++){const f=prop(awn,new T.CircleGeometry(.128,10,Math.PI,Math.PI),L(i%2?0xfbf0d8:0xd2703a,{side:T.DoubleSide}),-1.122+i*.256,1.9,1.74)}
+for(const x of[-1.2,1])prop(awn,new T.BoxGeometry(.05,1.9,.05),wood,x,.95,1.72);
+shad(awn,true);weld(awn);camp.add(awn);var CAMP_AWNING=awn}
 
 /* --- the camp table, with a lamp and, on the day, a great pile of burgers --- */
 const table=new T.Group(),spread=new T.Group(),tea=new T.Group(),TZ=2.45;
@@ -136,6 +139,7 @@ const flat=(x,z,r)=>{const p=at(x,z);return{x:p.x,z:p.z,r,get off(){return!lawn.
 cols.push(flat(-1.1,0,.9),flat(0,0,.9),flat(1.1,0,.9),flat(-.45,TZ,.5),flat(.45,TZ,.5),flat(-1.47,1.95,.25),flat(1.34,1.95,.25));
 
 /* --- the woozel: a plump, fluffy night-flier with far too many wings and a glow at the back --- */
+var FIND_ALF=alf,FIND_MABEL=mabel;
 const mkWoozel=()=>{const g=new T.Group(),fur=L(0xc8a8f0,{emissive:0x4a2a7a}),pale=L(0xfff0c8,{emissive:0x6a5a30}),ink=B(0x2a1a3a);
 prop(g,Sph(.13,14,10),fur,0,0,0);prop(g,Sph(.1,14,10),pale,0,-.04,-.1).scale.set(1,.9,1.25);prop(g,Sph(.095,12,10),fur,0,.07,.11);
 for(const s of[-1,1]){prop(g,Sph(.05,10,8),B(0xffffff),s*.055,.095,.18);prop(g,Sph(.026,8,6),ink,s*.058,.095,.222);
@@ -191,7 +195,7 @@ async function feast(){const v=state();endTalk();await cutStart();feasting=true;
  flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-VAN.x,f.z-VAN.z)<13){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
  /* everyone round the near side of the table, with a gap in the middle so the burgers show */
  const face=Math.atan2(-Math.cos(CYAW),Math.sin(CYAW)),seat=(x,z)=>{const p=at(x,z),c=at(0,TZ);return{x:p.x,z:p.z,ang:Math.atan2(c.x-p.x,c.z-p.z)}};
- heroCut=true;{const s=seat(0,1.55);pl.x=s.x;pl.z=s.z;pl.ang=s.ang;pl.y=groundAt(s.x,s.z,0);HERO.pose=''}
+ CAMP_AWNING.visible=false;heroCut=true;{const s=seat(0,1.55);pl.x=s.x;pl.z=s.z;pl.ang=s.ang;pl.y=groundAt(s.x,s.z,0);HERO.pose=''}
  [[MAG,-2.25,2.75],[PART,2.25,2.75]].forEach(([k,x,z])=>{const s=seat(x,z);k.st='cut';k.x=s.x;k.z=s.z;k.ang=s.ang;k.y=0;k.pose='';k.mv=0});
  const e=at(0,8.4),l=at(0,1.9),tall=innerHeight>innerWidth;
  camOv={p:new T.Vector3(tall?at(0,11.4).x:e.x,tall?5.4:3.9,tall?at(0,11.4).z:e.z),l:new T.Vector3(l.x,.75,l.z)};
@@ -202,7 +206,7 @@ async function feast(){const v=state();endTalk();await cutStart();feasting=true;
   [SM,'Mine is as tall as my head. I am not going to let that stop me.'],['Alf',v.feasts>1?`Here's to woozels. We never get sick of them.`:`Here's to the first woozel in eleven years. And to whoever caught it.`]]);
  sfx.munch();confetti(at(0,TZ).x,2.2,at(0,TZ).z,30);
  await say([[small,'Mmmf. Mmm. MMMF.'],['Mabel',`That means seconds. Eat up, nothing goes to waste.`]]);sfx.munch();endTalk();
- heroCut=false;feasting=false;await cutEnd();const p=at(0,4.2);pl.x=p.x;pl.z=p.z;pl.y=groundAt(pl.x,pl.z,0);snapCam()}
+ heroCut=false;feasting=false;await cutEnd();CAMP_AWNING.visible=true;const p=at(0,4.2);pl.x=p.x;pl.z=p.z;pl.y=groundAt(pl.x,pl.z,0);snapCam()}
 async function visit(){const v=state();sfx.open();
  if(!v.met)await meet();
  else if(v.holding)await handOver();
@@ -269,7 +273,7 @@ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;prop(lid,Sph(.03,8,6),gold,Math.cos(a
 shad(tin,true);shad(lid);ao(tin,0,0,.75,.75,.4);weld(lid);weld(tin);tin.add(lid)}
 /* shut: on the tin. open: leaning against the crate, its top to whoever is looking */
 const setLid=open=>{if(open){lid.position.set(.72,.45,.22);lid.rotation.set(1.25,0,-.2)}else{lid.position.set(0,.66,0);lid.rotation.set(0,0,0)}};
-{const p=at(TIN.x,TIN.z);tin.position.set(p.x,0,p.z);tin.rotation.y=CYAW;tin.visible=false;setLid(false);scene.add(tin);
+{const p=at(TIN.x,TIN.z);tin.position.set(p.x,0,p.z);tin.rotation.y=CYAW;tin.visible=false;setLid(false);scene.add(tin);var FIND_TIN=tin;
  cols.push({x:p.x,z:p.z,r:.55,get off(){return!tin.visible}});
  spot({x:p.x,z:p.z,r:1.8,label:'Open',on:()=>area==='top'&&tin.visible&&!leaving,act:openTin})}
 const holdTin=holder(tin);
