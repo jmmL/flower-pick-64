@@ -1668,9 +1668,9 @@ tube([front(0,.655),front(0,.6)],.0065,line);
 {const pos=[],idx=[];for(const g of whiskers){const o=pos.length/3;pos.push(...g.attributes.position.array);for(const i of g.index.array)idx.push(i+o)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);b.add(M(g,wh))}
 const nz=M(Sph(.036,12,10),B(0xe98a94));nz.scale.set(1.2,.85,.7);nz.position.copy(front(0,.668,.004));b.add(nz);return nz};
 /* the lop's skin: the same body, chocolate brown, its long ears flopped down behind the eyes */
-const lopGeo=(()=>{const{ball,limb}=clay,fur=0x80502f,pale=0xf6efe4,brown=new T.Color(fur),tan=new T.Color(0xc9a27e);
+const lopGeo=(()=>{const{ball,limb}=clay,fur=0x99663d,pale=0xf6efe4,brown=new T.Color(fur),tan=new T.Color(0xc9a27e);
 const P=bunP.slice(0,8).concat([]);/* body, chest, head, muzzle, bib and scut */
-for(const s of[-1,1])P.push(limb([s*.13,.91,.24],[s*.31,.8,.19],.075,.1,fur,{k:.05}),limb([s*.31,.8,.19],[s*.37,.44,.24],.1,.06,0x643a22,{k:.025}),ball([s*.24,.25,-.16],[.14,.22,.24],fur,{k:.045}),
+for(const s of[-1,1])P.push(limb([s*.13,.91,.24],[s*.31,.8,.19],.075,.1,fur,{k:.05}),limb([s*.31,.8,.19],[s*.37,.44,.24],.1,.06,0x7d502f,{k:.025}),ball([s*.24,.25,-.16],[.14,.22,.24],fur,{k:.045}),
  limb([s*.25,.075,-.18],[s*.27,.065,.19],.09,.072,pale,{k:.05}),limb([s*.125,.38,.3],[s*.135,.09,.42],.11,.082,fur,{k:.06}),ball([s*.135,.065,.47],[.088,.062,.105],pale,{k:.035}));
 /* the parts shared with the other two are turned brown too */
 return clay.mesh(P,{cell:.026,paint:c=>{if(Math.abs(c.r-tan.r)+Math.abs(c.g-tan.g)+Math.abs(c.b-tan.b)<.3)c.copy(brown)}})})();
