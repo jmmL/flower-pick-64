@@ -111,4 +111,4 @@ const lopSpot=spot({x:0,z:0,r:1.5,label:'Hello',on:()=>area==='top'&&lop.g.visib
 perFrame.push(()=>{lopSpot.x=lop.x;lopSpot.z=lop.z});
 
 /* New Game+ journal (the order is part of the save code: only ever add to the end) */
-FINDS.push(['hamster','secret','Hamster found','Asleep in a hat.',()=>hamst().s===3],['lop','secret','A grumpy friend','He would never admit it.',()=>S.q.lop]);
+FINDS.push(['hamster','friend','Hamster found','Asleep in a hat.',()=>hamst().s===3],['lop','friend','A grumpy friend','He would never admit it.',()=>S.q.lop]);

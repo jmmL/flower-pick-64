@@ -8,7 +8,7 @@ const PLACES=[[.21,1],[.77,-1],[.85,1]].map(([u,d])=>{const p=curve.getPointAt(u
 const luck=(d,n)=>{const x=Math.sin(d*78.233+n)*43758.5453;return x-Math.floor(x)};
 
 /* --- the model: a woolly skin, with a head, legs and tail that move on their own --- */
-const{ball,limb}=clay,WOOL=0xf8f2e6,SKIN=0x4a3a34,lamb=new T.Group(),body=new T.Group(),head=new T.Group(),tail=new T.Group();
+const{ball,limb}=clay,WOOL=0xf8f2e6,SKIN=0x4a3a34,lamb=new T.Group(),body=new T.Group(),head=new T.Group(),tail=new T.Group();var FIND_LAMB=lamb;/* for finds.js */
 {const P=[ball([0,.52,-.03],[.24,.22,.34],WOOL)];
 for(let i=0;i<46;i++){const y=1-(i+.5)/46*1.75,r=Math.sqrt(Math.max(0,1-y*y)),a=i*2.39996;P.push(ball([Math.cos(a)*r*.22,.52+y*.2,-.03+Math.sin(a)*r*.31],.085,WOOL,{k:.025}))}
 P.push(limb([0,.6,.2],[0,.76,.33],.14,.1,WOOL,{k:.06}));

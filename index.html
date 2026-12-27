@@ -6000,7 +6000,7 @@ const PLACES=[[.21,1],[.77,-1],[.85,1]].map(([u,d])=>{const p=curve.getPointAt(u
 const luck=(d,n)=>{const x=Math.sin(d*78.233+n)*43758.5453;return x-Math.floor(x)};
 
 /* --- the model: a woolly skin, with a head, legs and tail that move on their own --- */
-const{ball,limb}=clay,WOOL=0xf8f2e6,SKIN=0x4a3a34,lamb=new T.Group(),body=new T.Group(),head=new T.Group(),tail=new T.Group();
+const{ball,limb}=clay,WOOL=0xf8f2e6,SKIN=0x4a3a34,lamb=new T.Group(),body=new T.Group(),head=new T.Group(),tail=new T.Group();var FIND_LAMB=lamb;/* for finds.js */
 {const P=[ball([0,.52,-.03],[.24,.22,.34],WOOL)];
 for(let i=0;i<46;i++){const y=1-(i+.5)/46*1.75,r=Math.sqrt(Math.max(0,1-y*y)),a=i*2.39996;P.push(ball([Math.cos(a)*r*.22,.52+y*.2,-.03+Math.sin(a)*r*.31],.085,WOOL,{k:.025}))}
 P.push(limb([0,.6,.2],[0,.76,.33],.14,.1,WOOL,{k:.06}));
@@ -6267,6 +6267,7 @@ pot.position.set(AMP.x,0,AMP.z);shad(pot);ao(pot,0,0,.8,.8,.4);scene.add(pot);we
 const potCol={x:AMP.x,z:AMP.z,r:.55};cols.push(potCol);
 
 /* --- the vines: up and over a wooden frame behind the pot, and round its foot --- */
+var FIND_POT=pot;
 const frame=new T.Group(),leavesG=new T.Group(),grapes=new T.Group();
 const wood=L(0x8a6a44,{side:T.DoubleSide}),stemM2=L(0x6e4e30),leafM=L(0x5e9a3a,{side:T.DoubleSide}),grapeM=[Ph(0x8e1f42,{shininess:90}),Ph(0x6a1636,{shininess:90})];
 recolours(leafM);
@@ -6451,12 +6452,15 @@ prop(camp,new T.TorusGeometry(.14,.025,6,18),chrome,-1.76,.9,0).rotation.y=Math.
 for(const z of[-.55,.55]){box(2.3,.05,.05,chrome,0,2.31,z);for(const x of[-1.05,0,1.05])box(.05,.16,.05,chrome,x,2.23,z)}
 prop(camp,new T.CylinderGeometry(.19,.19,1,12).rotateX(Math.PI/2),L(0xc9764a),-.6,2.42,0);
 box(.62,.3,.8,case_[0],.25,2.37,0);box(.46,.22,.55,case_[1],.3,2.63,-.05).rotation.y=.25;box(.34,.3,.6,case_[2],.85,2.37,.05);
-/* a striped awning over the door, on two poles */
+shad(camp,true);ao(camp,0,0,2.2,1.3,.5);lawn.add(camp);weld(camp);
+/* a striped awning over the door, on two poles. It is its own piece so that it can be rolled up for the feast:
+   Gus and his hat are too tall to sit under it */
+const awn=new T.Group();
 const stripes=ctex(128,32,g=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#fbf0d8':'#d2703a';g.fillRect(i*16,0,16,32)}});
-const aw=prop(camp,new T.PlaneGeometry(2.3,1.02),L(0xffffff,{map:stripes,side:T.DoubleSide}),-.1,2.01,1.24);aw.rotation.x=-Math.PI/2+.22;
-for(let i=0;i<9;i++){const f=prop(camp,new T.CircleGeometry(.128,10,Math.PI,Math.PI),L(i%2?0xfbf0d8:0xd2703a,{side:T.DoubleSide}),-1.122+i*.256,1.9,1.74)}
-for(const x of[-1.2,1])box(.05,1.9,.05,wood,x,.95,1.72);
-shad(camp,true);ao(camp,0,0,2.2,1.3,.5);lawn.add(camp);weld(camp)}
+const aw=prop(awn,new T.PlaneGeometry(2.3,1.02),L(0xffffff,{map:stripes,side:T.DoubleSide}),-.1,2.01,1.24);aw.rotation.x=-Math.PI/2+.22;
+for(let i=0;i<9;i++){const f=prop(awn,new T.CircleGeometry(.128,10,Math.PI,Math.PI),L(i%2?0xfbf0d8:0xd2703a,{side:T.DoubleSide}),-1.122+i*.256,1.9,1.74)}
+for(const x of[-1.2,1])prop(awn,new T.BoxGeometry(.05,1.9,.05),wood,x,.95,1.72);
+shad(awn,true);weld(awn);camp.add(awn);var CAMP_AWNING=awn}
 
 /* --- the camp table, with a lamp and, on the day, a great pile of burgers --- */
 const table=new T.Group(),spread=new T.Group(),tea=new T.Group(),TZ=2.45;
@@ -6545,6 +6549,7 @@ const flat=(x,z,r)=>{const p=at(x,z);return{x:p.x,z:p.z,r,get off(){return!lawn.
 cols.push(flat(-1.1,0,.9),flat(0,0,.9),flat(1.1,0,.9),flat(-.45,TZ,.5),flat(.45,TZ,.5),flat(-1.47,1.95,.25),flat(1.34,1.95,.25));
 
 /* --- the woozel: a plump, fluffy night-flier with far too many wings and a glow at the back --- */
+var FIND_ALF=alf,FIND_MABEL=mabel;
 const mkWoozel=()=>{const g=new T.Group(),fur=L(0xc8a8f0,{emissive:0x4a2a7a}),pale=L(0xfff0c8,{emissive:0x6a5a30}),ink=B(0x2a1a3a);
 prop(g,Sph(.13,14,10),fur,0,0,0);prop(g,Sph(.1,14,10),pale,0,-.04,-.1).scale.set(1,.9,1.25);prop(g,Sph(.095,12,10),fur,0,.07,.11);
 for(const s of[-1,1]){prop(g,Sph(.05,10,8),B(0xffffff),s*.055,.095,.18);prop(g,Sph(.026,8,6),ink,s*.058,.095,.222);
@@ -6600,7 +6605,7 @@ async function feast(){const v=state();endTalk();await cutStart();feasting=true;
  flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-VAN.x,f.z-VAN.z)<13){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
  /* everyone round the near side of the table, with a gap in the middle so the burgers show */
  const face=Math.atan2(-Math.cos(CYAW),Math.sin(CYAW)),seat=(x,z)=>{const p=at(x,z),c=at(0,TZ);return{x:p.x,z:p.z,ang:Math.atan2(c.x-p.x,c.z-p.z)}};
- heroCut=true;{const s=seat(0,1.55);pl.x=s.x;pl.z=s.z;pl.ang=s.ang;pl.y=groundAt(s.x,s.z,0);HERO.pose=''}
+ CAMP_AWNING.visible=false;heroCut=true;{const s=seat(0,1.55);pl.x=s.x;pl.z=s.z;pl.ang=s.ang;pl.y=groundAt(s.x,s.z,0);HERO.pose=''}
  [[MAG,-2.25,2.75],[PART,2.25,2.75]].forEach(([k,x,z])=>{const s=seat(x,z);k.st='cut';k.x=s.x;k.z=s.z;k.ang=s.ang;k.y=0;k.pose='';k.mv=0});
  const e=at(0,8.4),l=at(0,1.9),tall=innerHeight>innerWidth;
  camOv={p:new T.Vector3(tall?at(0,11.4).x:e.x,tall?5.4:3.9,tall?at(0,11.4).z:e.z),l:new T.Vector3(l.x,.75,l.z)};
@@ -6611,7 +6616,7 @@ async function feast(){const v=state();endTalk();await cutStart();feasting=true;
   [SM,'Mine is as tall as my head. I am not going to let that stop me.'],['Alf',v.feasts>1?`Here's to woozels. We never get sick of them.`:`Here's to the first woozel in eleven years. And to whoever caught it.`]]);
  sfx.munch();confetti(at(0,TZ).x,2.2,at(0,TZ).z,30);
  await say([[small,'Mmmf. Mmm. MMMF.'],['Mabel',`That means seconds. Eat up, nothing goes to waste.`]]);sfx.munch();endTalk();
- heroCut=false;feasting=false;await cutEnd();const p=at(0,4.2);pl.x=p.x;pl.z=p.z;pl.y=groundAt(pl.x,pl.z,0);snapCam()}
+ heroCut=false;feasting=false;await cutEnd();CAMP_AWNING.visible=true;const p=at(0,4.2);pl.x=p.x;pl.z=p.z;pl.y=groundAt(pl.x,pl.z,0);snapCam()}
 async function visit(){const v=state();sfx.open();
  if(!v.met)await meet();
  else if(v.holding)await handOver();
@@ -6678,7 +6683,7 @@ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;prop(lid,Sph(.03,8,6),gold,Math.cos(a
 shad(tin,true);shad(lid);ao(tin,0,0,.75,.75,.4);weld(lid);weld(tin);tin.add(lid)}
 /* shut: on the tin. open: leaning against the crate, its top to whoever is looking */
 const setLid=open=>{if(open){lid.position.set(.72,.45,.22);lid.rotation.set(1.25,0,-.2)}else{lid.position.set(0,.66,0);lid.rotation.set(0,0,0)}};
-{const p=at(TIN.x,TIN.z);tin.position.set(p.x,0,p.z);tin.rotation.y=CYAW;tin.visible=false;setLid(false);scene.add(tin);
+{const p=at(TIN.x,TIN.z);tin.position.set(p.x,0,p.z);tin.rotation.y=CYAW;tin.visible=false;setLid(false);scene.add(tin);var FIND_TIN=tin;
  cols.push({x:p.x,z:p.z,r:.55,get off(){return!tin.visible}});
  spot({x:p.x,z:p.z,r:1.8,label:'Open',on:()=>area==='top'&&tin.visible&&!leaving,act:openTin})}
 const holdTin=holder(tin);
@@ -9765,7 +9770,7 @@ const lopSpot=spot({x:0,z:0,r:1.5,label:'Hello',on:()=>area==='top'&&lop.g.visib
 perFrame.push(()=>{lopSpot.x=lop.x;lopSpot.z=lop.z});
 
 /* New Game+ journal (the order is part of the save code: only ever add to the end) */
-FINDS.push(['hamster','secret','Hamster found','Asleep in a hat.',()=>hamst().s===3],['lop','secret','A grumpy friend','He would never admit it.',()=>S.q.lop]);
+FINDS.push(['hamster','friend','Hamster found','Asleep in a hat.',()=>hamst().s===3],['lop','friend','A grumpy friend','He would never admit it.',()=>S.q.lop]);
 
 /* ===== the children's rare movements: Erika's gurp (a burp backwards) and Magnús's hair twizzling ===== */
 /* A gurp is what Erika does when something surprises her: she breathes IN, all at once. Both are laid on top of
@@ -9784,7 +9789,7 @@ o.start(t);rough.start(t);o.stop(t+.5);rough.stop(t+.5)};
 /* Is she there to be seen? Surprise her, though not every time and never twice close together. */
 function startle(chance=1){const near=ERI.g.visible&&area!=='reef'&&(HERO===ERI||area==='top'&&Math.hypot(ERI.x-pl.x,ERI.z-pl.z)<16);
  if(!near||mode==='title'||gurpT>0||now-gurpAt<20||Math.random()>chance)return false;
- gurpAt=now;gurpT=GURP;sfx.gurp();sayAt('gurp!',ERI.x,(ERI.y||0)+2.55,ERI.z,'#ffc0d8',.3);return true}
+ S.q.gurped=1;gurpAt=now;gurpT=GURP;sfx.gurp();sayAt('gurp!',ERI.x,(ERI.y||0)+2.55,ERI.z,'#ffc0d8',.3);return true}
 
 /* little puffs of air on their way in to her mouth */
 const gulps=[0,1,2,3,4,5,6].map(i=>{const m=new T.Mesh(Sph(.035,8,6),B(0xffffff,{transparent:true,opacity:0,depthWrite:false}));m.visible=false;ERI.g.add(m);return m});
@@ -9826,7 +9831,7 @@ function twizPose(k){const t=TWIZ-twizT,e=bump(t,0,.45,TWIZ-.5,TWIZ),a=k.arms[1]
  const free=!(k.hop>0)&&!(k.mv>.05)&&!k.pose&&!(k.pout>0)&&!k.air;
  /* bored: standing about with nothing happening, including long spells over his console */
  if(free&&k.st==='base'&&!(k.talk>0)&&mode==='play'&&!isNight()){boredIn-=dt;if(boredIn<=0){boredIn=rand(35,70);twizzle()}}
- if(twizWant>0){twizWant-=dt;if(free&&!(twizT>0)&&now-twizAt>12){twizWant=0;twizAt=now;twizT=TWIZ;knotSide=-knotSide}}
+ if(twizWant>0){twizWant-=dt;if(free&&!(twizT>0)&&now-twizAt>12){twizWant=0;twizAt=now;twizT=TWIZ;knotSide=-knotSide;if(area==='top'&&Math.hypot(MAG.x-pl.x,MAG.z-pl.z)<14)S.q.twirled=1}}
  if(twizT>0){if(!free){twizT=0;k.mouth.scale.x=1;return}twizPose(k);twizT-=dt;if(twizT<=0)k.mouth.scale.x=1}}}
 
 /* What surprises her: big news on the screen, a flower nobody has found before, somebody landing beside her */
@@ -10075,7 +10080,7 @@ if(bdayG.visible)flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&f.st!=='fade'&
 if(bdayG.visible)balloons.forEach(q=>{q.g.position.y=q.y+Math.sin(now*1.4+q.i*2)*.08;q.g.rotation.z=Math.sin(now*.9+q.i)*.08})});
 
 /* New Game+ journal (the order is part of the save code: only ever add to the end) */
-FINDS.push(['bday','secret','Magnús’s birthday','Wet all over, and worth it.',()=>bd().n>0]);
+FINDS.push(['bday','game','Magnús’s birthday','Wet all over, and worth it.',()=>bd().n>0]);
 
 /* ===== summer nights: a barbecue at the well with Professor Hoot as pitmaster, or on another night four owls
    who sing without any instruments. One thing a night at most.
@@ -10331,6 +10336,7 @@ const cyl=(g,r0,r1,h,c,x,y,z,n=20)=>add(g,new T.CylinderGeometry(r0,r1,h,n),L(c)
 const box=(g,w,h,d,c,x,y,z)=>add(g,new T.BoxGeometry(w,h,d),L(c),x,y,z);
 const tube=(g,pts,r,c,n=20)=>add(g,tubeGeo(pts,r,n),L(c));
 const flat=(g,geo,c,x,y,z)=>add(g,geo,L(c,{side:T.DoubleSide}),x,y,z);
+var ARTKIT={G,pose,copy,ball,cyl,box,add,tube};/* for finds.js */
 const gold=()=>Ph(0xf2c25c,{shininess:120,specular:0xffffff,emissive:0x664400,emissiveIntensity:.3});
 const puff=(g,list,c)=>list.forEach(([x,y,r])=>ball(g,r,c,x,y,0,1,1,.6));
 
@@ -10586,6 +10592,7 @@ async function bugReport(){const b=S.q.bugs,who=S.ng?'Erika':'Gus';
 
 /* New Game+ journal (the order is part of the save code: only ever add to the end), and its picture */
 FINDS.push(['bugs','game','Bug study','Counted, named and let go.',()=>study().s===5]);
+var FIND_BUG=mkBug;
 ART.bugs=[()=>{const g=new T.Group(),h=new T.Group(),m=mkBug('beetle');m.scale.setScalar(4);m.position.y=-.2;h.add(m);h.rotation.y=-.6;g.add(h);g.rotation.x=.85;return g},1]}
 
 /* ===== two things to do after dark =====
@@ -10893,7 +10900,7 @@ perFrame.push(()=>{if(TW||mode!=='play'||!walkNight()||!S.intro||(S.q.torch.n)||
 
 /* New Game+ journal (the order is part of the save code: only ever add to the end) */
 FINDS.push(['stargazer','sight','Constellations','Four shapes, joined up with the Professor.',()=>S.q.stars&&S.q.stars.c===ALL_STARS],
- ['torchwalk','secret','The torch walk','All round the island by candlelight.',()=>S.q.torch&&S.q.torch.n>0]);
+ ['torchwalk','game','The torch walk','All round the island by candlelight.',()=>S.q.torch&&S.q.torch.n>0]);
 
 /* ===== the doll's house: one winter Professor Hoot gives Erika the cottage and the island, made small =====
    A big parcel waits beside the cottage until somebody opens it. After that the model stands there on its
@@ -11067,6 +11074,58 @@ perFrame.push(()=>{dollSpot.label=S.q.dolls?'Look':'Open'});
 FINDS.push(['dolls','secret','The doll’s house','The whole island, on a table.',()=>!!S.q.dolls]);
 ART.dolls=[()=>{const g=new T.Group(),c=dollCottage();c.position.y=-.25;c.rotation.y=-.45;g.add(c);g.rotation.x=.3;return g},1];
 
+/* ===== the newer things, in the New Game+ journal =====
+   Rows added after the other files have added theirs: the order is part of the save code, so only ever add to the
+   end. A row with group 'friend' starts the Friends chapter. Each has a portrait, as in art.js. */
+GROUPS.friend=['Friends','Somebody could use a friend.'];
+FINDS.push(
+ ['tower','game','Danger Tower','Six dangerous things, and nothing fell.',()=>q4().towerBest>=TOWER_GOAL],
+ ['hockey','game','Ice hockey','First to three, out on the ice.',()=>q4().hockeyWins],
+ ['bbq','game','Summer barbecue','The Professor wears the apron.',()=>S.q.bbqHad],
+ ['feasting','game','Hamburger feast','Mine is as tall as my head.',()=>q4().van&&q4().van.feasts],
+ ['owls','sight','Owl choir','Four voices, and no instruments at all.',()=>S.q.owlsHeard],
+ ['aurora','sight','Northern lights','Green curtains, hung over the sea.',()=>S.q.stars&&S.q.stars.a],
+ ['glowworm','sight','Glow-worm','A very small lamp in the grass.',()=>S.q.bugs&&S.q.bugs.g],
+ ['gurp','sight','A gurp','A burp, but backwards.',()=>S.q.gurped],
+ ['twizzle','sight','A hair knot','Twizzled until it stuck.',()=>S.q.twirled],
+ ['fish:black-shubunkin','fish','Black shubunkin','A goldfish who would rather be a reef fish.',()=>S.q.sea&&S.q.sea['black-shubunkin']],
+ ['lamb','friend','Stuck lamb','Muddy to the knees, and gone in a hurry.',()=>q4().lambFreed],
+ ['pricketts','friend','Alf and Mabel','They park on the lawn when the leaves fall.',()=>q4().van&&q4().van.met],
+ ['redtin','secret','The red tin','Cake is for winter.',()=>q4().van&&q4().van.opened],
+ ['vineyard','secret','Sue’s garden','Every last weed, pulled.',()=>S.q.vine&&S.q.vine.w===255]);
+
+{const{G,pose,copy,ball,cyl,box,add,tube}=ARTKIT,art=(id,make,light=1)=>{ART[id]=[make,light]};
+/* several models side by side */
+const row=(list,rx=.25,ry=-.4)=>{const g=G();list.forEach(([o,x,y=0,z=0,s=1,a=0])=>{const h=G();h.add(o);h.position.set(x,y,z);h.scale.setScalar(s);h.rotation.y=a;g.add(h)});return pose(g,rx,ry)};
+art('hamster',()=>pose(copy(hamG),.2,-.5));
+art('lop',()=>{const c=copy(buns[2].g);/* without the soft shadow it stands on */c.children.filter(o=>o.isMesh).forEach(o=>c.remove(o));return pose(c,.18,-.5)},.95);
+art('lamb',()=>pose(copy(FIND_LAMB),.2,-.75),.95);
+art('pricketts',()=>row([[copy(FIND_ALF.g),-.42],[copy(FIND_MABEL.g),.42]],.1,0),.95);
+art('feasting',()=>{const g=G();cyl(g,.8,.72,.08,0xfbf8f2,0,.04,0,32);cyl(g,.56,.48,.2,0xd89248,0,.18,0,24);cyl(g,.64,.62,.07,0x76ac40,0,.31,0,10);cyl(g,.58,.58,.2,0x6a3a22,0,.44,0,24);box(g,.86,.06,.86,0xf6c232,0,.57,0).rotation.y=.6;cyl(g,.5,.5,.09,0xd8382a,0,.64,0,24);
+ const top=add(g,new T.SphereGeometry(.56,24,12,0,Math.PI*2,0,Math.PI/2),L(0xd89248),0,.69,0);top.scale.y=.72;for(let i=0;i<9;i++){const a=i*2.4,r=.1+(i%3)*.11;ball(g,.04,0xfdf0c8,Math.cos(a)*r,.69+.403*Math.sqrt(1-r*r/.3136),Math.sin(a)*r,1,.6,1)}return pose(g,.3,-.3)},.95);
+art('redtin',()=>pose(copy(FIND_TIN),.5,-.4),.95);
+art('vineyard',()=>pose(copy(FIND_POT),.15,-.3),.95);
+art('bday',()=>pose(mkSoaker(true,0x4a90e0),.2,-1.15),.95);
+const torch=()=>{const t=mkTorch();const w=t.userData.glow;w.parent.remove(w);return t};
+art('torchwalk',()=>row([[torch(),-.3,0,0,1],[torch(),.02,.18,-.2,1],[torch(),.34,-.02,0,1]],.15,0),.95);
+art('owls',()=>row([[copy(mkBarnOwl().g),-.5],[copy(mkOwl().g),.08,0,.25,1.08],[copy(mkBarnOwl().g),.66,0,-.05,.92]],.1,-.1),.95);
+art('glowworm',()=>{const m=FIND_BUG('glow');m.scale.setScalar(4);return pose(copy(m),.85,-1)});
+art('hockey',()=>{const g=G();[[-.3,.5],[.3,-.5]].forEach(([x,lean],i)=>{const s=copy(hkSticks[i*2]);s.position.set(x,0,0);s.rotation.set(0,i?Math.PI:0,lean*(i?-1:1));g.add(s)});cyl(g,.2,.2,.12,0x26222a,0,.06,.35);return pose(g,.3,-.15)},.95);
+art('tower',()=>{const g=G();[[.95,.2,0,0x9d948a],[.7,.22,.06,0xb88a5a],[.62,.2,-.05,0xf08a32],[.46,.24,.07,0x4f8a62],[.34,.2,-.02,0xb98ac0]].reduce((y,[w,h,x,c])=>{box(g,w,h,w*.6,c,x,y+h/2,0).rotation.y=x*2;return y+h},0);ball(g,.13,0xa85a28,.02,1.2,0);return pose(g,.2,-.5)},.95);
+art('bbq',()=>{const g=G(),iron=0x33302e;add(g,new T.CylinderGeometry(.55,.55,1.2,20,1,true,Math.PI,Math.PI).rotateZ(Math.PI/2),L(iron,{side:T.DoubleSide}),0,.75,0);
+ for(const x of[-.6,.6])add(g,new T.CircleGeometry(.55,16,Math.PI,Math.PI).rotateY(Math.PI/2),L(iron,{side:T.DoubleSide}),x,.75,0);for(const x of[-.5,.5])for(const z of[-.3,.3])cyl(g,.04,.04,.65,iron,x,.3,z,6);
+ [-.36,-.14,.08].forEach(x=>cyl(g,.07,.07,.56,0xa8482c,x,.82,0,10).rotation.x=Math.PI/2);const b=ball(g,.1,0x241810,.36,.82,0,1,.9,2.8);b.rotation.y=.3;
+ for(let i=0;i<7;i++)ball(g,.09,i%2?0xf0702a:0x5a2a1c,-.45+i*.15,.55,.1);return pose(g,.6,-.45)});
+art('aurora',()=>{const g=G();cyl(g,1,1,.08,0x24365c,0,-.05,0,32);[[0x6cf0a8,-.3,.0],[0x70d8e0,.05,1.4],[0xb890f0,.38,2.7]].forEach(([c,z,p])=>{for(let i=0;i<22;i++){const x=-.8+i*.075,h=.55+.35*Math.sin(i*.5+p);
+ add(g,new T.BoxGeometry(.085,h,.03),B(c,{transparent:true,opacity:.75}),x,.35+h/2+.12*Math.sin(i*.3+p),z+.12*Math.sin(i*.45+p))}});
+ for(const[x,y]of[[-.7,1.35],[.5,1.5],[.85,1]])add(g,starGeo(.07,.03,4,.3),B(0xfff6d0),x,y,0);return pose(g,.15,-.2)},.9);
+art('stargazer',()=>{const g=G();add(g,new T.CylinderGeometry(1,1,.12,40).rotateX(Math.PI/2),L(0x24365c),0,0,-.08);add(g,new T.TorusGeometry(1,.07,8,40),L(0xc89a62));
+ const pts=[[-.6,-.25],[-.3,.2],[.05,.05],[.3,.45],[.62,.3],[.4,-.35],[.05,.05]];tube(g,pts.map(([x,y])=>[x,y,.02]),.018,0xfff0b0,60);pts.forEach(([x,y],i)=>add(g,starGeo(i%2?.1:.14,.05),B(0xffe27a),x,y,.06));return pose(g,.1,-.2)},.9);
+/* the children's own heads, caught in the act */
+art('gurp',()=>{const was=ERI.mouth.scale.clone(),eyes=ERI.eyes.scale.y;ERI.mouth.scale.set(1.15,2.3,was.z);ERI.eyes.scale.y=1.5;const h=copy(ERI.hd);ERI.mouth.scale.copy(was);ERI.eyes.scale.y=eyes;
+ const g=G();g.add(h);for(const[x,y]of[[-.75,-.25],[-.9,.05],[-.72,.3]])ball(g,.06,0xffffff,x,y,.4);return pose(g,.1,-.25)},.95);
+art('twizzle',()=>{const k=knots[1],was=k.g.visible,s=k.g.scale.x;k.g.visible=true;k.g.scale.setScalar(1.2);const h=copy(MAG.hd);k.g.visible=was;k.g.scale.setScalar(s);return pose(h,.1,-.7)},.95);}
+
 /* ===== Perfect flowers, New Game+ =====
    A Grand Naturalist collects a Perfect one of every flower: S.journal[id].best==='S'. A bud that will be
    Perfect glints gold while it opens, so it is worth waiting for, and any flower that can be planted turns
@@ -11152,7 +11211,7 @@ $('tFi').addEventListener('click',()=>{if(findPage){findPage=null;renderJournal(
  $('jour').classList.toggle('ng',!!S.ng);const grid=$('jgrid');if(jTab!=='fi')delete grid.dataset.view;if(!S.ng)return;
  const extra=$('jperfect'),flowers=flowerList().length,count=$('jcount');count.textContent='';
  const meter=(name,n,of)=>{const m=el('span','jm');m.append(el('span','',`${name} ${n}/${of}`),bar(n,of));return m};
- count.append(meter('Flowers',found(),flowers),meter('Finds',findsGot(),findList().length),el('span','jd',`Day ${S.day} · ${S.coins} coins`));/* perfect.js counts them: shown here as a third meter, in gold */
+ count.append(meter('Flowers',found(),flowers),meter('Finds',findsGot(),findList().length),el('span','jd',`Day ${S.day}\n${S.coins} coins`));/* perfect.js counts them: shown here as a third meter, in gold */
  if(extra){const m=meter('★ Perfect',perfectCount(),flowers);m.id='jperfect';count.insertBefore(m,count.querySelector('.jd'))}
  if(jTab==='cl'){const w=grid.querySelector('.club');if(!w)return;
   for(const h of[...w.querySelectorAll('h3')])if(h.textContent==='Garden visitors'||h.textContent==='Shell collection'){h.nextElementSibling.remove();h.remove()}}}}
@@ -11160,6 +11219,10 @@ $('tFi').addEventListener('click',()=>{if(findPage){findPage=null;renderJournal(
 document.head.appendChild(document.createElement('style')).textContent=`
 .jbar{display:block;height:7px;border-radius:9px;background:rgba(58,36,26,.14);overflow:hidden}.jbar b{display:block;height:100%;border-radius:9px;background:var(--l-accent)}
 #jour.ng #jcount{display:flex;flex:1 1 100%;flex-wrap:wrap;align-items:flex-end;gap:2px 14px;line-height:1.05}
+.jd{white-space:pre;text-align:right}
+/* upright, the day and coins sit beside the title, which saves a line for the pages below */
+@media(orientation:portrait){#jour.ng .jh{position:relative}#jour.ng .jd{position:absolute;right:56px;top:7px;line-height:1;font-size:14px}}
+@media(orientation:portrait) and (max-width:370px){#jour.ng .jd{right:20px}}
 .jm{display:flex;flex-direction:column;gap:2px;min-width:86px}#jperfect .jbar b{background:#e8b030}
 #jdet .pfline{margin:2px 0;font-weight:700;color:var(--l-small)}.jd{margin-left:auto}
 #jgrid[data-tab=fi]{gap:14px 10px;align-content:start}
@@ -11181,12 +11244,13 @@ document.head.appendChild(document.createElement('style')).textContent=`
 .stamp{position:absolute;right:-3px;top:4px;padding:0 6px;border:2px solid var(--l-accent);border-radius:6px;background:var(--l-paper);color:var(--l-heading);font-size:14px;transform:rotate(9deg)}
 /* two chapters across on a phone, and finds three across */
 @media(max-width:600px){#jgrid[data-view=index]{grid-template-columns:repeat(2,minmax(0,1fr));min-height:272px}}
-@media(max-width:420px){.jm{min-width:0}#jour.ng #jcount{gap:2px 9px}}
+@media(max-width:420px){.jm{min-width:0;font-size:17px}#jour.ng #jcount{gap:2px 9px}}
+@media(max-width:359px){.jm{font-size:14px}#jour.ng #jcount{gap:2px 6px}}
 @media(max-width:360px){#jgrid .chap canvas{width:48px;height:48px}#jgrid .chap .nm{font-size:18px}}
 @media(max-height:600px) and (orientation:portrait){#jgrid[data-view=index]{min-height:232px}#jgrid .chap canvas{width:40px;height:40px}}
 @media(orientation:landscape) and (max-height:500px){#jgrid[data-view=index]{grid-area:3/1/4/3;grid-template-columns:repeat(4,minmax(0,1fr))}.jp:has(#jgrid[data-view=index]) .jf{grid-column:1/-1}
 #jgrid .chap canvas{width:40px;height:40px}#jgrid .chap{padding:6px}#jgrid .chap .nm{font-size:18px}
-#jour.ng #jcount{flex:1 1 0;justify-content:flex-end;font-size:16px}.jd{margin-left:6px}}`;
+#jour.ng #jcount{flex:1 1 0;justify-content:flex-end;font-size:16px}.jd{margin-left:6px;white-space:normal}}`;
 
 /* ===== gold foil on the New Game+ journal =====
    Erika's journal only: a foil fillet and corner fittings on the page, her name stamped in foil on a leather label,
