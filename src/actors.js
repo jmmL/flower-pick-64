@@ -179,13 +179,13 @@ for(const[y,dy,l]of[[.645,.035,.34],[.615,-.03,.31]])whiskers.push(curve([front(
 tube([front(0,.655),front(0,.6)],.0065,line);
 {const pos=[],idx=[];for(const g of whiskers){const o=pos.length/3;pos.push(...g.attributes.position.array);for(const i of g.index.array)idx.push(i+o)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);b.add(M(g,wh))}
 const nz=M(Sph(.036,12,10),B(0xe98a94));nz.scale.set(1.2,.85,.7);nz.position.copy(front(0,.668,.004));b.add(nz);return nz};
-/* the lop's skin: the same body, slate grey, its long ears flopped down behind the eyes */
-const lopGeo=(()=>{const{ball,limb}=clay,fur=0x8a8488,pale=0xf6efe4,inner=new T.Color(fur),grey=new T.Color(0xc9a27e);
+/* the lop's skin: the same body, chocolate brown, its long ears flopped down behind the eyes */
+const lopGeo=(()=>{const{ball,limb}=clay,fur=0x80502f,pale=0xf6efe4,brown=new T.Color(fur),tan=new T.Color(0xc9a27e);
 const P=bunP.slice(0,8).concat([]);/* body, chest, head, muzzle, bib and scut */
-for(const s of[-1,1])P.push(limb([s*.13,.91,.24],[s*.31,.8,.19],.075,.1,fur,{k:.05}),limb([s*.31,.8,.19],[s*.37,.44,.24],.1,.06,0x6f686e,{k:.025}),ball([s*.24,.25,-.16],[.14,.22,.24],fur,{k:.045}),
+for(const s of[-1,1])P.push(limb([s*.13,.91,.24],[s*.31,.8,.19],.075,.1,fur,{k:.05}),limb([s*.31,.8,.19],[s*.37,.44,.24],.1,.06,0x643a22,{k:.025}),ball([s*.24,.25,-.16],[.14,.22,.24],fur,{k:.045}),
  limb([s*.25,.075,-.18],[s*.27,.065,.19],.09,.072,pale,{k:.05}),limb([s*.125,.38,.3],[s*.135,.09,.42],.11,.082,fur,{k:.06}),ball([s*.135,.065,.47],[.088,.062,.105],pale,{k:.035}));
-/* the colours the two share are swapped for grey */
-return clay.mesh(P,{cell:.026,paint:c=>{if(Math.abs(c.r-grey.r)+Math.abs(c.g-grey.g)+Math.abs(c.b-grey.b)<.3)c.copy(inner)}})})();
+/* the parts shared with the other two are turned brown too */
+return clay.mesh(P,{cell:.026,paint:c=>{if(Math.abs(c.r-tan.r)+Math.abs(c.g-tan.g)+Math.abs(c.b-tan.b)<.3)c.copy(brown)}})})();
 const lopM=L(0xffffff,{vertexColors:true});
 for(let n=0;n<3;n++){const lop=n===2;const g=new T.Group(),b=new T.Group();g.add(b);
 const geo=lop?lopGeo:bunGeo.clone();b.add(M(geo,lop?lopM:bunM));
@@ -196,7 +196,7 @@ const bend=clay.rig(geo,{earL:ear(-1),earR:ear(1),
  fore:{at:[0,.36,.32],w:(x,y,z)=>clay.ss(.26,.21,Math.abs(x))*clay.ss(.34,.14,y)*clay.ss(.27,.35,z)}});
 const nz=bunFace(b);
 /* a heavy, unimpressed brow over each eye */
-if(lop)for(const s of[-1,1]){const x=s*.15,y=.805,br=M(new T.CylinderGeometry(.014,.014,.13,6),B(0x2e2628));br.position.set(x,y,clay.reach(bunF,x,y,0,0)+.02);br.rotation.set(0,s*.5,Math.PI/2+s*.42);b.add(br)}
+if(lop)for(const s of[-1,1]){const x=s*.15,y=.805,br=M(new T.CylinderGeometry(.014,.014,.13,6),B(0x241410));br.position.set(x,y,clay.reach(bunF,x,y,0,0)+.02);br.rotation.set(0,s*.5,Math.PI/2+s*.42);b.add(br)}
 const rib=new T.Group();b.add(rib);
 blob(.45,0,0,g);shad(g);scene.add(g);weld(b,[rib,nz]);buns.push({g,b,bend,nose:nz,u:0,go:0,amp:0,still:0,sit:0,x:[-16,12,-30][n],z:[6,20,16][n],lop,tx:0,tz:0,t:0,ph:0,run:0,st:'wander',ang:0})}
 
