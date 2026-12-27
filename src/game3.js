@@ -198,7 +198,7 @@ flowers.forEach(f=>{const sh=Math.hypot(f.x-pl.x,f.z-pl.z)<28;if(f.sh!==sh){f.sh
 for(let k=0;k<3&&commons()<MEADOW;k++)spawnCommon(false);
 for(let i=HAB.length-1;i>=0;i--){const h=HAB[i],ok=inSeason(h.sp)&&h.cond();if(h.f&&h.f.st!=='idle'&&h.f.st!=='grow')h.f=null;
 if(!ok){if(h.f){h.f.st='fade';h.f.t=0;h.f=null}if(h.dyn){HAB.splice(i,1);continue}h.t=Math.max(h.t,2)}
-else if(!h.f){h.t-=.5;if(h.t<=0){if(Math.random()<h.chance)h.f=mkFlower(h.sp,h.x,h.z,{hab:h,y:h.y});else h.t=rand(15,30)}}}
+else if(!h.f){h.t-=.5;if(h.t<=0){if(Math.random()<h.chance){/* a wild flower already growing on its spot gives way */flowers.forEach(f=>{if(!f.hab&&!f.garden&&f.st!=='held'&&f.st!=='fade'&&Math.hypot(f.x-h.x,f.z-h.z)<.9){f.st='fade';f.t=0}});h.f=mkFlower(h.sp,h.x,h.z,{hab:h,y:h.y})}else h.t=rand(15,30)}}}
 digs.forEach(d=>{if(!d.on){d.t-=.5;if(d.t<=0)placeDig(d)}});clovers.forEach(c=>{if(!c.on){c.t-=.5;if(c.t<=0)placeClover(c)}});if(pansyCD>0)pansyCD-=.5}}
 if(Math.random()<dt*6){const d=pickOne(digs);if(d.on)burst(d.x+rand(-.3,.3),.5,d.z+rand(-.3,.3),0xfff6d0,1,{spd:.4,up:2,life:.6,sz:.8})}}
 

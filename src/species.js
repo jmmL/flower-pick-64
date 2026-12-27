@@ -61,7 +61,7 @@ function spawnCommon(init){const pool=SP.filter(s=>s.common&&inSeason(s));const 
 for(let i=0;i<n;i++){const x=s[0]+rand(-1.3,1.3),z=s[1]+rand(-1.3,1.3);if(shoreD(x,z)>-2.5||!clearOf(x,z,.5)||flowers.some(f=>Math.hypot(f.x-x,f.z-z)<.9))continue;if(!init&&area==='top'&&Math.hypot(pl.x-x,pl.z-z)<UNSEEN)continue;mkFlower(Math.random()<.8?sp:pickOne(pool),x,z,{delay:i*.08})}}
 const HAB=[];const hab=(id,x,z,cond,chance,o)=>{const h=Object.assign({sp:SPI[id],x,z,cond:cond||(()=>true),chance:chance||1,f:null,t:rand(0,3)},o||{});HAB.push(h);return h};
 let nf=0;const isNight=()=>nf>.5;
-TREES.slice(-4).forEach((t,i)=>hab('fox',t.x+[1.5,-1.6,-1.3,1.4][i],t.z+[1.1,1.3,1.5,1.2][i],null,.6));
+TREES.slice(-4).forEach((t,i)=>{const out=t.fir?Math.max(1,1.3*t.s):1;/* clear of a fir's skirt */hab('fox',t.x+[1.5,-1.6,-1.3,1.4][i]*out,t.z+[1.1,1.3,1.5,1.2][i]*out,null,.6)});
 for(let i=0;i<10;i++){const p=shoreAt(i*36+17,3);hab('thrift',p.x,p.z,null,.5)}
 [[12,-36],[13.5,-38],[10.5,-38]].forEach(([x,z])=>hab('violet',x,z,null,.7));
 hab('edel',HILL.x,HILL.z);hab('saxi',ROCK.x,ROCK.z);hab('yule',ROCK.x+.2,ROCK.z-.2,()=>isNight());

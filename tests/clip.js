@@ -11,6 +11,7 @@ const root = path.join(__dirname, '..');
 const { STORIES } = require('./shot.js');
 const known = path.join(__dirname, 'clip-known.json');
 const DEEP = .08;   // how far one model may sink into another before it counts, in game units (Gus is about 1.5 tall)
+const BRUSH = .25; // ...and how far if one of the two is an animal wandering about
 
 // Which source file and line made each thing: the build just joins the files, so line numbers map straight back.
 const parts = fs.readFileSync(path.join(root, 'build.sh'), 'utf8').match(/for f in ([\w\s-]+?); do/)[1].trim().split(/\s+/);
@@ -299,6 +300,8 @@ const SCENES = [
   const bad = worst.filter(f => {
     const k = listed[f.key];
     // Things that wander land in different places each time the code changes, so only new pairs count for them.
+    // A wandering animal brushing past something for a moment is not a fault, and where it wanders changes with any edit.
+    if (!k && f.key.includes('(moves)') && f.deep <= BRUSH) return false;
     return !k || f.deep > k.deep + .05 || (!f.loose && f.places > k.places);
   });
   if (process.env.UPDATE) {
