@@ -1,12 +1,12 @@
 /* ===== the campervan: an old hedgehog, his wife, woozels and a hamburger feast =====
-   Some autumn days a campervan is parked out on the lawn. Alf and Mabel Prickett lend whoever is playing a bag for
+   Some autumn days a campervan is parked out on the lawn. Ralf and Mabel Prickett lend whoever is playing a bag for
    catching woozels, which only fly after dark. Take them one and there is a hamburger feast the next day.
    q4().van = {met, holding (a woozel in the bag), feast (the day it is ready), feasts, first (the first night out is
    sure to have a woozel), tooted}. On the first day of winter they drive away and leave a red tin with a fruit cake in it (after the ones baked in
    Corsicana, Texas). here: they have yet to leave; tin: the tin is in the snow; opened: its lid is off.
    Not in save codes: nothing is lost that cannot be had again. */
-VOX.Alf=[150,1.15];VOX.Mabel=[290,1.2];
-SPEECH.Alf=[138,8,.8,[3,3,0,2],[0,-2,1,-3]];SPEECH.Mabel=[288,7,1.08,[1,0,4,2],[2,3,-1,1,-2]];
+VOX.Ralf=[150,1.15];VOX.Mabel=[290,1.2];
+SPEECH.Ralf=[138,8,.8,[3,3,0,2],[0,-2,1,-3]];SPEECH.Mabel=[288,7,1.08,[1,0,4,2],[2,3,-1,1,-2]];
 {const VAN={x:-24.2,z:2.6},at=(x,z)=>rvA(VAN.x,VAN.z,x,z);
 const state=()=>q4().van||(q4().van={});
 const luck=(d,n)=>{const x=Math.sin(d*51.331+n)*43758.5453;return x-Math.floor(x)};
@@ -73,7 +73,7 @@ for(const[x,c]of[[.3,0xd8382a],[.42,0xf6c232]]){prop(spread,cyl(.05,.055,.2),Ph(
 for(const x of[-.38,.3])prop(spread,cyl(.06,.05,.14),Ph(0xf2e06a,{transparent:true,opacity:.85}),x,.77,.3);
 spread.visible=false;table.add(spread,tea);table.position.z=TZ;shad(table,true);ao(table,0,0,1,.55,.35);camp.add(table);weld(spread);weld(tea);weld(table,[spread,tea])}
 
-/* --- Alf and Mabel: hedgehogs who stand up. Their quills (critters.js) are combed back off the face and hang down
+/* --- Ralf and Mabel: hedgehogs who stand up. Their quills (critters.js) are combed back off the face and hang down
    behind like a cape, over whatever they are wearing --- */
 const V3=(x,y,z)=>new T.Vector3(x,y,z),HOGFACE=0xf0cfa0,HOGPAW=0xd8a47c;
 /* the head, its middle at height y: k scales it, cols colours the quills, crown is how high up they go */
@@ -93,7 +93,7 @@ const elder=make=>{const g=new T.Group(),{arms,keep=[]}=make(g);shad(g);blob(.36
 /* a line of piping from point to point */
 const cord=(g,pts,r,c,n=14)=>prop(g,tubeGeo(pts,r,n),L(c),0,0,0);
 
-/* Alf: long and lanky, a good head and shoulders over her. A flat cap, a collar and tie under a mustard waistcoat,
+/* Ralf: long and lanky, a good head and shoulders over her. A flat cap, a collar and tie under a mustard waistcoat,
    corduroy trousers, a white moustache, and spectacles with clear rims */
 const alf=elder(g=>{const WAIST=0xd8a23c,SHIRT=0xe6eefc,CORD=0x75604a,GREY=[0x6a5c50,0x463a32,0xf6f0e4],{ss}=clay,shirt=new T.Color(SHIRT),cloth=new T.Color(CORD);
 const P=[limb([0,.8,0],[0,1.2,-.01],.155,.14,WAIST)];
@@ -183,13 +183,13 @@ const catchSpot=spot({x:0,z:0,r:2.3,label:'Swoop',on:()=>area==='top'&&wz.g.visi
 
 /* --- talking to them --- */
 async function meet(){const v=state();
- await say([['Mabel',`Hello, love! Mind the guy rope. I'm Mabel, and this long streak of nothing is Alf.`],['Alf',`Fifty-one autumns we've been touring in this van. Looking for woozels.`],
-  ['Mabel',`Little flying things. Terribly rare. They only come out of a night.`],['Alf',`And my knees won't have it any more. Would you take our bag, love?`],
+ await say([['Mabel',`Hello, love! Mind the guy rope. I'm Mabel, and this long streak of nothing is Ralf.`],['Ralf',`Fifty-one autumns we've been touring in this van. Looking for woozels.`],
+  ['Mabel',`Little flying things. Terribly rare. They only come out of a night.`],['Ralf',`And my knees won't have it any more. Would you take our bag, love?`],
   ['Mabel',`Creep up, wait till it dips down low, then swoop! Fetch us one and I'll do hamburgers.`]]);
- v.met=1;v.first=S.day;v.stay=S.day;save(true);sfx.get(2,true);banner('The woozel bag','Lent to you by Alf and Mabel')}
+ v.met=1;v.first=S.day;v.stay=S.day;save(true);sfx.get(2,true);banner('The woozel bag','Lent to you by Ralf and Mabel')}
 async function handOver(){const v=state();
- await say([['Alf',`Is that...? Mabel. MABEL. Fetch my other specs!`],['Mabel',`Oh, ${who()}. Look at its little face.`],['','Alf draws it very carefully in a fat old notebook. Then he opens the bag, and the woozel loops away into the sky.'],
-  ['Alf',`Seen it, drawn it, let it go. Well, that was grand.`],['Mabel',`Now, a promise is a promise. Come back tomorrow for your tea. Hamburgers!`]]);
+ await say([['Ralf',`Is that...? Mabel. MABEL. Fetch my other specs!`],['Mabel',`Oh, ${who()}. Look at its little face.`],['','Ralf draws it very carefully in a fat old notebook. Then he opens the bag, and the woozel loops away into the sky.'],
+  ['Ralf',`Seen it, drawn it, let it go. Well, that was grand.`],['Mabel',`Now, a promise is a promise. Come back tomorrow for your tea. Hamburgers!`]]);
  v.holding=0;v.feast=S.day+1;save(true);sfx.magic();const p=at(0,TZ);burst(p.x,1.6,p.z,[0x9affd8,0xd8b8ff],36,{spd:1.5,up:5,life:1.4})}
 async function feast(){const v=state();endTalk();await cutStart();feasting=true;want='day';area='top';
  flowers.forEach(f=>{if(!f.garden&&f.st!=='held'&&Math.hypot(f.x-VAN.x,f.z-VAN.z)<13){f.st='fade';f.t=0;if(f.hab)f.hab.t=30}});
@@ -203,7 +203,7 @@ async function feast(){const v=state();endTalk();await cutStart();feasting=true;
  snapCam();await fadeIn();banner('Hamburger feast!');sfx.fanfare();
  const small=playAs==='erika'?SG:SE;
  await say([['Mabel',`Sit yourselves down, the lot of you. There's plenty. There's always plenty.`],[small,playAs==='erika'?'Is this one free? I am asking for a friend. The friend is me.':'I have got sauce on my NOSE.'],
-  [SM,'Mine is as tall as my head. I am not going to let that stop me.'],['Alf',v.feasts>1?`Here's to woozels. We never get sick of them.`:`Here's to the first woozel in eleven years. And to whoever caught it.`]]);
+  [SM,'Mine is as tall as my head. I am not going to let that stop me.'],['Ralf',v.feasts>1?`Here's to woozels. We never get sick of them.`:`Here's to the first woozel in eleven years. And to whoever caught it.`]]);
  sfx.munch();confetti(at(0,TZ).x,2.2,at(0,TZ).z,30);
  await say([[small,'Mmmf. Mmm. MMMF.'],['Mabel',`That means seconds. Eat up, nothing goes to waste.`]]);sfx.munch();endTalk();
  heroCut=false;feasting=false;await cutEnd();CAMP_AWNING.visible=true;const p=at(0,4.2);pl.x=p.x;pl.z=p.z;pl.y=groundAt(pl.x,pl.z,0);snapCam()}
@@ -211,10 +211,10 @@ async function visit(){const v=state();sfx.open();
  if(!v.met)await meet();
  else if(v.holding)await handOver();
  else if(v.feast&&S.day>=v.feast){const i=await ask('Mabel',`Hamburgers are ready, love! Shall we?`,['Feast!','In a little while']);if(i===0)return feast();await say([['Mabel',`Right you are. I'll keep them warm, love.`]])}
- else if(v.feast)await say([['Mabel',`Tomorrow, love. You can't rush a good hamburger.`],['Alf',`She means the onions.`]]);
- else if(v.ate===S.day)await say([['Alf',`Don't ask me to stand up. I've had three. I'm fair full.`]]);
- else if(!about())await say([['Alf',pickOne([`No humming tonight, I shouldn't think. My whiskers are never wrong. Hardly ever.`,`Put the kettle on, Mabel. We've got company.`,`This van's been to the seaside and back nine hundred times. Give or take.`])]]);
- else await say([['Alf',isNight()?`Shush a minute... can you hear a wobbly sort of hum?`:`They'll not come out till it's dark. Have a sit down first.`],['Mabel',haunt().clue]]);
+ else if(v.feast)await say([['Mabel',`Tomorrow, love. You can't rush a good hamburger.`],['Ralf',`She means the onions.`]]);
+ else if(v.ate===S.day)await say([['Ralf',`Don't ask me to stand up. I've had three. I'm fair full.`]]);
+ else if(!about())await say([['Ralf',pickOne([`No humming tonight, I shouldn't think. My whiskers are never wrong. Hardly ever.`,`Put the kettle on, Mabel. We've got company.`,`This van's been to the seaside and back nine hundred times. Give or take.`])]]);
+ else await say([['Ralf',isNight()?`Shush a minute... can you hear a wobbly sort of hum?`:`They'll not come out till it's dark. Have a sit down first.`],['Mabel',haunt().clue]]);
  endTalk()}
 const chat=at(0,3.4);
 spot({x:chat.x,z:chat.z,r:2,label:'Visit',on:()=>area==='top'&&lawn.visible&&!feasting,act:visit});
@@ -231,7 +231,7 @@ if(here){
  [alf,mabel].forEach((h,i)=>{h.g.position.y=Math.abs(Math.sin(now*2.1+i*2))*.02;h.arms[0].rotation.z=Math.sin(now*1.3+i)*.08;
   /* a wave to anyone coming */
   const near=Math.hypot(pl.x-VAN.x,pl.z-VAN.z)<9&&!feasting;h.arms[1].rotation.z=near&&Math.sin(now*.9+i*3)>.55?1.9+Math.sin(now*11)*.35:Math.sin(now*1.1+i)*.08})}
-if(due()&&v.tooted!==S.day&&mode==='play'&&area==='top'){v.tooted=S.day;save();toot();hint(!v.met?'Toot toot! A campervan has pulled up near the cottage.':v.holding||v.feast?'Toot toot! The campervan is here.':"Toot toot! Alf and Mabel's campervan is back.",5)}
+if(due()&&v.tooted!==S.day&&mode==='play'&&area==='top'){v.tooted=S.day;save();toot();hint(!v.met?'Toot toot! A campervan has pulled up near the cottage.':v.holding||v.feast?'Toot toot! The campervan is here.':"Toot toot! Ralf and Mabel's campervan is back.",5)}
 
 /* the woozel */
 const h=haunt(),out=area==='top'&&isNight()&&about()&&!feasting||swoop>=0&&hit&&swoop<.45;
@@ -278,7 +278,7 @@ const setLid=open=>{if(open){lid.position.set(.72,.45,.22);lid.rotation.set(1.25
  spot({x:p.x,z:p.z,r:1.8,label:'Open',on:()=>area==='top'&&tin.visible&&!leaving,act:openTin})}
 const holdTin=holder(tin);
 async function openTin(){const v=state();sfx.open();
- if(!v.opened){await say([['',`A red cake tin, left just so. A label says: "For ${who()}. Cake's for winter, so don't scoff it all at once. Back when the leaves fall. Love, Alf and Mabel."`]]);
+ if(!v.opened){await say([['',`A red cake tin, left just so. A label says: "For ${who()}. Cake's for winter, so don't scoff it all at once. Back when the leaves fall. Love, Ralf and Mabel."`]]);
   v.opened=1;setLid(true);save(true);sfx.magic();burst(tin.position.x,.9,tin.position.z,[0xffd36a,0xfff6e6,0xd8182c],30,{spd:1.5,up:4,life:1.1});
   await say([['','Inside is a ring of fruit cake, heavy with pecans, cherries and pineapple. It smells of honey.'],[playAs==='erika'?SG:SE,playAs==='erika'?'That is a very valuable cake. I would not sell it. Much.':'Can I have the bit with the most cherries?']]);sfx.munch()}
  else{await say([['',pickOne(['You cut a thin slice. Very thin. Well, fairly thin. Mmm.','One pecan goes missing. Nobody saw anything.','It is even better today. Fruit cake is like that.'])]]);sfx.munch()}
@@ -292,7 +292,7 @@ async function depart(){const v=state();leaving=true;await cutStart();want='day'
  camOv={p:new T.Vector3((tall?far:e).x,tall?5.6:3.8,(tall?far:e).z),l:new T.Vector3(l.x,.8,l.z)};
  v.here=0;v.tin=1;delete v.opened;delete v.stay;setLid(false);save(true);
  snapCam();await fadeIn();banner('First day of winter');
- await say([['Mabel',`Frost on the windows, ${who()}. It's perishing! We're off somewhere warm.`],['Alf',`My knees have had a vote. Look after the island for us.`],['Mabel',`We've left you a little something. Ta-ra, love, till the leaves fall!`]]);endTalk();
+ await say([['Mabel',`Frost on the windows, ${who()}. It's perishing! We're off somewhere warm.`],['Ralf',`My knees have had a vote. Look after the island for us.`],['Mabel',`We've left you a little something. Ta-ra, love, till the leaves fall!`]]);endTalk();
  /* in they get, and away */
  alf.g.visible=mabel.g.visible=table.visible=false;burst(at(-1.3,1.6).x,.6,at(-1.3,1.6).z,0xffffff,14,{spd:1,up:2,life:.6});await wait(.7);
  toot();drive=0;await wait(3.6);toot();await wait(.6);
