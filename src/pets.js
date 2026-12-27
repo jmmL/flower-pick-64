@@ -1,7 +1,8 @@
 /* ===== two animal friends: Erika's hamster, who gets out, and a grumpy lop-eared rabbit =====
    S.q.ham={n:name,d:the day he came,s:1 at home, 2 loose, 3 home again, c:how far along the trail you are}
    S.q.lop=1 while the rabbit is allowed to come along. */
-const HAMNAMES=['Biscuit','Peanut','Crumpet'];
+/* three English names, then three Italian ones. The order is part of the save code: only ever add to the end */
+const HAMNAMES=['Biscuit','Peanut','Crumpet','Gnocchi','Cannoli','Nocciola'];
 const hamst=()=>S.q.ham||{};
 
 /* --- the hamster: a round golden one, cream underneath --- */
@@ -53,7 +54,8 @@ const HAMCLUE=[null,'Little seed shells head off from the cage. Where do seeds g
 async function hamMoment(){await storyStart(CAGEAT.x,CAGEAT.z,[.4,3,4.1],[.1,.6,0],[[ERI,-1.15,.2,.9],[MAG,1.35,-.1,-.9],[GUS,1.5,1.05,-1.7]],CYAW,[-1.4,1.3]);
  await say([[SE,'Magnús has a goldfish. So I have been asking Mum. Every day. At breakfast AND lunch.'],[SM,'And in the night. I heard.']]);
  hamShow=true;sfx.magic();burst(CAGEAT.x,1.1,CAGEAT.z,[0xfff6d0,0xffd890,0xff9ab0],30,{spd:2,up:3});ERI.hop=1.5;banner('A Hamster!',"Erika's very own");await wait(.8);
- const i=await ask(SE,'A HAMSTER! My very own. What shall we call him?',HAMNAMES);S.q.ham={n:HAMNAMES[i],d:S.day,s:1,c:0};
+ $('dopts').classList.add('two');/* six names side by side, so none is hidden off the bottom */
+ const i=await ask(SE,'A HAMSTER! My very own. What shall we call him?',HAMNAMES);S.q.ham={n:HAMNAMES[i],d:S.day,s:1,c:0};$('dopts').classList.remove('two');
  await say([[SE,`${HAMNAMES[i]}! He is going to be so well behaved. He would never, ever run away.`]].concat(S.q.cat?[[SM,`Does ${S.q.cat} know about this?`],[SE,`${S.q.cat} has been TOLD.`]]:[[SM,'Is the little door shut?'],[SE,'Nearly.']]));
  save(true);await storyEnd();hamShow=false}
 async function hamGone(){const h=S.q.ham,who=S.ng?'Magnús':'Gus';
