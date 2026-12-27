@@ -53,3 +53,8 @@ const x=clamp((v.x+1)/2,.1,.9)*SW,y=clamp((1-v.y)/2,.1,.9)*SH,r=k*Math.hypot(Mat
 wipe.style.background=r<1?'#120a06':`radial-gradient(circle at ${x}px ${y}px,transparent ${r}px,#120a06 ${r+1.5}px)`}
 perFrame.push(dt=>{const w=wiping;if(!w)return;w.t+=dt;const k=Math.min(1,w.t/.45),e=k*k*(3-2*k);drawWipe(w.open?e:1-e);
 if(k>=1){wiping=null;if(w.open)wipe.style.display='none';w.done()}});
+
+/* a hint never sits under the box of a walk, race or event: it drops below whichever is showing */
+perFrame.push(()=>{const h=$('hint');if(h.hidden)return;let y=0;
+ for(const b of[wkBox,bdBox,evBox])if(!b.hidden){const r=b.getBoundingClientRect();if(r.top<innerHeight/2)y=Math.max(y,r.bottom+6)}
+ const top=y?y+'px':'';if(h.style.top!==top)h.style.top=top});

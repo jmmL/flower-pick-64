@@ -14,7 +14,7 @@ FINDS.push(
  ['twizzle','sight','A hair knot','Twizzled until it stuck.',()=>S.q.twirled],
  ['fish:black-shubunkin','fish','Black shubunkin','A goldfish who would rather be a reef fish.',()=>S.q.sea&&S.q.sea['black-shubunkin']],
  ['lamb','friend','Stuck lamb','Muddy to the knees, and gone in a hurry.',()=>q4().lambFreed],
- ['pricketts','friend','Alf and Mabel','They park on the lawn when the leaves fall.',()=>q4().van&&q4().van.met],
+ ['pricketts','friend','Ralf and Mabel','They park on the lawn when the leaves fall.',()=>q4().van&&q4().van.met],
  ['redtin','secret','The red tin','Cake is for winter.',()=>q4().van&&q4().van.opened],
  ['vineyard','secret','Sue’s garden','Every last weed, pulled.',()=>S.q.vine&&S.q.vine.w===255]);
 
