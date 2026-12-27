@@ -3187,6 +3187,8 @@ function rockEdge(dt,x0,z0){const p=pl.gr&&plat(x0,z0,LIP);if(!p||Math.abs(pl.y-
 const ox=pl.x-p.x,oz=pl.z-p.z,d=Math.hypot(ox,oz),r=p.r+LIP-.01;if(d<=r){teeter=0;return}
 if((teeter+=dt)<.45){pl.x=p.x+ox/d*r;pl.z=p.z+oz/d*r}}
 const marker=M(new T.RingGeometry(.35,.55,24),B(0xfff6e6,{transparent:true,opacity:.8,depthWrite:false}));marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
+/* things that stand in the way but are built where nothing outside can name them: {g, r} */
+const MOVERS=[];
 function pushOut(o,y=0){for(const c of cols){if(c.pass||c.off||(c.s&&c.s!==(season==='winter'?'winter':'summer')))continue;const ox=o.x-c.x,oz=o.z-c.z,od=Math.hypot(ox,oz),r=c.r+.45;if(od<r&&od>0){o.x=c.x+ox/od*r;o.z=c.z+oz/od*r}}
 for(const p of PLATS)if(y<p.top-.3){const ox=o.x-p.x,oz=o.z-p.z,od=Math.hypot(ox,oz),r=p.r+.5;if(od<r&&od>0){o.x=p.x+ox/od*r;o.z=p.z+oz/od*r}}
 if(inCaveXZ(o.x,o.z)){const dx=o.x-CAVE.x,dz=o.z-CAVE.z,d=Math.hypot(dx,dz),Rr=CAVE.r-.6;if(d>Rr){o.x=CAVE.x+dx/d*Rr;o.z=CAVE.z+dz/d*Rr}}
@@ -3225,6 +3227,8 @@ if(k.st==='home'){tx=DOOR.x+(i?.4:-.4);tz=DOOR.z;spd=2.4;if(Math.hypot(tx-k.x,tz
 if(k.st==='inside'){if(!night){k.st='back';k.x=DOOR.x;k.z=DOOR.z}else{k.g.visible=false;return}}
 k.g.visible=area==='top';
 if(k.st==='back'&&Math.hypot(k.bx-k.x,k.bz-k.z)<.15)k.st='base';
+/* someone is standing on their spot: they wait beside them rather than barge */
+if(k.st!=='home'&&Math.hypot(pl.x-k.bx,pl.z-k.bz)<.9&&Math.hypot(k.bx-k.x,k.bz-k.z)<1.6){tx=k.x;tz=k.z}
 const dx=tx-k.x,dz=tz-k.z,d=Math.hypot(dx,dz),mv=Math.min(d,spd*dt);if(d>.05){k.x+=dx/d*mv;k.z+=dz/d*mv}
 const moving=d>.1;k.ph+=moving?dt*spd*2.6:0;k.mv=moving?.5:0;k.y=0;
 const face=moving?Math.atan2(dx,dz):talkCam&&mode!=="play"?turn(Math.atan2(pl.x-k.x,pl.z-k.z),CYAW,.45):Math.atan2(pl.x-k.x,pl.z-k.z);k.ang=turn(k.ang,face,Math.min(1,dt*6))})}
@@ -5991,7 +5995,7 @@ lamb.add(body);lamb.scale.setScalar(1.15);shad(lamb);lamb.visible=false;scene.ad
 const mud=new T.Group(),mudM=L(0x6a5038);
 prop(mud,new T.CircleGeometry(.62,20).rotateX(-Math.PI/2),mudM,0,.085,0).scale.set(1,1,.85);
 for(let i=0;i<8;i++){const a=i*.8;const m=prop(mud,Sph(.13,8,6),mudM,Math.cos(a)*.42,.08,Math.sin(a)*.36);m.scale.set(1.2,.55,1)}
-mud.visible=false;scene.add(mud);
+mud.visible=false;scene.add(mud);MOVERS.push({g:lamb,r:.4});
 
 let at=PLACES[0],run=null,pulling=-1,cry=1;
 const stuckToday=()=>season==='spring'&&S.wx!=='rain'&&mode!=='title'&&q4().lambFreed!==S.day&&(!q4().lambMet||q4().lambMet===S.day||luck(S.day,2)<.4);
@@ -6821,19 +6825,8 @@ if(open&&WX.rain>.2){drop-=dt*WX.rain;while(drop<=0){drop+=.07;
  if(Math.random()<.45){const a=rand(0,6.3),r=Math.sqrt(Math.random())*(POND.r-.4),x=POND.x+Math.cos(a)*r,z=POND.z+Math.sin(a)*r;if(Math.hypot(x-pl.x,z-pl.z)<22)ripple(x,.07,z,rand(.18,.34),.6,.7)}
  else{const i=Math.random()*(STREAM.length-1)|0,t=Math.random(),x=lerp(STREAM[i][0],STREAM[i+1][0],t)+rand(-.6,.6),z=lerp(STREAM[i][1],STREAM[i+1][1],t)+rand(-.6,.6);if(Math.hypot(x-pl.x,z-pl.z)<18)ripple(x,groundAt(x,z,0)+.07,z,rand(.15,.3),.6,.7)}}}})}
 
-/* --- flowers lean away as you brush past, then spring back; the grass does the same in its shader --- */
-{const axis=new T.Vector3(),yaw=new T.Quaternion(),UP=new T.Vector3(0,1,0);
-perFrame.push(dt=>{const here=area==='top'&&mode!=='title'&&HERO.g.visible&&pl.y-groundAt(pl.x,pl.z,0)<.6;
-heroU.value.set(pl.x,pl.z,here?1:0);
-for(const f of flowers){if(f.st==='held')continue;const dx=f.x-pl.x,dz=f.z-pl.z,d=dx*dx+dz*dz;
- if(d>3&&!f.lean)continue;
- const near=area!=='reef'&&mode!=='title'&&d<2.1&&Math.abs(pl.y-f.y)<1?1-Math.sqrt(d)/1.45:0;
- /* a damped spring, so it wobbles once on the way back */
- f.leanV=(f.leanV||0)+((near*.75-(f.lean||0))*90-(f.leanV||0)*9)*dt;f.lean=(f.lean||0)+f.leanV*dt;
- if(near&&d>.01){f.lx=dx/Math.sqrt(d);f.lz=dz/Math.sqrt(d)}
- if(!near&&Math.abs(f.lean)<.004&&Math.abs(f.leanV)<.02)f.lean=f.leanV=0;
- if(f.yaw===undefined)f.yaw=f.g.rotation.y;
- f.g.quaternion.setFromAxisAngle(axis.set(f.lz||0,0,-(f.lx||1)),f.lean).multiply(yaw.setFromAxisAngle(UP,f.yaw))}})}
+/* --- the grass parts round whoever is playing, in its shader (flowers bend in physics.js) --- */
+perFrame.push(()=>{heroU.value.set(pl.x,pl.z,area==='top'&&mode!=='title'&&HERO.g.visible&&pl.y-groundAt(pl.x,pl.z,0)<.6?1:0)});
 
 /* --- cloud shadows: only on a clear, dry day, and faint --- */
 {let k=0;perFrame.push(dt=>{const clear=area==='top'&&season!=='winter'&&(WX.type==='clear'||WX.type==='stars'||WX.type==='fullmoon')&&WX.rain<.05&&WX.fog<.1;
@@ -11281,6 +11274,64 @@ perFrame.push(dt=>{const s=padRead(),was=padWas,hit=i=>s.b[i]&&!was[i];padWas=s.
  /* one press, one thing: whatever it opens must not also take the same press */
  if(hit(0))padA(top);else if(hit(1)||hit(2))padB(top);else if(hit(9)||hit(3)){if(top==='press'||top==='title')titleA();else actS()}
  else if((hit(4)||hit(5))&&top==='journal'){const t=['tFl','tSa','tMa','tFi','tCl','jSet'].filter(id=>!$(id).hidden),i=t.findIndex(id=>$(id).getAttribute('aria-pressed')==='true');$(t[(i+(hit(5)?1:t.length-1))%t.length]).click()}});
+
+/* ===== bodies: people and animals are solid to one another, and flowers bend under them =====
+   Each is a circle on the ground. When two overlap they are eased apart, the lighter one giving way more.
+   Flowers are soft: they never push back, they lean away and spring upright again. A few hundred distance
+   checks a frame, so it costs a phone next to nothing. Runs after everything has moved. */
+{/* r: how wide. give: how readily it is shoved (0 never). s(): where it is kept, or nothing if it is not about.
+   solid: false while it can be walked through (it still bends flowers). */
+const BODIES=[],body=(g,r,give,s,solid)=>BODIES.push({g,r,give,s,solid:solid||(()=>true),at:null});
+[GUS,MAG,ERI].forEach(A=>body(A.g,A.kind==='gus'?.48:.38,.5,()=>A===HERO?pl:NPCS().includes(A)&&A.st!=='inside'?A:null,()=>A===HERO?pl.pose!=='dive':A.st!=='cut'&&A.pose!=='picnic'));
+buns.forEach(b=>body(b.g,b.lop?.5:.45,b.lop?.7:1,()=>b,()=>b.st!=='cut'));
+SQUIRRELS.forEach(s=>body(s.g,.42,1.2,()=>s,()=>s.st!=='tree'));
+pigeonry.birds.forEach(q=>body(q.g,.3,2,()=>q,()=>q.st==='walk'));
+body(duckG,.55,.8,()=>duck,()=>duck.st!=='eat');
+body(catG,.34,1,()=>cat,()=>!cat.scene);
+GUESTS.forEach(v=>{if(v.place)body(v.g,.45,0,()=>v.g.position,()=>v.k>=1)});
+MOVERS.forEach(m=>body(m.g,m.r,0,()=>m.g.position));
+
+const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
+let lastX=0,lastZ=0,held=0;
+function collide(dt){const live=BODIES.filter(b=>b.at&&b.solid());
+for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],c=live[j];
+ let ga=a.at===pl?.35:a.give,gc=c.at===pl?.35:c.give;if(!(ga+gc))continue;
+ if(Math.abs(a.g.position.y-c.g.position.y)>.8)continue;/* jumped clean over */
+ let dx=c.at.x-a.at.x,dz=c.at.z-a.at.z,d=Math.hypot(dx,dz);const min=a.r+c.r;if(d>=min)continue;
+ if(d<.001){dx=1;dz=0;d=1}
+ const push=Math.min(min-d,10*dt)/(ga+gc),ux=dx/d*push,uz=dz/d*push;
+ shove(a,-ux*ga,-uz*ga);shove(c,ux*gc,uz*gc)}}
+/* moved by someone else: it still may not end up inside a wall, a tree or the sea */
+function shove(b,x,z){if(!x&&!z)return;const o=b.at,x0=o.x,z0=o.z;o.x+=x;o.z+=z;
+ if(b.g!==duckG){/* the pond is the duck's */const own=o.col,was=own&&own.off;if(own)own.off=true;pushOut(o,b.g.position.y);if(own)own.off=was}
+ b.g.position.x+=o.x-x0;b.g.position.z+=o.z-z0;
+ if(o===pl){HERO.x=pl.x;HERO.z=pl.z}}
+
+/* --- flowers --- */
+const UP=new T.Vector3(0,1,0),axis=new T.Vector3(),yaw=new T.Quaternion();
+function bend(dt){const about=BODIES.filter(b=>b.at);
+for(const f of flowers){if(f.st==='held')continue;
+ const high=(f.sp.hy+.35)*f.sc;let push=0,px=0,pz=0;
+ for(const b of about){const p=b.g.position,reach=b.r+.55,dx=f.x-p.x,dz=f.z-p.z;
+  if(dx>reach||dx<-reach||dz>reach||dz<-reach||p.y-f.y>high||f.y-p.y>1)continue;
+  const d=Math.hypot(dx,dz),k=clamp((reach-d)/(reach*.6),0,1);
+  if(k>push){push=k;if(d>.06){px=dx/d;pz=dz/d}else{px=f.lx||1;pz=f.lz||0}}}
+ if(!push&&!f.lean&&!f.leanV)continue;
+ if(push){f.lx=px;f.lz=pz}
+ /* tall ones bow less, or their heads would sweep the ground. A damped spring, so it wobbles on the way back */
+ const most=.95/(1+Math.max(0,f.sp.hy*f.sc-1)*.6);
+ f.leanV=(f.leanV||0)+((push*most-(f.lean||0))*110-(f.leanV||0)*9)*dt;f.lean=(f.lean||0)+f.leanV*dt;
+ if(!push&&Math.abs(f.lean)<.004&&Math.abs(f.leanV)<.02)f.lean=f.leanV=0;
+ if(f.yaw===undefined)f.yaw=f.g.rotation.y;
+ f.g.quaternion.setFromAxisAngle(axis.set(f.lz||0,0,-(f.lx||1)),f.lean).multiply(yaw.setFromAxisAngle(UP,f.yaw))}}
+
+perFrame.push(dt=>{if(mode==='title'||area==='reef')return;
+for(const b of BODIES){const o=b.s();b.at=o&&shown(b.g)?o:null}
+if(mode==='play'&&!inCut&&!dancing&&area==='top'){collide(dt);
+ /* tapped a spot someone is standing on: don't run against them for ever */
+ held=tgt&&!holding&&Math.hypot(pl.x-lastX,pl.z-lastZ)<dt*1.5?held+dt:0;if(held>.35){tgt=null;held=0}}
+lastX=pl.x;lastZ=pl.z;
+bend(dt)})}
 
 /* ===== speed readout: hidden, only with ?speed on the address =====
    Shows frames a second while you play. The button takes a one-minute tour of the busiest places and

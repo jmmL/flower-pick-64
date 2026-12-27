@@ -23,19 +23,8 @@ if(open&&WX.rain>.2){drop-=dt*WX.rain;while(drop<=0){drop+=.07;
  if(Math.random()<.45){const a=rand(0,6.3),r=Math.sqrt(Math.random())*(POND.r-.4),x=POND.x+Math.cos(a)*r,z=POND.z+Math.sin(a)*r;if(Math.hypot(x-pl.x,z-pl.z)<22)ripple(x,.07,z,rand(.18,.34),.6,.7)}
  else{const i=Math.random()*(STREAM.length-1)|0,t=Math.random(),x=lerp(STREAM[i][0],STREAM[i+1][0],t)+rand(-.6,.6),z=lerp(STREAM[i][1],STREAM[i+1][1],t)+rand(-.6,.6);if(Math.hypot(x-pl.x,z-pl.z)<18)ripple(x,groundAt(x,z,0)+.07,z,rand(.15,.3),.6,.7)}}}})}
 
-/* --- flowers lean away as you brush past, then spring back; the grass does the same in its shader --- */
-{const axis=new T.Vector3(),yaw=new T.Quaternion(),UP=new T.Vector3(0,1,0);
-perFrame.push(dt=>{const here=area==='top'&&mode!=='title'&&HERO.g.visible&&pl.y-groundAt(pl.x,pl.z,0)<.6;
-heroU.value.set(pl.x,pl.z,here?1:0);
-for(const f of flowers){if(f.st==='held')continue;const dx=f.x-pl.x,dz=f.z-pl.z,d=dx*dx+dz*dz;
- if(d>3&&!f.lean)continue;
- const near=area!=='reef'&&mode!=='title'&&d<2.1&&Math.abs(pl.y-f.y)<1?1-Math.sqrt(d)/1.45:0;
- /* a damped spring, so it wobbles once on the way back */
- f.leanV=(f.leanV||0)+((near*.75-(f.lean||0))*90-(f.leanV||0)*9)*dt;f.lean=(f.lean||0)+f.leanV*dt;
- if(near&&d>.01){f.lx=dx/Math.sqrt(d);f.lz=dz/Math.sqrt(d)}
- if(!near&&Math.abs(f.lean)<.004&&Math.abs(f.leanV)<.02)f.lean=f.leanV=0;
- if(f.yaw===undefined)f.yaw=f.g.rotation.y;
- f.g.quaternion.setFromAxisAngle(axis.set(f.lz||0,0,-(f.lx||1)),f.lean).multiply(yaw.setFromAxisAngle(UP,f.yaw))}})}
+/* --- the grass parts round whoever is playing, in its shader (flowers bend in physics.js) --- */
+perFrame.push(()=>{heroU.value.set(pl.x,pl.z,area==='top'&&mode!=='title'&&HERO.g.visible&&pl.y-groundAt(pl.x,pl.z,0)<.6?1:0)});
 
 /* --- cloud shadows: only on a clear, dry day, and faint --- */
 {let k=0;perFrame.push(dt=>{const clear=area==='top'&&season!=='winter'&&(WX.type==='clear'||WX.type==='stars'||WX.type==='fullmoon')&&WX.rain<.05&&WX.fog<.1;

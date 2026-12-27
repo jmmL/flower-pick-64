@@ -27,7 +27,7 @@ lamb.add(body);lamb.scale.setScalar(1.15);shad(lamb);lamb.visible=false;scene.ad
 const mud=new T.Group(),mudM=L(0x6a5038);
 prop(mud,new T.CircleGeometry(.62,20).rotateX(-Math.PI/2),mudM,0,.085,0).scale.set(1,1,.85);
 for(let i=0;i<8;i++){const a=i*.8;const m=prop(mud,Sph(.13,8,6),mudM,Math.cos(a)*.42,.08,Math.sin(a)*.36);m.scale.set(1.2,.55,1)}
-mud.visible=false;scene.add(mud);
+mud.visible=false;scene.add(mud);MOVERS.push({g:lamb,r:.4});
 
 let at=PLACES[0],run=null,pulling=-1,cry=1;
 const stuckToday=()=>season==='spring'&&S.wx!=='rain'&&mode!=='title'&&q4().lambFreed!==S.day&&(!q4().lambMet||q4().lambMet===S.day||luck(S.day,2)<.4);
