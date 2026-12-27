@@ -22,7 +22,8 @@ let h=.5+.5*(d-e)/k;h=h<0?0:h>1?1:h;d=d+(e-d)*h-k*h*(1-h)}return d}}
 /* how far out from (cx,y,cz), heading at angle a, the skin lies: for clothes that follow a body */
 function reach(f,cx,y,cz,a,off=0,max=1){const sx=Math.sin(a),sz=Math.cos(a);let lo=0,hi=max;for(let i=0;i<16;i++){const m=(lo+hi)/2;f(cx+sx*m,y,cz+sz*m)<off?lo=m:hi=m}return lo}
 /* skin the shapes. cell is the grid size; paint(colour,x,y,z,nx,ny,nz) may recolour each point */
-function mesh(parts,{cell=.03,paint}={}){const f=field(parts),lo=[1e3,1e3,1e3],hi=[-1e3,-1e3,-1e3];
+function mesh(parts,{cell=.03,paint}={}){if(LITE)cell*=1.35;/* about half the work and half the triangles */
+const f=field(parts),lo=[1e3,1e3,1e3],hi=[-1e3,-1e3,-1e3];
 for(const s of parts){const ends=s.r?[[s.c,s.r]]:[[s.a,[s.r0,s.r0,s.r0]],[[s.a[0]+s.d[0],s.a[1]+s.d[1],s.a[2]+s.d[2]],[s.r1,s.r1,s.r1]]];for(const[c,r]of ends)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],c[i]-r[i]-cell*2);hi[i]=Math.max(hi[i],c[i]+r[i]+cell*2)}}
 const n=lo.map((v,i)=>Math.ceil((hi[i]-v)/cell)),NX=n[0]+1,NY=n[1]+1,V=new Float32Array(NX*NY*(n[2]+1));
 /* blocks that are nowhere near the skin are filled in one go, so only the shell is worked out finely */

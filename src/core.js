@@ -15,13 +15,23 @@ const MOBILE=matchMedia('(pointer:coarse)').matches;
 const QUAL={px:MOBILE?1.5e6:2.6e6,sh:MOBILE?1024:2048};
 let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:!window.WebGL2RenderingContext/* the picture is smoothed before it reaches the canvas */,powerPreference:'high-performance'})}catch(e){$('loading').remove();$('press').textContent='WebGL is not available';return}
 R.debug.checkShaderErrors=false;/* asking makes the phone wait for each shader in turn */
-R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+/* An old Kindle Fire and its like get a lighter picture: no shadow pass, no glow or ink lines, fewer pixels.
+   ?lite tries it on any device; ?lite=0 turns it off. */
+const GPU=(()=>{const g=R.getContext(),d=g.getExtension('WEBGL_debug_renderer_info');return{
+ name:String(g.getParameter(d?d.UNMASKED_RENDERER_WEBGL:g.RENDERER)),highp:g.getShaderPrecisionFormat(g.FRAGMENT_SHADER,g.HIGH_FLOAT).precision>0}})();
+const LITE=/[?&]lite=0\b/.test(location.search)?false:/[?&]lite\b/.test(location.search)||!GPU.highp||/Mali-[34]\d\d|Mali-T[67]\d\d|PowerVR SGX/i.test(GPU.name)||/\b(KFFOWI|KFAUWI|KFMUWI|KFGIWI|KFDOWI|KFKAWI)\b/.test(navigator.userAgent);
+if(LITE)QUAL.px=4.2e5;
+/* The oldest of these chips cannot work to full precision in a fragment shader, and one that asks for it does not compile. */
+if(!GPU.highp){const g=R.getContext(),kind=new WeakMap(),make=g.createShader,give=g.shaderSource;
+ g.createShader=function(t){const s=make.call(g,t);kind.set(s,t);return s};
+ g.shaderSource=function(s,src){give.call(g,s,kind.get(s)===g.FRAGMENT_SHADER?src.replace(/\bhighp\b/g,'mediump'):src)}}
+R.shadowMap.enabled=!LITE;R.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();scene.fog=new T.Fog(0xf2e1c2,34,95);
 const cam=new T.PerspectiveCamera(50,1,.3,500);
 let SW=1,SH=1,portrait=false,PW=1,PH=1;
 
 /* --- post: bloom + grade --- */
-let post=R.capabilities.isWebGL2;
+let post=R.capabilities.isWebGL2&&!LITE;
 const rtOpt={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat};
 let rtMain,rtA,rtB;
 const pCam=new T.OrthographicCamera(-1,1,1,-1,0,1),pScene=new T.Scene(),pQuad=new T.Mesh(new T.PlaneGeometry(2,2));pQuad.frustumCulled=false;pScene.add(pQuad);
