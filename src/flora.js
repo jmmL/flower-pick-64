@@ -282,7 +282,7 @@ s.pm.emissive.setHex(s.col).multiplyScalar(.08)}
    An unfound flower shows the same outline filled flat. */
 const iconCache={};
 /* a portrait of any model on a clear ground, framed to fit */
-function portrait3d(g,light=1){const N=256,sc=new T.Scene();sc.add(g);
+function portrait3d(g,light=1,N=256){const sc=new T.Scene();sc.add(g);
 sc.add(new T.HemisphereLight(0xfff4e0,0x8a8468,.95*light));const d=new T.DirectionalLight(0xffe8c8,.55*light);d.position.set(-2,3,4);sc.add(d);
 sc.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g),c=bb.getCenter(new T.Vector3()),sz=bb.getSize(new T.Vector3()),h=Math.max(sz.x,sz.y)*.54;
 const cm=new T.OrthographicCamera(-h,h,h,-h,.1,40);cm.position.set(c.x,c.y,bb.max.z+8);
