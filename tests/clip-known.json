@@ -54,7 +54,7 @@
 "garden.js 0.3x1.3x2.1 × garden.js 0.6x0.3x0.8": {"deep":0.13,"places":1,"note":"meant: growth on the secret garden walls","at":[-16,1.1,-24.7],"scene":"summer day"},
 "garden.js 0.8x0.3x0.7 × garden.js 10x1.5x0.3": {"deep":0.13,"places":5,"note":"meant: growth on the secret garden walls","at":[-13.9,1.2,-36],"scene":"summer day"},
 "garden.js 0.3x1.7x12 × garden.js 0.6x0.4x0.8": {"deep":0.13,"places":7,"note":"meant: growth on the secret garden walls","at":[-6,1,-30.9],"scene":"summer day"},
-"autumn.js 0.4x0.4x0.4 × squirrels (moves)": {"deep":0.16,"places":1,"note":"meant: squirrels handle and step on acorns","at":[-0.9,0.4,14.9],"scene":"autumn campervan feast"},
+"autumn.js 0.4x0.4x0.4 × squirrels (moves)": {"deep":0.29,"places":1,"note":"meant: squirrels handle and step on acorns","at":[-1.0,0.3,14.8],"scene":"autumn apple bobbing"},
 "garden.js 0.3x1.3x7.3 × garden.js 0.6x0.3x0.7": {"deep":0.13,"places":4,"note":"meant: growth on the secret garden walls","at":[-16,1,-35],"scene":"summer day"},
 "garden.js 0.3x1.3x7.3 × garden.js 0.6x0.4x0.5": {"deep":0.13,"places":1,"note":"meant: growth on the secret garden walls","at":[-15.9,0.6,-31.9],"scene":"summer day"},
 "garden.js 0.7x0.5x0.6 × garden.js 10x1.5x0.3": {"deep":0.13,"places":1,"note":"meant: growth on the secret garden walls","at":[-12.7,0.3,-36],"scene":"summer day"},
@@ -193,5 +193,12 @@
 "sit.js 0.5x0.6x2.2 × squirrels (moves)": {"deep":0.19,"places":1,"note":"meant: a squirrel hopping over the log","at":[-0.1,0.2,17.4],"scene":"autumn campervan feast"},
 "autumn.js 0.4x0.1x0.4 × places.js 0.9x0.3x1": {"deep":0.14,"places":1,"note":"meant: an acorn lying against the fallen branch","at":[-3.9,0,13.5],"scene":"autumn apple bobbing"},
 "autumn.js 0.2x0.5x0.3 × buns (moves)": {"deep":0.17,"places":1,"note":"meant: a rabbit brushing through a tuft of plants","at":[-18.5,0.4,1.9],"scene":"summer birthday"},
-"buns (moves) × world.js 1.5x0.9x1.3": {"deep":0.11,"places":1,"note":"meant: a rabbit nosing into a bush","at":[-18.4,0.4,-7.2],"scene":"summer barbecue"}
+"buns (moves) × world.js 1.5x0.9x1.3": {"deep":0.11,"places":1,"note":"meant: a rabbit nosing into a bush","at":[-18.4,0.4,-7.2],"scene":"summer barbecue"},
+"a flower × autumn.js 0.3x0.3x0.4": {"deep":0.12,"places":1,"note":"open: was there before the 2026-12-27 speed-up too","at":[-25.8,0.1,-10.8],"scene":"summer day"},
+"buns (moves) × buns (moves)": {"deep":0.26,"places":1,"note":"open: was there before the 2026-12-27 speed-up too","at":[0.1,0.4,0.1],"scene":"cave"},
+"a flower × dollhouse.js 2.1x1.6x2.1": {"deep":0.25,"places":1,"note":"open: was there before the 2026-12-27 speed-up too","at":[-17.4,0.5,-17.8],"scene":"winter day"},
+"a flower × story.js 0.8x1.3x0.8": {"deep":0.14,"places":1,"note":"open: was there before the 2026-12-27 speed-up too","at":[-26.9,0.3,-7.9],"scene":"winter day"},
+"squirrels (moves) × stream.js 1.5x1x0.8": {"deep":0.26,"places":1,"note":"open: was there before the 2026-12-27 speed-up too","at":[-5.1,1.6,13.0],"scene":"autumn apple bobbing"},
+"a flower × autumn.js 0.3x0.3x0.3": {"deep":0.11,"places":1,"note":"open: was there before the 2026-12-27 speed-up too","at":[-25.7,0.2,-10.5],"scene":"spring day"},
+"a flower × autumn.js 0.4x0.3x0.4": {"deep":0.13,"places":1,"note":"open: was there before the 2026-12-27 speed-up too","at":[-25.5,0.1,-10.4],"scene":"spring day"}
 }

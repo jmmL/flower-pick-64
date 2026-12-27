@@ -161,6 +161,9 @@ const screensFor = season => {
     await page.goto('http://game/');
     await page.evaluate(() => document.fonts.ready);
     await page.waitForFunction(() => window.__t); // the island is built after the loading screen has painted
+    // Software drawing is so slow that the game would crawl, and a screen be looked at before it had finished changing.
+    // So the game runs without drawing, and draws only when a picture is about to be taken.
+    await page.evaluate(() => { __t('window.__shoot=0;{const draw=render;render=()=>{if(__shoot>0){draw();__shoot--}}}'); });
     for (const p of await page.evaluate(c => __t(c), CODES)) { console.log(`FAIL ${season} ${phone}: ${p}`); failed++; }
     for (const [name, setup, until] of screensFor(season)) {
       await page.evaluate(c => { __t(c); }, setup);
@@ -168,6 +171,8 @@ const screensFor = season => {
       if (until) await page.waitForSelector(`#${until}`, { state: 'visible', timeout: 60000 }).catch(() => errors.push(`${name} never appeared`));
       await page.waitForTimeout(until ? 4000 : 1500);
       const found = [...await page.evaluate(problems, insets), ...errors.splice(0)];
+      await page.evaluate(() => { __shoot = 2; });
+      await page.waitForFunction(() => __shoot === 0);
       const png = await page.screenshot({ path: path.join(shots, `${season}-${phone}-${name}.png`) });
       // A fade or a surprise cutscene leaves nothing on screen to collide, so it must fail here.
       if (await darkShare(page, png) > .9) found.push('the picture is black');
