@@ -76,6 +76,8 @@ function rockEdge(dt,x0,z0){const p=pl.gr&&plat(x0,z0,LIP);if(!p||Math.abs(pl.y-
 const ox=pl.x-p.x,oz=pl.z-p.z,d=Math.hypot(ox,oz),r=p.r+LIP-.01;if(d<=r){teeter=0;return}
 if((teeter+=dt)<.45){pl.x=p.x+ox/d*r;pl.z=p.z+oz/d*r}}
 const marker=M(new T.RingGeometry(.35,.55,24),B(0xfff6e6,{transparent:true,opacity:.8,depthWrite:false}));marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
+/* things that stand in the way but are built where nothing outside can name them: {g, r} */
+const MOVERS=[];
 function pushOut(o,y=0){for(const c of cols){if(c.pass||c.off||(c.s&&c.s!==(season==='winter'?'winter':'summer')))continue;const ox=o.x-c.x,oz=o.z-c.z,od=Math.hypot(ox,oz),r=c.r+.45;if(od<r&&od>0){o.x=c.x+ox/od*r;o.z=c.z+oz/od*r}}
 for(const p of PLATS)if(y<p.top-.3){const ox=o.x-p.x,oz=o.z-p.z,od=Math.hypot(ox,oz),r=p.r+.5;if(od<r&&od>0){o.x=p.x+ox/od*r;o.z=p.z+oz/od*r}}
 if(inCaveXZ(o.x,o.z)){const dx=o.x-CAVE.x,dz=o.z-CAVE.z,d=Math.hypot(dx,dz),Rr=CAVE.r-.6;if(d>Rr){o.x=CAVE.x+dx/d*Rr;o.z=CAVE.z+dz/d*Rr}}
@@ -114,6 +116,8 @@ if(k.st==='home'){tx=DOOR.x+(i?.4:-.4);tz=DOOR.z;spd=2.4;if(Math.hypot(tx-k.x,tz
 if(k.st==='inside'){if(!night){k.st='back';k.x=DOOR.x;k.z=DOOR.z}else{k.g.visible=false;return}}
 k.g.visible=area==='top';
 if(k.st==='back'&&Math.hypot(k.bx-k.x,k.bz-k.z)<.15)k.st='base';
+/* someone is standing on their spot: they wait beside them rather than barge */
+if(k.st!=='home'&&Math.hypot(pl.x-k.bx,pl.z-k.bz)<.9&&Math.hypot(k.bx-k.x,k.bz-k.z)<1.6){tx=k.x;tz=k.z}
 const dx=tx-k.x,dz=tz-k.z,d=Math.hypot(dx,dz),mv=Math.min(d,spd*dt);if(d>.05){k.x+=dx/d*mv;k.z+=dz/d*mv}
 const moving=d>.1;k.ph+=moving?dt*spd*2.6:0;k.mv=moving?.5:0;k.y=0;
 const face=moving?Math.atan2(dx,dz):talkCam&&mode!=="play"?turn(Math.atan2(pl.x-k.x,pl.z-k.z),CYAW,.45):Math.atan2(pl.x-k.x,pl.z-k.z);k.ang=turn(k.ang,face,Math.min(1,dt*6))})}
