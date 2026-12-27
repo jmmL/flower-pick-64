@@ -5,6 +5,10 @@ setRoles();applySeason(s0);applyTime(.3);snapCam();updSky();
 /* Get everything ready behind the loading screen: shaders, shapes and textures, including what is hidden until later
    (the reef, moon and weather things, other seasons), which otherwise freezes the game the first time it appears. */
 beforeShow.forEach(f=>f());
+/* a graphics chip that can only count to 65535 in a shape draws nothing at all of a bigger one */
+if(!R.capabilities.isWebGL2&&!R.getContext().getExtension('OES_element_index_uint')){const done=new Map();
+ scene.traverse(o=>{const g=o.geometry;if(!g||!g.index||!(g.index.array instanceof Uint32Array))return;
+  if(!done.has(g))done.set(g,g.toNonIndexed());o.geometry=done.get(g)})}
 {const culled=[],hidden=[],dark=[];
 /* a light that is off stays off: an extra lamp would mean different shaders from the ones the game then uses */
 scene.traverse(o=>{if(o.isLight){for(let p=o;p;p=p.parent)if(!p.visible){dark.push([o,o.visible]);break}}});

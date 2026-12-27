@@ -118,6 +118,30 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await done(g, 'no WebGL 2');
   }
 
+  // 3b. An old Kindle Fire (2015 and 2017 Fire 7): no WebGL 2, no full precision in fragment shaders, shapes
+  // of at most 65535 points. It gets the lighter picture, and every shader and shape must still draw.
+  {
+    const g = await open({ device: 'iPhone SE', setup: () => {
+      const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (type, o) { return type === 'webgl2' ? null : get.call(this, type, o); }; delete window.WebGL2RenderingContext;
+      const P = WebGLRenderingContext.prototype, kinds = new WeakMap(), bad = window.__gpu = { shaders: 0, shapes: 0 };
+      const format = P.getShaderPrecisionFormat; P.getShaderPrecisionFormat = function (s, p) { return s === this.FRAGMENT_SHADER && p === this.HIGH_FLOAT ? { rangeMin: 0, rangeMax: 0, precision: 0 } : format.call(this, s, p); };
+      const extension = P.getExtension; P.getExtension = function (n) { return n === 'OES_element_index_uint' ? null : extension.call(this, n); };
+      const make = P.createShader; P.createShader = function (t) { const s = make.call(this, t); kinds.set(s, t); return s; };
+      const give = P.shaderSource; P.shaderSource = function (s, src) { if (kinds.get(s) === this.FRAGMENT_SHADER && src.split('\n').some(l => /\bhighp\b/.test(l) && !/^\s*#/.test(l))) bad.shaders++; give.call(this, s, src); };
+      const elements = P.drawElements; P.drawElements = function (mode, count, type, at) { if (type === this.UNSIGNED_INT) bad.shapes++; else elements.call(this, mode, count, type, at); };
+    } });
+    await start(g);
+    check(await g.t('LITE&&!post&&!R.shadowMap.enabled'), 'old Kindle Fire: gets the lighter picture');
+    for (let i = 0; i < await g.t('TOUR.length'); i++) { await g.t(`timers.length=0;endTalk();cine(false);mode='play';TOUR[${i}][1]();updHud();snapCam()`); await g.page.waitForTimeout(1000); await g.t('render()'); }
+    const bad = await g.page.evaluate(() => __gpu);
+    check(!bad.shaders && !bad.shapes && await colours(g) > 20, `old Kindle Fire: nothing it cannot draw (${bad.shaders} shaders, ${bad.shapes} shapes)`);
+    await g.t("timers.length=0;TOUR[0][1]();updHud();snapCam()");
+    const cost = await g.t('countDraws();render();countDraws()');
+    check(cost.calls <= 1000, `old Kindle Fire summer meadow: ${cost.calls} draws (limit 1000)`);
+    await shot(g, 'old-kindle');
+    await done(g, 'old Kindle Fire');
+  }
+
   // 4. The phone takes the graphics memory back (iOS does this to tabs left in the background).
   {
     const g = await open();
