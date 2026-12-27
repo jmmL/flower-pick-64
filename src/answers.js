@@ -6,11 +6,16 @@
 /* a floating word as wide as what it says */
 const speech=(txt,col)=>{const w=Math.ceil(txt.length*24+24),c=ctex(w,64,g=>{g.clearRect(0,0,w,64);g.font='40px "Lilita One",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=9;g.lineJoin='round';g.strokeStyle='#3a241a';g.strokeText(txt,w/2,34);g.fillStyle=col;g.fillText(txt,w/2,34)});c.wrapS=c.wrapT=T.ClampToEdgeWrapping;c.minFilter=T.LinearFilter;c.generateMipmaps=false;
 const s=new T.Sprite(new T.SpriteMaterial({map:c,transparent:true,depthWrite:false,fog:false}));s.scale.set(w/64*.75,.75,1);return s};
+/* a word said near the edge of the picture slides in far enough to be read; one said well out of sight stays there */
+const sayV=new T.Vector3();
+function keepOnScreen(s){const v=sayV.copy(s.position).applyMatrix4(cam.matrixWorldInverse);if(v.z>-1)return;
+ const half=-v.z*Math.tan(cam.fov*Math.PI/360)/cam.zoom*cam.aspect,w=s.scale.x/2,fit=Math.max(0,half*.96-w);
+ if(Math.abs(v.x)<=fit||Math.abs(v.x)>half+w)return;v.x=clamp(v.x,-fit,fit);s.position.copy(v.applyMatrix4(cam.matrixWorld))}
 const sayPool=new Map();const saying=[];
 function sayAt(text,x,y,z,col='#fff6d0',d=0){after(d,()=>{let list=sayPool.get(text+col);if(!list)sayPool.set(text+col,list=[]);let s=list.find(s=>!s.visible);
 if(!s){s=speech(text,col);s.material.depthTest=false;s.renderOrder=6;list.push(s);scene.add(s)}
-s.position.set(x,y,z);s.visible=true;s.material.opacity=1;saying.push({s,t:1.3})})}
-perFrame.push(dt=>{for(let i=saying.length;i--;){const w=saying[i];w.t-=dt;w.s.position.y+=dt*.55;w.s.material.opacity=clamp(w.t*2.5,0,1);if(w.t<=0){w.s.visible=false;saying.splice(i,1)}}});
+s.position.set(x,y,z);s.visible=true;s.material.opacity=1;saying.push({s,t:1.3,x,y,z,up:0})})}
+perFrame.push(dt=>{for(let i=saying.length;i--;){const w=saying[i];w.t-=dt;w.up+=dt*.55;w.s.position.set(w.x,w.y+w.up,w.z);keepOnScreen(w.s);w.s.material.opacity=clamp(w.t*2.5,0,1);if(w.t<=0){w.s.visible=false;saying.splice(i,1)}}});
 
 /* a little jump laid on top of wherever a creature already is this frame */
 const hops=[];
