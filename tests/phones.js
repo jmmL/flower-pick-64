@@ -9,12 +9,13 @@ const html = fs.readFileSync(process.env.PAGE || path.join(root, 'index.html'), 
 const three = path.join(__dirname, '..', 'three.min.js');
 const engine = process.env.BROWSER || 'chromium', { devices } = playwright;
 
-// The most each place may cost to draw: about a third over what it cost when this was written
-// (2026-12-23). Frame times in a test browser mean nothing, so this is what guards speed on old phones.
+// The most each place may cost to draw: about a third over what it cost when this was last set
+// (2026-12-27, once batch.js and place.js were in). Frame times in a test browser mean nothing, so this is what guards speed on old phones.
 // If something is meant to cost more, check it with ?speed on a real phone, then raise the number.
 const BUDGET = { // [draw calls, triangles]
-  'Summer meadow': [1150, 1200000], 'Spring stream, rain': [600, 700000], 'Autumn hill, dusk': [800, 1100000],
-  'Winter, snowing': [550, 520000], 'Full moon': [550, 600000], 'Crystal cave': [120, 140000], 'Coral reef': [200, 360000],
+  'Summer meadow': [820, 1200000], 'Spring stream, rain': [400, 700000], 'Autumn hill, dusk': [560, 1100000],
+  'Winter, snowing': [340, 480000], 'Full moon': [360, 550000], 'Crystal cave': [120, 140000], 'Coral reef': [200, 360000],
+  'Winter cottage, night': [810, 1070000],
 };
 // (Everything is sent to the graphics chip while loading, hidden things too, so that none of it stalls play.)
 const MEMORY = { geometries: 2100, textures: 110 };
@@ -137,7 +138,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     check(!bad.shaders && !bad.shapes && await colours(g) > 20, `old Kindle Fire: nothing it cannot draw (${bad.shaders} shaders, ${bad.shapes} shapes)`);
     await g.t("timers.length=0;TOUR[0][1]();updHud();snapCam()");
     const cost = await g.t('countDraws();render();countDraws()');
-    check(cost.calls <= 1000, `old Kindle Fire summer meadow: ${cost.calls} draws (limit 1000)`);
+    check(cost.calls <= 450, `old Kindle Fire summer meadow: ${cost.calls} draws (limit 450)`);
     await shot(g, 'old-kindle');
     await done(g, 'old Kindle Fire');
   }

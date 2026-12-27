@@ -41,6 +41,15 @@ onSeason.push(s=>leafMs.forEach(({mat,i})=>mat.color.setHex(TINT[s][i%3?0:1])));
 parts.forEach(p=>{if(p.ms.every(m=>leafMs.some(l=>l.mat===m.material)))return;
 p.ms=[false,true].flatMap(snow=>{const list=p.ms.filter(m=>!!m.userData.snow===snow);if(!list.length)return[];
 const sub=new T.Group();g.add(sub);list.forEach(m=>{m.material=list[0].material;sub.add(m)});weld(sub);if(snow)wi(sub);return sub.children.slice()})});
+/* A faded bough still casts its shadow, so the shadows need no parts: one shape casts the bark's and one the
+   snow's, where every part drew its own. (It draws nothing itself. The leaves cast their own: leaves.js re-shapes them.) */
+if(!LITE){const casts=[[],[]],v=V(0,0,0);g.updateMatrixWorld(true);const back=g.matrixWorld.clone().invert(),mat=back.clone();
+parts.forEach(p=>p.ms.forEach(m=>{if(leafMs.some(l=>l.mat===m.material))return;casts[m.userData.snow?1:0].push(m);m.castShadow=false}));
+casts.forEach((list,i)=>{const pos=[],idx=[];for(const m of list){const P=m.geometry.attributes.position,I=m.geometry.index,off=pos.length/3;mat.multiplyMatrices(back,m.matrixWorld);
+ for(let k=0;k<P.count;k++){v.fromBufferAttribute(P,k).applyMatrix4(mat);pos.push(v.x,v.y,v.z)}for(let k=0;k<(I?I.count:P.count);k++)idx.push((I?I.getX(k):k)+off)}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);
+ const m=M(geo,B(0,{colorWrite:false,depthWrite:false}));m.castShadow=true;g.add(m);if(i)wi(m);
+ /* called for the picture but not for the shadows */m.onBeforeRender=()=>geo.setDrawRange(0,0);m.onAfterRender=()=>geo.setDrawRange(0,Infinity)})}
 ao(g,0,0,5.2,5.2,.3);ao(g,0,0,2.2,2.2,.45);cols.push({x:OAK.x,z:OAK.z,r:OAK.r});
 /* --- keep the view clear --- */
 const F=V(0,0,0),D=V(0,0,0),Q=V(0,0,0);

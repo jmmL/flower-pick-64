@@ -155,6 +155,7 @@ const screensFor = season => {
     await context.route('**/three.min.js', r => r.fulfill({ path: three, contentType: 'application/javascript' }));
     await context.route('http://game/', r => r.fulfill({ body: html.replace(/env\(safe-area-inset-(top|right|bottom|left)\)/g, (_, side) => insets[['top', 'right', 'bottom', 'left'].indexOf(side)] + 'px'), contentType: 'text/html' }));
     const page = await context.newPage(), errors = [];
+    page.setDefaultTimeout(180000); // software drawing is slow, more so with other tests running
     page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(s => localStorage.setItem('fp64season', s), season);
     await page.goto('http://game/');

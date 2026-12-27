@@ -224,7 +224,7 @@ const red=new T.Color(0xe0582e),F=clay.field(P);robin.add(M(clay.mesh(P,{cell:.0
 const bk=M(new T.ConeGeometry(.032,.095,8),L(0xe8b040));bk.rotation.x=Math.PI/2;bk.position.set(0,.11,clay.reach(F,0,.11,0,0)+.035);robin.add(bk);
 for(const s of[-1,1]){const x=clay.reach(F,0,.145,.17,s*Math.PI/2),e=M(Sph(.022,8,6),eyeM);e.position.set(s*(x-.006),.145,.17);robin.add(e);const gl=M(Sph(.007,6,4),B(0xffffff));gl.position.set(s*(x+.006),.153,.186);robin.add(gl);
  const leg=M(new T.CylinderGeometry(.012,.012,.11,5),L(0x5a3c2c));leg.position.set(s*.06,-.19,.02);robin.add(leg);for(const[a,l]of[[-.6,.07],[0,.08],[.6,.07],[Math.PI,.045]]){const toe=M(new T.CylinderGeometry(.005,.01,l,5).rotateX(Math.PI/2).translate(0,0,l/2),L(0x5a3c2c));toe.position.set(s*.06,-.243,.02);toe.rotation.y=a;robin.add(toe)}}
-robin.visible=false;scene.add(robin)}
+weld(robin);robin.visible=false;scene.add(robin)}
 /* Professor Hoot */
 /* mkOwl() gives a Hoot: g is the owl, live(dt,talking) moves him */
 const owlSkin=(()=>{const{ball,limb}=clay,brown=0x9a7a5a,P=[ball([0,.5,0],[.44,.5,.4],brown),ball([0,.9,.02],[.37,.33,.33],brown,{k:.14})];
