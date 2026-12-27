@@ -142,6 +142,19 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await done(g, 'old Kindle Fire');
   }
 
+  // 3d. The 2019 Fire 7: WebGL 2 on a small chip, so the lighter picture, whichever view Silk asks for.
+  for (const [view, size, agent] of [['mobile, sideways', { width: 1024, height: 470 }, 'Mozilla/5.0 (Linux; Android 9; KFMUWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/108.4 like Chrome/108.0 Safari/537.36'],
+    ['desktop, upright', { width: 600, height: 880 }, 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Silk/108.4 like Chrome/108.0 Safari/537.36']]) {
+    const g = await open({ device: 'iPhone SE', arg: agent, setup: agent => {
+      Object.defineProperty(navigator, 'userAgent', { get: () => agent });
+      for (const P of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) { const get = P.getParameter; P.getParameter = function (k) { return k === 0x9246 || k === this.RENDERER ? 'Mali-T720' : get.call(this, k); }; }
+    } });
+    await g.page.setViewportSize(size);
+    await start(g);
+    check(await g.t('LITE&&!post&&!R.shadowMap.enabled&&R.capabilities.isWebGL2') && await colours(g) > 20, `2019 Fire 7, ${view}: lighter picture, ${await g.t('PW*PH')} pixels`);
+    await done(g, `2019 Fire 7, ${view}`);
+  }
+
   // 3c. The 2019 Fire HD 10, asking for mobile or desktop sites: the whole look, at about a million pixels.
   for (const [view, agent, chip] of [['mobile', 'Mozilla/5.0 (Linux; Android 9; KFMAWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/108.4 like Chrome/108.0 Safari/537.36'],
     ['desktop', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Silk/108.4 like Chrome/108.0 Safari/537.36', 'Mali-G72']]) {
