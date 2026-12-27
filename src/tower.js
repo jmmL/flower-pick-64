@@ -39,6 +39,51 @@ const TOWER_THINGS=[
 {id:'stick',name:'a hockey stick',why:'Ask Magnús about his shin.',has:()=>!!q4().hockeySeen,h:38,base:[-110,92],top:[-104,60],com:54,m:3,
  draw:c=>{twBar(c,-116,-34,186,15,'#c89a62');twPath(c,[[60,-34],[80,-34],[108,-14],[108,0],[78,0],[60,-20]],'#3a241a');twBar(c,-116,-34,30,15,'#cf5148',4)}}
 ];
+/* --- what each thing looks like: a model of it, built to the same outline it rests by (a hundredth of the
+   drawing's units, y up), pictured once from the side and fitted back into that outline --- */
+const TOWER_MODELS=(()=>{const G=()=>new T.Group(),put=(g,geo,m,x=0,y=0,z=0)=>{const o=M(geo,m);o.position.set(x,y,z);g.add(o);return o};
+const gl=(c,s=60)=>Ph(c,{shininess:s,specular:0x777777}),cyl=(g,r0,r1,l,c,x,y,n=16)=>put(g,new T.CylinderGeometry(r0,r1,l,n),L(c),x,y);
+const rod=(g,r,x0,x1,y,c)=>{cyl(g,r,r,x1-x0,c,(x0+x1)/2,y).rotation.z=Math.PI/2};
+const slab=(g,pts,c,d=.3,m)=>{const s=new T.Shape();pts.forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x/100,-y/100));return put(g,new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.035,bevelThickness:.05,bevelSegments:3}),m||gl(c,30),0,0,-d/2)};
+const lathe=(prof,m,seg=40)=>M(turnedGeo(prof,{seg}),m||VC({shininess:50,specular:0x666666}));
+return{
+rock:()=>{const g=G();for(const[x,y,r,sx,sy,c]of[[-.06,.3,.42,1.55,.78,0x9d948a],[.42,.18,.26,1.4,.75,0x8d847a],[-.5,.18,.24,1.35,.8,0xa8a096]]){const geo=new T.DodecahedronGeometry(r,1);put(g,geo,new T.MeshPhongMaterial({color:c,shininess:8,flatShading:true}),x,y).scale.set(sx,sy,1)}
+for(const[x,y]of[[-.3,.56],[.05,.6],[.28,.42]])put(g,Sph(.07,8,6),L(0x7a9a54),x,y,.3).scale.set(1.8,.45,.8);return g},
+icicle:()=>{const g=G(),ice=Ph(0x7cc4ec,{shininess:140,specular:0x99aabb}),a=put(g,new T.ConeGeometry(.2,2.2,9),ice,.1,.2);a.rotation.z=-Math.PI/2;
+for(const[x,r]of[[-.98,.21],[-.72,.17],[-.3,.14]])put(g,Sph(r,9,7),ice,x,.2).scale.set(.8,1,1);put(g,new T.ConeGeometry(.07,.8,6),ice,-.3,.33,.1).rotation.z=-Math.PI/2;return g},
+carrot:()=>{const g=G(),o=lathe([[.001,0,0xe87820],[.19,.03,0xf08a32],[.23,.14,0xf08a32],[.21,.4,0xf5983e],[.2,.42,0xc8661c],[.2,.45,0xf5983e],[.16,.85,0xf08a32],[.15,.87,0xc8661c],[.14,.9,0xf08a32],[.09,1.3,0xf5983e],[.001,1.68,0xf08a32]]);o.rotation.z=-Math.PI/2;o.position.set(-.76,.23,0);g.add(o);
+for(const[dy,a,l]of[[.3,2.2,.34],[.23,1.6,.38],[.14,1,.3]]){const lf=put(g,Sph(.07,10,8),L(0x5f9a4c),-.9,dy);lf.scale.set(l/.12,.55,.6);lf.rotation.z=a-Math.PI/2+1.57}return g},
+rake:()=>{const g=G();rod(g,.075,-1.16,.75,.22,0xb88a5a);rod(g,.09,-1.18,-.86,.22,0xcf5148);const head=gl(0x8a949e,90);put(g,new T.BoxGeometry(.32,.2,.5),head,.86,.24);
+for(const x of[.76,.87,.98])put(g,new T.ConeGeometry(.045,.2,8),head,x,.07,.16).rotation.x=Math.PI;cyl(g,.1,.1,.16,0x55606a,.68,.22).rotation.z=Math.PI/2;return g},
+cone:()=>{const g=G(),brown=[0x8a5b3a,0x9a6a44,0x7a4c30];cyl(g,.16,.22,.55,0x5a3a22,0,.3);
+for(let r=0;r<5;r++){const y=.07+r*.12,rad=[.4,.43,.37,.27,.15][r],n=11-r;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+r*.5,o=put(g,new T.ConeGeometry(.1,.2,5),L(brown[(i+r)%3]),Math.sin(a)*rad,y,Math.cos(a)*rad);o.rotation.set(Math.cos(a)*1.25,0,-Math.sin(a)*1.25)}}
+put(g,new T.ConeGeometry(.08,.14,7),L(0x7a4c30),0,.66);return g},
+club:()=>{const g=G();rod(g,.058,-.75,.72,.21,0xb89068);rod(g,.085,-1.12,-.66,.21,0x3a241a);for(const x of[-1,-.86,-.72])put(g,new T.TorusGeometry(.086,.014,6,16),L(0xcf5148),x,.21).rotation.y=Math.PI/2;
+slab(g,[[66,-36],[104,-36],[104,0],[78,0],[66,-14]],0x8a94a8,.22,gl(0x8a94a8,120));return g},
+boot:()=>{const g=G();slab(g,[[-48,-10],[-50,-74],[-2,-74],[4,-42],[12,-36],[50,-30],[64,-18],[64,-8]],0x4f8a62,.42,gl(0x4f8a62,100));slab(g,[[-52,0],[-52,-10],[66,-10],[66,-4],[60,0]],0x2f5a40,.48);
+slab(g,[[-55,-68],[-55,-78],[3,-78],[3,-68]],0xf2c25c,.48);put(g,Sph(.09,10,8),gl(0xf2c25c),-.2,.4,.3).scale.z=.3;return g},
+key:()=>{const g=G(),k=keyModel(gl(0xb8682e,90));k.scale.set(1.02,.9,1.2);k.position.set(.0,.3,0);g.add(k);return g},
+urchin:()=>{const g=G(),o=lathe([[.001,0,0x8a6a9a],[.4,0,0xa87ab0],[.58,.14,0xb98ac0],[.55,.32,0xc29ac8],[.38,.47,0xb98ac0],[.18,.54,0xd8b8dc],[.001,.53,0xd8b8dc]]);g.add(o);
+for(let i=0;i<10;i++){const a=i/10*Math.PI*2;for(let j=0;j<5;j++){const t=j/4,r=[.56,.59,.52,.4,.24][j],y=[.1,.24,.37,.46,.53][j];put(g,Sph(.033-t*.008,8,6),L(0xf4e4f4),Math.sin(a)*r,y,Math.cos(a)*r)}}return g},
+jar:()=>{const g=G();g.add(lathe([[.001,0,0xbfe6f5],[.34,.01,0xbfe6f5],[.4,.08,0xd0eef8],[.4,.5,0xd0eef8],[.3,.6,0xbfe6f5],[.3,.64,0xbfe6f5]],VC({transparent:true,opacity:.6,shininess:140,specular:0xffffff})));
+g.add(lathe([[.001,.03,0xa8243c],[.33,.05,0xb8304a],[.35,.34,0xc83a52],[.001,.36,0xd8526a]]));g.add(lathe([[.34,.6,0xd9776a],[.36,.62,0xd9776a],[.36,.72,0xe88a7c],[.3,.74,0xe88a7c],[.001,.74,0xf4ecd4]]));
+put(g,new T.CylinderGeometry(.13,.13,.03,20),L(0xfbefd6),-.02,.3,.4).rotation.x=Math.PI/2;put(g,Sph(.055,8,6),L(0xf2c25c),-.02,.3,.42).scale.z=.4;return g},
+dish:()=>{const g=G();g.add(lathe([[.001,0,0xa83c2e],[.6,0,0xb8483a],[.82,.32,0xc4523f],[.9,.34,0xe8705a],[.9,.44,0xe8705a],[.76,.46,0xe8705a],[.001,.44,0xd89a44]]));
+for(let i=0;i<22;i++){const a=i*2.4,r=Math.sqrt(i/22)*.66;put(g,new T.IcosahedronGeometry(.11,0),L(i%3?0xd89a44:0xc07c2c),Math.cos(a)*r,.45,Math.sin(a)*r)}return g},
+crown:()=>{const g=G(),gold=Ph(0xd89a28,{shininess:120,specular:0x998866,side:T.DoubleSide});put(g,new T.CylinderGeometry(.53,.5,.28,40,1,true),gold,0,.14);
+for(let i=0;i<8;i++){const a=i/8*Math.PI*2,o=put(g,new T.ConeGeometry(.17,.34,4),gold,Math.sin(a)*.5,.43,Math.cos(a)*.5);put(g,Sph(.055,8,6),gold,Math.sin(a)*.5,.6,Math.cos(a)*.5);put(g,Sph(.065,10,8),gl(i%2?0xc4523f:0x4a7ac8,120),Math.sin(a+.39)*.53,.15,Math.cos(a+.39)*.53)}
+for(const y of[.02,.28])put(g,new T.TorusGeometry(.52,.035,8,40),gold,0,y).rotation.x=Math.PI/2;return g},
+wizard:()=>{const g=G(),blue=0x4a5ac0;g.add(lathe([[.001,0,0x34428c],[.64,.01,blue],[.66,.1,0x5a6ad0],[.56,.15,blue],[.34,.16,blue],[.33,.18,0xf2c25c],[.29,.27,0xf2c25c],[.28,.29,blue],[.16,.62,0x5466cc],[.085,.96,0x5a6ad0],[.001,.97,blue]]));
+for(const[x,y,r]of[[-.11,.36,.27],[.09,.55,.14],[-.03,.76,.08]])put(g,starGeo(.07,.02),B(0xffe08a),x,y,r);return g},
+stick:()=>{const g=G();rod(g,.07,-1.14,.72,.26,0xc89a62);rod(g,.082,-1.16,-.86,.26,0xcf5148);slab(g,[[60,-34],[80,-34],[108,-14],[108,0],[78,0],[60,-20]],0x3a241a,.16);put(g,new T.BoxGeometry(.1,.22,.22),L(0xf8f2e6),.87,.11);return g}}})();
+const twPics={};
+/* the box of whatever is drawn on a canvas */
+const inkBox=cv=>{const{width:w,height:h}=cv,d=cv.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>140){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return[x0,y0,x1-x0+1,y1-y0+1]};
+function twPic(t){if(twPics[t.id])return twPics[t.id];const cv=()=>{const c=document.createElement('canvas');c.width=c.height=400;return c};
+const flat_=cv(),f=flat_.getContext('2d');f.translate(200,260);t.draw(f);const to=inkBox(flat_);
+const g=new T.Group(),m=TOWER_MODELS[t.id]();g.add(m);g.rotation.x=.16;const pic=cv();inked(pic,portrait3d(g,.92,380),false);g.traverse(o=>{if(o.geometry)o.geometry.dispose()});
+return twPics[t.id]={pic,from:inkBox(pic),to:[to[0]-200,to[1]-260,to[2],to[3]]}}
+const twDraw=(c,t)=>{const p=twPic(t);c.drawImage(p.pic,...p.from,...p.to)};
 /* the things for one go: what has been found on your travels comes first, then whatever is lying about, shuffled */
 function towerPick(){const mix=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]),
  found=mix(TOWER_THINGS.filter(t=>t.has&&t.has())),lying=mix(TOWER_THINGS.filter(t=>!t.has)),first=mix([...found.slice(0,4),...lying].slice(0,TOWER_GOAL));
@@ -78,13 +123,13 @@ function towerGo(){const G0=twGame={list:[],queue:towerPick(),x:rand(240,360),t:
   G0.list.forEach((a,i)=>{c.save();let x=a.x,py=y;
    if(G0.fall&&i>=G0.fall.at){const t=G0.fall.t,k=i-G0.fall.at+1;x+=G0.fall.side*t*(90+k*55);py+=t*t*520-t*(40+k*18);c.translate(x,py-a.t.h/2);c.rotate(G0.fall.side*t*(1.6+k*.5));c.translate(0,a.t.h/2)}
    else c.translate(x+Math.sin(G0.t*9+i*.4)*shaky*i*1.3,py);
-   a.t.draw(c);c.restore();y-=a.t.h});
+   twDraw(c,a.t);c.restore();y-=a.t.h});
   const n=G0.drop?G0.drop.t:!G0.done&&cur();
   if(n){const x=G0.drop?G0.drop.x:G0.x,hy=G0.drop?G0.drop.y:110+Math.sin(G0.t*2.4)*3;
    if(!G0.drop){const under=G0.list.length?G0.list[G0.list.length-1]:null,lo=under?under.x+under.t.top[0]:120,hi=under?under.x+under.t.top[1]:480,sy=ground-top;
     /* the flat stretch it can rest on, and where its own underside would come down */
     c.fillStyle='#ffd24a';c.fillRect(lo,sy-4,hi-lo,6);c.setLineDash([8,10]);c.lineWidth=3;c.strokeStyle='rgba(58,36,26,.45)';for(const e of n.base){c.beginPath();c.moveTo(x+e,hy+6);c.lineTo(x+e,sy-6);c.stroke()}c.setLineDash([])}
-   c.save();c.translate(x,hy);n.draw(c);c.restore();auDisc(c,x+n.com,hy-n.h/2,10,'#e0402c',4);auDisc(c,x+n.com,hy-n.h/2,3,'#fff',0)}
+   c.save();c.translate(x,hy);twDraw(c,n);c.restore();auDisc(c,x+n.com,hy-n.h/2,10,'#e0402c',4);auDisc(c,x+n.com,hy-n.h/2,3,'#fff',0)}
   label(c,`${G0.list.length-(G0.fall?1:0)} high`,80,44,32);if(best())label(c,`Best ${best()}`,520,44,28)}
  openMg({title:'Danger Tower',al:'Drop!',bl:'Stop',a:drop,b:()=>{closeMg();twGame=null},slide:false,
   turn:{drag:dx=>place(G0.x+dx*1.15),tap:x=>place(x)},
