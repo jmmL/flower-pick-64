@@ -264,7 +264,7 @@ function walkFrame(dt){const t=TW.trail;
 async function walkStart(){endTalk();mode='busy';tgt=null;pl.vx=pl.vz=0;await fadeOut();nightHeld=clamp(tday,.76,.86);
  const start=walkBegin(),dir=pl.ang;walkLineUp();camOv={p:new T.Vector3(cot(0,17).x,5.2,cot(0,17).z),l:new T.Vector3(cot(0,6).x,1.1,cot(0,6).z)};snapCam();await fadeIn();banner('The Torch Walk','All round the island');
  await say([[SM,'Long candles of real beeswax. One each. No sword fighting.'],[SPH,'I have been asked to carry mine carefully. I shall carry it magnificently.'],[partnerSays(),HERO===ERI?'You go in front. You know all the best places.':'You go first! We will follow you.']]);
- endTalk();mode='busy';await fadeOut();if(!TW)return;TW.gather=false;standHere(start,dir);camOv=null;wkBox.hidden=false;walkFrame(0);snapCam();await fadeIn();mode='play';hint('Follow the arrow round the island. Everyone will follow you.',5)}
+ endTalk();mode='busy';await fadeOut();if(!TW)return;TW.gather=false;standHere(start,dir);camOv=null;wkBox.hidden=false;wkSay.textContent=`Lead everyone to ${TW.stops[TW.at].n}.`;walkFrame(0);snapCam();await fadeIn();mode='play';hint('Follow the arrow round the island. Everyone will follow you.',5)}
 async function walkStop(){const s=TW.stops[TW.at];TW.busy=true;mode='busy';tgt=null;pl.vx=pl.vz=0;bdArrow.visible=false;
  if(!s.home){sfx.ok();await say(s.say());endTalk();if(!TW)return;TW.at++;TW.busy=false;return}
  /* home again */
