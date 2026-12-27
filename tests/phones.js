@@ -142,6 +142,19 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
     await done(g, 'old Kindle Fire');
   }
 
+  // 3c. The 2019 Fire HD 10, asking for mobile or desktop sites: the whole look, at about a million pixels.
+  for (const [view, agent, chip] of [['mobile', 'Mozilla/5.0 (Linux; Android 9; KFMAWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/108.4 like Chrome/108.0 Safari/537.36'],
+    ['desktop', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Silk/108.4 like Chrome/108.0 Safari/537.36', 'Mali-G72']]) {
+    const g = await open({ device: 'iPad (gen 7) landscape', arg: [agent, chip], setup: ([agent, chip]) => {
+      Object.defineProperty(navigator, 'userAgent', { get: () => agent });
+      if (chip) for (const P of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) { const get = P.getParameter; P.getParameter = function (k) { return k === 0x9246 || k === this.RENDERER ? chip : get.call(this, k); }; }
+    } });
+    await start(g);
+    check(await g.t('MID&&!LITE&&post&&R.shadowMap.enabled&&PW*PH<=1.05e6') && await colours(g) > 20, `Fire HD 10, ${view} view: whole look, ${await g.t('PW*PH')} pixels`);
+    await shot(g, `fire-hd-10-${view}`);
+    await done(g, `Fire HD 10, ${view} view`);
+  }
+
   // 4. The phone takes the graphics memory back (iOS does this to tabs left in the background).
   {
     const g = await open();
