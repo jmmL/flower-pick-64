@@ -83,6 +83,8 @@ body.cine .pad{bottom:max(calc(max(16px,env(safe-area-inset-bottom)) + var(--lif
 #dmore{position:absolute;right:16px;bottom:8px;color:var(--honey);font-style:normal;animation:nudge .6s ease-in-out infinite alternate}
 #dopts{display:flex;flex-direction:column;gap:2px;margin-top:8px;max-height:min(240px,36vh);overflow-y:auto}
 #dopts button{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;border-radius:8px;padding:5px 10px 5px 28px;font-size:18px;position:relative;min-height:40px;flex:none}
+#dopts.two{display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:1fr}
+#dopts.two[hidden]{display:none}
 #dopts button.sel{background:rgba(251,239,214,.14)}
 #dopts button.sel::before{content:'';position:absolute;left:8px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid var(--honey);border-right:0}
 #dopts canvas{width:30px;height:30px;flex:none}
