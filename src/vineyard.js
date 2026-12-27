@@ -112,7 +112,7 @@ const shadow=SUE.g.children.find(c=>c.userData.ao);
 /* mornings in one hammock and afternoons in the other, turn about */
 const due=()=>(S.day+(tday>.45?1:0))%2;
 const place=()=>{const lie=visiting||lounging(),g=SUE.g;
-if(lie){const b=beds[bed];if(g.parent!==scene){scene.add(g)}SUE.show();g.position.set(b.x+.12,.3,b.z);g.rotation.set(-.5,CYAW,0,'YXZ');shadow.visible=false;SUE.col.off=true}
+if(lie){const b=beds[bed];if(g.parent!==scene){scene.add(g)}SUE.show();g.position.set(b.x+.12,.56,b.z);g.rotation.set(-.5,CYAW,0,'YXZ');shadow.visible=false;SUE.col.off=true}
 else if(g.parent!==SUE.home){SUE.home.add(g);g.position.set(SUE.P.x,0,SUE.P.z);g.rotation.set(0,CYAW,0);shadow.visible=true;SUE.col.off=false;SUE.show()}};
 /* and nothing is in the way before there is anything to see */
 const dress=()=>{const s=vn(),done=cleared(),v=done?s.v:0,key=[s.w,v,years(),season].join();if(key===shown)return;shown=key;
