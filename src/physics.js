@@ -5,7 +5,7 @@
 {/* r: how wide. give: how readily it is shoved (0 never). s(): where it is kept, or nothing if it is not about.
    solid: false while it can be walked through (it still bends flowers). */
 const BODIES=[],body=(g,r,give,s,solid)=>BODIES.push({g,r,give,s,solid:solid||(()=>true),at:null});
-[GUS,MAG,ERI].forEach(A=>body(A.g,A.kind==='gus'?.48:.38,.5,()=>A===HERO?pl:NPCS().includes(A)&&A.st!=='inside'?A:null,()=>A===HERO?pl.pose!=='dive':A.st!=='cut'&&A.pose!=='picnic'));
+[GUS,MAG,ERI].forEach(A=>body(A.g,A.kind==='gus'?.48:.38,.5,()=>A===HERO?pl:NPCS().includes(A)&&A.st!=='inside'?A:null,()=>A===HERO?pl.pose!=='dive':(A.st!=='cut'||!!WG||WALKING())&&A.pose!=='picnic'));
 buns.forEach(b=>body(b.g,b.lop?.5:.45,b.lop?.7:1,()=>b,()=>b.st!=='cut'));
 SQUIRRELS.forEach(s=>body(s.g,.62,1.2,()=>s,()=>s.st!=='tree'));
 pigeonry.birds.forEach(q=>body(q.g,.45,2,()=>q,()=>q.st==='walk'));
@@ -48,10 +48,24 @@ for(const f of flowers){if(f.st==='held')continue;
  if(f.yaw===undefined)f.yaw=f.g.rotation.y;
  f.g.quaternion.setFromAxisAngle(axis.set(f.lz||0,0,-(f.lx||1)),f.lean).multiply(yaw.setFromAxisAngle(UP,f.yaw))}}
 
+/* --- bees, butterflies and moths: where two would meet, one passes over the other --- */
+const WINGS=[];const wing=(g,r)=>WINGS.push({g,r});
+flies.forEach(f=>wing(f.g,.3));GUESTS.forEach(v=>(v.list||[]).forEach(o=>wing(o.m||o.b.g,o.m?.17:.27)));
+palBees.forEach(b=>wing(b.g,.13));hiveBees.forEach(b=>wing(b.g,.12));wing(bee.g,.2);wing(opal,.45);
+/* which of each pair went on top, remembered while they are close, so that neither jumps from one side to the other */
+const over=new Map();
+function flutter(){const about=WINGS.filter(w=>shown(w.g));
+for(let i=0;i<about.length;i++){const a=about[i],p=a.g.position;for(let j=i+1;j<about.length;j++){const b=about[j],q=b.g.position,min=a.r+b.r,dx=q.x-p.x,dz=q.z-p.z;
+ if(dx>min||dx<-min||dz>min||dz<-min)continue;
+ const flat=Math.hypot(dx,dz),key=WINGS.indexOf(a)*100+WINGS.indexOf(b);if(flat>=min){over.delete(key);continue}
+ let up=over.get(key);if(!up)over.set(key,up=q.y<p.y?-1:1);
+ const short=Math.sqrt(min*min-flat*flat)-(q.y-p.y)*up;if(short>0){p.y-=short/2*up;q.y+=short/2*up}}}}
+
 perFrame.push(dt=>{if(mode==='title'||area==='reef')return;
 for(const b of BODIES){const o=b.s();b.at=o&&shown(b.g)?o:null}
 if(mode==='play'&&!inCut&&!dancing&&area==='top'){collide(dt);
  /* tapped a spot someone is standing on: don't run against them for ever */
  held=tgt&&!holding&&Math.hypot(pl.x-lastX,pl.z-lastZ)<dt*1.5?held+dt:0;if(held>.35){tgt=null;held=0}}
 lastX=pl.x;lastZ=pl.z;
+if(area==='top')flutter();
 bend(dt)})}
