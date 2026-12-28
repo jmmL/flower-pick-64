@@ -3,7 +3,7 @@
    each list it goes, so old codes keep working. A new field needs a new VERSION, read only when the code is at
    least that new. Version 1 codes are longer and capitals only, and people have them on paper: keep reading them. */
 const CODE={
- VERSION:19,
+ VERSION:20,
  /* numbers, capitals and the small letters that cannot be taken for their capital or a number.
     No 0 O 1 I, nor B S Z U which look like 8 5 2 V */
  ABC:'23456789ACDEFGHJKLMNPQRTVWXYadefhnrt',
@@ -95,6 +95,8 @@ function makeCode(s,seasonNow){let bits='';
  if(group(tw)){put(tw.b||0,2);put(tw.w?1:0,1);num(tw.n||0)}
  /* from version 19: the hamster's name is further down the list than the two bits of version 13 reach */
  if(h)put(Math.max(0,HAMNAMES.indexOf(h.n))>>2,2);
+ /* from version 20: flowers the grumpy rabbit has enjoyed, and his name once he is yours (pets.js) */
+ if(group(q.lopf||q.lopn)){put(q.lopf||0,4);put(LOPNAMES.indexOf(q.lopn)+1,2)}
  let n=BigInt('0b1'+bits),body='';const base=BigInt(CODE.ABC.length);while(n){body=CODE.ABC[Number(n%base)]+body;n/=base}
  return 'L'+body+checkOf(body)}
 
@@ -158,6 +160,7 @@ function readCode(typed){const old=!/^l/i.test(bare(typed)),t=old?tidyOld(typed)
   if(q.vine&&q.vine.v&&season==='summer')q.vine.u=1;
   if(v>=18){if(get(1))q.stars={c:get(4),w:get(1),a:get(1),met:get(1)};if(get(1)){q.torch={b:get(2),w:get(1),n:num()};q.torch.d=s.day-1}}
   if(v>=19&&q.ham)q.ham.n=HAMNAMES[HAMNAMES.indexOf(q.ham.n)+4*get(2)]||HAMNAMES[0];
+  if(v>=20&&get(1)){q.lopf=get(4);const n=LOPNAMES[get(2)-1];if(n)q.lopn=n}
   return{save:s,season}}
  catch(e){return 'That code is not complete. Check that no group is missing.'}}
 

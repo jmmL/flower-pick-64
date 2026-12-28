@@ -1,6 +1,7 @@
 /* ===== two animal friends: Erika's hamster, who gets out, and a grumpy lop-eared rabbit =====
    S.q.ham={n:name,d:the day he came,s:1 at home, 2 loose, 3 home again, c:how far along the trail you are}
-   S.q.lop=1 while the rabbit is allowed to come along. */
+   S.q.lop=1 while the rabbit is allowed to come along; S.q.lopf counts the flowers he has enjoyed, and S.q.lopn
+   is his name once he is yours */
 /* The order is part of the save code: only ever add to the end. Only the Italian names are offered now; the
    first three stay so that a hamster who already has one keeps it */
 const HAMNAMES=['Biscuit','Peanut','Crumpet','Gnocchi','Cannoli','Nocciola'];
@@ -85,10 +86,13 @@ const lop=buns[2];
 const lopShun=()=>{const l=[buns[0],buns[1]];if(season==='spring')l.push(RAB);return l};
 const lopClear=(x,z,r)=>{for(const o of lopShun()){const dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz)||.01;if(d<r){x=o.x+dx/d*r;z=o.z+dz/d*r}}return{x,z}};
 const lopAlong=()=>!!S.q.lop&&season!=='winter';
-Object.assign(lop,{idle:0,lap:0,lapT:6,dash:0});
+Object.assign(lop,{idle:0,lap:0,lapT:6,dash:0,hold:false,near:false});
 perFrame.push(dt=>{const b=lop;if(inCut||bobbing){b.g.visible=false;b.go=0;return}if(mode==='look')return;b.g.visible=true;if(area!=='top'){b.go=0;return}
  let tx=b.x,tz=b.z,sp=0,face=null;b.t-=dt;
- if(lopAlong()&&mode!=='title'){const dp=Math.hypot(b.x-pl.x,b.z-pl.z),still=Math.hypot(pl.vx,pl.vz)<.5;b.idle=still&&mode==='play'?b.idle+dt:0;
+ if(b.hold&&mode==='play'&&$('sure').hidden)b.hold=b.near=false;
+ if(b.hold){/* busy with you: he stays put, half turned so his face shows, or comes to sit at your side */
+  const R=rv(1,0);if(b.near){tx=pl.x+R.x*1.05;tz=pl.z+R.z*1.05;sp=3}face=turn(Math.atan2(pl.x-b.x,pl.z-b.z),CYAW,b.near?.75:.5)}
+ else if(lopAlong()&&mode!=='title'){const dp=Math.hypot(b.x-pl.x,b.z-pl.z),still=Math.hypot(pl.vx,pl.vz)<.5;b.idle=still&&mode==='play'?b.idle+dt:0;
   /* left far behind, after a burrow or a swim: he turns up just behind you */
   if(dp>22){const q=lopClear(pl.x-Math.sin(pl.ang)*3.5,pl.z-Math.cos(pl.ang)*3.5,5);b.x=q.x;b.z=q.z}
   /* stand about for long and he does a lap of you at full tilt, for no reason he will admit */
@@ -104,12 +108,50 @@ perFrame.push(dt=>{const b=lop;if(inCut||bobbing){b.g.visible=false;b.go=0;retur
  const dx=tx-b.x,dz=tz-b.z,d=Math.hypot(dx,dz);b.go=0;
  if(sp>0&&d>.3){b.ph+=dt*(sp>5?15:11);const k=.35+1.02*Math.abs(Math.sin(b.ph)),mv=Math.min(d,sp*k*dt);b.x+=dx/d*mv;b.z+=dz/d*mv;b.go=sp>6?1.2:1;b.ang=Math.atan2(dx,dz)}else if(face!==null)b.ang=face;
  bunRoom(b);b.g.position.set(b.x,groundAt(b.x,b.z,0),b.z);b.g.rotation.y=turn(b.g.rotation.y,b.ang,Math.min(1,dt*10))});
-async function lopTalk(){sfx.hmph();
- if(season==='winter')return narrate(S.q.lop?'He has tucked his paws right under him. He is not walking on THAT. Ask him again in spring.':'The grumpy rabbit sits with his back to the snow. He is not speaking to it, or to you.');
- const on=!!S.q.lop,i=await ask('',on?'The grumpy rabbit glares up at you. His ears are dusty from all that running.':'The grumpy rabbit looks at you sideways. Thump.',on?['Keep coming','Stay here']:['Come along, then','Leave him be']);
- if(!on&&i===0){S.q.lop=1;save(true);burst(lop.x,1,lop.z,0xff9ab0,6,{spd:.6,up:1.8,life:1});await say([['','He does not look pleased about it. He is already right behind you.']])}
- else if(on&&i===1){delete S.q.lop;lop.t=6;lop.dash=false;save(true);await say([['','He sits down with a bump. Fine. FINE.']])}
- endTalk()}
+/* --- making friends: enough of the flowers he likes and he is yours to name. Nothing in the game says which they
+   are; what he turns down he gives back. Each season but winter has one he likes in the open meadow --- */
+/* the order is part of the save code: only ever add to the end */
+const LOPNAMES=['Meatball','Toastie','Bun'],LOPNEED=8;
+const LOPYES={primrose:'Gone, stalk and all. He looks round to see if anybody saw.',corn:'He eats it from the outside in, frill by frill. It takes a while. You are not to rush him.',michaelmas:'Munch. Munch. He narrows his eyes at you. Munch.',
+ dandelion:'POOF. There is fluff all over his nose. It was worth it.',sunflower:'It is bigger than his head. That does not stop him.',mallow:'Soft and squashy. For a moment he forgets to frown.',violet:'One bite. He licks his lips, then pretends he did not.',
+ pansy:'His nose fizzes. He sneezes. He wants another.',harebell:'He knows this one. He shuts his eyes while he eats it.',blossom:'He eats the petals one at a time, like sweets.',magnolia:'He starts at one side and comes out at the other.'};
+const LOPNO={daisy:'A daisy. Everybody gives him daisies. He pushes it back to you with one paw.',lavender:'He sneezes on it, and gives it back. It smells of baths.',fox:'He thumps, hard. Not that one. Not for any rabbit.',butter:'He pulls a face. Far too peppery. You can have it back.',
+ crystal:'He taps it with a tooth. Clink. He gives you a long look, and gives it back.',tulip:'He turns right round and sits down. You take that as a no.'};
+const LOPNOS=['He sniffs it. He sniffs you. He gives it back.','He looks at it as if it were a wet sock. You put it away again.','One sniff, one thump. No, thank you. Without the thank you.'];
+/* what he lets slip as he warms to you */
+const LOPWARM={2:'He has shuffled a little closer. He says nothing about it.',4:'One long ear has flopped over your foot. It is staying there.',6:'He gives your knee a very small nudge. When you look down, he is staring at a cloud.'};
+const lopIs=()=>S.q.lopn||'The grumpy rabbit';
+async function lopAdopt(){lop.near=true;sfx.fanfare();confetti(lop.x,1.6,lop.z,40);burst(lop.x,1,lop.z,0xff9ab0,16,{spd:.8,up:2.2,life:1});
+ const i=await ask('','The grumpy rabbit sits down on your feet. He is not moving. It seems you have a rabbit now. What will you call him?',LOPNAMES);
+ S.q.lopn=LOPNAMES[i];S.q.lop=1;save(true);sfx.magic();banner(S.q.lopn,'Your very own grumpy rabbit');
+ await say([['',`${S.q.lopn}. He thinks it over. He has been called worse.`],['',season==='winter'?'He will come with you in spring. He is not walking on THAT.':'He is coming with you, wherever it is. Somebody has to keep an eye on you.']]);endTalk()}
+function lopFeed(x){const i=S.satchel.indexOf(x);if(i<0)return;const yes=LOPYES[x.id];mode='busy';tgt=null;pl.vx=pl.vz=0;lop.hold=true;
+ if(!yes){sfx.hmph();after(.4,()=>narrate(LOPNO[x.id]||pickOne(LOPNOS)));return}
+ S.satchel.splice(i,1);if(!S.q.lopn)S.q.lopf=Math.min(LOPNEED,(S.q.lopf||0)+1);updHud();save(true);
+ /* it is eaten off the grass between the two of you */
+ const a=Math.atan2(pl.x-lop.x,pl.z-lop.z),fx=lop.x+Math.sin(a)*.75,fz=lop.z+Math.cos(a)*.75,food=duckFood(x.id),size=food.scale.x;food.position.set(fx,groundAt(fx,fz,0)+.05,fz);
+ for(let k=0;k<4;k++)after(.35+k*.35,()=>{sfx.munch();burst(fx,groundAt(fx,fz,0)+.25,fz,SPI[x.id].col,5,{spd:1.1,up:2,life:.5});food.scale.setScalar(size*(1-(k+1)/4)+.001);if(k===3)scene.remove(food)});
+ after(1.8,async()=>{burst(lop.x,1,lop.z,0xff9ab0,4,{spd:.6,up:1.8,life:1});const warm=!S.q.lopn&&LOPWARM[S.q.lopf];await say([['',yes]].concat(warm?[['',warm]]:[]));
+  if(S.q.lopf>=LOPNEED&&!S.q.lopn)return lopAdopt();endTalk()})}
+async function lopMenu(){const list=S.satchel.slice(),opts=list.map(x=>({t:SPI[x.id].name,r:GR[x.g][0]+' · '+x.cm+'cm'+(x.vis?' ★':''),icon:SPI[x.id]}));opts.push('Never mind');
+ const i=await ask('',`${lopIs()} is not looking at your satchel. He is not looking at it very hard.`,opts);endTalk();if(i>=list.length)return;
+ const x=list[i],why=duckPrecious({id:x.id,x});if(!why)return lopFeed(x);
+ askSure(`Offer your ${SPI[x.id].name}?`,why+' If he eats it, it is gone.','Keep it','Offer it',()=>lopFeed(x))}
+/* the picture comes in close, with the two of you clear of the words: above them on a tall screen, beside them on a wide one */
+{const base=camTarget;camTarget=()=>{base();if(!lop.hold||camOv||inCut||area!=='top'||(mode!=='dialog'&&mode!=='busy'))return;
+ const O=rv(0,1),R=rv(1,0),x=(lop.x+pl.x)/2,z=(lop.z+pl.z)/2,y=groundAt(lop.x,lop.z,0),[side,out,h,aim]=portrait?[0,8,6.2,2]:[-3.3,6.6,4.6,.5];
+ camT.set(x+R.x*side+O.x*out,y+h,z+R.z*side+O.z*out);lookT.set(x+R.x*side+O.x*aim,y+.3,z+R.z*side+O.z*aim)}}
+async function lopTalk(){sfx.hmph();tgt=null;pl.vx=pl.vz=0;pl.ang=Math.atan2(lop.x-pl.x,lop.z-pl.z);lop.hold=true;
+ if(S.q.lopf>=LOPNEED&&!S.q.lopn)return lopAdopt();/* the game was shut before he had his name */
+ const winter=season==='winter',on=!!S.q.lop,n=S.q.lopn,opts=[];
+ if(!winter)opts.push([on?'Keep coming':'Come along, then',on?null:async()=>{S.q.lop=1;save(true);burst(lop.x,1,lop.z,0xff9ab0,6,{spd:.6,up:1.8,life:1});await say([['','He does not look pleased about it. He is already right behind you.']])}]);
+ if(S.satchel.length)opts.push(['Offer him a flower',lopMenu]);
+ if(!winter&&on)opts.push(['Stay here',async()=>{delete S.q.lop;lop.t=6;lop.dash=false;save(true);await say([['','He sits down with a bump. Fine. FINE.']])}]);
+ else opts.push(['Leave him be',null]);
+ const line=winter?(on?`${n||'He'} has tucked his paws right under him. He is not walking on THAT. Ask him again in spring.`:`${lopIs()} sits with his back to the snow. He is not speaking to it, or to you.`)
+  :on?`${lopIs()} glares up at you. His ears are dusty from all that running.`:`${lopIs()} looks at you sideways. Thump.`;
+ if(opts.length<2)return narrate(line);
+ const i=await ask('',line,opts.map(o=>o[0])),f=opts[i][1];if(f)await f();if(f!==lopMenu)endTalk()}
 const lopSpot=spot({x:0,z:0,r:1.5,label:'Hello',on:()=>area==='top'&&lop.g.visible,act:lopTalk});
 perFrame.push(()=>{lopSpot.x=lop.x;lopSpot.z=lop.z});
 
