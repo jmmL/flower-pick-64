@@ -2,7 +2,7 @@
    S.q.bday={n: birthdays played to the end, held: this summer's is done, day: the day it was,
    told: Magnús has announced this one}. A "year" here is one visit to summer: leaving summer readies the
    next birthday, and so does a long enough summer (BDAY_AGAIN days). On the day itself it can be replayed. */
-const BDAY_AGAIN=20,BDAY_A={x:-20,z:8},BDAY_B={x:12,z:-8},ARENA={x:-6,z:1,r:11.5},NEED=3,TOSCORE=12;
+const BDAY_AGAIN=20,BDAY_A={x:-20,z:8},BDAY_B={x:9,z:-6},ARENA={x:-6,z:1,r:11.5},NEED=3,TOSCORE=12;
 const bd=()=>S.q.bday||(S.q.bday={n:0});
 const bdayToday=()=>!!bd().held&&bd().day===S.day;
 const bdayDue=()=>season==='summer'&&S.intro&&S.day>=2&&(!bd().held||S.day>=bd().day+BDAY_AGAIN);
@@ -29,7 +29,7 @@ c.position.set(Math.cos(a)*.095,1.02,Math.sin(a)*.095);c.rotation.y=-a;cake.add(
 for(let i=0;i<7;i++){const a=i*.9,x=Math.cos(a)*.22,z=Math.sin(a)*.22;prop(cake,new T.CylinderGeometry(.018,.018,.18,6),L([0xe0604c,0x6f94d6,0xf2c94c][i%3]),x,1.07,z);prop(cake,Sph(.032,8,6),B(0xffd860),x,1.19,z).scale.y=1.5}
 const q=rv(-1.6,.2);cake.position.set(q.x,0,q.z);cake.rotation.y=CYAW;bdayG.add(cake);
 [[1.05,2.3,0xe0604c],[1.4,2.0,0x6f94d6],[1.2,2.75,0xf2c94c]].forEach(([x,y,col],i)=>{const g=new T.Group(),p=rv(x,-.3);prop(g,Sph(.27,14,12),Ph(col,{shininess:100,specular:0xffffff}),0,0,0).scale.y=1.22;
-prop(g,new T.CylinderGeometry(.006,.006,y,4),L(0xfff6e6),0,-y/2-.3,0);g.position.set(p.x,y,p.z);bdayG.add(g);balloons.push({g,y,i})})}
+prop(g,new T.CylinderGeometry(.006,.006,y-.3,4),L(0xfff6e6),0,-y/2-.15,0);g.position.set(p.x,y,p.z);bdayG.add(g);balloons.push({g,y,i})})}
 bdayG.position.set(BDAY_A.x,0,BDAY_A.z);shad(bdayG);bdayG.visible=false;scene.add(bdayG);
 
 /* the three jugs to be filled, at the far side of the island, each with a flag in its owner's colour */

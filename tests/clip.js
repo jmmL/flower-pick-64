@@ -1,9 +1,10 @@
 // Do any models cut through each other? `npm run test:clip`
 // Loads the real game, visits the seasons, places, events and cutscenes, and looks for points of one model
-// that are inside another. It fails on anything that is not listed in tests/clip-known.json.
+// that are inside another, and for models that reach down into the ground (the hill above all). It fails on anything that is not listed in tests/clip-known.json.
 //   ONLY=winter,reef      just those scenes (by part of their name)
 //   PICS=dir              also save a picture of every new finding
 //   PICS_ALL=1            ...and of the listed ones
+//   GROUND=1              only the ground, which is quicker
 //   UPDATE=1              write what is found now into the list (keeps the notes already there)
 // Nothing here is part of the game, so it costs a phone nothing.
 const fs = require('fs'), path = require('path');
@@ -11,6 +12,7 @@ const root = path.join(__dirname, '..');
 const { STORIES } = require('./shot.js');
 const known = path.join(__dirname, 'clip-known.json');
 const DEEP = .08;   // how far one model may sink into another before it counts, in game units (Gus is about 1.5 tall)
+const SUNK = .15;  // how far below the ground before it counts: stones and stems are bedded in a little on purpose
 const BRUSH = .25; // ...and how far if one of the two is an animal wandering about
 
 // Which source file and line made each thing: the build just joins the files, so line numbers map straight back.
@@ -36,7 +38,7 @@ function steady() {
 }
 
 /* ---------- runs in the page: find what is inside what ---------- */
-function inPage(DEEP, lines) {
+function inPage(DEEP, SUNK, lines, groundOnly) {
   const t = window.__t, T = window.THREE, v = new T.Vector3();
   const scene = t('scene');
   const fileAt = stack => {
@@ -180,8 +182,20 @@ function inPage(DEEP, lines) {
   };
 
   const found = [];
+  // The ground is too big to be a thing above, so it has its own look: how far below it does each thing reach?
+  const G = t('groundAt'), caveZ = t('CAVE.z');
+  for (const A of things) {
+    if (A.lo[2] > 500 || Math.abs(A.lo[2] - caveZ) < 60) continue; // the reef and the cave have their own floors
+    const pts = sample(A); let deep = 0, count = 0, at = null;
+    for (let n = 0; n < pts.length; n += 3) {
+      const x = pts[n], y = pts[n + 1], z = pts[n + 2], g = G(x, z, -99);
+      if (g < -.05) continue; // the beach and the sea, where things wade and float
+      const d = g - y; if (d >= SUNK) count++; if (d > deep) { deep = d; at = [x, y, z]; }
+    }
+    if (count >= 4) found.push({ key: `${A.label} × the ground`, deep: +deep.toFixed(2), count, at: at.map(n => +n.toFixed(1)), loose: loose.has(A.label) });
+  }
   things.sort((a, b) => a.lo[0] - b.lo[0]);
-  for (let i = 0; i < things.length; i++) {
+  for (let i = 0; i < (groundOnly ? 0 : things.length); i++) {
     const A = things[i];
     for (let j = i + 1; j < things.length && things[j].lo[0] < A.hi[0] - DEEP; j++) {
       const B = things[j];
@@ -231,6 +245,9 @@ const SCENES = [
   ['autumn apple bobbing', `${at('autumn')}`, "SPOTS.find(s=>s.label==='Bob').act()"],
   ['winter stargazing', `${at('winter', .85)}`, "SPOTS.find(s=>s.label==='Stars').act()"],
   ['spring torch walk', `${at('spring', .8)}`, 'walkStart()'],
+  ['summer water race', `${at('summer')}S.day=9;WG&&bdEnd();bdBegin('race');`],
+  ['summer water fight', `${at('summer')}S.day=9;WG&&bdEnd();bdBegin('fight');`],
+  ['winter hockey', `${at('winter')}`, 'hockeyStart()'],
   ['summer hat stall', `${at('summer')}S.q.stall=0;`, 'stallMoment()'],
 ];
 
@@ -255,7 +272,7 @@ const SCENES = [
     const step = n => page.evaluate(n => __step(n), n);
     const mine = new Map();
     const look = async () => {
-      for (const f of await page.evaluate(`(${inPage})(${DEEP},${JSON.stringify(lines)})`)) {
+      for (const f of await page.evaluate(`(${inPage})(${DEEP},${SUNK},${JSON.stringify(lines)},${!!process.env.GROUND})`)) {
         // The same two models in the same spot are one finding, however often they are seen.
         const id = `${f.key} @ ${f.at.map(n => Math.round(n / 1.5)).join(',')}`, old = mine.get(id);
         if (!old || f.deep > old.deep) { mine.set(id, f); if (old) f.pic = old.pic;
@@ -306,7 +323,7 @@ const SCENES = [
     return !k || f.deep > k.deep + .05 || (!f.loose && f.places > k.places);
   });
   if (process.env.UPDATE) {
-    const next = only ? { ...listed } : {};
+    const next = only || process.env.GROUND ? { ...listed } : {};
     for (const f of worst) next[f.key] = { deep: f.deep, places: f.places, note: listed[f.key]?.note || 'not looked at', at: f.at, scene: f.scenes[0] };
     fs.writeFileSync(known, '{\n' + Object.entries(next).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
   }

@@ -79,7 +79,7 @@ function hkShow(dt){const m=hk;
   const ang=p.face+CYAW;
   if(p.role==='hero'){pl.x=q.x;pl.z=q.z;pl.y=0;pl.ang=ang;pl.vx=pl.vz=0;A.g.position.set(q.x,0,q.z);A.g.rotation.y=ang}
   A.x=q.x;A.z=q.z;A.y=0;A.ang=ang;A.mv=Math.min(.6,s/8);A.ph=p.ph;A.air=false;A.pose='';if(p.role!=='hero'){A.g.visible=area==='top';A.g.position.set(q.x,0,q.z);A.g.rotation.y=ang}
-  const stick=hkSticks[p.role==='hero'?0:p.role==='mate'?1:2],f=.62,side=.34,swing=p.swing>0?Math.sin(p.swing/.28*Math.PI*2)*1.1:0;
+  const stick=hkSticks[p.role==='hero'?0:p.role==='mate'?1:2],f=p.role==='hero'?.74:.68,side=p.role==='hero'?.48:.42,swing=p.swing>0?Math.sin(p.swing/.28*Math.PI*2)*1.1:0;
   stick.visible=area==='top';stick.position.set(q.x+Math.sin(ang)*f+Math.cos(ang)*side,.02,q.z+Math.cos(ang)*f-Math.sin(ang)*side);stick.rotation.set(0,ang-swing*.5,0)});
  const q=hkAt(m.puck.u,m.puck.v);hkPuck.position.set(q.x,.12,q.z);hkPuck.visible=area==='top'}
 function hkHide(){hkSticks.forEach(s=>s.visible=false);hkPuck.visible=false}
